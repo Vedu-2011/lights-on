@@ -1,0 +1,20 @@
+# Credits — Lights On
+
+## Data (all public, used under their open terms)
+- **CMS Provider Data Catalog — Nursing Home Provider Information** (id 4pq5-n9py): which homes exist, beds, residents.
+- **CMS — Nursing Home Fire Safety Citations** (id ifjz-ge4w): emergency power and electrical citations (K-tags).
+- **CMS — Nursing Home Health Citations** (id r5ix-sfxw): emergency preparedness citations (E-tags).
+- **National Weather Service API (api.weather.gov)**: live winter alerts by county.
+- **Iowa Environmental Mesonet (IEM), Iowa State University**: archived past alerts for the replay.
+- **NBER SSA–FIPS county crosswalk**: turns CMS county codes into standard county codes.
+- **US Census Bureau county codes (FIPS)**: county names and codes.
+- **us-atlas (Mike Bostock)**: county map shapes.
+
+## Libraries
+- Next.js and React (Vercel / Meta) — the site. Tailwind CSS — styling. Zod — checks data shapes.
+- Vitest — unit tests. Playwright — browser tests. axe-core (Deque) via @axe-core/playwright — accessibility checks.
+
+## AI tools used
+- **Claude Code (Anthropic)** wrote the site skeleton, data contracts, pages and tests, and planned the work.
+- **Codex (OpenAI)** wrote the data pipeline and the alerts/replay code, and reviewed code.
+- Vedhanth chose the idea, set the rules, tests the site and records the video.
