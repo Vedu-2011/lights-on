@@ -1,5 +1,144 @@
-import { PlainPage } from "@/components/PlainPage";
+import Link from "next/link";
+import { Suspense } from "react";
+import { AlertLine } from "@/components/ui/AlertLine";
+import { MapKey, StormMap } from "@/components/ui/StormMap";
+import { loadAlerts } from "@/lib/data/cached";
+import { citationsFor, countySummary, dataSource, formatCount, place, titleCase } from "@/lib/data";
+import type { Home } from "@/lib/schema";
+import { buildMap } from "@/lib/ui/map";
+import { homeStatus } from "@/lib/ui/status";
 
-export default function Page(_props: { params: Promise<{ fips: string }> }) {
-  return <PlainPage title="County">Homes in this county.</PlainPage>;
+type Props = { params: Promise<{ fips: string }> };
+
+const FIPS = /^\d{5}$/;
+
+export async function generateMetadata({ params }: Props) {
+  const { fips } = await params;
+  if (!FIPS.test(fips)) return { title: "County not found — Lights On" };
+  const p = place(fips);
+  return { title: `${p.countyFull}, ${p.stateName} — Lights On` };
+}
+
+function HomeRow({ home, rank }: { home: Home; rank: number }) {
+  const s = homeStatus(home, citationsFor(home));
+  const [main, fix] = s.noDate ? [s.text.replace(" · no correction date listed", ""), true] : [s.text, false];
+  return (
+    <li>
+      <Link href={`/home/${home.ccn}`}>
+        <span className="rk">{String(rank).padStart(2, "0")}</span>
+        <span className="nm">{titleCase(home.name)}</span>
+        <span className="wh">
+          {titleCase(home.city)}
+          {home.residents != null ? ` · about ${formatCount(Math.round(home.residents))} residents` : ""}
+        </span>
+        <span className={`st ${s.kind}`}>
+          {main}
+          {fix ? (
+            <>
+              {" · "}
+              <span className="alert">no correction date listed</span>
+            </>
+          ) : null}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+function NotFound({ fips }: { fips: string }) {
+  return (
+    <section className="title">
+      <div className="wrap">
+        <p className="crumb">
+          <Link href="/">Tonight</Link>
+        </p>
+        <h1>No nursing homes found here</h1>
+        <p className="sub">
+          I could not find any nursing homes for county code {FIPS.test(fips) ? fips : "that you typed"}. Try{" "}
+          <Link href="/search">finding a home by name, city or ZIP</Link>, or go back to <Link href="/">tonight&apos;s list</Link>.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+async function County({ params }: Props) {
+  const { fips } = await params;
+  if (!FIPS.test(fips)) return <NotFound fips={fips} />;
+  const alerts = await loadAlerts();
+  const alert = alerts.counties.find((c) => c.fips === fips) ?? null;
+  const c = countySummary(fips, alert);
+  if (c.homes.length === 0) return <NotFound fips={fips} />;
+  const alertFips = alerts.counties.map((a) => a.fips);
+  const map = buildMap({ alertFips, focus: [fips], selected: fips, labelFips: [fips], padFrac: 1.5 });
+
+  return (
+    <>
+      <section className="title">
+        <div className="wrap">
+          <p className="crumb">
+            <Link href="/">Tonight</Link> / {c.stateName}
+          </p>
+          {alert ? <AlertLine alert={alert} /> : <p className="alertline">No winter alert here in the latest NWS data.</p>}
+          <h1>
+            {c.countyFull}, {c.stateName}
+          </h1>
+          <p className="count-sentence">
+            {c.countyFull} has <strong>{formatCount(c.homes.length)}</strong> {c.homes.length === 1 ? "nursing home" : "nursing homes"}
+            {c.residents > 0 ? (
+              <>
+                , with about <strong>{formatCount(c.residents)}</strong> people living in them on an average day
+              </>
+            ) : null}
+            . Inspectors cited <em>{formatCount(c.lampCited)}</em> of them for emergency power or heat. Counting generator tests and
+            wiring too, <strong>{formatCount(c.anyCited)}</strong> {c.anyCited === 1 ? "has" : "have"} at least one power citation.
+          </p>
+        </div>
+      </section>
+
+      <section className="wrap split home">
+        <div id="list">
+          <p className="label">Who to call first</p>
+          <p className="sorted">
+            Sorted by what inspectors found: emergency power or heat with no correction date first, then cited more than once,
+            then serious findings, then fixed ones, then generator upkeep only. Same group: more residents first.
+          </p>
+          {dataSource() === "sample" ? <p className="sample">Sample data: these homes are made up.</p> : null}
+          <ol className="homes">
+            {c.homes.map((h, i) => (
+              <HomeRow key={h.ccn} home={h} rank={i + 1} />
+            ))}
+          </ol>
+          <p className="more">
+            <Link href={`/for-responders?county=${fips}`}>Print a call list</Link>
+          </p>
+        </div>
+        <div>
+          {map ? (
+            <>
+              <figure className="map" style={{ marginBottom: 0 }}>
+                <div className="tag">
+                  <span>{c.countyFull}, lighter blue</span>
+                  <span>{c.stateName}</span>
+                </div>
+                <StormMap
+                  map={map}
+                  label={`Close-up map around ${c.countyFull}, ${c.stateName}. The county is the lighter area. Amber dots are homes cited for emergency power or heat.`}
+                />
+              </figure>
+              <MapKey dim={false} />
+            </>
+          ) : null}
+        </div>
+      </section>
+    </>
+  );
+}
+
+export default function Page(props: Props) {
+  return (
+    <Suspense fallback={<section className="title"><div className="wrap"><h1>Loading county…</h1></div></section>}>
+      <County {...props} />
+    </Suspense>
+  );
 }
