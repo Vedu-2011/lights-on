@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { AlertLine } from "@/components/ui/AlertLine";
+import { CountyForecast } from "@/components/ui/CountyForecast";
 import { MapKey, StormMap } from "@/components/ui/StormMap";
 import { loadAlerts } from "@/lib/data/cached";
 import {
@@ -13,7 +15,7 @@ import {
   titleCase,
 } from "@/lib/data";
 import type { Home } from "@/lib/schema";
-import { buildMap } from "@/lib/ui/map";
+import { countyMap } from "@/lib/ui/map";
 import { homeStatus } from "@/lib/ui/status";
 
 type Props = { params: Promise<{ fips: string }> };
@@ -57,33 +59,13 @@ function HomeRow({ home, rank }: { home: Home; rank: number }) {
   );
 }
 
-function NotFound({ fips }: { fips: string }) {
-  return (
-    <section className="title">
-      <div className="wrap">
-        <p className="crumb">
-          <Link href="/">Tonight</Link>
-        </p>
-        <h1>No nursing homes found here</h1>
-        <p className="sub">
-          I could not find any nursing homes for county code{" "}
-          {FIPS.test(fips) ? fips : "that you typed"}. Try{" "}
-          <Link href="/search">finding a home by name, city or ZIP</Link>, or go
-          back to <Link href="/">tonight&apos;s list</Link>.
-        </p>
-      </div>
-    </section>
-  );
-}
-
 async function County({ params }: Props) {
   const { fips } = await params;
-  if (!FIPS.test(fips)) return <NotFound fips={fips} />;
+  if (!FIPS.test(fips)) notFound();
   const alerts = await loadAlerts();
   const alert = alerts.counties.find((c) => c.fips === fips) ?? null;
   const c = countySummary(fips, alert);
-  if (c.homes.length === 0 && !alert && !isKnownPlace(fips))
-    return <NotFound fips={fips} />;
+  if (c.homes.length === 0 && !alert && !isKnownPlace(fips)) notFound();
   const saved = alerts.source === "snapshot";
   const noAlert =
     alerts.source === "live" || alerts.source === "sample"
@@ -93,13 +75,7 @@ async function County({ params }: Props) {
         : "The NWS alert feed is not answering right now, so I can't say if there is an alert here.";
   const partial = c.residentsReported < c.homes.length;
   const alertFips = alerts.counties.map((a) => a.fips);
-  const map = buildMap({
-    alertFips,
-    focus: [fips],
-    selected: fips,
-    labelFips: [fips],
-    padFrac: 1.5,
-  });
+  const map = countyMap(alertFips, fips);
 
   return (
     <>
@@ -143,6 +119,12 @@ async function County({ params }: Props) {
               {c.anyCited === 1 ? "has" : "have"} at least one power citation.
             </p>
           )}
+          {c.homes.length > 0 ? (
+            <CountyForecast
+              fips={fips}
+              names={Object.fromEntries(c.homes.map((h) => [h.ccn, titleCase(h.name)]))}
+            />
+          ) : null}
         </div>
       </section>
 
@@ -183,6 +165,7 @@ async function County({ params }: Props) {
                   <StormMap
                     map={map}
                     label={`Close-up map around ${c.countyFull}, ${c.stateName}. The county is the lighter area. Amber dots are homes cited for emergency power or heat.`}
+                    src={`/map/${fips}.svg?v=${encodeURIComponent(alerts.asOf ?? "")}`}
                   />
                 </figure>
                 <MapKey dim={false} />

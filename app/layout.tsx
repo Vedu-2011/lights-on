@@ -7,10 +7,18 @@ import "./globals.css";
 
 const serif = Newsreader({
   subsets: ["latin"],
-  style: ["normal", "italic"],
+  style: ["normal"],
   axes: ["opsz"],
   variable: "--font-newsreader",
   display: "swap",
+});
+/** Italic is only used for quoted CMS rule text lower on the home pages, so it is not preloaded. */
+const serifItalic = Newsreader({
+  subsets: ["latin"],
+  style: ["italic"],
+  variable: "--font-newsreader-italic",
+  display: "swap",
+  preload: false,
 });
 const sans = Public_Sans({
   subsets: ["latin"],
@@ -27,7 +35,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="en" className={`${serif.variable} ${serifItalic.variable} ${sans.variable}`}>
       <body>
         <a className="skip" href="#main">
           Skip to the main part

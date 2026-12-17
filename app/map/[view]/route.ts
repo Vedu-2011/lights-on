@@ -1,0 +1,32 @@
+import { loadAlerts } from "@/lib/data/cached";
+import { joinAlerts } from "@/lib/data";
+import { countyMap, homeMaps, type MapData } from "@/lib/ui/map";
+import { renderMapSvg } from "@/lib/ui/map-svg";
+
+const VIEW = /^(region|us|\d{5})\.svg$/;
+
+/** Same 5-minute rhythm as the alerts; a stale copy is fine while a new one is made. */
+const CACHE = "public, max-age=60, s-maxage=300, stale-while-revalidate=3600";
+
+/**
+ * Map pictures for the pages: /map/region.svg and /map/us.svg (home page), /map/<county code>.svg (county page).
+ * Pages link them with ?v=<alerts time> so a new alert set gets a fresh picture.
+ */
+export async function GET(_req: Request, ctx: { params: Promise<{ view: string }> }) {
+  const { view } = await ctx.params;
+  const m = VIEW.exec(view);
+  if (!m) return new Response("No such map.", { status: 404 });
+  const alerts = await loadAlerts();
+  const alertFips = alerts.counties.map((c) => c.fips);
+  let map: MapData | null;
+  if (m[1] === "region" || m[1] === "us") {
+    const maps = homeMaps(joinAlerts(alerts.counties));
+    map = m[1] === "region" ? maps.regionMap : maps.usMap;
+  } else {
+    map = countyMap(alertFips, m[1]);
+  }
+  if (!map) return new Response("No map shape for this place.", { status: 404 });
+  return new Response(renderMapSvg(map), {
+    headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": CACHE },
+  });
+}

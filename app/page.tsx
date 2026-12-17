@@ -14,10 +14,9 @@ import {
   type LoadedAlerts,
   type Tonight,
 } from "@/lib/data";
-import { buildMap, chooseFocus, describeOffMap } from "@/lib/ui/map";
+import { describeOffMap, hasShape, homeMaps } from "@/lib/ui/map";
 
 const TOP_ROWS = 8;
-const LABELS = 5;
 
 function CountyRow({ c }: { c: CountySummary }) {
   return (
@@ -106,37 +105,74 @@ function Headline({ alerts, tonight, release }: { alerts: LoadedAlerts; tonight:
   );
 }
 
+function OffMapNote({ fips, tonight }: { fips: string[]; tonight: Tonight }) {
+  const off = tonight.counties.filter((c) => fips.includes(c.fips));
+  if (off.length === 0) return null;
+  const homes = off.reduce((s, c) => s + c.homes, 0);
+  const lamp = off.reduce((s, c) => s + c.lampCited, 0);
+  return (
+    <p className="map-note">
+      Not on this map: {describeOffMap(fips)} ({plural(homes, "home")}
+      {homes ? `, ${lamp === 0 ? "none" : formatCount(lamp)} cited for emergency power or heat` : ""}). They are in the
+      list.
+    </p>
+  );
+}
+
+/**
+ * Two server-drawn views, switched by two radio buttons and CSS only (works with JavaScript off):
+ * the region with most alerts (default) and the whole US with the Alaska and Hawaii insets.
+ */
 function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight }) {
-  const alertFips = tonight.counties.map((c) => c.fips);
-  const { focus, region, offMap } = chooseFocus(alertFips);
-  const labelFips = tonight.counties.filter((c) => focus.includes(c.fips) && c.homes > 0).slice(0, LABELS).map((c) => c.fips);
-  const map = buildMap({ alertFips, focus, labelFips });
+  const { alertFips, focus, region, offMap, labelFips, regionMap: map, usMap: us } = homeMaps(tonight);
   if (!map) return null;
-  const off = tonight.counties.filter((c) => offMap.includes(c.fips));
-  const offHomes = off.reduce((s, c) => s + c.homes, 0);
-  const offLamp = off.reduce((s, c) => s + c.lampCited, 0);
+  const v = encodeURIComponent(alerts.asOf ?? "");
   const top = labelFips.map((f) => tonight.counties.find((c) => c.fips === f)?.county).filter(Boolean);
   const label = `Map of the ${region.toLowerCase()}. ${plural(focus.length, "county", "counties")} under alerts are shaded lighter blue. ${plural(map.counts.lamp, "amber dot")} mark homes inside an alert that were cited for emergency power or heat${top.length ? `; the most are in ${top.join(", ")}` : ""}.`;
+  const usLabel = us
+    ? `Map of the whole United States, with Alaska and Hawaii in boxes at the lower left. Counties under winter alerts are shaded lighter blue. ${plural(us.counts.lamp, "amber dot")} mark homes inside an alert that were cited for emergency power or heat.`
+    : "";
+  const stamp = (
+    <>
+      Winter alerts · <b>{alerts.asOf ? formatStamp(alerts.asOf) : ""}</b>
+      {alerts.source === "snapshot" ? " · saved copy" : ""}
+    </>
+  );
   return (
-    <div>
-      <figure className="map" style={{ margin: 0 }}>
-        <div className="tag">
-          <span>
-            Winter alerts · <b>{alerts.asOf ? formatStamp(alerts.asOf) : ""}</b>
-            {alerts.source === "snapshot" ? " · saved copy" : ""}
-          </span>
-          <span>{region}</span>
-        </div>
-        <StormMap map={map} label={label} />
-      </figure>
-      {off.length ? (
-        <p className="map-note">
-          Not on this map: {describeOffMap(offMap)} ({plural(offHomes, "home")}
-          {offHomes ? `, ${offLamp === 0 ? "none" : formatCount(offLamp)} cited for emergency power or heat` : ""}). They
-          are in the list.
-        </p>
+    <div className="mapviews">
+      {us ? (
+        <fieldset className="viewpick">
+          <legend className="sr-only">Map view</legend>
+          <input type="radio" name="mapview" id="mv-region" defaultChecked />
+          <label htmlFor="mv-region">{region}</label>
+          <input type="radio" name="mapview" id="mv-us" />
+          <label htmlFor="mv-us">Whole US</label>
+        </fieldset>
       ) : null}
-      <MapKey />
+      <div className="mv mv-region">
+        <figure className="map" style={{ margin: 0 }}>
+          <div className="tag">
+            <span>{stamp}</span>
+            <span>{region}</span>
+          </div>
+          <StormMap map={map} label={label} src={`/map/region.svg?v=${v}`} />
+        </figure>
+        <OffMapNote fips={offMap} tonight={tonight} />
+        <MapKey />
+      </div>
+      {us ? (
+        <div className="mv mv-us">
+          <figure className="map" style={{ margin: 0 }}>
+            <div className="tag">
+              <span>{stamp}</span>
+              <span>Whole US</span>
+            </div>
+            <StormMap map={us} label={usLabel} src={`/map/us.svg?v=${v}`} lazy />
+          </figure>
+          <OffMapNote fips={alertFips.filter((f) => !hasShape(f))} tonight={tonight} />
+          <MapKey dim={false} />
+        </div>
+      ) : null}
     </div>
   );
 }

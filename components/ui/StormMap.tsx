@@ -1,44 +1,22 @@
 import type { MapData } from "@/lib/ui/map";
 
-/** Server-rendered SVG map. Land by tone only (no outlines), three dot kinds, a few county labels. */
-export function StormMap({ map, label }: { map: MapData; label: string }) {
-  const [, , w] = map.viewBox.split(" ").map(Number);
-  const font = w / 42;
-  const d = map.dot * 2;
+/**
+ * The map picture. The SVG itself is drawn by /map/<view>.svg (lib/ui/map-svg.ts), so its thousands of path points
+ * stay out of the page HTML. Width and height come from the map box, so nothing jumps while it loads.
+ */
+export function StormMap({ map, label, src, lazy = false }: { map: MapData; label: string; src: string; lazy?: boolean }) {
+  const [, , w, h] = map.viewBox.split(" ").map(Number);
   return (
-    <svg viewBox={map.viewBox} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
-      <defs>
-        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation={map.dot * 1.4} />
-        </filter>
-      </defs>
-      <path d={map.land} fill="#18222E" />
-      <path d={map.alert} fill="#2B4157" />
-      {map.selected ? <path d={map.selected} fill="#3F6283" /> : null}
-      <g fill="none" strokeLinecap="round">
-        <path d={map.dim} stroke="#5E6E80" strokeOpacity={0.55} strokeWidth={d * 0.8} />
-        <path d={map.bright} stroke="#C9D6E2" strokeWidth={d} />
-        <path d={map.lamp} stroke="#F5B544" strokeOpacity={0.55} strokeWidth={d * 2.6} filter="url(#glow)" />
-        <path d={map.lamp} stroke="#F5B544" strokeWidth={d * 1.1} />
-      </g>
-      <g
-        fontFamily="var(--sans)"
-        fontWeight={600}
-        fontSize={font}
-        fill="#F3EFE6"
-        stroke="#0D141C"
-        strokeWidth={font / 4}
-        paintOrder="stroke"
-        strokeLinejoin="round"
-        textAnchor="middle"
-      >
-        {map.labels.map((l) => (
-          <text key={l.text + l.x} x={l.x} y={l.y - font * 0.6}>
-            {l.text}
-          </text>
-        ))}
-      </g>
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element -- plain SVG from our own route; next/image adds nothing here
+    <img
+      className="mapimg"
+      src={src}
+      alt={label}
+      width={Math.round(w * 4)}
+      height={Math.round(h * 4)}
+      loading={lazy ? "lazy" : "eager"}
+      decoding="async"
+    />
   );
 }
 
