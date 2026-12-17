@@ -27,10 +27,10 @@ describe("buildHealth", () => {
       checkedAt: "2026-12-17T22:00:00.000Z",
       alerts: { source: "live", asOf: "2026-12-17T21:30:30Z", ageMinutes: 29, counties: 2 },
       cms: {
-        release: "2026-12-02",
-        window: { from: "2023-12-02", through: "2026-12-02" },
-        homes: 14681,
-        citedHomes: 6919,
+        release: realMeta.release,
+        window: realMeta.window,
+        homes: realMeta.counts.homes,
+        citedHomes: realMeta.counts.citedHomes,
       },
     });
   });
@@ -68,7 +68,7 @@ describe("GET /api/health", () => {
     expect(response.headers.get("cache-control")).toBe("no-store");
     const body = await response.json();
     expect(body.alerts).toMatchObject({ source: "live", counties: 1 });
-    expect(body.cms).toMatchObject({ release: "2026-12-02", homes: 14681 });
+    expect(body.cms).toMatchObject({ release: realMeta.release, homes: realMeta.counts.homes });
     expect(body.status).toBe("ok");
   });
 
