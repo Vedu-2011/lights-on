@@ -1,48 +1,56 @@
-import { AlertsResponseSchema, type AlertsResponse } from "@/lib/schema";
-import { dataSource, readFirst } from "./files";
+import { AlertsResponseSchema, type AlertsResponse, type CountyAlert } from "@/lib/schema";
+import { dataSource, readJson } from "./files";
 
-/** Saved copy of the NWS alerts. Real snapshot (alerts lane) when present, else the made-up sample. */
-export function loadAlertsSnapshot(): AlertsResponse {
-  const order = dataSource() === "real"
-    ? ["alerts-snapshot.json", "sample/alerts.json"]
-    : ["sample/alerts.json", "alerts-snapshot.json"];
-  const hit = readFirst(order);
-  if (!hit) throw new Error("No alerts snapshot found in public-data/");
-  const parsed = AlertsResponseSchema.parse(hit.value);
-  return { ...parsed, source: "snapshot" };
-}
+/**
+ * What the pages get. source:
+ * - "live"     = straight from NWS just now
+ * - "snapshot" = the saved NWS copy (NWS was down or no live fetcher is wired)
+ * - "sample"   = made-up sample (only when the real CMS files are not loaded)
+ * - "none"     = nothing usable; pages say alerts are unavailable
+ */
+export type LoadedAlerts = {
+  asOf: string | null;
+  source: "live" | "snapshot" | "sample" | "none";
+  counties: CountyAlert[];
+};
 
-/** Accept a live /api/alerts answer only if it has the right shape and at least looks current. */
-export function acceptLive(payload: unknown): AlertsResponse | null {
+const NONE: LoadedAlerts = { asOf: null, source: "none", counties: [] };
+
+function parse(payload: unknown): AlertsResponse | null {
   const parsed = AlertsResponseSchema.safeParse(payload);
   if (!parsed.success) return null;
   if (Number.isNaN(new Date(parsed.data.asOf).getTime())) return null;
   return parsed.data;
 }
 
-const LIVE_TIMEOUT_MS = 4000;
-
-function siteUrl(): string | null {
-  if (process.env.LIGHTS_ON_SITE_URL) return process.env.LIGHTS_ON_SITE_URL;
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
-  return null;
+/** Saved NWS copy. Never throws: a broken file means "none". */
+export function loadSnapshot(): LoadedAlerts {
+  const value = readJson("alerts-snapshot.json");
+  const parsed = value === null ? null : parse(value);
+  return parsed ? { asOf: parsed.asOf, source: "snapshot", counties: parsed.counties } : NONE;
 }
 
+/** Made-up sample alerts. Only ever paired with made-up sample homes. */
+export function loadSampleAlerts(): LoadedAlerts {
+  const parsed = parse(readJson("sample/alerts.json"));
+  return parsed ? { asOf: parsed.asOf, source: "sample", counties: parsed.counties } : NONE;
+}
+
+export type LiveFetcher = () => Promise<unknown>;
+
 /**
- * Tonight's alerts: the site's own /api/alerts (live NWS, cached 5 min by that route), or the saved
- * snapshot when that fails. The snapshot keeps source "snapshot" so pages label it as a saved copy.
- * Sample mode always uses the made-up sample, so made-up homes never meet real counties.
+ * Live NWS first (when a fetcher is given), then the saved copy. Sample mode never touches real alerts,
+ * and real mode never falls back to made-up ones.
  */
-export async function fetchAlerts(): Promise<AlertsResponse> {
-  const snapshot = loadAlertsSnapshot();
-  if (dataSource() !== "real") return snapshot;
-  const base = siteUrl();
-  if (!base) return snapshot;
-  try {
-    const res = await fetch(`${base}/api/alerts`, { signal: AbortSignal.timeout(LIVE_TIMEOUT_MS) });
-    if (!res.ok) return snapshot;
-    return acceptLive(await res.json()) ?? snapshot;
-  } catch {
-    return snapshot;
+export async function resolveAlerts(live: LiveFetcher | null): Promise<LoadedAlerts> {
+  if (dataSource() !== "real") return loadSampleAlerts();
+  if (live) {
+    try {
+      const parsed = parse(await live());
+      if (parsed) return { asOf: parsed.asOf, source: "live", counties: parsed.counties };
+    } catch {
+      // NWS down or slow: fall through to the saved copy.
+    }
   }
+  return loadSnapshot();
 }

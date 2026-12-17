@@ -13,7 +13,6 @@ const links = [
 
 function isCurrent(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
-  if (href.startsWith("/storm")) return pathname.startsWith("/storm");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
