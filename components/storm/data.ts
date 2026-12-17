@@ -1,6 +1,9 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
+import { cacheLife } from "next/cache";
+import { fetchNwsAlerts } from "@/lib/alerts";
+import counties from "@/lib/geo/counties.json";
 import { AlertsResponseSchema, HomeSchema, type Home } from "@/lib/schema";
 
 const readPublic = async (...parts: string[]): Promise<unknown> =>
@@ -24,22 +27,27 @@ export async function loadHomes(): Promise<{ homes: Home[]; sample: boolean }> {
   return { homes: z.array(HomeSchema).parse(found.data), sample: found.sample };
 }
 
+async function liveOrSnapshotAlerts() {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 300, expire: 600 });
+  try {
+    return { alerts: AlertsResponseSchema.parse(await fetchNwsAlerts()), sample: false };
+  } catch {
+    return null;
+  }
+}
+
+/** Live NWS alerts (cached 5 minutes); the saved copy if NWS is down. */
 export async function loadAlerts() {
-  const found = await firstJson([
-    ["alerts-snapshot.json"],
-    ["sample", "alerts.json"],
-  ]);
+  const live = await liveOrSnapshotAlerts();
+  if (live) return live;
+  const found = await firstJson([["alerts-snapshot.json"], ["sample", "alerts.json"]]);
   if (!found) return null;
   return { alerts: AlertsResponseSchema.parse(found.data), sample: found.sample };
 }
 
 export async function loadCountyNames(): Promise<Record<string, { name: string; state: string }>> {
-  try {
-    const file = path.join(process.cwd(), "lib", "geo", "counties.json");
-    return JSON.parse(await readFile(file, "utf8")) as Record<string, { name: string; state: string }>;
-  } catch {
-    return {};
-  }
+  return counties;
 }
 
 export function countyLabel(names: Record<string, { name: string; state: string }>, fips: string): string {
