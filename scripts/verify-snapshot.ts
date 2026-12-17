@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { CitationsFileSchema, MetaSchema, type Citation } from '../lib/schema/index';
 import { HomesFileSchema, StatsFileSchema, assertDataFileSize } from '../pipeline/contracts';
-import { orderGroup } from '../pipeline/tags';
+import { isListedAsCorrected, orderGroup } from '../pipeline/tags';
 import { buildStats } from './publish';
 
 const output = process.argv[2] ?? 'public-data';
@@ -36,7 +36,10 @@ for (const path of paths) {
     assert.deepEqual(home.tags, [...new Set(citations.map(citation => citation.tag))].sort());
     for (const citation of citations) {
       assert.notEqual(citation.correctionDate, undefined);
-      assert.equal(citation.corrected, citation.correctionDate !== null);
+      assert.equal(
+        citation.corrected,
+        isListedAsCorrected(citation.correctionStatus, citation.correctionDate, meta.release),
+      );
       assert(citation.date >= meta.window.from && citation.date <= meta.window.through);
     }
     total += citations.length;

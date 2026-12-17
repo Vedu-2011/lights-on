@@ -73,11 +73,12 @@ export async function buildSnapshot(releaseDir: string, censusPath: string, nber
   function source(kind: string) {
     const files = manifest.files.filter(file => file.kind === kind && file.release === manifest.release);
     if (files.length !== 1) throw new Error(`Expected one ${kind} file for ${manifest.release}`);
-    return join(releaseDir, files[0].file);
+    return files[0];
   }
 
   const providers = new Map<string, CsvRow>();
-  for await (const row of readCsv(source('providers'), providerColumns)) {
+  const providerFile = source('providers');
+  for await (const row of readCsv(join(releaseDir, providerFile.file), providerColumns, providerFile)) {
     const ccn = row[ccnColumn].trim();
     if (!/^[0-9A-Z]{6}$/.test(ccn) || providers.has(ccn) || !/^[A-Z]{2}$/.test(row.State)) {
       throw new Error(`Invalid or duplicate provider CCN/state: ${ccn}`);
@@ -88,7 +89,8 @@ export async function buildSnapshot(releaseDir: string, censusPath: string, nber
   const byProvider = new Map<string, Citation[]>();
   const excluded = { noActiveProvider: 0, stateMismatch: 0 };
   for (const kind of ['fire', 'health']) {
-    for await (const row of readCsv(source(kind), [...citationColumns, 'State'])) {
+    const file = source(kind);
+    for await (const row of readCsv(join(releaseDir, file.file), [...citationColumns, 'State'], file)) {
       const citation = citationFromRow(row, window);
       if (!citation) continue;
       const ccn = row[ccnColumn].trim();

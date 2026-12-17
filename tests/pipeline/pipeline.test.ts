@@ -67,6 +67,17 @@ describe('citations', () => {
     });
   });
 
+  it('preserves a planned or future correction date without claiming completed work', () => {
+    const plan = citationFromRow({
+      ...row, 'Deficiency Corrected': 'Deficient, Provider has plan of correction',
+    }, window)!;
+    const future = citationFromRow({ ...row, 'Correction Date': '2027-01-01' }, window)!;
+    expect(plan).toMatchObject({ correctionDate: '2025-10-04', corrected: false });
+    expect(future).toMatchObject({ correctionDate: '2027-01-01', corrected: false });
+    expect(orderGroup([plan])).toBe(5);
+    expect(orderGroup([future])).toBe(5);
+  });
+
   it('accepts F0584 only with explicit heat or temperature wording', () => {
     const broad = { ...row, 'Deficiency Prefix': 'F', 'Deficiency Tag Number': '0584' };
     expect(citationFromRow(broad, window)).toBeNull();

@@ -1,19 +1,29 @@
+import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 export type CsvRow = Record<string, string>;
 
-export async function* readCsv(path: string, required: readonly string[] = []): AsyncGenerator<CsvRow> {
-  const lines = createInterface({ input: createReadStream(path), crlfDelay: Infinity });
+export async function* readCsv(
+  path: string,
+  required: readonly string[] = [],
+  expected?: { sha256: string; rows: number },
+): AsyncGenerator<CsvRow> {
+  const input = createReadStream(path);
+  const hash = expected ? createHash('sha256') : undefined;
+  if (hash) input.on('data', chunk => hash.update(chunk));
+  const lines = createInterface({ input, crlfDelay: Infinity });
   let headers: string[] | undefined;
   let fields: string[] = [];
   let field = '';
   let quoted = false;
   let closed = false;
   let lineNumber = 0;
+  let rows = 0;
 
-  for await (const line of lines) {
+  for await (const rawLine of lines) {
     lineNumber++;
+    const line = lineNumber === 1 ? rawLine.replace(/^\uFEFF/, '') : rawLine;
     if (!line && !quoted) continue;
 
     for (let index = 0; index < line.length; index++) {
@@ -50,7 +60,6 @@ export async function* readCsv(path: string, required: readonly string[] = []): 
     closed = false;
 
     if (!headers) {
-      fields[0] = fields[0].replace(/^\uFEFF/, '');
       if (new Set(fields).size !== fields.length || required.some(column => !fields.includes(column))) {
         throw new Error(`${path}: unexpected CSV headers`);
       }
@@ -59,9 +68,13 @@ export async function* readCsv(path: string, required: readonly string[] = []): 
       if (fields.length !== headers.length) throw new Error(`${path}:${lineNumber}: wrong CSV field count`);
       const row = Object.create(null) as CsvRow;
       headers.forEach((header, index) => { row[header] = fields[index]; });
+      rows++;
       yield row;
     }
     fields = [];
   }
   if (quoted || !headers) throw new Error(`${path}: incomplete CSV`);
+  if (expected && (hash?.digest('hex') !== expected.sha256 || rows !== expected.rows)) {
+    throw new Error(`${path}: CSV checksum or row count does not match the release manifest`);
+  }
 }

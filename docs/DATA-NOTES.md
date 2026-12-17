@@ -71,14 +71,19 @@ decide which records to check first. It does not predict safety or outcomes.
 1. **6 homes** had E0041 or E0015 with no correction date listed.
 2. **1,719 homes** had the same included tag in two or more CMS inspection cycles.
 3. **5 homes** had an included citation with a CMS scope and severity code of G through L.
-4. **1,060 homes** had E0041 or E0015 with a correction date listed.
-5. **4,129 homes** had other qualifying citations. For this release they all had K tags.
+4. **1,046 homes** had E0041 or E0015 listed by CMS as corrected by the release date.
+5. **4,143 homes** had other qualifying citations, including 14 homes moved from group 4 because their dates alone did not confirm a correction.
 
 The 7,762 homes without a qualifying citation follow the cited homes. Within a
 group, homes with more average daily residents come first. Missing resident
 counts sort last within the group. CCN breaks remaining ties. A blank
 correction date means **no correction date listed**. It does not establish
-whether a citation is still open.
+whether a citation is still open. The citation file preserves both CMS's
+status text and date. The `corrected` flag requires CMS's explicit
+provider-has-date-of-correction status and a date on or before the
+release. Plans of correction, waivers and dates after release do not
+support a claim of completed repair.
+[CMS data dictionary, fire safety citations](https://data.cms.gov/provider-data/sites/default/files/data_dictionaries/nursing_home/NH_Data_Dictionary.pdf#page=17)
 
 ## County join
 
@@ -181,7 +186,9 @@ stage="$(mktemp -d "$lightson_data/work/hs3/publish.XXXXXX")"
 
 Use the same runner with `pipeline/download.ts` to fetch a new release from
 the official CMS metastore. Wait for the download to write its verified
-release manifest before running the publisher. For republishing, compare
+release manifest before running the publisher. The publisher verifies each
+source's checksum and row count against the manifest before writing output.
+For republishing, compare
 the staged output to the current files, then promote the homes, metadata,
 stats and complete citation set together. Keep the prior files available for
 rollback. Review changes to the list of states and territories before
@@ -192,7 +199,7 @@ site schemas. An unmatched county stops publication before it writes files,
 since the site requires a five-digit FIPS code. The published stats have
 their own schema in `pipeline/contracts.ts`. The verifier reads all 56
 outputs back from disk and reconciles tags, priorities, and counts across
-them. This snapshot totals **7,517,800 bytes**, with **3,982,044 bytes** for
+them. This snapshot totals **7,518,018 bytes**, with **3,982,044 bytes** for
 `homes.json`. The publisher and verifier enforce a 4,000,000-byte limit
 for that file and a 5,000,000-byte limit for each other file.
 

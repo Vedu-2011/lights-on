@@ -39,6 +39,10 @@ export function citationWindow(release: string): CitationWindow {
   return { from: isoDate(anniversary) ? anniversary : earlierYear + '-02-28', through: release };
 }
 
+export function isListedAsCorrected(status: string, date: string | null | undefined, release: string) {
+  return status === 'Deficient, Provider has date of correction' && Boolean(date && date <= release);
+}
+
 export function citationFromRow(row: CsvRow, window: CitationWindow): Citation | null {
   const number = row['Deficiency Tag Number'].trim();
   const tag = row['Deficiency Prefix'].trim().toUpperCase() + number.padStart(4, '0');
@@ -50,6 +54,7 @@ export function citationFromRow(row: CsvRow, window: CitationWindow): Citation |
   if (date < window.from || date > window.through) return null;
 
   const correctionDate = row['Correction Date'].trim() || null;
+  const correctionStatus = row['Deficiency Corrected'].trim();
   const scopeSeverity = row['Scope Severity Code'].trim().toUpperCase();
   const cycle = Number(row['Inspection Cycle']);
   const standard = row['Standard Deficiency'];
@@ -61,12 +66,12 @@ export function citationFromRow(row: CsvRow, window: CitationWindow): Citation |
 
   return {
     tag, date, description, scopeSeverity,
-    corrected: correctionDate !== null, correctionDate, correctionStatus: row['Deficiency Corrected'].trim(),
+    corrected: isListedAsCorrected(correctionStatus, correctionDate, window.through), correctionDate, correctionStatus,
     cycle, standard: standard === 'Y', complaint: complaint === 'Y',
   };
 }
 
-export function orderGroup(citations: readonly (Pick<Citation, 'tag' | 'cycle' | 'scopeSeverity'> & { correctionDate?: string | null })[]): OrderGroup | null {
+export function orderGroup(citations: readonly (Pick<Citation, 'tag' | 'cycle' | 'scopeSeverity' | 'corrected'> & { correctionDate?: string | null })[]): OrderGroup | null {
   if (!citations.length) return null;
   const cyclesByTag = new Map<string, number>();
   let repeated = false;
@@ -76,7 +81,7 @@ export function orderGroup(citations: readonly (Pick<Citation, 'tag' | 'cycle' |
   for (const citation of citations) {
     if (emergencyTags.has(citation.tag)) {
       if (!citation.correctionDate) return 1;
-      emergency = true;
+      emergency ||= citation.corrected;
     }
     const firstCycle = cyclesByTag.get(citation.tag);
     if (firstCycle === undefined) cyclesByTag.set(citation.tag, citation.cycle);

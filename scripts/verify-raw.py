@@ -11,7 +11,7 @@ from pathlib import Path
 snapshot = Path("public-data")
 meta = json.loads((snapshot / "meta.json").read_text())
 stats = json.loads((snapshot / "stats.json").read_text())
-raw = Path(environ.get("DATA_DIR", "../../raw")) / meta["release"]
+raw = Path(environ.get("DATA_DIR", Path.home() / "Hackathons/_data/lightson/raw")) / meta["release"]
 manifest = json.loads((raw / "meta.json").read_text())
 homes = {h["ccn"]: h for h in json.loads((snapshot / "homes.json").read_text())}
 seed = int(argv[1]) if len(argv) > 1 else 20261217
@@ -69,9 +69,11 @@ for file in sorted(manifest["files"], key=lambda file: file["kind"] != "provider
             tags_by_provider[ccn][tag] += 1
             undated_by_provider[ccn] += correction is None
             if ccn in sample:
+                status = row["Deficiency Corrected"].strip()
+                confirmed = status == "Deficient, Provider has date of correction" and bool(correction and correction <= meta["release"])
                 expected[ccn][(
-                    tag, date, description, row["Scope Severity Code"], correction is not None, correction,
-                    row["Deficiency Corrected"].strip(), int(row["Inspection Cycle"]),
+                    tag, date, description, row["Scope Severity Code"], confirmed, correction,
+                    status, int(row["Inspection Cycle"]),
                     row["Standard Deficiency"] == "Y", row["Complaint Deficiency"] == "Y",
                 )] += 1
     assert count == file["rows"]
