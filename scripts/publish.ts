@@ -1,5 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { CitationsFileSchema, MetaSchema } from '../lib/schema/index.ts';
+import { HomesFileSchema, StatsFileSchema, assertDataFileSize } from '../pipeline/contracts.ts';
 import { loadCountyMatcher } from '../pipeline/county.ts';
 import { readCsv } from '../pipeline/csv.ts';
 import type { CsvRow } from '../pipeline/csv.ts';
@@ -152,16 +154,25 @@ export async function buildSnapshot(releaseDir: string, censusPath: string, nber
 }
 
 export async function publish(releaseDir: string, censusPath: string, nberPath: string, output: string) {
-  const { homes, citationsByState, meta } = await buildSnapshot(releaseDir, censusPath, nberPath);
+  const { homes, citationsByState, meta, unmatched } = await buildSnapshot(releaseDir, censusPath, nberPath);
+  if (unmatched.length) {
+    throw new Error(`Cannot publish ${unmatched.length} homes without county FIPS. CCNs: ${unmatched.join(', ')}`);
+  }
+  HomesFileSchema.parse(homes);
+  MetaSchema.parse(meta);
+  const stats = buildStats(meta.release, homes, citationsByState);
+  StatsFileSchema.parse(stats);
+  for (const citations of Object.values(citationsByState)) CitationsFileSchema.parse(citations);
+
   const paths = [
     ['homes.json', JSON.stringify(homes)],
     ['meta.json', JSON.stringify(meta, null, 2)],
-    ['stats.json', JSON.stringify(buildStats(meta.release, homes, citationsByState))],
+    ['stats.json', JSON.stringify(stats)],
     ...Object.entries(citationsByState).map(([state, citations]) => [`citations/${state}.json`, JSON.stringify(citations)]),
   ];
 
   for (const [path, content] of paths) {
-    if (Buffer.byteLength(content) + 1 >= 5_000_000) throw new Error(`${path} reaches the 5 MB file limit`);
+    assertDataFileSize(path, Buffer.byteLength(content) + 1);
   }
   // Require a fresh directory so stale state shards cannot survive a rebuild.
   await mkdir(output);

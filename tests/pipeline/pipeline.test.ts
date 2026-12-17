@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { countyMatcher } from '../../pipeline/county.ts';
 import { citationFromRow, citationWindow, compareHomes, orderGroup } from '../../pipeline/tags.ts';
 import type { Citation } from '../../pipeline/tags.ts';
+import { assertDataFileSize, StatsFileSchema } from '../../pipeline/contracts.ts';
 import { buildStats } from '../../scripts/publish.ts';
 
 const window = citationWindow('2026-12-02');
@@ -36,7 +37,7 @@ describe('headline stats', () => {
       homes: 2, citedHomes: 2, citations: 3, citedForE0041: 2, citedForE0015: 1,
       citedForE0041OrE0015: 2, noCorrectionDateHomes: 1, noCorrectionDateCitations: 2,
     };
-    expect(stats).toEqual({
+    expect(StatsFileSchema.parse(stats)).toEqual({
       ...citedCounts,
       release: '2026-12-02',
       homes: 3,
@@ -48,6 +49,13 @@ describe('headline stats', () => {
         VA: citedCounts,
       },
     });
+    expect(StatsFileSchema.safeParse({ ...stats, citedHomes: -1 }).success).toBe(false);
+  });
+
+  it('enforces the lower cap for the national home index', () => {
+    expect(() => assertDataFileSize('homes.json', 3_999_999)).not.toThrow();
+    expect(() => assertDataFileSize('homes.json', 4_000_000)).toThrow(/4000000-byte/);
+    expect(() => assertDataFileSize('citations/VA.json', 4_000_000)).not.toThrow();
   });
 });
 
