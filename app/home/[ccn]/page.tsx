@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TonightForecast } from "@/components/forecast/TonightForecast";
 import { AlertLine } from "@/components/ui/AlertLine";
 import { loadAlerts } from "@/lib/data/cached";
 import {
@@ -135,6 +136,7 @@ async function HomePage({ params }: Props) {
           {alert ? <AlertLine alert={alert} prefix="County under a " saved={alerts.source === "snapshot"} note="the alert may not cover every part of the county" /> : null}
           <h1>{titleCase(home.name)}</h1>
           <p className="sub">{facts.join(" · ")}</p>
+          <TonightForecast ccn={home.ccn} showColdest className="mt-4" />
           {dataSource() === "sample" ? (
             <p className="sample" style={{ marginTop: 16 }}>
               Sample data: this home is made up.

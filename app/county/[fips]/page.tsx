@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AlertLine } from "@/components/ui/AlertLine";
+import { CountyForecast } from "@/components/ui/CountyForecast";
 import { MapKey, StormMap } from "@/components/ui/StormMap";
 import { loadAlerts } from "@/lib/data/cached";
 import {
@@ -143,6 +144,12 @@ async function County({ params }: Props) {
               {c.anyCited === 1 ? "has" : "have"} at least one power citation.
             </p>
           )}
+          {c.homes.length > 0 ? (
+            <CountyForecast
+              fips={fips}
+              names={Object.fromEntries(c.homes.map((h) => [h.ccn, titleCase(h.name)]))}
+            />
+          ) : null}
         </div>
       </section>
 
