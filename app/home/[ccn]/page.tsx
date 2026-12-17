@@ -1,5 +1,187 @@
-import { PlainPage } from "@/components/PlainPage";
+import Link from "next/link";
+import { Suspense } from "react";
+import { AlertLine } from "@/components/ui/AlertLine";
+import { loadAlerts } from "@/lib/data/cached";
+import {
+  citationsFor,
+  dataSource,
+  formatCount,
+  formatDay,
+  groupByInspection,
+  homeByCcn,
+  place,
+  plural,
+  SEVERITY,
+  tagInfo,
+  titleCase,
+} from "@/lib/data";
+import type { Citation, Home } from "@/lib/schema";
 
-export default function Page(_props: { params: Promise<{ ccn: string }> }) {
-  return <PlainPage title="Nursing home">What CMS lists for this home.</PlainPage>;
+type Props = { params: Promise<{ ccn: string }> };
+
+const CCN = /^[0-9A-Za-z]{6}$/;
+
+/** Medicare Care Compare profile for one home (full inspection reports live there). */
+function careCompareUrl(home: Home): string {
+  return `https://www.medicare.gov/care-compare/details/nursing-home/${encodeURIComponent(home.ccn)}?state=${home.state}`;
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { ccn } = await params;
+  const home = CCN.test(ccn) ? homeByCcn(ccn) : null;
+  return { title: home ? `${titleCase(home.name)} — Lights On` : "Home not found — Lights On" };
+}
+
+function CiteItem({ c, showMeaning }: { c: Citation; showMeaning: boolean }) {
+  const info = tagInfo(c.tag);
+  return (
+    <li className={info.lamp ? "cite" : "cite k"}>
+      <div className="code">
+        {c.tag} <span>· {info.name}</span>
+      </div>
+      <p className="rule-label">The rule CMS cited</p>
+      <blockquote>“{c.description}”</blockquote>
+      <div className="when">
+        Cited {formatDay(c.date)} · {c.complaint ? "complaint inspection" : "standard inspection"} · severity {c.scopeSeverity}
+      </div>
+      {c.correctionDate ? (
+        <div className="fix c">CMS lists it as corrected on {formatDay(c.correctionDate)}</div>
+      ) : (
+        <div className="fix n">No correction date listed</div>
+      )}
+      {showMeaning && info.about ? (
+        <p className="means">
+          <b>What this rule is about:</b> {info.about}
+        </p>
+      ) : null}
+    </li>
+  );
+}
+
+function Citations({ cites }: { cites: Citation[] }) {
+  if (cites.length === 0) {
+    return (
+      <p className="sevkey">
+        No citations about emergency power, generators, wiring or heat in the last 3 years. That is good news, but it is not a
+        promise: inspectors only see what is there on inspection day.
+      </p>
+    );
+  }
+  const groups = groupByInspection(cites);
+  const seen = new Set<string>();
+  const letters = [...new Set(cites.map((c) => c.scopeSeverity))].filter((l) => SEVERITY[l]).sort();
+  return (
+    <>
+      <p className="sevkey">
+        {plural(cites.length, "citation")} about power and heat in the last 3 years, at {plural(groups.length, "inspection")}.
+      </p>
+      {groups.map((g) => (
+        <div key={g.date}>
+          <p className="year">Inspection of {formatDay(g.date)}</p>
+          <ul className="cites">
+            {g.items.map((c, i) => {
+              const first = !seen.has(c.tag);
+              seen.add(c.tag);
+              return <CiteItem key={`${c.tag}-${i}`} c={c} showMeaning={first} />;
+            })}
+          </ul>
+        </div>
+      ))}
+      {letters.length ? (
+        <p className="sevkey" style={{ marginTop: 24 }}>
+          Severity letters are CMS&apos;s. {letters.map((l) => `${l} = ${SEVERITY[l]}.`).join(" ")}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+function Missing() {
+  return (
+    <section className="title">
+      <div className="wrap">
+        <p className="crumb">
+          <Link href="/">Tonight</Link>
+        </p>
+        <h1>I could not find that home</h1>
+        <p className="sub">
+          The CMS number in this link does not match any nursing home in the file. Try <Link href="/search">finding it by name, city or ZIP</Link>.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+async function HomePage({ params }: Props) {
+  const { ccn } = await params;
+  const home = CCN.test(ccn) ? homeByCcn(ccn) : null;
+  if (!home) return <Missing />;
+  const alerts = await loadAlerts();
+  const alert = alerts.counties.find((c) => c.fips === home.countyFips) ?? null;
+  const p = place(home.countyFips);
+  const cites = citationsFor(home);
+  const facts = [
+    `${titleCase(home.city)}, ${p.stateName}`,
+    home.beds != null ? plural(home.beds, "bed") : null,
+    home.residents != null ? `about ${formatCount(Math.round(home.residents))} residents on an average day` : null,
+    `CMS number ${home.ccn}`,
+  ].filter(Boolean);
+
+  return (
+    <>
+      <section className="title">
+        <div className="wrap">
+          <p className="crumb">
+            <Link href="/">Tonight</Link> / <Link href={`/county/${home.countyFips}`}>{p.countyFull}, {p.stateCode}</Link>
+          </p>
+          {alert ? <AlertLine alert={alert} prefix="Inside a " /> : null}
+          <h1>{titleCase(home.name)}</h1>
+          <p className="sub">{facts.join(" · ")}</p>
+          {dataSource() === "sample" ? (
+            <p className="sample" style={{ marginTop: 16 }}>
+              Sample data: this home is made up.
+            </p>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="wrap split home">
+        <div id="cites">
+          <p className="label">What inspectors cited, newest first</p>
+          <Citations cites={cites} />
+        </div>
+        <aside>
+          <div className="ask">
+            <h2 style={{ marginBottom: 12 }}>If you&apos;re calling before the storm</h2>
+            <ol>
+              <li>Is your generator tested and fueled?</li>
+              <li>Does it run the heat, or only the lights?</li>
+              <li>How many hours of fuel do you have on site?</li>
+              <li>Who do families call if the power goes out?</li>
+            </ol>
+          </div>
+          <div style={{ padding: "24px 0" }}>
+            <p className="label">Check it yourself</p>
+            <p style={{ fontSize: 16 }}>
+              Every citation here comes from the CMS file. The full inspection report is on{" "}
+              <a href={careCompareUrl(home)}>Medicare Care Compare</a> under &quot;Inspections.&quot;
+            </p>
+            <div className="actions">
+              <Link className="btn ghost" href={`/for-responders?county=${home.countyFips}`}>
+                Call list for this county
+              </Link>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </>
+  );
+}
+
+export default function Page(props: Props) {
+  return (
+    <Suspense fallback={<section className="title"><div className="wrap"><h1>Loading home…</h1></div></section>}>
+      <HomePage {...props} />
+    </Suspense>
+  );
 }
