@@ -33,18 +33,18 @@ home's inspection citations from CMS (the federal agency that inspects nursing h
 - **Tonight:** the home page shows how many counties are under a winter alert right now, how many nursing homes are inside them, and
   how many were cited for problems with emergency power or heat in the last 3 years (codes E0041 and E0015, shown in amber). It
   also gives the bigger number in words: homes with any power or heat citation, including generator tests. Each county links to its homes.
-- **A county:** every nursing home in it, in the order to check first, and each home says why it's there in plain words. First come
-  homes cited for emergency power or heat with no correction date listed, then homes cited for the same thing in two or more
+- **A county:** every nursing home in it, in the order to check first, and each home has a plain-words line about its citations. 🔄 (Say "says why it's there" only if the group reason is on the live page.) First come
+  homes cited for emergency power or heat with no correction date listed, then homes with the same power or heat citation in two or more
   inspections, then serious citations (CMS level G or worse), then cited homes CMS lists as corrected, then homes with other power or heat citations
   (like generator tests), then the rest.
 - **A home:** each citation with the rule CMS cited, in plain words, the inspection date, and either "CMS lists it as corrected on
   (date)" or "No correction date listed". It also lists questions to ask the home before the storm, like "Is your generator tested and
   fueled?" and "Does it run the heat, or only the lights?", and links to the home's full Medicare report.
-- **Call list:** for county emergency managers and responders. Pick a county under an alert and get a printable list or a CSV in
-  the same order, with each home's beds, residents, what it was cited for, 🔄 the home's own public phone number from the CMS file,
+- **Call list:** for county emergency managers and responders. Pick a county under an alert and get a printable list or a CSV of
+  every home there with a power or heat citation, in the same order, with each home's beds, residents, what it was cited for, 🔄 the home's own public phone number from the CMS file,
   and a blank "called / notes" column. (🔄 cut "phone number" if the call list doesn't show it on submit day.)
 - **Storm replay:** Winter Storm Uri (Feb 2021) and Winter Storm Elliott (Dec 2022), six hours at a time. It shows how many counties
-  were under alerts and how many of today's cited homes (E0041 or E0015) sit inside them. This means the demo works even on a night with no storms.
+  were under alerts and how many of today's homes with power or heat citations sit inside them. 🔄 (If the Uri page now counts only E0041/E0015, write "today's cited homes".) This means the demo works even on a night with no storms.
 - **How this works:** where every number comes from, what the site can't tell you, and how to check it yourself.
 
 Every number on the site shows its date ("CMS data released Dec 2, 2026", "NWS alerts as of ..."). Every page says it is not

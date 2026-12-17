@@ -31,15 +31,15 @@ the same either way.
 | V02 | 0:17 | 3 s | 7 | S02 logo + data strip |
 | V03 | 0:20 | 24 s | 60 | S03 OIG page → home page |
 | V04 | 0:44 | 21 s | 44 | S04 strip, map, open county |
-| V05 | 1:05 | 25 s | 44 | S05 county page rows |
+| V05 | 1:05 | 25 s | 41 | S05 county page rows |
 | V06 | 1:30 | 16 s | 31 | S06 forecast line (skip if not on the page) |
 | V07 | 1:46 | 14 s | 18 | S07 status labels |
 | V08 | 2:00 | 30 s | 64 | S08 one home |
-| V09 | 2:30 | 24 s | 56 | S09 call list + print |
+| V09 | 2:30 | 24 s | 60 | S09 call list + print |
 | V10 | 2:54 | 28 s | 70 | S10 Uri replay |
 | V11 | 3:22 | 24 s | 53 | S11 method page |
 | V12 | 3:46 | 14 s | 34 | S12 phone view + URL card |
-| | **end 4:00** | | **523** | |
+| | **end 4:00** | | **524** | |
 
 **V01 — 0:00**
 > In 2021, a winter storm knocked out power at 118 nursing homes in Texas. [pause] Right now, 🔄[N] counties are under a winter
@@ -59,8 +59,8 @@ the same either way.
 > nursing homes. Their newest data is from December 2nd. [pause] Every county under an alert is on the map. I'll open 🔄[county name].
 
 **V05 — 1:05**
-> Here's every nursing home in 🔄[county name]. The ones to check first are at the top, and each one says why: homes cited for emergency
-> power or heat with no correction date listed, then homes cited for the same thing in two or more inspections.
+> Here's every nursing home in 🔄[county name]. The ones to check first are at the top: homes cited for emergency power or heat with no
+> correction date listed, then homes with the same power or heat citation in two or more inspections.
 
 **V06 — 1:30** (skip if the forecast line isn't on the county page, or says it's unavailable)
 > And here's tonight's forecast from the Weather Service, near these homes: 🔄[lows of X to Y degrees]. So you see who was cited and
@@ -76,8 +76,8 @@ the same either way.
 > lights?
 
 **V09 — 2:30**
-> For first responders, every county has a call list. One click, and you get every home in the order to check first, with its beds, its
-> residents, what it was cited for, 🔄[its phone number], and a blank column for notes. Print it, or download it as a spreadsheet. [pause] When the power's out, paper still
+> For first responders, every county has a call list. One click, and you get every home with a power or heat citation, in the order to check first, with its beds and
+> residents, what it was cited for, 🔄[its phone number], and a blank column for notes. Print it, or download a spreadsheet. [pause] When the power's out, paper still
 > works.
 
 **V10 — 2:54**

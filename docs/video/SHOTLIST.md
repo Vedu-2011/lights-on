@@ -11,7 +11,7 @@ Record each clip **2–3 s longer** than its slot so there is room to trim.
 | S02 | `/` | Hover the "Lights On" logo, then move along the data strip at the top ("NWS alerts as of …", "CMS … Dec 2, 2026"). | 3 |
 | S03 | OIG report page → `/` | Open the OIG report (URL in RECORDING-CHECKLIST step 4). Highlight the sentence "118 nursing homes in Texas lost power" (Ctrl+F works). Hold 8 s. Switch back to `/`. | 24 |
 | S04 | `/` | Point at "NWS alerts as of …" (2 s), then "CMS inspection data released Dec 2, 2026" (2 s). Scroll down past the map to the county list. Click the county you picked. | 21 |
-| S05 | `/county/[fips]` | Hover the alert banner (3 s). Hover row 1, then row 2, including the plain-words reason under each (4 s each). | 25 |
+| S05 | `/county/[fips]` | Hover the alert banner (3 s). Hover row 1, then row 2, including the plain-words line under each (4 s each). | 25 |
 | S06 | `/county/[fips]` | Hover the forecast line under the alert ("Tonight near these homes: …  NWS forecast issued …"). Hold 6 s. **Skip if not on the page.** | 16 |
 | S07 | `/county/[fips]` | Point at a "No correction date listed" label, then a "CMS lists it as corrected on …" label (one each). | 14 |
 | S08 | `/home/[ccn]` | Click the top home. Hover its first citation: name, date, status (3 s each). Hover the forecast line if there. Scroll to "If you're calling before the storm" and hold. | 30 |
