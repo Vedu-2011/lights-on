@@ -68,13 +68,13 @@ async function StormBody({ params }: Props) {
       </div>
       <p className={styles.sub}>
         Press play or drag the slider. Each step is a snapshot of the alerts in effect, six hours apart. Times are {view.zoneName}
-        {isUri ? " (Texas)" : " (the East Coast)"}. Homes are counted from the CMS file released Dec 2, 2026 (survey dates Dec 2, 2023
+        {isUri ? " (most of Texas; El Paso is one hour earlier)" : " (the East Coast)"}. Homes are counted from the CMS file released Dec 2, 2026 (survey dates Dec 2, 2023
         to Dec 2, 2026). <Link href="/method">How this works</Link>.
       </p>
       {replay.boundaryNote && (
         <p className={styles.sub}>
-          County lines changed in Connecticut (2022) and Alaska (2019), and this storm map uses the older lines. I placed each home
-          there in its old county using its location, so those homes are counted too.
+          County lines changed in Connecticut (2022) and Alaska (2019), and this storm map uses the older lines. I put Connecticut
+          homes in their old county by their map location, and Alaska homes in the old area their new county came from.
         </p>
       )}
       <ReplayPlayer

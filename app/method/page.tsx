@@ -100,7 +100,7 @@ export default function Page() {
           </li>
           <li>
             Storm replays put today&rsquo;s citations on old alert areas. They are not what anyone knew in 2021 or 2022. The replay
-            maps use older county lines for Connecticut and Alaska, so I place those homes in their old county by location.
+            maps use older county lines for Connecticut and Alaska, so I place Connecticut homes in their old county by location and Alaska homes by the area their county came from.
           </li>
         </ul>
       </div>
