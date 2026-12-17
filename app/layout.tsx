@@ -1,20 +1,41 @@
 import type { Metadata } from "next";
+import { Newsreader, Public_Sans } from "next/font/google";
+import { DataStrip } from "@/components/ui/DataStrip";
+import { Masthead } from "@/components/ui/Masthead";
+import { SiteFooter } from "@/components/ui/SiteFooter";
 import "./globals.css";
 
+const serif = Newsreader({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+const sans = Public_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-public-sans",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Lights On",
+  title: "Lights On — nursing homes inside tonight's winter alerts",
   description:
-    "Tonight's winter storm warnings, matched to nursing homes cited for emergency power problems.",
+    "Tonight's winter weather alerts, matched to nursing homes federal inspectors cited for emergency power or heat.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen flex flex-col">
-        <main className="flex-1 mx-auto w-full max-w-3xl p-4">{children}</main>
-        <footer className="p-4 text-sm text-muted">
-          Not affiliated with CMS or the National Weather Service. In an emergency, call 911.
-        </footer>
+    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
+      <body>
+        <a className="skip" href="#main">
+          Skip to the main part
+        </a>
+        <DataStrip />
+        <Masthead />
+        <main id="main">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );
