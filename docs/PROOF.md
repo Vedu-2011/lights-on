@@ -22,7 +22,27 @@ Both storm JSON files were built from the official IEM shapefiles. Counts use th
 
 Uri cleared the threshold of more than 127 Texas counties. Uri has 32 six-hour frames, with a peak of 2,184 counties in a frame. Elliott has 24 frames, with a peak of 2,474. Each frame's county set and the full-window union were checked against the joined IEM intervals. The CMS citation counts were checked against hs3's per-home citation arrays.
 
-A county-code match understates coverage where county identifiers changed. The replay map still uses the eight old Connecticut counties and former Valdez-Cordova (02261) in Alaska. The CMS join uses Connecticut's current planning regions and Alaska's replacement codes. An audit assigned 189 of 190 Connecticut homes to the old map using CMS coordinates and assigned both Chugach homes to former Valdez-Cordova using the Census split. The adjusted totals for matched homes are **12,045 homes and 5,592 cited homes** for Uri and **12,239 homes and 5,407 cited homes** for Elliott. One cited Connecticut home could not be assigned to an old county in the audit. The published replay JSON uses the existing map identifiers, and the table reflects the app's direct county-code join. [Census geography changes](https://cdn.www.census.gov/programs-surveys/economic-census/geographies/levels/2022-levels.html) and [Alaska county split](https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes/2010.html).
+### County boundary crosswalk
+
+A direct county-code match undercounts two places where county codes changed. The replay map uses the older shapes. CMS lists homes with current codes.
+
+- **Connecticut.** The map has the 8 old counties. CMS uses the 9 planning regions (09110–09190) that replaced them in 2022. The [Census county to planning-region file](https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.txt) (SHA-256 13ad002564e3…) says which old counties each region overlaps, and `lib/geo/ct-region-counties.json` is built from it. Most regions overlap two or three old counties, so a region code alone cannot place a home. Each home is placed by its CMS coordinates inside the old county outlines from US Atlas. If the point falls just outside a coarse coastal outline, the nearest county within about 5.5 km is used (1 of 190 homes). The region table is only the fallback when coordinates are missing.
+- **Alaska.** Former Valdez-Cordova (02261) became Chugach (02063) and Copper River (02066) in 2019. Both map back to 02261 ([Census county changes](https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes/2010.html)). Two homes are affected.
+- No other county code differs between the replay map and CMS. Every other code on the map is in the Census 2020 list, and every other CMS home code is on the map.
+
+Placement of all 192 homes: 189 inside an old county outline, 1 nearest outline, 2 Alaska, 0 unassigned. The crosswalk changes no other home (checked for all 14,681).
+
+| Replay footprint | Direct code match (homes / cited) | Crosswalk (homes / cited) | Gain |
+| --- | ---: | ---: | ---: |
+| Uri, all covered areas | 11,854 / 5,500 | **12,046 / 5,593** | +192 / +93 |
+| Uri, Winter Storm Warning in Texas | 1,177 / 435 | 1,177 / 435 | none (no Texas change) |
+| Elliott, all covered areas | 12,226 / 5,400 | **12,239 / 5,407** | +13 / +7 |
+
+The earlier audit numbers are matched or explained. Elliott matches exactly (12,239 / 5,407). Uri is one home and one cited home higher than the audit's 12,045 / 5,592: the audit left one cited Connecticut home unassigned, and the crosswalk places it with the nearest-outline rule. Checked by `tests/bench/replay-crosswalk.test.ts`, which pins these counts.
+
+CMS's own planning-region code and the home's coordinates disagree for 15 of the 190 Connecticut homes (for example a Meriden home listed under a different region than the Census town table gives Meriden). The crosswalk trusts the coordinates. This does not change any national count except through the placement above. The county join belongs to hs3 and is noted in the handoff.
+
+`replayCounty(home)` in `lib/geo/replay-county.ts` is the function to use when joining homes to a replay. The replay page still joins by `home.countyFips` until its loader calls it.
 
 The full-month archive join produced 18,671 county/event intervals for Uri's source month and 14,352 for Elliott's. It could not assign eight source rows for Uri (TXZ270, TXZ280) and five for Elliott (CAZ335, CAZ357, TXZ270, TXZ280). Those rows are outside the mapped result. PyShp reported orphaned polygon rings in some records and converted them into exterior rings. The builder repaired invalid geometry before applying the same-state overlap threshold.
 
