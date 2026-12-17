@@ -35,6 +35,13 @@ export const HomeSchema = z.object({
   tags: z.array(z.string()),
   citationCount: z.number().int().nonnegative(),
   orderGroup: z.number().int().min(1).max(5).nullable(),
+  /** The home's own public business phone from CMS Provider Info (planner decision 2). Optional until hs3 publishes it. */
+  // A bad or odd phone becomes null instead of failing the whole file.
+  phone: z.preprocess((v) => {
+    if (v == null) return v;
+    const d = String(v).replace(/\.0+$/, "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+    return d.length === 10 ? d : null;
+  }, z.string().regex(/^\d{10}$/).nullable().optional()),
 });
 export type Home = z.infer<typeof HomeSchema>;
 
