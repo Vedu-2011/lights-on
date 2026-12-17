@@ -53,20 +53,32 @@ clearly, and it never says a blank date means "not fixed".
 that emergency-planning citations didn't predict how residents did after the storm. So a citation here is a reason to call and ask,
 not a grade.
 
-## How I built it
+## What I did and what AI did
 
-**What I did:** I chose the problem from ideas I tested with Claude, and wrote the one question the site answers. I picked the data sets and decided the rules: which citation codes count, the
-3-year window, the order homes show up in, and the words the site is allowed to use ("cited for", "no correction date listed", and
-never "unsafe"). I had test scripts check the numbers against the government files and Medicare's Care Compare site, and I made
-the demo video. 🔄 (Vedhanth: add "I tested every page myself" only if you did.)
+The Hackstead rules allow AI tools if you say which ones and what you made. So here it is, plainly.
 
-**What AI tools did:** I used AI coding tools to write the code while I directed them, and I'm saying exactly which:
-- **Claude Code (Anthropic)** wrote the website pages, the data checks, the tests, and the first drafts of this write-up and the video script.
-- **Codex (OpenAI)** wrote the data pipeline (the scripts that download and join the CMS files) and the storm-alert and replay
-  code, and reviewed code.
-- **Claude (chat)** helped me plan: pick the idea, poke holes in it, and split the work into steps.
+**What I did:**
+- I chose the problem. I tested a few ideas with a planning chat and picked this one, then wrote the one question the site answers.
+- I chose the data: the CMS nursing home files and the Weather Service alerts.
+- I made the rules. "Cited" means only two codes: E0041 (emergency and standby power) and E0015 (food, water and heat). The other
+  three codes, like monthly generator tests, are counted separately as "any power or heat citation". I also picked the 3-year window,
+  the order homes show up in, and the words the site may use ("cited for", "no correction date listed", and never "unsafe").
+- I checked the results. I had scripts compare the site with the raw government files and with Medicare's Care Compare site, read
+  what they found, and decided what had to be fixed. 🔄 (Vedhanth: add "I tested every page myself" only if you did.)
+- I made the demo video.
+
+**What AI did:**
+- **Claude Code (Anthropic)** wrote most of the code: the pages, the map, the call list, the data checks and the tests. It also wrote
+  the first drafts of this write-up and the video script. A planning chat (**Claude**) turned my decisions into step-by-step jobs for it.
+- **Codex (OpenAI)** wrote the first version of the data pipeline (the scripts that download and join the CMS files) and the
+  storm-alert and replay code, and reviewed code early on.
+- AI "test judges" (Claude playing judges) used the site and listed what was confusing. I chose which fixes to make.
 - 🔄 **Voiceover:** keep this line only if the video uses an AI voice — "The video narration is an AI voice (<tool name>) reading
   my video script." Delete it if you record your own voice.
+
+I didn't type the code myself. The question, the data, the rules and the checking are mine.
+
+## How I built it
 
 **Data (all public):**
 - CMS nursing home files: Provider Information, Fire Safety Deficiencies, Health Deficiencies (released Dec 2, 2026).
