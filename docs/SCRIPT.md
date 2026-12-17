@@ -22,7 +22,7 @@
 | | If you're a family member or a county worker, here are the questions to ask before the storm. Like: does your generator run the heat, or only the lights? And this link opens the home's full Medicare report. | Scroll to "If you're calling before the storm" list. Hover the Care Compare link (don't click away). |
 | **2:24–2:43 CALL LIST** | For first responders, there's a call list. Pick the county, and you get every cited home with its beds and residents, and a blank column for notes. You can print it or download it. When the power's out, paper still works. | Nav "Call list" → /for-responders → pick the same county → Show list. Click Print (show the print preview 2 s), close. Hover "Download CSV". |
 | **2:43–3:16 URI REPLAY** | And if it's a calm night, the demo still works. This is Winter Storm Uri, replayed six hours at a time. During Uri, every one of Texas's 254 counties had a Winter Storm Warning. Today, those counties hold 1,177 nursing homes, and 435 of them have a power or heat citation. To be fair, these are today's citations on Uri's map, not what inspectors knew in 2021. The page says that at the top. | Nav "Uri, 2021" → /storm/uri-2021 → press Play, let 4–5 frames run → pause. Point at the blue box "Today's 3-year citations placed on Uri's warning areas — not what inspectors knew in 2021." |
-| **3:16–3:46 HONEST + PROOF** | Here's how it works and what it can't tell you. A 2026 study of Hurricane Michael found emergency-planning citations didn't predict how residents did after the storm. So Lights On doesn't predict anything. A citation is a reason to call and ask. And the data is checked: a test script compared 40 random homes with the government files, and every code and date matched, 40 out of 40. | Nav "How this works" → /method. Scroll to the limits part, then to the proof / "check it yourself" part. |
+| **3:16–3:46 HONEST + PROOF** | Here's how it works and what it can't tell you. A 2026 study of Hurricane Michael found emergency-planning citations didn't predict how residents did after the storm. So Lights On doesn't predict anything. A citation is a reason to call and ask. And the data is checked: a script compared 40 random homes with Medicare's Care Compare site, and 44 of 44 power citations matched. | Nav "How this works" → /method. Scroll to the limits part, then to the proof / "check it yourself" part. |
 | **3:46–4:06 HOW + CLOSE** | I picked the problem, the data and the rules, and I tested it. AI coding tools, Claude Code and Codex, wrote the code while I directed them. Everything is in my description. Lights On: when the storm comes, know who to call first. | Phone view (375px) of "/" for 3 s. End on the home page headline. Then a card with the URL lights-on-theta.vercel.app 🔄. |
 
 ## Lines that need fresh numbers on recording day (🔄)
@@ -47,7 +47,8 @@ the site shows its last saved copy, with the time." That's a feature, keep it in
 ## Fixed numbers in this script (all from docs/FACTS.md)
 - 118 Texas nursing homes lost power in Uri (residents from many were moved out); about 7 in 10 (73%) of US homes lack reliable emergency power — HHS OIG A-02-23-01022 (F1).
 - Hurricane Michael study: preparedness citations did not predict outcomes — Festa et al., BMJ Public Health 2026 (F3).
-- 254 (= all Texas counties) / 1,177 / 435 Uri replay; 40 of 40 check — docs/PROOF.md on next (FACTS Part 2).
+- 254 (= all Texas counties) / 1,177 / 435 Uri replay — docs/PROOF.md on next (FACTS Part 2).
+- 44 of 44 power citations matched Care Compare for 40 random homes — ~/Hackathons/_data/lightson/work/hs6/RESULT.md (FACTS Part 2).
 - CMS data released Dec 2, 2026 (FACTS Part 2).
 
 ## Word count

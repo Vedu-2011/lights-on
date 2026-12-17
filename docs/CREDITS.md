@@ -2,8 +2,8 @@
 
 ## Data (all public, used under their open terms)
 - **CMS Provider Data Catalog — Nursing Home Provider Information** (id 4pq5-n9py): which homes exist, beds, residents.
-- **CMS — Nursing Home Fire Safety Citations** (id ifjz-ge4w): emergency power and electrical citations (K-tags).
-- **CMS — Nursing Home Health Citations** (id r5ix-sfxw): emergency preparedness citations (E-tags).
+- **CMS — Nursing Home Fire Safety Citations** (id ifjz-ge4w): emergency power and electrical citations (K-tags) and emergency preparedness citations (E-tags) — CMS puts both in this file.
+- **CMS — Nursing Home Health Citations** (id r5ix-sfxw): heat and temperature citations (F0584).
 - **National Weather Service API (api.weather.gov)**: live winter alerts by county.
 - **Iowa Environmental Mesonet (IEM), Iowa State University**: archived past alerts for the replay.
 - **NBER SSA–FIPS county crosswalk**: turns CMS county codes into standard county codes.

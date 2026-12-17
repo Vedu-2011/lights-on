@@ -96,8 +96,9 @@ The site uses 5 citation codes. E codes are emergency-planning rules; K codes ar
 ## Accomplishments that I'm proud of
 
 - It works on real data for the whole country: 14,681 nursing homes, 11,311 power and heat citations from the last 3 years.
-- It's checked. A test script picked 40 random homes and compared the site with the raw government files: every citation code and
-  date matched, 40 out of 40. I'm also checking a sample by hand against Medicare's website. 🔄 (only keep this sentence if done)
+- It's checked. A script compared 40 random homes with Medicare's Care Compare site: 44 of 44 power citations matched, with the
+  same survey date and the same correction date. A second test script compared the same 40 homes with the raw government files:
+  every citation code and date matched, 40 out of 40.
 - The replay works: during Winter Storm Uri, every one of Texas's 254 counties had a Winter Storm Warning at some point. Those
   counties hold 1,177 nursing homes today, and 435 of them have a power or heat citation in the last 3 years.
 - The call list has a print button and a print layout. When the power is out, paper still works.
@@ -133,7 +134,7 @@ next.js · react · typescript · tailwindcss · zod · vitest · playwright · 
 claude-code · codex
 
 ## Check before pasting (🔄)
-- Numbers above (14,681 / 11,311 / 40 of 40 / 254 / 1,177 / 435) come from the CMS release of Dec 2, 2026. If CMS releases new
+- Numbers above (14,681 / 11,311 / 40 of 40 / 44 of 44 / 254 / 1,177 / 435) come from the CMS release of Dec 2, 2026. If CMS releases new
   data before submit (next scheduled: Jan 27, 2027), recheck them in FACTS.md Part 2.
 - The home, county and single-home pages are being finished on Dec 17 (hs1). Re-read "What it does" against the live site and
   cut anything that didn't ship (for example the "questions to ask" list).
