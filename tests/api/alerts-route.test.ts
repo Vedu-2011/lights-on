@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cacheLife } from "next/cache";
 import { GET } from "../../app/api/alerts/route";
-import { AlertsResponseSchema } from "../../lib/schema";
+import { LiveAlertsResponseSchema } from "../../lib/alerts";
 import snapshot from "../../public-data/alerts-snapshot.json";
 
 vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
@@ -15,7 +15,7 @@ async function readAlerts() {
   const response = await GET();
   expect(response.status).toBe(200);
   const body: unknown = await response.json();
-  const alerts = AlertsResponseSchema.parse(body);
+  const alerts = LiveAlertsResponseSchema.parse(body);
   expect(body).toEqual(alerts);
   return alerts;
 }
@@ -31,6 +31,7 @@ describe("GET /api/alerts", () => {
       asOf: "2026-12-06T09:15:07.000Z",
       source: "live",
       counties: [],
+      skipped: 0,
     });
     expect(cacheLife).toHaveBeenCalledWith({ stale: 300, revalidate: 300, expire: 600 });
   });
@@ -56,7 +57,23 @@ describe("GET /api/alerts", () => {
         headline: "Winter Storm Warning",
         expires: "2026-12-06T18:00:00.000Z",
       }],
+      skipped: 0,
     });
+  });
+
+  it("drops one bad alert, counts it, and still returns the rest of the live feed", async () => {
+    vi.stubGlobal("fetch", async () => Response.json({
+      type: "FeatureCollection",
+      updated: "2026-12-06T09:15:07Z",
+      features: [
+        { properties: { event: "Blizzard Warning", expires: "not a date", geocode: { SAME: ["008063"] } } },
+        { properties: { event: "Winter Storm Warning", expires: "2026-12-06T18:00:00Z", geocode: { SAME: ["008063"] } } },
+      ],
+    }));
+    const alerts = await readAlerts();
+    expect(alerts.source).toBe("live");
+    expect(alerts.skipped).toBe(1);
+    expect(alerts.counties.map(({ fips }) => fips)).toEqual(["08063"]);
   });
 
   it.each([

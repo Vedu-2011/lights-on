@@ -1,7 +1,13 @@
-import { winterEvents, type AlertsResponse, type CountyAlert } from "../schema";
+import { z } from "zod";
+import { ugcToFips } from "../geo/zones";
+import { AlertsResponseSchema, winterEvents, type AlertsResponse, type CountyAlert } from "../schema";
 
 export { winterEvents };
 export type { AlertsResponse, CountyAlert };
+
+/** The live response also says how many winter alerts were dropped because they were malformed. */
+export const LiveAlertsResponseSchema = AlertsResponseSchema.extend({ skipped: z.number().int().nonnegative().optional() });
+export type LiveAlertsResponse = z.infer<typeof LiveAlertsResponseSchema>;
 
 export type WinterEvent = (typeof winterEvents)[number];
 
@@ -50,41 +56,53 @@ export function groupByCounty(alerts: Iterable<AlertOccurrence>): CountyAlert[] 
   });
 }
 
-export function parseNwsAlerts(payload: unknown, receivedAt = new Date()): AlertsResponse {
+/** Counties for one alert: whole-county SAME codes first; when it has none, its UGC county and zone codes. */
+export function alertCounties(geocode: unknown): string[] {
+  const codes = object(geocode);
+  const same = Array.isArray(codes?.SAME) ? codes.SAME.map(sameToFips).filter((fips): fips is string => fips !== undefined) : [];
+  if (same.length > 0) return same;
+  return Array.isArray(codes?.UGC) ? codes.UGC.flatMap(ugcToFips) : [];
+}
+
+export function parseNwsAlerts(payload: unknown, receivedAt = new Date()): LiveAlertsResponse {
   const collection = object(payload);
   if (collection?.type !== "FeatureCollection" || !Array.isArray(collection.features)) {
     throw new Error("Invalid NWS alert collection");
   }
   const asOf = isoDate(collection.updated) ?? receivedAt.toISOString();
   const occurrences: AlertOccurrence[] = [];
+  let skipped = 0;
   for (const entry of collection.features) {
     const properties = object(object(entry)?.properties);
-    if (typeof properties?.event !== "string") throw new Error("Invalid NWS alert feature");
-    const { event } = properties;
-    if (!isWinterEvent(event)) continue;
-    const expires = isoDate(properties.expires);
-    const codes = object(properties.geocode)?.SAME;
-    if (!expires || !Array.isArray(codes)) throw new Error("Invalid NWS winter alert");
-    if (expires <= asOf || properties.messageType === "Cancel") continue;
-    for (const code of codes) {
-      const fips = sameToFips(code);
-      if (fips) occurrences.push({ fips, event, expires });
+    const event = properties?.event;
+    if (typeof event !== "string") {
+      skipped += 1;
+      continue;
     }
+    if (!isWinterEvent(event)) continue;
+    const expires = isoDate(properties?.expires);
+    const fipsCodes = alertCounties(properties?.geocode);
+    if (!expires || fipsCodes.length === 0) {
+      skipped += 1;
+      continue;
+    }
+    if (expires <= asOf || properties?.messageType === "Cancel") continue;
+    for (const fips of fipsCodes) occurrences.push({ fips, event, expires });
   }
-  return { asOf, source: "live", counties: groupByCounty(occurrences) };
+  return { asOf, source: "live", counties: groupByCounty(occurrences), skipped };
 }
 
 export async function fetchNwsAlerts(
   fetcher: typeof fetch = fetch,
   options: RequestInit = {},
-): Promise<AlertsResponse> {
+): Promise<LiveAlertsResponse> {
+  const headers = new Headers(options.headers);
+  headers.set("Accept", "application/geo+json");
+  headers.set("User-Agent", "LightsOn (github.com/Vedu-2011/lights-on)");
   const response = await fetcher("https://api.weather.gov/alerts/active", {
     ...options,
     signal: options.signal ?? AbortSignal.timeout(8_000),
-    headers: {
-      "User-Agent": "LightsOn (github.com/Vedu-2011/lights-on)",
-      Accept: "application/geo+json",
-    },
+    headers,
   });
   if (!response.ok) throw new Error(`NWS returned HTTP ${response.status}`);
   return parseNwsAlerts(await response.json());

@@ -1,19 +1,18 @@
 import { cacheLife } from "next/cache";
-import { fetchNwsAlerts } from "../../../lib/alerts";
-import { AlertsResponseSchema, type AlertsResponse } from "../../../lib/schema";
+import { fetchNwsAlerts, LiveAlertsResponseSchema, type LiveAlertsResponse } from "../../../lib/alerts";
 import snapshot from "../../../public-data/alerts-snapshot.json";
 
-const fallback: AlertsResponse = AlertsResponseSchema.parse({
+const fallback: LiveAlertsResponse = LiveAlertsResponseSchema.parse({
   ...snapshot,
   source: "snapshot",
 });
 
-async function getAlerts(): Promise<AlertsResponse> {
+async function getAlerts(): Promise<LiveAlertsResponse> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 300, expire: 600 });
 
   try {
-    return AlertsResponseSchema.parse(await fetchNwsAlerts());
+    return LiveAlertsResponseSchema.parse(await fetchNwsAlerts());
   } catch {
     return fallback;
   }
