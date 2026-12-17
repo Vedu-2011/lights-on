@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { AlertCheck } from "@/components/method/AlertCheck";
 import styles from "@/components/method/method.module.css";
 
 export const metadata: Metadata = {
@@ -31,7 +33,10 @@ export default function Page() {
       <ul>
         <li>
           <b>Winter alerts:</b> the <a href="https://www.weather.gov/documentation/services-web-alerts">National Weather Service alerts service</a>.
-          Checked Dec 17, 2026 at 12:48 PM PST, it listed 91 counties. If the service is down the site shows the last saved copy and its time.
+          <Suspense fallback="Checking the alerts now…">
+            <AlertCheck />
+          </Suspense>{" "}
+          If the service is down the site shows the last saved copy and its time.
         </li>
         <li>
           <b>Nursing homes:</b> CMS Provider Information (<a href={cms("4pq5-n9py")}>4pq5-n9py</a>, 14,681 homes).

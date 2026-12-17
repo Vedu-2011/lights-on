@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { buildResponderList, TAG_WORDS } from "@/components/storm/responders";
 import { PrintButton } from "@/components/storm/PrintButton";
+import { formatStamp } from "@/lib/data/format";
 import styles from "./responders.module.css";
 
 export const metadata: Metadata = {
@@ -11,13 +12,13 @@ export const metadata: Metadata = {
 
 type Props = { searchParams: Promise<{ county?: string | string[] }> };
 
-const stamp = (iso: string) =>
-  new Date(iso).toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" }) + " PT";
+const SAVED = " (saved copy)";
 
 async function ResponderList({ searchParams }: Props) {
   const raw = (await searchParams).county;
   const county = Array.isArray(raw) ? raw[0] : raw;
   const list = await buildResponderList(county);
+  const saved = list.source === "snapshot" ? SAVED : "";
   const csvHref = county && /^\d{5}$/.test(county) ? `/for-responders/csv?county=${county}` : "/for-responders/csv";
 
   return (
@@ -26,7 +27,7 @@ async function ResponderList({ searchParams }: Props) {
       <h1 className={styles.title}>Call list for responders</h1>
       <p className={styles.sub}>
         {list.scope}. Homes CMS lists as cited for emergency power, generator or heat problems in the last three years.
-        {list.asOf ? ` Alerts as of ${stamp(list.asOf)}.` : ""} CMS data released Dec 2, 2026. A citation is a place to
+        {list.asOf ? ` NWS alerts as of ${formatStamp(list.asOf)}${saved}.` : " NWS alerts are not available right now."} CMS data released Dec 2, 2026. A citation is a place to
         start asking, not a prediction.
       </p>
       {list.sample && <p className={styles.note}>Showing made-up sample homes, not real data.</p>}
@@ -48,7 +49,7 @@ async function ResponderList({ searchParams }: Props) {
 
       <section className={styles.sheet} aria-label="Call list">
         <p className={styles.printOnly}>
-          Lights On · {list.scope}{list.asOf ? ` · alerts as of ${stamp(list.asOf)}` : ""} · CMS data Dec 2, 2026
+          Lights On · {list.scope}{list.asOf ? ` · NWS alerts as of ${formatStamp(list.asOf)}${saved}` : ""} · CMS data Dec 2, 2026
         </p>
         {list.rows.length === 0 ? (
           <p className={styles.empty}>No cited homes found for this choice.</p>

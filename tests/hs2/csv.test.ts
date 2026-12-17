@@ -3,7 +3,7 @@ import { toCsv, type ResponderList } from "@/components/storm/responders";
 
 const list = (name: string): ResponderList => ({
   rows: [{ county: "Test County, ZZ", home: { ccn: "999001", state: "ZZ", name, address: "1 Road", city: "Town", zip: "00001", countyFips: "99001", latitude: null, longitude: null, beds: 10, residents: null, tags: ["E0041", "K0918"], citationCount: 2, orderGroup: 2 } }],
-  scope: "x", asOf: null, sample: true, alertedCounties: [], unknownCounty: false,
+  scope: "x", asOf: null, source: "sample", sample: true, alertedCounties: [], unknownCounty: false,
 });
 
 describe("toCsv", () => {
