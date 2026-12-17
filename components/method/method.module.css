@@ -1,6 +1,6 @@
-.page { --ink:#0d141c; --paper:#f3efe6; --lamp:#f5b544; --cold:#9cc3de; --muted:#93a1af; --ink2:#162130; color:var(--paper); padding-bottom:48px; max-width:68ch; }
+.page { color:var(--paper); padding-bottom:48px; max-width:68ch; }
 .title { font-family: var(--font-serif, Georgia, serif); font-weight:600; font-size:34px; line-height:1.1; margin:0 0 16px; }
-.lede { font-size:19px; color:#d9dee3; margin:0 0 48px; }
+.lede { font-size:19px; color:var(--soft); margin:0 0 48px; }
 .h2 { font-family: var(--font-serif, Georgia, serif); font-weight:600; font-size:24px; margin:72px 0 12px; }
 .page p, .page li { line-height:1.6; }
 .page a { color:var(--cold); }
@@ -8,7 +8,7 @@
 .tags { list-style:none; padding:0; margin:0 0 16px; }
 .tags li { padding:10px 0; }
 .code { color:var(--lamp); font-weight:600; letter-spacing:.02em; margin-right:8px; }
-.band { background:var(--ink2); padding:16px; margin:0 -16px 16px; }
+.band { background:var(--ink-2); padding:16px; margin:0 -16px 16px; }
 .num { font-family: var(--font-serif, Georgia, serif); font-weight:700; color:var(--lamp); }
 .tableWrap { overflow-x:auto; margin:0 0 16px; }
 .table { border-collapse:collapse; font-size:15px; min-width:420px; }
