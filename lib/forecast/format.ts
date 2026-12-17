@@ -70,9 +70,13 @@ export function countyLine(res: CountyForecastResponse): ForecastLine | null {
   };
 }
 
-/** Optional extra for the home page: "Coldest around 6 AM (12°F)." */
+/**
+ * Optional extra for the home page: "Coldest around 6 AM."
+ * Only when the hourly forecast agrees with the official low; NWS hourly and period numbers can differ,
+ * and two different "lows" on one line would confuse people.
+ */
 export function coldestText(t: Tonight): string | null {
-  if (!t.coldestHour) return null;
+  if (!t.coldestHour || Math.round(t.coldestHour.temp) !== Math.round(t.low)) return null;
   const hour = hourOnly(t.coldestHour.time, t.timeZone);
-  return hour ? `Coldest around ${hour} (${degrees(t.coldestHour.temp)}).` : null;
+  return hour ? `Coldest around ${hour}.` : null;
 }
