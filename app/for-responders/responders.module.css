@@ -20,10 +20,10 @@
 @media (min-width:760px) { .title { font-size:48px; } .sheet { margin:0; padding:24px; } }
 @media print {
   .page { padding-bottom:0; }
-  @page { size: letter landscape; margin: 0.5in; }
+  @page { size: letter portrait; margin: 0.5in; }
   .page { color:var(--color-print-ink); background:white; --muted:var(--color-print-muted); --lamp:var(--color-print-lamp); }
   .noPrint { display:none !important; }
-  .printOnly { display:block; }
+  .printOnly { display:block; font-size:10px; color:var(--color-print-muted); margin:0 0 6px; }
   .sheet { background:white; padding:0; margin:0; }
   .title { font-size:22px; color:var(--color-print-ink); margin:0 0 4px; }
   .sub { color:var(--color-print-muted); font-size:11px; margin:0 0 8px; }
