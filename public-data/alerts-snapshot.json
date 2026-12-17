@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-17T20:48:53.000Z",
+  "asOf": "2026-12-17T21:13:39.000Z",
   "source": "snapshot",
   "counties": [
     {
@@ -40,7 +40,7 @@
         "Winter Weather Advisory"
       ],
       "headline": "Winter Weather Advisory",
-      "expires": "2026-12-18T01:00:00.000Z"
+      "expires": "2026-12-18T16:00:00.000Z"
     },
     {
       "fips": "02198",
@@ -107,12 +107,28 @@
       "expires": "2026-12-18T05:00:00.000Z"
     },
     {
+      "fips": "06015",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T09:00:00.000Z"
+    },
+    {
       "fips": "06017",
       "events": [
         "Winter Storm Watch"
       ],
       "headline": "Winter Storm Watch",
       "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "06023",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T09:00:00.000Z"
     },
     {
       "fips": "06035",
@@ -217,6 +233,14 @@
       ],
       "headline": "Winter Storm Watch",
       "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "06105",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T09:00:00.000Z"
     },
     {
       "fips": "06109",
@@ -745,5 +769,6 @@
       "headline": "Winter Storm Warning",
       "expires": "2026-12-18T01:45:00.000Z"
     }
-  ]
+  ],
+  "skipped": 0
 }

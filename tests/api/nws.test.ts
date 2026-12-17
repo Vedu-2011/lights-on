@@ -5,7 +5,7 @@ import { ugcToFips } from "../../lib/geo/zones";
 import { fetchNwsAlerts, parseNwsAlerts, sameToFips } from "../../lib/alerts";
 
 const updated = "2026-12-06T09:15:07+00:00";
-const ZONE_FEED_COUNTIES = 87;
+const ZONE_FEED_COUNTIES = 94;
 const alert = (event: string, expires = "2026-12-06T17:00:00Z") => ({
   properties: { event, expires, geocode: { SAME: ["008063", "008063", "108063", "008000"] } },
 });

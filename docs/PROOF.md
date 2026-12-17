@@ -2,7 +2,20 @@
 
 ## Live alerts
 
-The refreshed Dec 17, 2026 NWS snapshot contains **91 counties** as of **20:48:53 UTC (12:48:53 PM PST)**. The refresh used the active-alerts endpoint with the LightsOn User-Agent. The saved timestamp was independently checked against the clock, and every listed county code was unique with an expiry after that timestamp. The route gives the saved time during an outage. It keeps whole-county SAME codes, orders warnings before watches and advisories, and reports the latest expiry among the county's listed events.
+The refreshed Dec 17, 2026 NWS snapshot contains **94 counties** as of **21:13:39 UTC (1:13:39 PM PST)**. The refresh used the active-alerts endpoint with the LightsOn User-Agent. It came from the 47 winter alerts then in effect, and none were skipped. The route gives the saved time during an outage. It keeps whole-county SAME codes, orders warnings before watches and advisories, and reports the latest expiry among the county's listed events.
+
+**One bad alert no longer ruins the feed.** A winter alert with a missing or unreadable expiry, or with no usable place code, is dropped. A feature that is not an alert at all is dropped too. The response carries `skipped`, the number dropped (live responses only). Expired and cancelled alerts are ignored without being counted. A response that is not an alert collection at all still falls back to the saved snapshot. Tests cover missing expires, missing SAME, zone-only alerts, and duplicate counties. Other weather (for example a Red Flag Warning) is not counted.
+
+**Zone alerts.** Winter alerts are issued by forecast zone. Each alert lists SAME county codes, which NWS fills in from its zones, and UGC codes, which are the zones themselves. When an alert has no SAME county codes, its UGC codes are read instead: a county code (`NMC031`) becomes a county, and a zone code (`NMZ201`) becomes every county it covers, using the [NWS zone and county correlation file](https://www.weather.gov/gis/ZoneCounty) (bp16ap26.dbx, 4,080 zones, SHA-256 69d3472d4d57…). The file is dated Apr 16, 2026, so SAME is preferred whenever it is present.
+
+| Same 47 winter alerts, Dec 17, 2026 1:13 PM PST | Counties |
+| --- | ---: |
+| Counting only UGC county codes (alerts issued by county) | 0 |
+| SAME codes (what the app used before) | 94 |
+| UGC zones through the correlation file (new) | 94 |
+| Zones with SAME codes removed, through the app's parser | 94, identical list |
+
+Every current winter alert is zone-based, so reading county codes alone finds nothing. The zone path finds the same 94 counties as SAME today, which means it adds none right now. It is a check on SAME and a fallback for alerts where SAME is missing. Checked by `tests/api/nws.test.ts` against a saved copy of that feed.
 
 Source [NWS alerts service](https://www.weather.gov/documentation/services-web-alerts).
 
