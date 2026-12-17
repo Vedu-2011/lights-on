@@ -38,7 +38,7 @@ async function StormBody({ params }: Props) {
   const { homes } = await loadHomes();
   const map = buildReplayMap({ state: view.state, stormFips: storm?.counties.map((c) => c.fips) ?? [], homes });
   const cells = mapCells(replay, map.counties.map((c) => c.fips));
-  const frames: PlayerFrame[] = replay.frames.map((f) => ({ asOf: f.asOf, label: f.label, counties: f.counties, homes: f.homes, citedHomes: f.citedHomes, texasWarn: f.texasWarn, texasWarnTypes: f.texasWarnTypes }));
+  const frames: PlayerFrame[] = replay.frames.map((f) => ({ asOf: f.asOf, label: f.label, counties: f.counties, homes: f.homes, citedHomes: f.citedHomes, anyHomes: f.anyHomes, texasWarn: f.texasWarn, texasWarnTypes: f.texasWarnTypes }));
   const fmt = (n: number) => n.toLocaleString("en-US");
   const isUri = id === "uri-2021";
   return (
@@ -57,12 +57,19 @@ async function StormBody({ params }: Props) {
         </div>
         <div className={styles.fact}>
           <b className={styles.lamp}>{fmt(replay.total.citedHomes)}</b>
-          <span>of them cited in the last 3 years on a power, generator or heat rule</span>
+          <span>of them cited for emergency power or heat (E0041 or E0015) in the last 3 years</span>
+        </div>
+        <div className={styles.fact}>
+          <b>{fmt(replay.total.anyHomes)}</b>
+          <span>with any power or heat citation (including generator tests)</span>
         </div>
         {replay.texasTotal && (
           <div className={styles.fact}>
             <b>{fmt(replay.texasTotal.citedHomes)}</b>
-            <span>cited homes in the {fmt(replay.texasTotal.counties)} Texas counties that got a warning</span>
+            <span>
+              homes cited for emergency power or heat in the {fmt(replay.texasTotal.counties)} Texas counties that got a warning
+              ({fmt(replay.texasTotal.anyHomes)} with any power or heat citation)
+            </span>
           </div>
         )}
       </div>
@@ -86,8 +93,8 @@ async function StormBody({ params }: Props) {
           <p className={styles.key}>
             <span><i className={`${styles.sw} ${styles.swAlert}`} />Advisory or watch</span>
             <span><i className={`${styles.sw} ${styles.swWarn}`} />Warning</span>
-            <span><i className={`${styles.sw} ${styles.swDot}`} />Cited home inside an alert</span>
-            <span><i className={`${styles.sw} ${styles.swDim}`} />Cited home, no alert now</span>
+            <span><i className={`${styles.sw} ${styles.swDot}`} />Home cited for emergency power or heat, inside an alert</span>
+            <span><i className={`${styles.sw} ${styles.swDim}`} />Same, no alert now</span>
           </p>
         }
       />

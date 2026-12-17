@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { replayCounty } from "@/lib/geo/replay-county";
+import { anyPowerHeat, isCited } from "@/lib/data/cited";
 import type { Home } from "@/lib/schema";
 import { loadHomes } from "./data";
 
@@ -24,7 +25,8 @@ export const STORM_VIEW: Record<StormId, { timeZone: string; zoneName: string; s
   "elliott-2022": { timeZone: "America/New_York", zoneName: "Eastern Time", state: null },
 };
 
-export type Tally = { counties: number; homes: number; citedHomes: number };
+/** citedHomes = E0041/E0015 (the amber "cited" meaning); anyHomes = any power or heat citation (including generator tests). */
+export type Tally = { counties: number; homes: number; citedHomes: number; anyHomes: number };
 export type WarningCount = { event: string; counties: number };
 
 export type Frame = Tally & {
@@ -69,16 +71,16 @@ export function formatLocal(iso: string, timeZone: string): string {
   });
 }
 
-type PerCounty = Map<string, { homes: number; cited: number }>;
+type PerCounty = Map<string, { homes: number; cited: number; any: number }>;
 
 /** Homes per replay-map county. Connecticut and Alaska homes use hs4's crosswalk to the older county shapes. */
-export function countHomesByReplayCounty(homes: Pick<Home, "countyFips" | "latitude" | "longitude" | "citationCount">[]): PerCounty {
+export function countHomesByReplayCounty(homes: Pick<Home, "countyFips" | "latitude" | "longitude" | "citationCount" | "tags">[]): PerCounty {
   const perCounty: PerCounty = new Map();
   for (const h of homes) {
     const fips = replayCounty(h).fips;
     if (!fips) continue;
-    const c = perCounty.get(fips) ?? { homes: 0, cited: 0 };
-    perCounty.set(fips, { homes: c.homes + 1, cited: c.cited + (h.citationCount > 0 ? 1 : 0) });
+    const c = perCounty.get(fips) ?? { homes: 0, cited: 0, any: 0 };
+    perCounty.set(fips, { homes: c.homes + 1, cited: c.cited + (isCited(h) ? 1 : 0), any: c.any + (anyPowerHeat(h) ? 1 : 0) });
   }
   return perCounty;
 }
@@ -86,11 +88,13 @@ export function countHomesByReplayCounty(homes: Pick<Home, "countyFips" | "latit
 function tally(fipsList: string[], perCounty: PerCounty): Tally {
   let homes = 0;
   let cited = 0;
+  let any = 0;
   for (const f of fipsList) {
     homes += perCounty.get(f)?.homes ?? 0;
     cited += perCounty.get(f)?.cited ?? 0;
+    any += perCounty.get(f)?.any ?? 0;
   }
-  return { counties: fipsList.length, homes, citedHomes: cited };
+  return { counties: fipsList.length, homes, citedHomes: cited, anyHomes: any };
 }
 
 const texasWarned = (counties: StormFile["counties"]) =>

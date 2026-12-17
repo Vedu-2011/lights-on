@@ -2,6 +2,7 @@ import { geoAlbersUsa, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import type { Feature } from "geojson";
 import { topology } from "@/lib/data/places";
+import { isCited } from "@/lib/data/cited";
 import { replayCounty } from "@/lib/geo/replay-county";
 import type { Home } from "@/lib/schema";
 
@@ -17,7 +18,7 @@ export type ReplayMapData = {
   land: string;
   /** One shape per county that is under an alert at some point; index = position in this list. */
   counties: { fips: string; d: string }[];
-  /** Cited homes grouped by replay county; same fips list as `counties` where possible. */
+  /** Homes cited for E0041/E0015 grouped by replay county; same fips list as `counties` where possible. */
   dots: { fips: string; d: string }[];
 };
 
@@ -57,7 +58,7 @@ function boundsOf(f: Feature): [[number, number], [number, number]] {
 export function buildReplayMap(opts: {
   state: string | null;
   stormFips: string[];
-  homes: Pick<Home, "countyFips" | "latitude" | "longitude" | "citationCount">[];
+  homes: Pick<Home, "countyFips" | "latitude" | "longitude" | "citationCount" | "tags">[];
 }): ReplayMapData {
   const stateGeom = opts.state
     ? topology.objects.states.geometries.find((g) => String(g.id).padStart(2, "0") === opts.state)
@@ -85,7 +86,7 @@ export function buildReplayMap(opts: {
 
   const dotsByCounty = new Map<string, string[]>();
   for (const h of opts.homes) {
-    if (h.citationCount <= 0 || h.latitude == null || h.longitude == null) continue;
+    if (!isCited(h) || h.latitude == null || h.longitude == null) continue;
     const fips = replayCounty(h).fips;
     if (!fips || (opts.state && !fips.startsWith(opts.state))) continue;
     const p = projection([h.longitude, h.latitude]);

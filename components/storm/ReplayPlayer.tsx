@@ -78,14 +78,19 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus }: Props) 
         </div>
         <div className={styles.fact}>
           <b className={styles.lamp}>{fmt(frame.citedHomes)}</b>
-          <span>of those cited in the last 3 years</span>
+          <span>of those cited for emergency power or heat</span>
+        </div>
+        <div className={styles.fact}>
+          <b>{fmt(frame.anyHomes)}</b>
+          <span>with any power or heat citation (including generator tests)</span>
         </div>
       </div>
       {texasFocus && (
         <div className={styles.focus}>
           <h2>Texas, under a warning</h2>
           <p className={styles.sub}>
-            {fmt(frame.texasWarn.counties)} counties · {fmt(frame.texasWarn.homes)} homes · <b>{fmt(frame.texasWarn.citedHomes)}</b> cited.
+            {fmt(frame.texasWarn.counties)} counties · {fmt(frame.texasWarn.homes)} homes · <b>{fmt(frame.texasWarn.citedHomes)}</b> cited for emergency power or
+            heat · {fmt(frame.texasWarn.anyHomes)} with any power or heat citation.
           </p>
           <p className={styles.types}>
             {frame.texasWarnTypes.length
@@ -131,7 +136,7 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus }: Props) 
           })}
         </g>
       </svg>
-      <p className={styles.chartNote}>Bars: counties under an alert at each snapshot, six hours apart (tallest = {fmt(maxCounties)}). Most cited homes in one snapshot: {fmt(maxCited)}.</p>
+      <p className={styles.chartNote}>Bars: counties under an alert at each snapshot, six hours apart (tallest = {fmt(maxCounties)}). Most homes cited for emergency power or heat in one snapshot: {fmt(maxCited)}.</p>
     </div>
   );
 }
