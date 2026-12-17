@@ -1,0 +1,142 @@
+# Lights On — FACTS (every outside fact the site, Devpost or video may say)
+
+Rule: a fact goes in the write-up or video only if it is in this file, with the page I actually opened and the exact sentence.
+If it isn't here, it's OUT. Opened by hs5 (Claude Code) on **Thu Dec 17, 2026** (Pacific).
+Our own numbers (from our pipeline) are in the second half.
+
+---------------------------------------------------------------------------------------------------------------------------
+
+## Part 1 — Outside facts
+
+### F1. HHS OIG audit A-02-23-01022 (emergency power in nursing homes)
+Opened: https://www.oig.hhs.gov/reports/all/2026/most-nursing-homes-throughout-the-united-states-do-not-have-adequate-or-reliable-emergency-power-systems/ (HTTP 200, Dec 17)
+- Title: "Most Nursing Homes Throughout the United States Do Not Have Adequate or Reliable Emergency Power Systems"
+- Date line: "Issued on 04/28/2026 | Posted on 04/30/2026 | Report number: A-02-23-01022"
+- Uri: "During Winter Storm Uri, 118 nursing homes in Texas lost power and residents from many of the nursing homes had to be evacuated."
+- Ida: "During Hurricane Ida, seven nursing home residents in Louisiana died in unsafe and unsanitary conditions after nursing homes
+  evacuated residents into an overcrowded warehouse after reports of massive power outages throughout the State."
+  (OIG's words. If we quote it, quote it as OIG's — our own rule is never to call a home "unsafe".)
+- Sample: "We identified emergency power system deficiencies at 72 of the 100 sampled nursing homes that we audited. These 72 nursing
+  homes had a total of 119 deficiencies."
+- Headline: "On the basis of our sample results, we estimated that for the 15,115 nursing homes throughout the United States, 10,983
+  (73 percent) nursing homes have inadequate or unreliable emergency power systems."
+- Detail: "Specifically, we estimated that 7,967 (53 percent) nursing homes have inadequate generator maintenance, 5,869 (39 percent)
+  nursing homes have generators with inadequate circuit coverage, and 1,447 (10 percent) nursing homes have generators 40 years of
+  age or older."
+- Why: "These deficiencies occurred because of inadequate nursing home resources and frequent management and staff turnover."
+- Recommendation: "We recommend that CMS share the results of this report with nursing homes and emphasize the importance of having
+  adequate and reliable emergency power systems. CMS concurred with our recommendation."
+  Tracker on the same page: "26-A-02-064.01 to CMS - Closed Implemented Closed on 08/11/2026".
+- Safe way to say it on video: "A federal audit this year estimated about 7 in 10 US nursing homes don't have reliable
+  emergency power." (73 percent = about 7 in 10.) "In Winter Storm Uri, 118 Texas nursing homes lost power."
+
+### F2. Winter Storm Uri study (UTMB; JAMA Network Open 2025)
+Opened: Europe PMC record via its API — https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:40198067%20AND%20SRC:MED&resultType=core&format=json
+(PubMed's own page gave a cookie wall to my fetcher. The Europe PMC record carries the published abstract.)
+- Title: "Winter Storm Uri, Mortality, and Health Care Use of Nursing Home Residents." Authors: "Downer B, Holland A, Li S, Xu H."
+  Journal: JAMA Network Open, first published 2025-04-01. DOI 10.1001/jamanetworkopen.2025.4111 · PMID 40198067 · PMCID PMC11979729.
+- Context: "In February 2021, Winter Storm Uri caused unprecedented power outages and water shortages across Texas."
+- Storm dates used: "(February 14 to February 17, 2021)"
+- Result: "Of 1174 nursing homes, 231 (19.7%) reported power or water outages."
+- Result: "DiD analysis found that residents of nursing homes with outages had a 0.13% (95% CI, 0.03% to 0.23%) higher mortality rate in
+  the 3 to 5 weeks after the storm than those without outages."
+- Conclusion: "In this cohort study of nursing home residents in Texas, power and water outages during Winter Storm Uri were associated
+  with increased mortality but not ED visits or hospitalizations, highlighting the vulnerability of nursing home residents during
+  extreme weather events."
+- ⚠️ CORRECTION: docs/SOURCES.md (Dec 6) says "245 of 1,219 Texas nursing homes". The published abstract says **231 of 1,174**.
+  Use 231 of 1,174 (about 1 in 5). Never say 245 or 1,219.
+- Safe way to say it: "A 2025 study found about 1 in 5 Texas nursing homes reported losing power or water in Uri, and residents of
+  those homes died at a slightly higher rate in the weeks after." Don't turn 0.13% into "X people died" — the study doesn't say that.
+
+### F3. Hurricane Michael study (Festa et al., BMJ Public Health 2026) — our honesty line
+Opened: Europe PMC record via its API — https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1136/bmjph-2025-003148&resultType=core&format=json
+(bmjpublichealth.bmj.com returned 403 to my fetcher; the DOI resolves there.)
+- Title: "Evaluating administrative compliance as a predictor of nursing home postdisaster outcomes in the USA."
+  Authors: Festa N, Throgmorton KF, Phadke MA, O'Leary JR, Davis-Plourde K, Zang E, Chen K, Kelly J, Dosa DM, Hajduk AM, Cohen AB,
+  Gill TM. BMJ Public Health, first published 2026-01-16. DOI 10.1136/bmjph-2025-003148 · PMID 41561558 · PMCID PMC12815042.
+- Setup: "This retrospective cohort study included 294 CMS-certified nursing homes exposed to Hurricane Michael (October 2018)."
+- Result: "No emergency preparedness deficiency predicted adverse postdisaster outcomes."
+- Result: "In contrast, two building code deficiencies predicted postdisaster functional decline (IRRs 1.21 and 1.51)."
+- Conclusion: "Measures of compliance with federal emergency-preparedness standards did not predict postdisaster mortality,
+  hospitalisation or functional decline."
+- Safe way to say it: "A 2026 study of Hurricane Michael found these citations didn't predict which homes' residents did worse. So
+  Lights On doesn't predict anything. A citation is a reason to call and ask, not a grade."
+
+### F4. The federal rule: 42 CFR 483.73 (emergency preparedness for nursing homes)
+Opened: eCFR API — https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-42.xml?part=483&section=483.73 (HTTP 200, text as of 2026-12-01)
+- Opening: "The LTC facility must establish and maintain an emergency preparedness program that meets the requirements of this section."
+- Plan: "The LTC facility must develop and maintain an emergency preparedness plan that must be reviewed, and updated at least annually."
+- (b)(1): "The provision of subsistence needs for staff and residents, whether they evacuate or shelter in place, include, but are not
+  limited to the following: (i) Food, water, medical, and pharmaceutical supplies. (ii) Alternate sources of energy to maintain—
+  (A) Temperatures to protect resident health and safety and for the safe and sanitary storage of provisions; (B) Emergency lighting;
+  (C) Fire detection, extinguishing, and alarm systems; and (D) Sewage and waste disposal."
+- (e): "Emergency and standby power systems. The LTC facility must implement emergency and standby power systems based on the
+  emergency plan set forth in paragraph (a) of this section."
+- (e)(2): "Emergency generator inspection and testing. The LTC facility must implement the emergency power system inspection, testing,
+  and maintenance requirements found in the Health Care Facilities Code, NFPA 110, and Life Safety Code."
+- (e)(3): "LTC facilities that maintain an onsite fuel source to power emergency generators must have a plan for how it will keep
+  emergency power systems operational during the emergency, unless it evacuates."
+- (d)(2): "The LTC facility must conduct exercises to test the emergency plan at least twice per year, including unannounced staff drills"
+- ("LTC facility" = long-term care facility = nursing home.)
+- NOT CONFIRMED, so OUT: the rule's start date (2016/2017). eCFR/Federal Register pages were bot-blocked and I didn't open a source.
+
+### F5. What the tags mean (CMS's own words)
+Opened: the CMS Fire Safety Deficiencies CSV (dataset ifjz-ge4w, release 2026-12-02), column "Deficiency Description",
+local copy ~/Hackathons/Hackstead/research/raw/ifjz-ge4w.csv; catalog record
+https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/ifjz-ge4w
+- E0041: "Implement emergency and standby power systems."
+- E0015: "Address subsistence needs for staff and patients."
+- K0918: "Have generator or other power source capable of supplying service within 10 seconds."
+- K0911 and K0916 plain meanings: see hs3's docs/DATA-NOTES.md "What the tags mean" (summaries of the same CSV column).
+- Appendix Z (CMS surveyor guide) PDF: old URL returned 404. NOT used.
+
+### F6. Data sources the site names (no numbers, just what they are)
+- NWS alerts: https://api.weather.gov/alerts/active — see hs4 docs/PROOF.md (source page https://www.weather.gov/documentation/services-web-alerts).
+- Past storm warnings: Iowa Environmental Mesonet archive https://mesonet.agron.iastate.edu/request/gis/watchwarn.phtml (hs4 PROOF.md download log).
+- County shapes: US Atlas https://github.com/topojson/us-atlas · County codes: Census https://www2.census.gov/geo/docs/reference/codes2020/national_county2020.txt
+- SSA→FIPS crosswalk: NBER https://doi.org/10.60592/rpkm-8m05
+
+### Facts we will NOT use (could not open, or not true as written)
+- "245 of 1,219 Texas homes" (wrong — see F2).
+- Emergency preparedness rule start date (not opened).
+- Any ProPublica Nursing Home Inspect detail (not re-opened today). It's fine to say "Medicare's Care Compare shows one home at a time"
+  only after Vedhanth checks Care Compare himself on recording day.
+
+---------------------------------------------------------------------------------------------------------------------------
+
+## Part 2 — Our numbers (number → where it comes from)
+
+All CMS numbers: CMS nursing home files **released Dec 2, 2026** (next update Jan 27, 2027), survey dates **Dec 2, 2023 – Dec 2, 2026**.
+Sources, read Dec 17: (A) `public-data/stats.json` on `next` (identical to the hs3 scratch copy
+`~/Hackathons/_data/lightson/work/hs3/public-data/stats.json`), (B) `docs/DATA-NOTES.md` on `next` (newer than the hs3 scratch copy),
+(C) `docs/PROOF.md` on `next` (newer than the hs4 scratch copy — it has the finished 40-home app-vs-CMS check).
+
+| Number | What it means | Where it comes from |
+|---:|---|---|
+| 14,681 | US nursing homes in the CMS file | A `homes`; B source table |
+| 6,919 | homes cited at least once for a power/heat tag (E0041, E0015, K0918, K0911, K0916) in 3 years | A `citedHomes`; B |
+| 11,311 | those citations (rows) | A `citations`; B |
+| 961 | homes cited for E0041 (emergency/standby power) | A `citedForE0041`; B table |
+| 833 | homes cited for E0015 (subsistence needs) | A `citedForE0015`; B table |
+| 1,637 | homes cited for E0041 or E0015 (counted once) | A `citedForE0041OrE0015` |
+| 5,998 | homes cited for K0918 (generator start within 10 s) | B table |
+| 65 / 62 | citations / homes with **no correction date listed** | A `noCorrectionDate*`; B |
+| 6 | homes in group 1 (E0041/E0015 with no correction date listed) | B "Citation order" |
+| 1,719 | homes with the same tag in 2+ inspection cycles | B "Citation order" |
+| 1,046 | homes with E0041/E0015 that CMS lists as corrected by the release date | B "Citation order" group 4 |
+| 1,177 / 435 | Texas homes / Texas cited homes | A byState.TX; B state table |
+| 100% (14,681 of 14,681) | homes matched to a county | B "County join" |
+| 10 of 10 homes, 8 of 8 rows | raw spot check matched the CMS CSVs (seed 20261217) | B "Raw spot check" |
+| 91 counties | under a winter alert in the saved NWS snapshot, **Dec 17, 2026 12:48:53 PM PST** | C "Live alerts" — 🔄 FRESH ON RECORDING DAY |
+| 254 counties / 1,177 homes / 435 cited | Uri's Texas Winter Storm Warning footprint with today's citations | C replay table |
+| 2,768 / 11,854 / 5,500 | Uri, all alert areas: counties / homes / cited homes | C replay table |
+| 2,184 | most counties under an alert in one Uri snapshot | C; also /storm/uri-2021 bars |
+| 2,950 / 12,226 / 5,400 | Winter Storm Elliott (Dec 2022): counties / homes / cited | C replay table |
+| 40 of 40 | random homes (seed 20261206) where the app matched the raw CMS files on every tag, survey date and correction date (21 cited homes, 44 triples) | C "40-home check" |
+| — | Medicare Care Compare column of that check is **blank, waiting for a person** (Vedhanth) | C — don't claim Care Compare was checked |
+
+Reading rules for these numbers:
+- Uri/Elliott numbers are **today's citations placed on the old storm's map**, not what inspectors knew in 2021. Say it that way.
+- K0918 is a big share of the 6,919. Say "cited for emergency power, generator or heat problems" — don't say "6,919 homes have
+  broken generators".
+- "No correction date listed" doesn't mean "not fixed". Say "CMS lists no correction date".
