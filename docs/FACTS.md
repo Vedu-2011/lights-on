@@ -140,3 +140,17 @@ Reading rules for these numbers:
 - K0918 is a big share of the 6,919. Say "cited for emergency power, generator or heat problems" — don't say "6,919 homes have
   broken generators".
 - "No correction date listed" doesn't mean "not fixed". Say "CMS lists no correction date".
+
+---------------------------------------------------------------------------------------------------------------------------
+
+## Part 3 — What the site does (claims about our own app, checked in the code on `next` 23329f0, Dec 17)
+| Claim in DEVPOST/SCRIPT | Proof |
+|---|---|
+| Every page says "In an emergency, call 911" and "Not affiliated with CMS or the National Weather Service" | components/ui/SiteFooter.tsx lines 16 and 28 |
+| Live alerts saved for 5 minutes | app/api/alerts/route.ts line 13: `cacheLife({ stale: 300, revalidate: 300, ... })` |
+| Saved copy with its time if NWS is down | docs/PROOF.md "Live alerts"; strip shows "(saved copy)" in docs/shots/storm-uri-1440.png |
+| Automated accessibility check (axe, no serious/critical) on pages | tests/ui/smoke.spec.ts lines 2–12 (AxeBuilder; fails on serious/critical) |
+| Call list: print button + print layout, CSV, beds, residents/day, "Called / notes" column | components/storm/PrintButton.tsx (window.print), app/for-responders/responders.module.css `@media print`, docs/shots/for-responders-1440.png, docs/shots/for-responders-print.pdf |
+| Uri page box "Today's 3-year citations placed on Uri's warning areas — not what inspectors knew in 2021." | docs/shots/storm-uri-1440.png |
+| Home page headline, county list "most cited homes first", county page order, single-home page with "The rule CMS cited", questions to ask, Care Compare link | 🔄 on branch feat/hs1-ui (caad12b), NOT yet on `next` when this was written. Re-check on the live site before recording. |
+| "254 counties" in the Uri replay = all of Texas | Texas has 254 counties; PROOF.md Uri-Texas row 1,177 homes / 435 cited = stats.json byState.TX (1,177 / 435) |
