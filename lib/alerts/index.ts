@@ -1,33 +1,9 @@
-// Headline priority, from strongest warning to advisory.
-export const winterEvents = [
-  "Blizzard Warning",
-  "Ice Storm Warning",
-  "Winter Storm Warning",
-  "Lake Effect Snow Warning",
-  "Extreme Cold Warning",
-  "Wind Chill Warning",
-  "Freeze Warning",
-  "Winter Storm Watch",
-  "Extreme Cold Watch",
-  "Winter Weather Advisory",
-  "Cold Weather Advisory",
-  "Wind Chill Advisory",
-] as const;
+import { winterEvents, type AlertsResponse, type CountyAlert } from "../schema";
+
+export { winterEvents };
+export type { AlertsResponse, CountyAlert };
 
 export type WinterEvent = (typeof winterEvents)[number];
-
-export type CountyAlert = {
-  fips: string;
-  events: WinterEvent[];
-  headline: WinterEvent;
-  expires: string;
-};
-
-export type AlertsResponse = {
-  asOf: string;
-  source: "live" | "snapshot";
-  counties: CountyAlert[];
-};
 
 export type AlertOccurrence = { fips: string; event: WinterEvent; expires: string };
 

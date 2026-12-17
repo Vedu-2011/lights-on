@@ -1,16 +1,21 @@
-import { fetchNwsAlerts, type AlertsResponse } from "../../../lib/alerts";
+import { fetchNwsAlerts } from "../../../lib/alerts";
+import { AlertsResponseSchema, type AlertsResponse } from "../../../lib/schema";
 import snapshot from "../../../public-data/alerts-snapshot.json";
 
 export const dynamic = "force-static";
 export const revalidate = 300;
 
+const fallback: AlertsResponse = AlertsResponseSchema.parse({
+  ...snapshot,
+  source: "snapshot",
+});
+
 export async function GET(): Promise<Response> {
-  let result: AlertsResponse | typeof snapshot;
+  let alerts: AlertsResponse;
   try {
-    // The route output is cached. Consult NWS again whenever Next rebuilds it.
-    result = await fetchNwsAlerts();
+    alerts = AlertsResponseSchema.parse(await fetchNwsAlerts());
   } catch {
-    result = snapshot;
+    alerts = fallback;
   }
-  return Response.json(result);
+  return Response.json(alerts);
 }
