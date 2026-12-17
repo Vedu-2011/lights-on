@@ -31,7 +31,7 @@ export default function Page() {
       <ul>
         <li>
           <b>Winter alerts:</b> the <a href="https://www.weather.gov/documentation/services-web-alerts">National Weather Service alerts service</a>.
-          Checked Dec 17, 2026 at 12:48 PM PST, it listed 91 counties. If the service is down we show the last saved copy and its time.
+          Checked Dec 17, 2026 at 12:48 PM PST, it listed 91 counties. If the service is down the site shows the last saved copy and its time.
         </li>
         <li>
           <b>Nursing homes:</b> CMS Provider Information (<a href={cms("4pq5-n9py")}>4pq5-n9py</a>, 14,681 homes).
@@ -57,7 +57,7 @@ export default function Page() {
 
       <h2 className={styles.h2}>The three-year window</h2>
       <p>
-        We count citations from surveys dated Dec 2, 2023 through Dec 2, 2026. Older rows (5,308) are left out. A home is counted
+        I count citations from surveys dated Dec 2, 2023 through Dec 2, 2026. Older rows (5,308) are left out. A home is counted
         once, even if it has several citations, using its CMS Certification Number.
       </p>
 
@@ -71,7 +71,7 @@ export default function Page() {
         ))}
       </ul>
       <p>
-        We also watch tag F0584, but only when CMS&rsquo;s own text mentions heat, heaters or temperature. In this release none
+        I also watch tag F0584, but only when CMS&rsquo;s own text mentions heat, heaters or temperature. In this release none
         of its 9,059 rows did, so it adds nothing today. All together, <span className={styles.num}>6,919</span> homes had at least one
         of these in the window.
       </p>
@@ -96,22 +96,62 @@ export default function Page() {
           <li>No correction date listed does not prove a problem is still open. It means CMS shows no date.</li>
           <li>CMS updates about every two months. A home may have changed things since.</li>
           <li>
-            Alerts come by forecast zone and county. We keep only whole-county alerts, so a county can be only partly covered.
+            Alerts come by forecast zone and county. I keep only whole-county alerts, so a county can be only partly covered.
           </li>
           <li>
-            Storm replays put today&rsquo;s citations on old alert areas. They are not what anyone knew in 2021 or 2022. Connecticut
-            and Alaska are undercounted when matched by county code, because those county codes changed.
+            Storm replays put today&rsquo;s citations on old alert areas. They are not what anyone knew in 2021 or 2022. The replay
+            maps use older county lines for Connecticut and Alaska, so I place Connecticut homes in their old county by location and Alaska homes by the area their county came from.
           </li>
         </ul>
       </div>
 
-      <h2 className={styles.h2}>Check it yourself in 5 minutes</h2>
+      <h2 className={styles.h2} id="checked">How I checked it</h2>
+      <p>
+        I wanted to know if the citations on this site match what Medicare shows the public. A random draw (fixed seed, so it
+        can be repeated) picked <span className={styles.num}>40</span> homes from the CMS list. A script opened each home&rsquo;s fire
+        safety page on <a href="https://www.medicare.gov/care-compare/">Medicare Care Compare</a>, one page every 5 seconds, and compared it
+        with the data here: the same citation text, the same survey date, and the same correction date.
+      </p>
+      <div className={styles.band}>
+        <p>
+          <span className={styles.num}>44 of 44</span> power and generator citations for those 40 homes matched Care Compare. None were
+          missing and none had a different correction date.
+        </p>
+        <p>
+          A second check the same day used 20 homes in counties under a live winter alert: <span className={styles.num}>55 of 55</span>{" "}
+          matched.
+        </p>
+      </div>
+      <p>
+        Care Compare also listed 17 older citations for those 40 homes. All were from before Dec 2, 2023, so they are left out
+        here on purpose. Care Compare shows the citation words, not the tag number, so a match means same words and same dates.
+        Heat citations (F0584) were not part of this check, because the data has none in the window.
+      </p>
+      <ul>
+        <li><a href="/method/proof/handcheck-40.csv">The 40 homes, one row each</a> (CSV, CMS numbers and links)</li>
+        <li><a href="/method/proof/handcheck-40-citations.csv">Every citation compared for the 40 homes</a> (CSV)</li>
+        <li><a href="/method/proof/handcheck-tonight-20-citations.csv">Every citation compared for the 20 alert homes</a> (CSV)</li>
+      </ul>
+
+      <h3 className={styles.h3}>Check one home yourself by hand</h3>
       <ol className={styles.steps}>
-        <li>Pick a home on this site. Note its name, state and CMS number.</li>
-        <li>Search the same home on <a href="https://www.medicare.gov/care-compare/">Medicare Care Compare</a>.</li>
-        <li>Open its inspection history and find the survey date we show.</li>
-        <li>Or open the <a href="https://data.cms.gov/provider-data/dataset/ifjz-ge4w">CMS fire safety dataset page</a>, filter it by the CMS number, and compare the survey dates.</li>
+        <li>Open the 40-home CSV and pick a row with citations. Note its CMS number.</li>
+        <li>
+          Go to <span className={styles.mono}>medicare.gov/care-compare/inspections/nursing-home/</span>
+          <i>CMS number</i><span className={styles.mono}>/fire</span> (the link is in the CSV too).
+        </li>
+        <li>Find the emergency power or generator citations and their survey dates.</li>
+        <li>Search the same CMS number on this site and open the home. The words, survey date and correction date should match.</li>
+        <li>Or open the <a href="https://data.cms.gov/provider-data/dataset/ifjz-ge4w">CMS fire safety dataset</a>, filter by the CMS number, and compare.</li>
       </ol>
+
+      <h3 className={styles.h3}>&ldquo;No correction date listed&rdquo; is not the same as &ldquo;still open&rdquo;</h3>
+      <p>
+        When CMS shows no correction date, it only means the file has no date. The home may have fixed it and the date was not
+        recorded yet, or the fix may still be in progress. Some dates in the file are for a plan or a waiver, not a finished fix,
+        so this site only says &ldquo;CMS lists it as corrected on&rdquo; when CMS marks it as corrected. I never call a citation open.
+      </p>
+
       <p className={styles.muted}>
         Not affiliated with CMS or the National Weather Service. See <Link href="/">the home page</Link> for tonight&rsquo;s alerts.
       </p>

@@ -2,7 +2,7 @@
 
 ## Live alerts
 
-The refreshed Dec 17, 2026 NWS snapshot contains **94 counties** as of **21:13:39 UTC (1:13:39 PM PST)**. The refresh used the active-alerts endpoint with the LightsOn User-Agent. It came from the 47 winter alerts then in effect, and none were skipped. The route gives the saved time during an outage. It keeps whole-county SAME codes, orders warnings before watches and advisories, and reports the latest expiry among the county's listed events.
+The refreshed Dec 17, 2026 NWS snapshot contains **94 counties** as of **22:03:40 UTC (2:03:40 PM PST)**. The refresh used the active-alerts endpoint with the LightsOn User-Agent, and a check run at refresh time found no winter alerts skipped. (The earlier 1:13 PM refresh also had 94 counties.) The zone table below was measured on that earlier 1:13 PM feed. The route gives the saved time during an outage. It keeps whole-county SAME codes, orders warnings before watches and advisories, and reports the latest expiry among the county's listed events.
 
 **One bad alert no longer ruins the feed.** A winter alert with a missing or unreadable expiry, or with no usable place code, is dropped. A feature that is not an alert at all is dropped too. The response carries `skipped`, the number dropped (live responses only; the saved snapshot does not carry it). Expired and cancelled alerts are ignored without being counted. A response that is not an alert collection at all still falls back to the saved snapshot. Tests cover missing expires, missing SAME, zone-only alerts, and duplicate counties. Other weather (for example a Red Flag Warning) is not counted.
 
@@ -18,6 +18,10 @@ The refreshed Dec 17, 2026 NWS snapshot contains **94 counties** as of **21:13:3
 Every current winter alert is zone-based, so reading county codes alone finds nothing. The zone path finds the same 94 counties as SAME today, which means it adds none right now. It is a check on SAME and a fallback for alerts where SAME is missing. Checked by `tests/api/nws.test.ts` against a saved copy of that feed.
 
 Source [NWS alerts service](https://www.weather.gov/documentation/services-web-alerts).
+
+## Health check
+
+`GET /api/health` tells the demo and the method page what the site is running on right now: where the alerts came from (`live` or the saved `snapshot`), their time (`asOf`) and age in minutes, how many counties are under a winter alert, and the CMS release date, survey window and home counts. `status` is `ok` only when alerts are live and the CMS files loaded, and `degraded` otherwise. It reads the same alerts the pages show, and it never returns an error code: a missing piece shows up as `null` or `none`. Pinned by `tests/api/health.test.ts`.
 
 ## Storm replay
 
@@ -85,6 +89,10 @@ Sources [Census county codes](https://www2.census.gov/geo/docs/reference/codes20
 
 ## 40-home check
 
-The seed 20261206 picks 40 distinct CCNs from the Dec 2, 2026 CMS provider file. All **40 of 40 homes** matched exactly between the app and the raw files on the set of tag, survey date and correction date triples. The 21 cited homes had 44 distinct triples. The other 19 homes had no qualifying citations in either dataset. The app column used the hs3 scratch publication (commit ffcdc47), because the CMS data had not landed on next when this check ran. The raw provider, fire safety and health CSV hashes matched that release's metadata. Blank correction dates are compared as null. The Care Compare column is blank for a separate person-led check.
+The seed 20261206 picks 40 distinct CCNs from the Dec 2, 2026 CMS provider file. Re-run on Dec 17, 2026 against the data now on `next` (the real publication, `public-data/`, release 2026-12-02): all **40 of 40 homes** match exactly between the app and the raw CMS files. A match means the same set of tag, survey date, correction date, "corrected" flag and CMS correction status. The 21 cited homes have 44 distinct citations, and all 44 carry CMS status "Deficient, Provider has date of correction" with a correction date on or before the release, so the app shows each as corrected. The other 19 homes have no qualifying citations in either source. The generator refuses to run unless the raw provider, fire safety and health CSV hashes match `public-data/meta.json`. Blank correction dates are compared as empty. The first run (earlier on Dec 17) used a scratch copy of the publication, because the CMS data had not landed on `next` yet. This run replaces it.
+
+A separate check (hs6, a headless browser, 5 seconds between pages) opened the Medicare Care Compare fire-safety page for the same 40 homes. All 44 power citations matched on text, survey date and correction date. Care Compare shows the citation text, not the tag number, so that match is by text and date. The 17 older power rows it also shows are all dated before our window starts (2023-12-02). The heat tag F0584 was not checked there. The Care Compare column in `bench/handcheck-40.csv` stays blank, because that check lives in a separate file.
+
+Re-run: `python3 bench/generate-handcheck.py <provider.csv> <fire.csv> <health.csv> --release 2026-12-02 --published public-data`. `tests/bench/handcheck.test.ts` pins the saved result and checks that `public-data/citations/` still serves the same citations for these 40 homes.
 
 Source [CMS nursing home datasets](https://data.cms.gov/provider-data/topics/nursing-homes).

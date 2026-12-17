@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ReplayPlayer } from "@/components/storm/ReplayPlayer";
-import { STORM_IDS, isStormId, loadReplay } from "@/components/storm/replay";
+import { loadHomes } from "@/components/storm/data";
+import { buildReplayMap } from "@/components/storm/map";
+import { ReplayMap } from "@/components/storm/ReplayMap";
+import { ReplayPlayer, type MapCell, type PlayerFrame } from "@/components/storm/ReplayPlayer";
+import { STORM_IDS, STORM_VIEW, isStormId, loadReplay, loadStormFile, type Replay } from "@/components/storm/replay";
 import styles from "@/components/storm/storm.module.css";
 
 type Props = { params: Promise<{ id: string }> };
@@ -30,6 +33,14 @@ async function StormBody({ params }: Props) {
     );
   }
   const other = STORM_IDS.find((s) => s !== id)!;
+  const view = STORM_VIEW[id];
+  const storm = await loadStormFile(id);
+  const { homes } = await loadHomes();
+  const map = buildReplayMap({ state: view.state, stormFips: storm?.counties.map((c) => c.fips) ?? [], homes });
+  const cells = mapCells(replay, map.counties.map((c) => c.fips));
+  const frames: PlayerFrame[] = replay.frames.map((f) => ({ asOf: f.asOf, label: f.label, counties: f.counties, homes: f.homes, citedHomes: f.citedHomes, texasWarn: f.texasWarn, texasWarnTypes: f.texasWarnTypes }));
+  const fmt = (n: number) => n.toLocaleString("en-US");
+  const isUri = id === "uri-2021";
   return (
     <div className="wrap"><div className={styles.page}>
       <p className={styles.crumb}><Link href="/">Lights On</Link> / Storm replays</p>
@@ -39,17 +50,62 @@ async function StormBody({ params }: Props) {
         {id === "uri-2021" ? "2021" : "2022"}.
       </p>
       {replay.sample && <p className={styles.sub}>Counts use made-up sample homes, not real data.</p>}
+      <div className={styles.facts}>
+        <div className={styles.fact}>
+          <b>{fmt(replay.total.homes)}</b>
+          <span>nursing homes in counties under a winter alert at some point</span>
+        </div>
+        <div className={styles.fact}>
+          <b className={styles.lamp}>{fmt(replay.total.citedHomes)}</b>
+          <span>of them cited in the last 3 years on a power, generator or heat rule</span>
+        </div>
+        {replay.texasTotal && (
+          <div className={styles.fact}>
+            <b>{fmt(replay.texasTotal.citedHomes)}</b>
+            <span>cited homes in the {fmt(replay.texasTotal.counties)} Texas counties that got a warning</span>
+          </div>
+        )}
+      </div>
       <p className={styles.sub}>
-        Press play or drag the slider. Each step is a snapshot of the alerts in effect, six hours apart. Homes are counted from the CMS file released Dec 2, 2026
-        (survey dates Dec 2, 2023 to Dec 2, 2026), placed by county code. Connecticut and Alaska are undercounted because county
-        codes changed. <Link href="/method">How this works</Link>.
+        Press play or drag the slider. Each step is a snapshot of the alerts in effect, six hours apart. Times are {view.zoneName}
+        {isUri ? " (most of Texas; El Paso is one hour earlier)" : " (the East Coast)"}. Homes are counted from the CMS file released Dec 2, 2026 (survey dates Dec 2, 2023
+        to Dec 2, 2026). <Link href="/method">How this works</Link>.
       </p>
-      <ReplayPlayer frames={replay.frames} texasFocus={id === "uri-2021"} />
+      {replay.boundaryNote && (
+        <p className={styles.sub}>
+          County lines changed in Connecticut (2022) and Alaska (2019), and this storm map uses the older lines. I put Connecticut
+          homes in their old county by their map location, and Alaska homes in the old area their new county came from.
+        </p>
+      )}
+      <ReplayPlayer
+        frames={frames}
+        cells={cells}
+        texasFocus={isUri}
+        map={<ReplayMap map={map} label={isUri ? "Map of Texas counties under an alert at this snapshot" : "Map of US counties under an alert at this snapshot"} />}
+        mapKey={
+          <p className={styles.key}>
+            <span><i className={`${styles.sw} ${styles.swAlert}`} />Advisory or watch</span>
+            <span><i className={`${styles.sw} ${styles.swWarn}`} />Warning</span>
+            <span><i className={`${styles.sw} ${styles.swDot}`} />Cited home inside an alert</span>
+            <span><i className={`${styles.sw} ${styles.swDim}`} />Cited home, no alert now</span>
+          </p>
+        }
+      />
       <div className={styles.others}>
         <Link href={`/storm/${other}`}>See {NAMES[other]}</Link>
       </div>
     </div></div>
   );
+}
+
+/** Per map county, one character per snapshot: 0 none, 1 alert, 2 warning. */
+function mapCells(replay: Replay, mapFips: string[]): MapCell[] {
+  const alert = replay.frames.map((f) => new Set(f.alertFips));
+  const warn = replay.frames.map((f) => new Set(f.warnFips));
+  return mapFips.map((fips) => ({
+    fips,
+    s: replay.frames.map((_, i) => (warn[i]!.has(fips) ? "2" : alert[i]!.has(fips) ? "1" : "0")).join(""),
+  }));
 }
 
 export default function Page(props: Props) {

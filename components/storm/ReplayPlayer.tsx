@@ -1,15 +1,39 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Frame } from "./replay";
 import styles from "./storm.module.css";
 
 const PLAY_MS = 700;
+const MAP_ID = "replay-map";
 const fmt = (n: number) => n.toLocaleString("en-US");
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-US", { timeZone: "UTC", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " UTC";
 
-export function ReplayPlayer({ frames, texasFocus }: { frames: Frame[]; texasFocus: boolean }) {
+/** A frame without the county lists (those travel once, as `cells`). */
+export type PlayerFrame = Omit<Frame, "alertFips" | "warnFips">;
+/** One map county: its code and one character per snapshot: 0 none, 1 alert, 2 warning. */
+export type MapCell = { fips: string; s: string };
+
+type Props = { frames: PlayerFrame[]; cells: MapCell[]; map: ReactNode; mapKey: ReactNode; texasFocus: boolean };
+
+/** Style rule that shades this snapshot's counties and lights the cited homes inside them. */
+function snapshotStyle(cells: MapCell[], index: number): string {
+  const alert: string[] = [];
+  const warn: string[] = [];
+  const lit: string[] = [];
+  for (const c of cells) {
+    const code = c.s[index];
+    if (code === "0" || code === undefined) continue;
+    (code === "2" ? warn : alert).push(`#${MAP_ID} [data-c="${c.fips}"]`);
+    lit.push(`#${MAP_ID} [data-d="${c.fips}"]`);
+  }
+  return [
+    alert.length ? `${alert.join(",")}{fill:var(--color-map-alert)}` : "",
+    warn.length ? `${warn.join(",")}{fill:var(--color-map-selected)}` : "",
+    lit.length ? `${lit.join(",")}{stroke:var(--lamp);stroke-opacity:1}` : "",
+  ].join("");
+}
+
+export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus }: Props) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const last = frames.length - 1;
@@ -29,6 +53,7 @@ export function ReplayPlayer({ frames, texasFocus }: { frames: Frame[]; texasFoc
     return () => clearInterval(timer);
   }, [playing, last]);
 
+  const css = useMemo(() => snapshotStyle(cells, index), [cells, index]);
   const maxCounties = Math.max(1, ...frames.map((f) => f.counties));
   const maxCited = Math.max(1, ...frames.map((f) => f.citedHomes));
   const barW = 10;
@@ -37,8 +62,11 @@ export function ReplayPlayer({ frames, texasFocus }: { frames: Frame[]; texasFoc
   return (
     <div className={styles.stage}>
       <p className={styles.when} aria-live="polite">
-        Snapshot {index + 1} of {frames.length} · alerts in effect at <b>{when(frame.asOf)}</b>
+        Snapshot {index + 1} of {frames.length} · alerts in effect at <b>{frame.label}</b>
       </p>
+      <style>{css}</style>
+      <div id={MAP_ID} className={styles.map}>{map}</div>
+      {mapKey}
       <div className={styles.facts}>
         <div className={styles.fact}>
           <b>{fmt(frame.counties)}</b>
@@ -55,10 +83,14 @@ export function ReplayPlayer({ frames, texasFocus }: { frames: Frame[]; texasFoc
       </div>
       {texasFocus && (
         <div className={styles.focus}>
-          <h2>Texas, Winter Storm Warning</h2>
+          <h2>Texas, under a warning</h2>
           <p className={styles.sub}>
-            {fmt(frame.texasWarnCounties)} counties · {fmt(frame.texasWarnHomes)} homes ·{" "}
-            <b>{fmt(frame.texasWarnCited)}</b> cited. Other alert types can still be active.
+            {fmt(frame.texasWarn.counties)} counties · {fmt(frame.texasWarn.homes)} homes · <b>{fmt(frame.texasWarn.citedHomes)}</b> cited.
+          </p>
+          <p className={styles.types}>
+            {frame.texasWarnTypes.length
+              ? frame.texasWarnTypes.map((t) => `${t.event}: ${fmt(t.counties)}`).join(" · ")
+              : "No warnings in Texas at this snapshot. Advisories may still be active."}
           </p>
         </div>
       )}
@@ -84,14 +116,14 @@ export function ReplayPlayer({ frames, texasFocus }: { frames: Frame[]; texasFoc
           max={last}
           value={index}
           aria-label="Storm time, six-hour steps"
-          aria-valuetext={`Snapshot ${index + 1} of ${frames.length}, ${when(frame.asOf)}`}
+          aria-valuetext={`Snapshot ${index + 1} of ${frames.length}, ${frame.label}`}
           onChange={(e) => {
             setPlaying(false);
             setIndex(Number(e.target.value));
           }}
         />
       </div>
-      <svg className={styles.chart} viewBox={`0 0 ${w} 60`} role="img" aria-label="Counties under an alert at each snapshot, taken six hours apart">
+      <svg className={styles.chart} viewBox={`0 0 ${w} 60`} preserveAspectRatio="none" role="img" aria-label="Counties under an alert at each snapshot, taken six hours apart">
         <g className={styles.bars}>
           {frames.map((f, i) => {
             const h = (f.counties / maxCounties) * 56;

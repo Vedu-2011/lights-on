@@ -1,9 +1,9 @@
-.page { --ink:#0d141c; --paper:#f3efe6; --lamp:#f5b544; --cold:#9cc3de; --muted:#93a1af; --ink2:#162130; --ink3:#1e2c3d; color:var(--paper); padding-bottom:48px; }
+.page { color:var(--paper); padding-bottom:48px; }
 .crumb { font-size:14px; color:var(--muted); margin:0 0 16px; }
 .crumb a { color:var(--muted); }
 .title { font-family: var(--font-serif, Georgia, serif); font-weight:600; font-size:34px; line-height:1.1; margin:0 0 12px; }
-.label { background:var(--ink3); color:var(--cold); font-weight:600; font-size:15px; padding:10px 12px; margin:0 0 24px; max-width:64ch; }
-.stage { background:var(--ink2); padding:16px; margin:0 -16px 24px; }
+.label { background:var(--ink-3); color:var(--cold); font-weight:600; font-size:15px; padding:10px 12px; margin:0 0 24px; max-width:64ch; }
+.stage { background:var(--ink-2); padding:16px; margin:0 -16px 24px; }
 .when { font:600 13px/1.3 inherit; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 12px; }
 .when b { color:var(--paper); }
 .facts { display:flex; flex-wrap:wrap; gap:24px 48px; margin:0 0 24px; }
@@ -13,11 +13,11 @@
 .controls { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:0 0 16px; }
 .btn { font:600 16px/1 inherit; padding:14px 18px; border-radius:4px; background:var(--paper); color:var(--ink); border:0; cursor:pointer; min-width:96px; }
 .slider { flex:1; min-width:200px; accent-color:var(--lamp); height:32px; }
-.chart { display:block; width:100%; height:auto; }
+.chart { display:block; width:100%; height:120px; }
 .chartNote { font-size:14px; color:var(--muted); margin:8px 0 0; }
-.bars rect { fill:#3f6283; }
+.bars rect { fill:var(--color-map-selected); }
 .bars rect.now { fill:var(--lamp); }
-.cited rect { fill:#5e6e80; }
+.cited rect { fill:var(--color-map-dot); }
 .cited rect.now { fill:var(--lamp); }
 .sub { color:var(--muted); max-width:64ch; }
 .focus { margin:0 0 24px; padding-left:16px; box-shadow: inset 4px 0 0 var(--cold); }
@@ -27,3 +27,18 @@
 @media (min-width:760px) { .title { font-size:48px; } .stage { margin:0 0 24px; padding:24px; } }
 
 .page a { text-decoration:underline; text-underline-offset:3px; }
+
+/* Replay map: land by tone, no outlines. ReplayPlayer adds the per-snapshot fills. */
+.map { background:var(--ink); margin:0 0 16px; }
+.mapSvg { display:block; width:100%; height:auto; max-height:70vh; }
+.land { fill:var(--color-map-land); }
+.counties path { fill:transparent; transition:fill .25s; }
+.dots path { fill:none; stroke:var(--color-map-dot); stroke-opacity:.7; transition:stroke .25s; }
+.key { display:flex; flex-wrap:wrap; gap:8px 24px; font-size:14px; color:var(--muted); margin:0 0 16px; }
+.sw { display:inline-block; width:14px; height:14px; margin-right:6px; vertical-align:-2px; border-radius:2px; }
+.swAlert { background:var(--color-map-alert); }
+.swWarn { background:var(--color-map-selected); }
+.swDot { width:9px; height:9px; border-radius:50%; background:var(--lamp); vertical-align:0; }
+.swDim { width:9px; height:9px; border-radius:50%; background:var(--color-map-dot); vertical-align:0; }
+.types { font-size:14px; color:var(--muted); margin:4px 0 0; }
+@media (prefers-reduced-motion: reduce) { .counties path, .dots path { transition:none; } }

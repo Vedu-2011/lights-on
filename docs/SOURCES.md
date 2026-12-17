@@ -12,6 +12,6 @@
 - F0584 (health) is broad (environment incl. temperature) — show it only as "other" unless the description mentions heat/temperature.
 ## Facts for the write-up (checked by research Dec 6; re-open links before quoting)
 - HHS OIG A-02-23-01022 (Apr 28, 2026): est. 73% of 15,115 homes inadequate/unreliable emergency power; Winter Storm Uri knocked out power at 118 Texas homes.
-- Downer, Holland, Li, Xu, JAMA Network Open 2025 (pubmed 40198067): 245 of 1,219 Texas nursing homes reported losing power or water in Uri; long-stay residents in those homes had higher weekly mortality.
+- Downer, Holland, Li, Xu, JAMA Network Open 2025 (pubmed 40198067): 231 of 1,174 Texas nursing homes (19.7%) reported power or water outages in Uri (corrected Dec 17 from the published abstract; see FACTS.md F2); long-stay residents in those homes had higher weekly mortality.
 - Festa et al., BMJ Public Health 2026;4(1):e003148 (Hurricane Michael): EP/K-tag compliance did not improve outcome prediction → our honesty line.
 - ProPublica Nursing Home Inspect: updated Nov 2026; deficiencies from last 3 cycles; not storm-aware.
