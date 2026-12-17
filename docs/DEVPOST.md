@@ -57,13 +57,16 @@ not a grade.
 
 **What I did:** I chose the problem from ideas I tested with Claude, and wrote the one question the site answers. I picked the data sets and decided the rules: which citation codes count, the
 3-year window, the order homes show up in, and the words the site is allowed to use ("cited for", "no correction date listed", and
-never "unsafe"). I tested every page myself, checked the numbers against the government files, and recorded the video.
+never "unsafe"). I had test scripts check the numbers against the government files and Medicare's Care Compare site, and I made
+the demo video. 🔄 (Vedhanth: add "I tested every page myself" only if you did.)
 
 **What AI tools did:** I used AI coding tools to write the code while I directed them, and I'm saying exactly which:
-- **Claude Code (Anthropic)** wrote the website pages, the data checks, the tests, and this write-up's first draft.
+- **Claude Code (Anthropic)** wrote the website pages, the data checks, the tests, and the first drafts of this write-up and the video script.
 - **Codex (OpenAI)** wrote the data pipeline (the scripts that download and join the CMS files) and the storm-alert and replay
   code, and reviewed code.
 - **Claude (chat)** helped me plan: pick the idea, poke holes in it, and split the work into steps.
+- 🔄 **Voiceover:** keep this line only if the video uses an AI voice — "The video narration is an AI voice (<tool name>) reading
+  my video script." Delete it if you record your own voice.
 
 **Data (all public):**
 - CMS nursing home files: Provider Information, Fire Safety Deficiencies, Health Deficiencies (released Dec 2, 2026).

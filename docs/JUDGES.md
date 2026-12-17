@@ -32,6 +32,7 @@ The "How It Works" list also says: "A demonstration video showcasing your projec
 to your website or application."
 
 - Video: **3–5 minutes**. "A screen recording is fine." Nothing on the overview about voiceover, captions or where to host it.
+  AI voice: the AI rule below allows AI tools if the description says so (Rules tab not readable, Cloudflare). Text: docs/video/VOICEOVER.md.
   (YouTube unlisted worked for DSH Hacks.) Our script aims for 3:30–4:00 so we're safely inside the window.
 - **GitHub repo must be public** by submit time ("public GitHub repository"). Check github.com/Vedu-2011/lights-on visibility.
 
