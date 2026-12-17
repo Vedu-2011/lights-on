@@ -22,3 +22,7 @@ See docs/ARCHITECTURE.md, docs/SOURCES.md, docs/JUDGES.md, research/FINDINGS-202
 ## Files
 - prompts/ — jobs written by the planner. HANDOFF.md history; handoffs go to ~/Hackathons/_coord/handoffs/.
 - docs/ — ARCHITECTURE, SETUP (wins), SOURCES, JUDGES, PLAN, IDEAS.
+
+## Live site (Dec 17, 2026)
+- Production: https://lights-on-theta.vercel.app (Vercel project "lights-on", deployed with `vercel deploy --prod`; the Git auto-deploy link failed, see handoff).
+- Repo: https://github.com/Vedu-2011/lights-on · branches: main (live) · next (integration).

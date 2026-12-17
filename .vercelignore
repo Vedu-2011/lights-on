@@ -1,0 +1,7 @@
+research/raw
+_data
+.claude
+node_modules
+.next
+test-results
+playwright-report
