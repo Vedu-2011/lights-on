@@ -13,6 +13,7 @@ import {
   formatPhone,
   groupReason,
   homeName,
+  phoneFor,
   isKnownPlace,
   place,
   residentsText,
@@ -42,7 +43,8 @@ function HomeRow({ home, rank }: { home: Home; rank: number }) {
   const cites = citationsFor(home);
   const s = homeStatus(home, cites);
   const [main, fix] = s.noDate ? [s.text.replace(" · no correction date listed", ""), true] : [s.text, false];
-  const tel = telHref(home.phone);
+  const phone = phoneFor(home);
+  const tel = telHref(phone);
   const residents = residentsText(home.residents);
   return (
     <li>
@@ -69,7 +71,8 @@ function HomeRow({ home, rank }: { home: Home; rank: number }) {
       </Link>
       {tel ? (
         <a className="tel" href={tel}>
-          Call {homeName(home.name)}: {formatPhone(home.phone)}
+          Call <span className="sr-only">{homeName(home.name)} at </span>
+          {formatPhone(phone)}
         </a>
       ) : null}
     </li>

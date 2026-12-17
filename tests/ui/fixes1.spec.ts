@@ -56,3 +56,15 @@ test("/search?q= goes to the results page", async ({ page }) => {
   await expect(page).toHaveURL(/\/search\/seattle$/);
   await expect(page.getByRole("status")).toContainText("match");
 });
+
+test("county and home pages show the home's phone as a tel: link when the data has one", async ({ page }) => {
+  await page.goto("/county/53033");
+  const tel = page.locator("#list a.tel").first();
+  if (await tel.count()) {
+    await expect(tel).toHaveAttribute("href", /^tel:\+1\d{10}$/);
+    await expect(tel).toHaveText(/^Call .*\(\d{3}\) \d{3}-\d{4}$/);
+  }
+  await page.goto("/home/505182");
+  const call = page.locator("a[href^='tel:']").first();
+  if (await call.count()) await expect(call).toHaveText(/^Call the home: \(\d{3}\) \d{3}-\d{4}$/);
+});

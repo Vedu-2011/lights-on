@@ -17,6 +17,7 @@ import {
   formatPhone,
   groupReason,
   homeName,
+  phoneFor,
   tagInfo,
   telHref,
   titleCase,
@@ -116,7 +117,8 @@ async function HomePage({ params }: Props) {
   const alert = alerts.counties.find((c) => c.fips === home.countyFips) ?? null;
   const p = place(home.countyFips);
   const cites = citationsFor(home);
-  const tel = telHref(home.phone);
+  const phone = phoneFor(home);
+  const tel = telHref(phone);
   const street = collapseSpaces(home.address);
   const facts = [
     `${street ? `${titleCase(street)}, ` : ""}${titleCase(home.city)}, ${p.stateName}`,
@@ -141,7 +143,7 @@ async function HomePage({ params }: Props) {
           {tel ? (
             <p className="go">
               <a className="btn" href={tel}>
-                Call the home: {formatPhone(home.phone)}
+                Call the home: {formatPhone(phone)}
               </a>
             </p>
           ) : null}
