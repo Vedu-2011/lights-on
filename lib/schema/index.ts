@@ -35,6 +35,8 @@ export const HomeSchema = z.object({
   tags: z.array(z.string()),
   citationCount: z.number().int().nonnegative(),
   orderGroup: z.number().int().min(1).max(5).nullable(),
+  /** The home's own public business phone from CMS Provider Info (planner decision 2). Optional until hs3 publishes it. */
+  phone: z.string().regex(/^\d{10}$/).nullable().optional(),
 });
 export type Home = z.infer<typeof HomeSchema>;
 

@@ -52,3 +52,36 @@ export function titleCase(s: string): string {
     })
     .join("");
 }
+
+/** Collapse runs of spaces and trim: "BALLARD  CENTER " -> "BALLARD CENTER". */
+export function collapseSpaces(s: string): string {
+  return s.replace(/\s+/g, " ").trim();
+}
+
+/** A CMS home name ready to show: spaces collapsed, then title case. */
+export function homeName(name: string): string {
+  return titleCase(collapseSpaces(name));
+}
+
+/** CMS gives an average residents per day (108.3). Show a whole number, or null when unknown. */
+export function wholeResidents(n: number | null | undefined): number | null {
+  return n == null || !Number.isFinite(n) ? null : Math.round(n);
+}
+
+/** "about 108 residents" style text; "" when unknown. */
+export function residentsText(n: number | null | undefined): string {
+  const r = wholeResidents(n);
+  return r === null ? "" : plural(r, "resident");
+}
+
+/** Ten-digit US phone -> "(206) 555-0100". Anything else -> null. */
+export function formatPhone(phone: string | null | undefined): string | null {
+  const d = (phone ?? "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : null;
+}
+
+/** tel: link for a ten-digit US phone, or null. */
+export function telHref(phone: string | null | undefined): string | null {
+  const d = (phone ?? "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  return d.length === 10 ? `tel:+1${d}` : null;
+}
