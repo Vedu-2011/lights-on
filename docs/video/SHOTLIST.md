@@ -11,12 +11,12 @@ Record each clip **2–3 s longer** than its slot so there is room to trim.
 | S02 | `/` | Hover the "Lights On" logo, then move along the data strip at the top ("NWS alerts as of …", "CMS … Dec 2, 2026"). | 3 |
 | S03 | OIG report page → `/` | Open the OIG report (URL in RECORDING-CHECKLIST step 4). Highlight the sentence "118 nursing homes in Texas lost power" (Ctrl+F works). Hold 8 s. Switch back to `/`. | 24 |
 | S04 | `/` | Point at "NWS alerts as of …" (2 s), then "CMS inspection data released Dec 2, 2026" (2 s). Scroll down past the map to the county list. Click the county you picked. | 21 |
-| S05 | `/county/[fips]` | Hover the alert banner (3 s). Hover row 1, then row 2 (4 s each). | 25 |
+| S05 | `/county/[fips]` | Hover the alert banner (3 s). Hover row 1, then row 2, including the plain-words reason under each (4 s each). | 25 |
 | S06 | `/county/[fips]` | Hover the forecast line under the alert ("Tonight near these homes: …  NWS forecast issued …"). Hold 6 s. **Skip if not on the page.** | 16 |
 | S07 | `/county/[fips]` | Point at a "No correction date listed" label, then a "CMS lists it as corrected on …" label (one each). | 14 |
 | S08 | `/home/[ccn]` | Click the top home. Hover its first citation: name, date, status (3 s each). Hover the forecast line if there. Scroll to "If you're calling before the storm" and hold. | 30 |
-| S09 | `/for-responders?county=[fips]` | Scroll back up on the single-home page, click "Call list for this county". Hover the "Called / notes" column (3 s). Click Print → hold the print preview 2 s → Cancel. Hover "Download CSV". | 24 |
-| S10 | `/storm/uri-2021` | Click "Uri, 2021" in the nav. Point at the blue box at the top (3 s). Press Play; let 4–5 frames run; Pause. | 28 |
+| S09 | `/for-responders?county=[fips]` | Scroll back up on the single-home page, click "Call list for this county". Hover the "Called / notes" column (3 s), and the phone column 🔄 if there is one. Click Print → hold the print preview 2 s → Cancel. Hover "Download CSV". | 24 |
+| S10 | `/storm/uri-2021` | Click "Uri, 2021" in the nav. Point at the blue box at the top (3 s). Press Play; let 4–5 frames run; Pause. Hold on the Texas line (🔄 48 cited / 435 any power or heat citation) 2 s. | 28 |
 | S11 | `/method` | Click "How this works". Scroll to the limits part (hold 6 s), then to the proof / "check it yourself" part (hold 6 s). | 24 |
 | S12 | `/` at 375 px, then a title card | Switch to device mode 375 px on `/`, hold 3 s, scroll a little. Cut to the headline. End card: the live URL (🔄 lights-on-theta.vercel.app unless the URL changes) for 4 s. | 14 |
 | | | **Total** | **4:00** |
