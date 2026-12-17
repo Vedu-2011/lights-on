@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* Placeholder palette. The real look comes from the design direction job. */
+:root {
+  --ink: #14202b;
+  --paper: #fbfaf7;
+  --lamp: #e9a523;
+  --cold: #2f6f9f;
+  --muted: #5b6670;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-lamp: var(--lamp);
+  --color-cold: var(--cold);
+  --color-muted: var(--muted);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
