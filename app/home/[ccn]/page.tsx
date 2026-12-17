@@ -14,8 +14,14 @@ import {
   place,
   plural,
   SEVERITY,
+  formatPhone,
+  groupReason,
+  homeName,
+  phoneFor,
   tagInfo,
+  telHref,
   titleCase,
+  collapseSpaces,
 } from "@/lib/data";
 import type { Citation, Home } from "@/lib/schema";
 import { correctionLine } from "@/lib/ui/status";
@@ -39,7 +45,7 @@ function careCompareFireUrl(home: Home): string {
 export async function generateMetadata({ params }: Props) {
   const { ccn } = await params;
   const home = CCN.test(ccn) ? homeByCcn(ccn) : null;
-  return { title: home ? `${titleCase(home.name)} — Lights On` : "Home not found — Lights On" };
+  return { title: home ? `${homeName(home.name)} — Lights On` : "Home not found — Lights On" };
 }
 
 function CiteItem({ c, showMeaning }: { c: Citation; showMeaning: boolean }) {
@@ -111,8 +117,11 @@ async function HomePage({ params }: Props) {
   const alert = alerts.counties.find((c) => c.fips === home.countyFips) ?? null;
   const p = place(home.countyFips);
   const cites = citationsFor(home);
+  const phone = phoneFor(home);
+  const tel = telHref(phone);
+  const street = collapseSpaces(home.address);
   const facts = [
-    `${titleCase(home.city)}, ${p.stateName}`,
+    `${street ? `${titleCase(street)}, ` : ""}${titleCase(home.city)}, ${p.stateName}`,
     home.beds != null ? plural(home.beds, "bed") : null,
     home.residents != null ? `about ${formatCount(Math.round(home.residents))} residents on an average day` : null,
     `CMS number ${home.ccn}`,
@@ -126,8 +135,18 @@ async function HomePage({ params }: Props) {
             <Link href="/">Tonight</Link> / <Link href={`/county/${home.countyFips}`}>{p.countyFull}, {p.stateCode}</Link>
           </p>
           {alert ? <AlertLine alert={alert} prefix="County under a " saved={alerts.source === "snapshot"} note="the alert may not cover every part of the county" /> : null}
-          <h1>{titleCase(home.name)}</h1>
+          <h1>{homeName(home.name)}</h1>
           <p className="sub">{facts.join(" · ")}</p>
+          <p className="why-line">
+            <b>Call list order:</b> {groupReason(home, cites)}
+          </p>
+          {tel ? (
+            <p className="go">
+              <a className="btn" href={tel}>
+                Call the home: {formatPhone(phone)}
+              </a>
+            </p>
+          ) : null}
           <TonightForecast ccn={home.ccn} showColdest className="mt-4" />
           {dataSource() === "sample" ? (
             <p className="sample" style={{ marginTop: 16 }}>
