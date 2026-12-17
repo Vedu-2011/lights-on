@@ -4,7 +4,7 @@ import { homeStatus } from "@/lib/ui/status";
 
 export const MAX_QUERY = 80;
 
-function Form({ q }: { q: string }) {
+export function SearchForm({ q }: { q: string }) {
   return (
     <form action="/find" method="get" role="search" className="field" style={{ marginTop: 24 }}>
       <label htmlFor="q" className="sr-only">
@@ -36,7 +36,7 @@ export function SearchPage({ q }: { q: string }) {
         <div className="wrap">
           <h1>Find a nursing home</h1>
           <p className="sub">Search every Medicare and Medicaid nursing home in the CMS file by name, city or ZIP code.</p>
-          <Form q={q} />
+          <SearchForm q={q} />
           {q.length < 2 ? <Help /> : null}
         </div>
       </section>

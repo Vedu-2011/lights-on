@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { TonightForecast } from "@/components/forecast/TonightForecast";
 import { AlertLine } from "@/components/ui/AlertLine";
 import { loadAlerts } from "@/lib/data/cached";
@@ -95,26 +96,10 @@ function Citations({ cites }: { cites: Citation[] }) {
   );
 }
 
-function Missing() {
-  return (
-    <section className="title">
-      <div className="wrap">
-        <p className="crumb">
-          <Link href="/">Tonight</Link>
-        </p>
-        <h1>I could not find that home</h1>
-        <p className="sub">
-          The CMS number in this link does not match any nursing home in the file. Try <Link href="/search">finding it by name, city or ZIP</Link>.
-        </p>
-      </div>
-    </section>
-  );
-}
-
 async function HomePage({ params }: Props) {
   const { ccn } = await params;
   const home = CCN.test(ccn) ? homeByCcn(ccn) : null;
-  if (!home) return <Missing />;
+  if (!home) notFound();
   const alerts = await loadAlerts();
   const alert = alerts.counties.find((c) => c.fips === home.countyFips) ?? null;
   const p = place(home.countyFips);

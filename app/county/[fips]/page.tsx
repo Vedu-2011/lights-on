@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { AlertLine } from "@/components/ui/AlertLine";
 import { CountyForecast } from "@/components/ui/CountyForecast";
 import { MapKey, StormMap } from "@/components/ui/StormMap";
@@ -58,33 +59,13 @@ function HomeRow({ home, rank }: { home: Home; rank: number }) {
   );
 }
 
-function NotFound({ fips }: { fips: string }) {
-  return (
-    <section className="title">
-      <div className="wrap">
-        <p className="crumb">
-          <Link href="/">Tonight</Link>
-        </p>
-        <h1>No nursing homes found here</h1>
-        <p className="sub">
-          I could not find any nursing homes for county code{" "}
-          {FIPS.test(fips) ? fips : "that you typed"}. Try{" "}
-          <Link href="/search">finding a home by name, city or ZIP</Link>, or go
-          back to <Link href="/">tonight&apos;s list</Link>.
-        </p>
-      </div>
-    </section>
-  );
-}
-
 async function County({ params }: Props) {
   const { fips } = await params;
-  if (!FIPS.test(fips)) return <NotFound fips={fips} />;
+  if (!FIPS.test(fips)) notFound();
   const alerts = await loadAlerts();
   const alert = alerts.counties.find((c) => c.fips === fips) ?? null;
   const c = countySummary(fips, alert);
-  if (c.homes.length === 0 && !alert && !isKnownPlace(fips))
-    return <NotFound fips={fips} />;
+  if (c.homes.length === 0 && !alert && !isKnownPlace(fips)) notFound();
   const saved = alerts.source === "snapshot";
   const noAlert =
     alerts.source === "live" || alerts.source === "sample"
