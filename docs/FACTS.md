@@ -134,7 +134,7 @@ Sources, read Dec 17: (A) `public-data/stats.json` on `next` (identical to the h
 | 2,950 / 12,226 / 5,400 | Winter Storm Elliott (Dec 2022): counties / homes / cited | C replay table |
 | 40 of 40 | random homes (seed 20261206) where the app matched the raw CMS files on every tag, survey date and correction date (21 cited homes, 44 triples) | C "40-home check" |
 | 44 of 44 | power citations in the same 40 random homes that a script found on Medicare's Care Compare fire-safety/emergency-preparedness pages with the same survey date and correction date (same bench/handcheck-40.csv homes as the row above; hs6 counts 24 cited homes and PROOF.md counts 21, so on video say only "40 homes" and "44 of 44"; 17 older page rows fall before our 3-year window, as expected). Care Compare showed "Data last updated: December 2, 2026". Say "a script compared", never "I checked by hand". | ~/Hackathons/_data/lightson/work/hs6/RESULT.md (hs6, Dec 17) |
-| — | Medicare Care Compare column of that check is **blank, waiting for a person** (Vedhanth) | C — don't claim Care Compare was checked |
+| — | (Old note, replaced Dec 17) PROOF.md's Care Compare column is blank, but hs6's script did that check: use the 44 of 44 row above | hs6 RESULT.md |
 
 Reading rules for these numbers:
 - Uri/Elliott numbers are **today's citations placed on the old storm's map**, not what inspectors knew in 2021. Say it that way.

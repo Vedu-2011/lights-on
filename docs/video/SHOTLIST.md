@@ -15,7 +15,7 @@ Record each clip **2–3 s longer** than its slot so there is room to trim.
 | S06 | `/county/[fips]` | Hover the forecast line under the alert ("Tonight near these homes: …  NWS forecast issued …"). Hold 6 s. **Skip if not on the page.** | 16 |
 | S07 | `/county/[fips]` | Point at a "No correction date listed" label, then a "CMS lists it as corrected on …" label (one each). | 14 |
 | S08 | `/home/[ccn]` | Click the top home. Hover its first citation: name, date, status (3 s each). Hover the forecast line if there. Scroll to "If you're calling before the storm" and hold. | 30 |
-| S09 | `/for-responders?county=[fips]` | Scroll back up on the home page, click "Call list for this county". Hover the "Called / notes" column (3 s). Click Print → hold the print preview 2 s → Cancel. Hover "Download CSV". | 24 |
+| S09 | `/for-responders?county=[fips]` | Scroll back up on the single-home page, click "Call list for this county". Hover the "Called / notes" column (3 s). Click Print → hold the print preview 2 s → Cancel. Hover "Download CSV". | 24 |
 | S10 | `/storm/uri-2021` | Click "Uri, 2021" in the nav. Point at the blue box at the top (3 s). Press Play; let 4–5 frames run; Pause. | 28 |
 | S11 | `/method` | Click "How this works". Scroll to the limits part (hold 6 s), then to the proof / "check it yourself" part (hold 6 s). | 24 |
 | S12 | `/` at 375 px, then a title card | Switch to device mode 375 px on `/`, hold 3 s, scroll a little. Cut to the headline. End card: the live URL (🔄 lights-on-theta.vercel.app unless the URL changes) for 4 s. | 14 |

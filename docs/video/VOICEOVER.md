@@ -27,23 +27,23 @@ the same either way.
 
 | ID | Start | Slot | Words | Screen (SHOTLIST) |
 |---|---|---|---|---|
-| V01 | 0:00 | 17 s | 45 | S01 home page headline |
+| V01 | 0:00 | 17 s | 42 | S01 home page headline |
 | V02 | 0:17 | 3 s | 7 | S02 logo + data strip |
-| V03 | 0:20 | 24 s | 59 | S03 OIG page → home page |
+| V03 | 0:20 | 24 s | 60 | S03 OIG page → home page |
 | V04 | 0:44 | 21 s | 44 | S04 strip, map, open county |
 | V05 | 1:05 | 25 s | 39 | S05 county page rows |
 | V06 | 1:30 | 16 s | 31 | S06 forecast line (skip if not on the page) |
 | V07 | 1:46 | 14 s | 18 | S07 status labels |
-| V08 | 2:00 | 30 s | 58 | S08 one home |
+| V08 | 2:00 | 30 s | 64 | S08 one home |
 | V09 | 2:30 | 24 s | 48 | S09 call list + print |
 | V10 | 2:54 | 28 s | 65 | S10 Uri replay |
 | V11 | 3:22 | 24 s | 50 | S11 method page |
 | V12 | 3:46 | 14 s | 34 | S12 phone view + URL card |
-| | **end 4:00** | | **498** | |
+| | **end 4:00** | | **502** | |
 
 **V01 — 0:00**
 > In 2021, a winter storm knocked out power at 118 nursing homes in Texas. [pause] Right now, 🔄[N] counties are under a winter
-> alert. Inside them are 🔄[M] nursing homes, and 🔄[K] of them were cited by federal inspectors for backup power, generator or heat
+> alert. Inside them are 🔄[M] nursing homes, and 🔄[K] were cited by inspectors for backup power, generator or heat
 > problems.
 
 **V02 — 0:17**
@@ -52,7 +52,7 @@ the same either way.
 **V03 — 0:20**
 > That storm was Winter Storm Uri. A federal audit says residents from many of those homes had to be moved out. The same audit
 > estimated about 7 in 10 US nursing homes don't have reliable emergency power. [pause] Inspectors write these problems down, and
-> it's public, but nothing connects it to tonight's weather. So I built the thing that does.
+> it's public, but I couldn't find anything that connects it to tonight's weather. So I built one.
 
 **V04 — 0:44**
 > The storm alerts are live from the National Weather Service, as of 🔄[time]. The citations come from CMS, the agency that inspects
@@ -72,7 +72,8 @@ the same either way.
 **V08 — 2:00**
 > I'll open one. 🔄[home name] was cited for 🔄[tag in plain words] on 🔄[date]. Here's the rule CMS cited, and CMS lists it as
 > 🔄[corrected on date / no correction date listed]. [pause] And here are questions a family or a county worker can ask before the
-> storm, like: does your generator run the heat, or only the lights?
+> storm, like: is your generator tested and fueled, and does it run the heat, or only the
+> lights?
 
 **V09 — 2:30**
 > For first responders, every county has a call list. One click, and you get each cited home with its beds, its residents, what it
@@ -94,7 +95,9 @@ the same either way.
 > [pause] Lights On: when the storm comes, know who to call first.
 
 ## Calm-night version (0 winter alerts that day)
-Replace V01's last two sentences with: "Tonight is calm: no winter alerts right now, and the page says so." Drop V04–V06, play V10
+Open on Uri instead, so the hook still has numbers. V01 becomes: "In 2021, a winter storm knocked out power at 118 nursing homes in
+Texas. During that storm, every one of Texas's 254 counties had a Winter Storm Warning, and 435 of the nursing homes in them have a
+power or heat citation today. Tonight is calm: no winter alerts right now, and the page says so." Drop V04–V06, play V10
 (Uri) next, then do V05/V07/V08/V09 on a Texas county from Uri, then V11–V12. Still inside 3–5 minutes.
 
 ## Every fact here

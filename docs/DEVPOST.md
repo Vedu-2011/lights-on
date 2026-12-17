@@ -19,8 +19,8 @@ A nursing home can't just leave when the power goes out. Many people living ther
 that run on electricity. So the backup generator really matters.
 
 The same audit, from April 2026, estimated that about 7 in 10 US nursing homes don't have reliable emergency power. And inspectors
-already write down these problems, and the records are public. But they're huge government spreadsheets, Medicare's own website
-shows one home at a time, and nothing connects them to the weather.
+already write down these problems, and the records are public. But they're huge government spreadsheets, and I couldn't find
+anything that connects them to tonight's weather.
 
 So I asked one question: **when a storm warning goes up tonight, which nursing homes inside it were cited for power or heat
 problems, and does the government say they were fixed?** I couldn't find a place that answers that. So I built one.
@@ -35,8 +35,8 @@ home's inspection citations from CMS (the federal agency that inspects nursing h
 - **A county:** every nursing home in it, with the homes to check first at the top. First come homes with a power or heat citation
   and no correction date listed, then repeat citations, then the rest.
 - **A home:** each citation with the rule CMS cited, in plain words, the inspection date, and either "CMS lists it as corrected on
-  (date)" or "No correction date listed". It also lists questions to ask the home before the storm, like "Does your generator run the
-  heat, or only the lights?", and links to the home's full Medicare report.
+  (date)" or "No correction date listed". It also lists questions to ask the home before the storm, like "Is your generator tested and
+  fueled?" and "Does it run the heat, or only the lights?", and links to the home's full Medicare report.
 - **Call list:** for county emergency managers and responders. Pick a county under an alert and get a printable list or a CSV, with
   a blank "called / notes" column.
 - **Storm replay:** Winter Storm Uri (Feb 2021) and Winter Storm Elliott (Dec 2022), six hours at a time. It shows how many counties
@@ -72,7 +72,8 @@ the demo video. 🔄 (Vedhanth: add "I tested every page myself" only if you did
 - CMS nursing home files: Provider Information, Fire Safety Deficiencies, Health Deficiencies (released Dec 2, 2026).
 - National Weather Service alerts API (api.weather.gov), live.
 - Iowa Environmental Mesonet storm warning archive (for the Uri and Elliott replays).
-- US Census county codes, the NBER Social Security–to–FIPS county crosswalk, and us-atlas county map shapes.
+- US Census county codes, a lookup table from NBER (a research group) that turns CMS's Social Security county codes into the standard county numbers
+  the Weather Service uses, and us-atlas county map shapes.
 
 **Code:** Next.js and React, TypeScript, Tailwind CSS, Zod (checks the data shape), Vitest (unit tests), Playwright and axe
 (browser and accessibility tests). Hosted on Vercel. There is no database: a script on my laptop builds small data files, and the
@@ -105,7 +106,7 @@ The site uses 5 citation codes. E codes are emergency-planning rules; K codes ar
 - The replay works: during Winter Storm Uri, every one of Texas's 254 counties had a Winter Storm Warning at some point. Those
   counties hold 1,177 nursing homes today, and 435 of them have a power or heat citation in the last 3 years.
 - The call list has a print button and a print layout. When the power is out, paper still works.
-- It works on a phone, and every page passes automated accessibility checks (axe) with no serious problems.
+- It works on a phone, and every main page passes automated accessibility checks (axe) with no serious or critical problems.
 
 ## What I learned
 
@@ -139,8 +140,6 @@ claude-code · codex
 ## Check before pasting (🔄)
 - Numbers above (14,681 / 11,311 / 40 of 40 / 44 of 44 / 254 / 1,177 / 435) come from the CMS release of Dec 2, 2026. If CMS releases new
   data before submit (next scheduled: Jan 27, 2027), recheck them in FACTS.md Part 2.
-- The home, county and single-home pages are being finished on Dec 17 (hs1). Re-read "What it does" against the live site and
-  cut anything that didn't ship (for example the "questions to ask" list).
+- Re-read "What it does" against the live site before pasting (the forecast line is placed by hs1's wire job; cut it if it isn't live).
 - The "Tonight" numbers change every hour, so they're NOT written here on purpose.
-- The Medicare Care Compare part of the 40-home check is still blank (docs/PROOF.md). Don't claim Care Compare was checked unless
-  Vedhanth fills it in.
+- The Care Compare check (44 of 44) was done by a script (hs6, Dec 17). Never write "I checked by hand".
