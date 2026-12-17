@@ -3,7 +3,7 @@
 **Can I use an AI voice?** What I read (Hackstead overview, Dec 17, quoted in docs/JUDGES.md): "You can use libraries, APIs, and AI
 tools, but the project has to be yours. In your description, state what tools you used and what you wrote yourself." The overview
 says nothing about voiceovers ("A screen recording is fine."). I could NOT read the Rules tab (Cloudflare check). So an AI voice
-looks allowed **if the Devpost text says so** — the 🔄 "Voiceover" line in docs/DEVPOST.md "How I built it" is ready for that.
+looks allowed **if the Devpost text says so** — the 🔄 "Voiceover" line in docs/DEVPOST.md "What I did and what AI did" is ready for that.
 **Vedhanth decides** (his rule: ask before any AI voice; at DSH the AI voice sounded bad and he used his own). The words below are
 the same either way.
 
@@ -36,10 +36,10 @@ the same either way.
 | V07 | 1:46 | 14 s | 18 | S07 status labels |
 | V08 | 2:00 | 30 s | 64 | S08 one home |
 | V09 | 2:30 | 24 s | 56 | S09 call list + print |
-| V10 | 2:54 | 28 s | 69 | S10 Uri replay |
-| V11 | 3:22 | 24 s | 50 | S11 method page |
+| V10 | 2:54 | 28 s | 70 | S10 Uri replay |
+| V11 | 3:22 | 24 s | 53 | S11 method page |
 | V12 | 3:46 | 14 s | 34 | S12 phone view + URL card |
-| | **end 4:00** | | **519** | |
+| | **end 4:00** | | **523** | |
 
 **V01 — 0:00**
 > In 2021, a winter storm knocked out power at 118 nursing homes in Texas. [pause] Right now, 🔄[N] counties are under a winter
@@ -81,15 +81,15 @@ the same either way.
 > works.
 
 **V10 — 2:54**
-> And if it's a calm night, the demo still works. This is Winter Storm Uri, replayed six hours at a time. Every one of Texas's 254
-> counties had a Winter Storm Warning. Today those counties hold 1,177 nursing homes: 🔄[48] cited for emergency power or heat,
-> and 🔄[435] with any power or heat citation, including generator tests. [pause] That's today's data on Uri's map, not what
+> And if it's a calm night, the demo still works. This is Winter Storm Uri, replayed six hours at a time. All 254 Texas counties
+> had a Winter Storm Warning. Today those counties hold 1,177 nursing homes: 🔄[48] cited for emergency power or heat, and
+> 🔄[435], counting those 48, with any power or heat citation, including generator tests. [pause] That's today's data on Uri's map, not what
 > inspectors knew in 2021.
 
 **V11 — 3:22**
 > A 2026 study of Hurricane Michael found emergency-planning citations didn't predict how residents did after the storm. So Lights On
 > doesn't predict anything. A citation is a reason to call and ask. [pause] And a script compared 40 random homes with Medicare's
-> Care Compare site: 44 of 44 power citations matched.
+> Care Compare site: all 44 of their power or heat citations matched.
 
 **V12 — 3:46**
 > I picked the problem, the data and the rules. AI coding tools, Claude Code and Codex, wrote the code while I directed them.
@@ -97,8 +97,8 @@ the same either way.
 
 ## Calm-night version (0 winter alerts that day)
 Open on Uri instead, so the hook still has numbers. V01 becomes: "In 2021, a winter storm knocked out power at 118 nursing homes in
-Texas. During that storm, every one of Texas's 254 counties had a Winter Storm Warning, and 🔄[48] of the nursing homes in them are
-cited today for problems with emergency power or heat. Tonight is calm: no winter alerts right now, and the page says so." Drop V04–V06, play V10
+Texas. During that storm, every one of Texas's 254 counties had a Winter Storm Warning, and 🔄[48] of the nursing homes in them were
+cited in the last 3 years for problems with emergency power or heat. Tonight is calm: no winter alerts right now, and the page says so." Drop V04–V06, play V10
 (Uri) next, then do V05/V07/V08/V09 on a Texas county from Uri, then V11–V12. Still inside 3–5 minutes.
 
 ## Every fact here

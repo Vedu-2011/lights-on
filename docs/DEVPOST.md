@@ -35,7 +35,7 @@ home's inspection citations from CMS (the federal agency that inspects nursing h
   also gives the bigger number in words: homes with any power or heat citation, including generator tests. Each county links to its homes.
 - **A county:** every nursing home in it, in the order to check first, and each home says why it's there in plain words. First come
   homes cited for emergency power or heat with no correction date listed, then homes cited for the same thing in two or more
-  inspections, then serious citations, then cited homes CMS lists as corrected, then homes with other power or heat citations
+  inspections, then serious citations (CMS level G or worse), then cited homes CMS lists as corrected, then homes with other power or heat citations
   (like generator tests), then the rest.
 - **A home:** each citation with the rule CMS cited, in plain words, the inspection date, and either "CMS lists it as corrected on
   (date)" or "No correction date listed". It also lists questions to ask the home before the storm, like "Is your generator tested and
@@ -50,7 +50,7 @@ home's inspection citations from CMS (the federal agency that inspects nursing h
 Every number on the site shows its date ("CMS data released Dec 2, 2026", "NWS alerts as of ..."). Every page says it is not
 connected to CMS or the Weather Service, and that in an emergency you call 911.
 
-**Did they fix it?** Usually CMS lists a correction date: all but 65 of the 11,311 citations have one. The site shows those 65
+**Did they fix it?** Usually CMS lists a correction date: all but 65 of the 11,311 power or heat citations (all five codes) have one. The site shows those 65
 clearly, and it never says a blank date means "not fixed".
 
 **What it is NOT:** it doesn't say a home is good or bad, and it doesn't predict anything. A 2026 study of Hurricane Michael found
@@ -59,13 +59,14 @@ not a grade.
 
 ## What I did and what AI did
 
-The Hackstead rules allow AI tools if you say which ones and what you made. So here it is, plainly.
+The Hackstead rules allow AI tools if you say which ones and what you made yourself.
 
 **What I did:**
-- I chose the problem. I tested a few ideas with a planning chat and picked this one, then wrote the one question the site answers.
+- I chose the problem. A planning chat (Claude) and I tested a few ideas, and I picked this one. Then I wrote the one question the
+  site answers. 🔄 (Vedhanth: change this if you came up with the idea yourself.)
 - I chose the data: the CMS nursing home files and the Weather Service alerts.
-- I made the rules. "Cited" means only two codes: E0041 (emergency and standby power) and E0015 (food, water and heat). The other
-  three codes, like monthly generator tests, are counted separately as "any power or heat citation". I also picked the 3-year window,
+- I decided the rules. The planning chat suggested some, and I said yes or no to each. "Cited" means only two codes: E0041 (emergency and standby power) and E0015 (food, water and heat). The other
+  three codes, like generator tests, are counted separately as "any power or heat citation". I also picked the 3-year window,
   the order homes show up in, and the words the site may use ("cited for", "no correction date listed", and never "unsafe").
 - I checked the results. I had scripts compare the site with the raw government files and with Medicare's Care Compare site, read
   what they found, and decided what had to be fixed. 🔄 (Vedhanth: add "I tested every page myself" only if you did.)
@@ -80,7 +81,7 @@ The Hackstead rules allow AI tools if you say which ones and what you made. So h
 - 🔄 **Voiceover:** keep this line only if the video uses an AI voice — "The video narration is an AI voice (<tool name>) reading
   my video script." Delete it if you record your own voice.
 
-I didn't type the code myself. The question, the data, the rules and the checking are mine.
+I didn't type the code myself. I picked the question, the data and the rules, and I decided when a result was right.
 
 ## How I built it
 
@@ -115,9 +116,9 @@ The site uses 5 citation codes. E codes are emergency-planning rules; K codes ar
 
 ## Accomplishments that I'm proud of
 
-- It works on real data for the whole country: 14,681 nursing homes and 11,311 power and heat citations from the last 3 years.
+- It works on real data for the whole country: 14,681 nursing homes and 11,311 power or heat citations of any kind (all five codes, including generator tests) from the last 3 years.
   1,637 homes were cited for emergency power or heat (E0041 or E0015); 6,919 have any power or heat citation.
-- It's checked. A script compared 40 random homes with Medicare's Care Compare site: 44 of 44 power citations matched, with the
+- It's checked. A script compared 40 random homes with Medicare's Care Compare site: all 44 power or heat citations at those homes matched, with the
   same survey date and the same correction date. A second test script compared the same 40 homes with the raw government files:
   every citation code and date matched, 40 out of 40.
 - The replay works: during Winter Storm Uri, every one of Texas's 254 counties had a Winter Storm Warning at some point. Those
