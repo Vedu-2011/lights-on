@@ -114,24 +114,24 @@ Sources, read Dec 17: (A) `public-data/stats.json` on `next` (identical to the h
 | Number | What it means | Where it comes from |
 |---:|---|---|
 | 14,681 | US nursing homes in the CMS file | A `homes`; B source table |
-| 6,919 | homes cited at least once for a power/heat tag (E0041, E0015, K0918, K0911, K0916) in 3 years | A `citedHomes`; B |
+| 6,919 | homes with **any power or heat citation** (E0041, E0015, K0918, K0911, K0916) in 3 years — say it in these words, never just "cited" | A `citedHomes`; B |
 | 11,311 | those citations (rows) | A `citations`; B |
 | 961 | homes cited for E0041 (emergency/standby power) | A `citedForE0041`; B table |
 | 833 | homes cited for E0015 (subsistence needs) | A `citedForE0015`; B table |
-| 1,637 | homes cited for E0041 or E0015 (counted once) | A `citedForE0041OrE0015` |
+| 1,637 | homes **cited** for E0041 or E0015 (counted once) — this is what "cited" means everywhere (planner decision 1, Dec 17) | A `citedForE0041OrE0015` |
 | 5,998 | homes cited for K0918 (generator start within 10 s) | B table |
 | 65 / 62 | citations / homes with **no correction date listed** | A `noCorrectionDate*`; B |
 | 6 | homes in group 1 (E0041/E0015 with no correction date listed) | B "Citation order" |
 | 1,719 | homes with the same tag in 2+ inspection cycles | B "Citation order" |
 | 1,046 | homes with E0041/E0015 that CMS lists as corrected by the release date | B "Citation order" group 4 |
-| 1,177 / 435 | Texas homes / Texas cited homes | A byState.TX; B state table |
+| 1,177 / 48 / 435 | Texas homes / Texas homes cited for E0041 or E0015 / Texas homes with any power or heat citation | A byState.TX (`homes`, `citedForE0041OrE0015`, `citedHomes`); 48 re-counted from public-data/homes.json on next 71a0984 |
 | 100% (14,681 of 14,681) | homes matched to a county | B "County join" |
 | 10 of 10 homes, 8 of 8 rows | raw spot check matched the CMS CSVs (seed 20261217) | B "Raw spot check" |
 | 91 counties | under a winter alert in the saved NWS snapshot, **Dec 17, 2026 12:48:53 PM PST** | C "Live alerts" — 🔄 FRESH ON RECORDING DAY |
-| 254 counties / 1,177 homes / 435 cited | Uri's Texas Winter Storm Warning footprint with today's citations | C replay table |
-| 2,768 / 11,854 / 5,500 | Uri, all alert areas: counties / homes / cited homes | C replay table |
+| 254 counties / 1,177 homes / 48 cited / 435 any power or heat citation | Uri's Texas Winter Storm Warning footprint with today's citations | C replay table (435); 48 counted from public-data/storms/uri-2021.json + homes.json on next 71a0984 (all 254 TX counties had a warning). 🔄 check the Uri page's Texas line once hs2 switches it to E0041/E0015 |
+| 2,768 / 11,854 / 5,500 | Uri, all alert areas: counties / homes / homes with any power or heat citation (not "cited" under decision 1) | C replay table |
 | 2,184 | most counties under an alert in one Uri snapshot | C; also /storm/uri-2021 bars |
-| 2,950 / 12,226 / 5,400 | Winter Storm Elliott (Dec 2022): counties / homes / cited | C replay table |
+| 2,950 / 12,226 / 5,400 | Winter Storm Elliott (Dec 2022): counties / homes / any power or heat citation (not "cited" under decision 1) | C replay table |
 | 40 of 40 | random homes (seed 20261206) where the app matched the raw CMS files on every tag, survey date and correction date (21 cited homes, 44 triples) | C "40-home check" |
 | 44 of 44 | power citations in the same 40 random homes that a script found on Medicare's Care Compare fire-safety/emergency-preparedness pages with the same survey date and correction date (same bench/handcheck-40.csv homes as the row above; hs6 counts 24 cited homes and PROOF.md counts 21, so on video say only "40 homes" and "44 of 44"; 17 older page rows fall before our 3-year window, as expected). Care Compare showed "Data last updated: December 2, 2026". Say "a script compared", never "I checked by hand". | ~/Hackathons/_data/lightson/work/hs6/RESULT.md (hs6, Dec 17) + docs/PROOF.md "40-home check" |
 | — | (Old note, replaced Dec 17) The Care Compare check is done by hs6's script; PROOF.md "40-home check" now describes it. Use the 44 of 44 row above | docs/PROOF.md on next (8927d9e) |
@@ -154,4 +154,4 @@ Reading rules for these numbers:
 | Call list: print button + print layout, CSV, beds, residents/day, "Called / notes" column | components/storm/PrintButton.tsx (window.print), app/for-responders/responders.module.css `@media print`, docs/shots/for-responders-1440.png, docs/shots/for-responders-print.pdf |
 | Uri page box "Today's 3-year citations placed on Uri's warning areas — not what inspectors knew in 2021." | docs/shots/storm-uri-1440.png |
 | Home page headline, county list "most cited homes first", county page order, single-home page with "The rule CMS cited", questions to ask, Care Compare link | 🔄 on branch feat/hs1-ui (caad12b), NOT yet on `next` when this was written. Re-check on the live site before recording. |
-| "254 counties" in the Uri replay = all of Texas | Texas has 254 counties; PROOF.md Uri-Texas row 1,177 homes / 435 cited = stats.json byState.TX (1,177 / 435) |
+| "254 counties" in the Uri replay = all of Texas | Texas has 254 counties; PROOF.md Uri-Texas row 1,177 homes / 435 with any power or heat citation = stats.json byState.TX (1,177 / 435); cited (E0041/E0015) = 48 |

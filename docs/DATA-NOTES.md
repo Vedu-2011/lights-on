@@ -225,3 +225,15 @@ Sample CCNs: `025031`, `045427`, `165603`, `175376`, `17E470`, `235728`,
 The same script independently verifies the three raw file hashes and row
 counts, and recalculates the headline totals from the raw files across all
 53 state and territory entries.
+
+## Phone numbers and the any-citation count (December 17, 2026)
+
+`public-data/phones.json` maps each CCN to the home's own public business phone,
+taken from the "Telephone Number" column of the CMS Provider Info file (10 digits,
+no punctuation; blank or malformed numbers are left out). All 14,681 homes have
+one. It is a separate file because `homes.json` is 3,982,044 bytes against a
+4,000,000-byte cap. `stats.json` now also has `anyPowerOrHeatCitationHomes`
+(6,919 nationally, same as `citedHomes`, because every kept citation is a power
+or heat one), so pages name the broader count in words and never recompute it.
+"Cited" in the amber headline still means only E0041 or E0015 (1,637 homes).
+`verify-raw.py` checks every phone against the raw CMS column.
