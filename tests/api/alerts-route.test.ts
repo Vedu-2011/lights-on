@@ -1,9 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GET, revalidate } from "../../app/api/alerts/route";
+import { cacheLife } from "next/cache";
+import { GET } from "../../app/api/alerts/route";
 import { AlertsResponseSchema } from "../../lib/schema";
 import snapshot from "../../public-data/alerts-snapshot.json";
 
-afterEach(() => vi.unstubAllGlobals());
+vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
+
+afterEach(() => {
+  vi.clearAllMocks();
+  vi.unstubAllGlobals();
+});
 
 async function readAlerts() {
   const response = await GET();
@@ -21,12 +27,12 @@ describe("GET /api/alerts", () => {
       updated: "2026-12-06T09:15:07+00:00",
       features: [],
     }));
-    expect(revalidate).toBe(300);
     expect(await readAlerts()).toEqual({
       asOf: "2026-12-06T09:15:07.000Z",
       source: "live",
       counties: [],
     });
+    expect(cacheLife).toHaveBeenCalledWith({ stale: 300, revalidate: 300, expire: 600 });
   });
 
   it("returns live counties in the shared response format", async () => {
