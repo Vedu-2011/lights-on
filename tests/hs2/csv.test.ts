@@ -77,6 +77,12 @@ describe("toRow", () => {
     expect(r.alert?.words).toBe("Winter Storm Warning");
     expect(r.alert?.ends).toMatch(/PT$/);
   });
+  test("ordinals stay lower case", () => {
+    expect(toRow(home({ address: "4831 35TH AVENUE SW", name: "MADE UP 1ST HOME" }), CITES, null)).toMatchObject({
+      address: "4831 35th Avenue SW",
+      name: "Made Up 1st Home",
+    });
+  });
   test("no phone stays empty", () => {
     expect(toRow(home({ phone: null }), CITES, null).phone).toBeNull();
   });

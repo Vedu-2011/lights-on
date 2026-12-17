@@ -35,6 +35,9 @@ const countyLabel = (fips: string) => {
   return `${p.countyFull}, ${p.stateCode}`;
 };
 
+/** Title case turns "35TH" into "35Th"; put ordinals back to "35th". (Shared titleCase is lead-owned; noted for hs1.) */
+export const fixOrdinals = (s: string): string => s.replace(/\b(\d+)(St|Nd|Rd|Th)\b/g, (_m, n: string, suf: string) => n + suf.toLowerCase());
+
 /** One tag on one home: its plain label, newest citation date and what CMS lists about fixing that one. */
 export type TagLine = { tag: string; label: string; cited: boolean; date: string; fix: string };
 
@@ -95,8 +98,8 @@ export function alertWords(alert: CountyAlert): { words: string; ends: string } 
 export function toRow(home: Home, cites: readonly Citation[], alert: CountyAlert | null): ResponderRow {
   return {
     ccn: home.ccn,
-    name: homeName(home.name),
-    address: titleCase(collapseSpaces(home.address)),
+    name: fixOrdinals(homeName(home.name)),
+    address: fixOrdinals(titleCase(collapseSpaces(home.address))).replace(/\b(Ne|Nw|Se|Sw)\b/g, (d) => d.toUpperCase()),
     city: titleCase(collapseSpaces(home.city)),
     state: home.state,
     zip: home.zip,

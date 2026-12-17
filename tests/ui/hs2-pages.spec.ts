@@ -54,3 +54,43 @@ test("responders CSV downloads", async ({ request }) => {
   expect(res.ok()).toBe(true);
   expect(await res.text()).toContain("Called,Notes");
 });
+
+test("call list rows: order, plain reason, Care Compare link, no raw ALL CAPS or decimals", async ({ page }) => {
+  await page.goto("/for-responders");
+  const rows = page.locator("tbody tr");
+  if ((await rows.count()) === 0) test.skip(true, "no alerted homes right now");
+  const first = rows.first();
+  await expect(first.locator("td").first()).toHaveText("1");
+  await expect(first.locator('a[href*="medicare.gov/care-compare/inspections/nursing-home/"]')).toHaveCount(1);
+  const text = await page.locator("tbody").innerText();
+  expect(text).not.toMatch(/\b\d+\.\d+ residents/);
+  expect(text).not.toMatch(/\bK09\d\d\b|\bE00\d\d\b/);
+  expect(text).not.toMatch(/still open|not fixed/i);
+  await expect(page.getByText(/any power or heat citation \(including generator tests\)/).first()).toBeVisible();
+});
+
+test("call list and header strip show the same alert time", async ({ page }) => {
+  await page.goto("/for-responders");
+  const strip = await page.locator("aside.strip").innerText();
+  const m = /as of\s+(.+? PT)/.exec(strip);
+  if (!m) test.skip(true, "alerts unavailable");
+  await expect(page.locator("main").getByText(m![1]).first()).toBeVisible();
+});
+
+test("method alert line is live, not the old hardcoded check", async ({ page }) => {
+  await page.goto("/method");
+  await expect(page.getByText("Checked Dec 17, 2026 at 12:48 PM PST")).toHaveCount(0);
+  await expect(page.locator("#cited")).toBeVisible();
+  await expect(page.locator("#built")).toBeVisible();
+});
+
+test("Uri headline: amber counts E0041/E0015 only, broader count named", async ({ page }) => {
+  await page.goto("/storm/uri-2021");
+  await expect(page.getByText("1,262").first()).toBeVisible();
+  await expect(page.getByText("5,593").first()).toBeVisible();
+});
+
+test("responders CSV has the new columns", async ({ request }) => {
+  const head = (await (await request.get("/for-responders/csv")).text()).split("\r\n")[0];
+  for (const col of ["Order", "Why this order", "Phone", "Address", "Alert ends", "CMS number", "Medicare Care Compare"]) expect(head).toContain(col);
+});
