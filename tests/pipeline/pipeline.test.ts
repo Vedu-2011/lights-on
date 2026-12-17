@@ -25,7 +25,8 @@ const generator: Citation = { ...emergency, tag: 'K0918' };
 describe('normalizePhone', () => {
   it('keeps ten digits and drops anything else', () => {
     expect(normalizePhone('(555) 234-5678')).toBe('5552345678');
-    expect(normalizePhone('1-555-234-5678')).toBe('5552345678');
+    expect(normalizePhone('1-555-234-5678')).toBeNull();
+    expect(normalizePhone('555-234-5678 x12')).toBeNull();
     expect(normalizePhone('')).toBeNull();
     expect(normalizePhone('12345')).toBeNull();
     expect(normalizePhone('0000000000')).toBeNull();

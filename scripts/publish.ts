@@ -28,8 +28,7 @@ function optionalNumber(row: CsvRow, column: string, min: number, max = Infinity
 /** CMS lists 10 digits. Keep digits only; anything else is left out rather than guessed. */
 export function normalizePhone(raw: string): string | null {
   const digits = raw.replace(/\D/g, '');
-  const ten = digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits;
-  return /^[2-9]\d{9}$/.test(ten) ? ten : null;
+  return /^[2-9]\d{9}$/.test(digits) ? digits : null;
 }
 
 function emptyHeadlineCounts() {
