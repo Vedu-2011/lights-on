@@ -163,18 +163,56 @@ nationally and in each `byState` entry. `citedForE0041OrE0015` counts a home
 with both tags once. `noCorrectionDateHomes` counts each home with at least
 one such citation once. `noCorrectionDateCitations` counts the citation rows.
 
+## Rebuild and verify
+
+Run from the repository root with the locked npm dependencies installed and
+Python 3.11 or newer. The CSV files and build staging stay outside the repo.
+
+```sh
+lightson_data="$HOME/Hackathons/_data/lightson"
+export DATA_DIR="$lightson_data/raw"
+stage="$(mktemp -d "$lightson_data/work/hs3/publish.XXXXXX")"
+./node_modules/.bin/vite-node --script scripts/publish.ts 2026-12-02 \
+  "$lightson_data/reference/national_county2020.txt" \
+  "$lightson_data/reference/ssa_fips_state_county_2026.csv" \
+  "$stage/release"
+./node_modules/.bin/vite-node --script scripts/verify-snapshot.ts "$stage/release"
+```
+
+Use the same runner with `pipeline/download.ts` to fetch a new release from
+the official CMS metastore. Wait for the download to write its verified
+release manifest before running the publisher. For republishing, compare
+the staged output to the current files, then promote the homes, metadata,
+stats and complete citation set together. Keep the prior files available for
+rollback. Review changes to the list of states and territories before
+promoting the citation directory.
+
+The publisher validates the homes, citation shards and metadata using the
+site schemas. An unmatched county stops publication before it writes files,
+since the site requires a five-digit FIPS code. The published stats have
+their own schema in `pipeline/contracts.ts`. The verifier reads all 56
+outputs back from disk and reconciles tags, priorities, and counts across
+them. This snapshot totals **7,517,800 bytes**, with **3,982,044 bytes** for
+`homes.json`. The publisher and verifier enforce a 4,000,000-byte limit
+for that file and a 5,000,000-byte limit for each other file.
+
+The lead owns the npm script table. The commands above are the
+implementations for the requested `data:publish` and `data:verify` aliases.
+The verifier defaults to the committed `public-data` when called without a
+directory.
+
 ## Raw spot check (December 17, 2026)
 
-Run `python3 verify-raw.py 20261217` from the scratch folder. The script samples
-10 CCNs from the sorted provider list with Python's seeded random generator.
-It checked each selected provider's published identity, address, coordinates,
-beds and resident count against Provider Information. All **10 homes** and
-all **8** qualifying citation rows for them matched the raw CMS CSVs,
-including the tags, dates, descriptions, severity codes, correction fields,
+Run `DATA_DIR="$HOME/Hackathons/_data/lightson/raw" python3 scripts/verify-raw.py 20261218`
+from the repository root. The script samples 10 CCNs from the sorted
+provider list using Python's seeded random generator. All **10 homes** and
+all **7** qualifying citation rows for them matched the raw CMS CSVs. It
+checked provider identity, address, coordinates, beds and resident counts,
+plus citation tags, dates, descriptions, severity codes, correction fields,
 cycles and survey flags.
 
-Sample CCNs: `045385`, `055733`, `065302`, `145016`, `17E534`, `215129`,
-`235513`, `245346`, `365077`, `495045`.
+Sample CCNs: `025031`, `045427`, `165603`, `175376`, `17E470`, `235728`,
+`265871`, `365517`, `525318`, `675417`.
 
 The same script independently verifies the three raw file hashes and row
 counts, and recalculates the headline totals from the raw files across all
