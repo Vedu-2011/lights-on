@@ -13,6 +13,8 @@ import {
   type CountySummary,
   type LoadedAlerts,
   type Tonight,
+  tagLabel,
+  ANY_POWER_HEAT_WORDS,
 } from "@/lib/data";
 import { describeOffMap, hasShape, homeMaps } from "@/lib/ui/map";
 
@@ -36,6 +38,23 @@ function CountyRow({ c }: { c: CountySummary }) {
         </span>
       </Link>
     </li>
+  );
+}
+
+/** Above the fold on a phone: one button straight to the county with the most cited homes. */
+function TopCountyButton({ tonight }: { tonight: Tonight }) {
+  const top = tonight.counties[0];
+  if (!top || top.homes === 0) return null;
+  const why = top.lampCited > 0 ? `${plural(top.lampCited, "cited home")}` : plural(top.homes, "home");
+  return (
+    <p className="go">
+      <Link className="btn" href={`/county/${top.fips}`}>
+        Start with {top.county}, {top.stateCode} <span className="go-n">· {why}</span>
+      </Link>
+      <a className="go-map" href="#tonight-map">
+        See the map
+      </a>
+    </p>
   );
 }
 
@@ -92,6 +111,7 @@ function Headline({ alerts, tonight, release }: { alerts: LoadedAlerts; tonight:
           {saved ? (t.homes === 1 ? "home was" : "homes were") : t.homes === 1 ? "home is" : "homes are"} inside them. <em>{formatCount(t.lampCited)}</em> {t.lampCited === 1 ? "was" : "were"} cited by federal
           inspectors for problems with emergency power or heat.
         </h1>
+        <TopCountyButton tonight={tonight} />
         <p className="after">
           Cited means an inspector wrote it up in the last three years. It doesn&apos;t mean a home will lose heat
           tonight. <b>It tells you who to call first.</b>
@@ -187,7 +207,7 @@ export default async function Home() {
       <Headline alerts={alerts} tonight={tonight} release={meta.release} />
 
       {rows.length ? (
-        <section className="wrap split" aria-label="Map and county list">
+        <section className="wrap split" id="tonight-map" aria-label="Map and county list">
           <MapBlock alerts={alerts} tonight={tonight} />
           <div>
             {dataSource() === "sample" ? (
@@ -213,9 +233,9 @@ export default async function Home() {
               <Link href="/for-responders">Print a call list</Link> · <Link href="/search">Find a home by name</Link>
             </p>
             <p className="sevkey">
-              &ldquo;Cited&rdquo; here = tag E0041 (emergency and standby power) or E0015 (food, water, heat and power
-              for them). Counting every power and heat tag, like monthly generator tests,{" "}
-              {formatCount(tonight.totals.anyCited)} of the {formatCount(tonight.totals.homes)} homes have at least one.
+              &ldquo;Cited&rdquo; here = {tagLabel("E0041").toLowerCase()} (tag E0041) or {tagLabel("E0015").toLowerCase()} (tag
+              E0015). {formatCount(tonight.totals.anyCited)} of the {formatCount(tonight.totals.homes)} homes have{" "}
+              {ANY_POWER_HEAT_WORDS}.
               Each county page shows them all.
             </p>
           </div>

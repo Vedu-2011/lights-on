@@ -10,9 +10,15 @@ import {
   dataSource,
   loadHomes,
   formatCount,
+  formatPhone,
+  groupReason,
+  homeName,
   isKnownPlace,
   place,
+  residentsText,
+  telHref,
   titleCase,
+  ANY_POWER_HEAT_WORDS,
 } from "@/lib/data";
 import type { Home } from "@/lib/schema";
 import { countyMap } from "@/lib/ui/map";
@@ -29,21 +35,23 @@ export async function generateMetadata({ params }: Props) {
   return { title: `${p.countyFull}, ${p.stateName} — Lights On` };
 }
 
+/** How many homes the county list shows before "Show all". */
+const FIRST_ROWS = 10;
+
 function HomeRow({ home, rank }: { home: Home; rank: number }) {
-  const s = homeStatus(home, citationsFor(home));
-  const [main, fix] = s.noDate
-    ? [s.text.replace(" · no correction date listed", ""), true]
-    : [s.text, false];
+  const cites = citationsFor(home);
+  const s = homeStatus(home, cites);
+  const [main, fix] = s.noDate ? [s.text.replace(" · no correction date listed", ""), true] : [s.text, false];
+  const tel = telHref(home.phone);
+  const residents = residentsText(home.residents);
   return (
     <li>
       <Link href={`/home/${home.ccn}`}>
         <span className="rk">{String(rank).padStart(2, "0")}</span>
-        <span className="nm">{titleCase(home.name)}</span>
+        <span className="nm">{homeName(home.name)}</span>
         <span className="wh">
           {titleCase(home.city)}
-          {home.residents != null
-            ? ` · about ${formatCount(Math.round(home.residents))} residents`
-            : ""}
+          {residents ? ` · ${residents}` : ""}
         </span>
         <span className={`st ${s.kind}`}>
           {main}
@@ -54,8 +62,41 @@ function HomeRow({ home, rank }: { home: Home; rank: number }) {
             </>
           ) : null}
         </span>
+        <span className="why">
+          <span className="sr-only">Why it is here: </span>
+          {groupReason(home, cites)}
+        </span>
       </Link>
+      {tel ? (
+        <a className="tel" href={tel}>
+          Call {homeName(home.name)}: {formatPhone(home.phone)}
+        </a>
+      ) : null}
     </li>
+  );
+}
+
+function HomeList({ homes }: { homes: Home[] }) {
+  const first = homes.slice(0, FIRST_ROWS);
+  const rest = homes.slice(FIRST_ROWS);
+  return (
+    <>
+      <ol className="homes">
+        {first.map((h, i) => (
+          <HomeRow key={h.ccn} home={h} rank={i + 1} />
+        ))}
+      </ol>
+      {rest.length ? (
+        <details className="all-homes">
+          <summary>Show all {formatCount(homes.length)} homes</summary>
+          <ol className="homes" start={FIRST_ROWS + 1}>
+            {rest.map((h, i) => (
+              <HomeRow key={h.ccn} home={h} rank={FIRST_ROWS + i + 1} />
+            ))}
+          </ol>
+        </details>
+      ) : null}
+    </>
   );
 }
 
@@ -114,15 +155,14 @@ async function County({ params }: Props) {
                 </>
               ) : null}
               . Inspectors cited <em>{formatCount(c.lampCited)}</em> of them for
-              emergency power or heat. Counting generator tests and wiring too,{" "}
-              <strong>{formatCount(c.anyCited)}</strong>{" "}
-              {c.anyCited === 1 ? "has" : "have"} at least one power citation.
+              emergency power or heat. <strong>{formatCount(c.anyCited)}</strong>{" "}
+              {c.anyCited === 1 ? "has" : "have"} {ANY_POWER_HEAT_WORDS}.
             </p>
           )}
           {c.homes.length > 0 ? (
             <CountyForecast
               fips={fips}
-              names={Object.fromEntries(c.homes.map((h) => [h.ccn, titleCase(h.name)]))}
+              names={Object.fromEntries(c.homes.map((h) => [h.ccn, homeName(h.name)]))}
             />
           ) : null}
         </div>
@@ -133,7 +173,8 @@ async function County({ params }: Props) {
           <div id="list">
             <p className="label">Who to call first</p>
             <p className="sorted">
-              Sorted by what inspectors found: first, emergency power or heat
+              The last line of each home says why it is where it is. Sorted by
+              what inspectors found: first, emergency power or heat
               with no correction date listed. Then the same rule cited at two or
               more inspection cycles. Then serious findings (CMS severity G to
               L). Then emergency power or heat that CMS lists as corrected. Then
@@ -143,11 +184,7 @@ async function County({ params }: Props) {
             {dataSource() === "sample" ? (
               <p className="sample">Sample data: these homes are made up.</p>
             ) : null}
-            <ol className="homes">
-              {c.homes.map((h, i) => (
-                <HomeRow key={h.ccn} home={h} rank={i + 1} />
-              ))}
-            </ol>
+            <HomeList homes={c.homes} />
             <p className="more">
               <Link href={`/for-responders?county=${fips}`}>
                 Print a call list

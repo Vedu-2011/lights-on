@@ -60,15 +60,35 @@ export function sortByPriority(homes: Home[]): Home[] {
   });
 }
 
-/** Search by name, city or ZIP. Plain substring match, case-insensitive; ZIPs match from the start. */
+/** Same spelling for common short forms, so "mt st vincent" finds "MOUNT ST. VINCENT" and the other way round. */
+const SAME_WORD: Record<string, string> = { mount: "mt", saint: "st", sainte: "ste", fort: "ft" };
+
+/** Lower case, "&" -> "and", no punctuation, single spaces. */
+function plainKey(s: string): string {
+  return s.toLowerCase().replace(/&/g, " and ").replace(/[.,'’()]/g, "").replace(/[-/]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/** plainKey with short forms unified (Mount -> mt, Saint -> st). */
+export function searchKey(s: string): string {
+  return plainKey(s)
+    .split(" ")
+    .map((w) => SAME_WORD[w] ?? w)
+    .join(" ");
+}
+
+/** True when the text holds the query, typed in full or with short forms ("moun" still finds "Mount"). */
+function holds(text: string, q: string, qKey: string): boolean {
+  return plainKey(text).includes(q) || searchKey(text).includes(qKey);
+}
+
+/** Search by name, city or ZIP. Case-insensitive; Mt/Mount, St/Saint and spacing don't matter; ZIPs match from the start. */
 export function searchHomes(query: string, limit = 50): { total: number; results: Home[] } {
-  const q = query.trim().toLowerCase().replace(/\s+/g, " ");
+  const q = plainKey(query);
+  const qKey = searchKey(query);
   if (q.length < 2) return { total: 0, results: [] };
   const isZip = /^\d{3,5}$/.test(q);
-  const hits = loadHomes().filter((h) =>
-    isZip ? h.zip.startsWith(q) : h.name.toLowerCase().includes(q) || h.city.toLowerCase().includes(q),
-  );
-  const exactCity = (h: Home) => (h.city.toLowerCase() === q ? 0 : 1);
+  const hits = loadHomes().filter((h) => (isZip ? h.zip.startsWith(q) : holds(h.name, q, qKey) || holds(h.city, q, qKey)));
+  const exactCity = (h: Home) => (plainKey(h.city) === q ? 0 : 1);
   const sorted = [...hits].sort((a, b) => exactCity(a) - exactCity(b) || a.name.localeCompare(b.name));
   return { total: hits.length, results: sorted.slice(0, limit) };
 }

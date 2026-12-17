@@ -152,6 +152,19 @@ details.all-counties summary { cursor: pointer; color: var(--cold); font-size: 1
 .homes .st.c { color: var(--cold); font-weight: 500; }
 .homes .st.m { color: var(--muted); font-weight: 500; }
 .homes .st .alert { font-weight: 600; }
+.homes .why { font-size: 14px; color: var(--muted); }
+.homes .tel { display: inline-block; margin: 0 0 var(--s2) 56px; padding: var(--s2) var(--s3); font-weight: 600; font-size: 15px; color: var(--paper); background: var(--ink-3); border-radius: 4px; text-decoration: none; }
+.homes .tel:hover { background: var(--ink-2); }
+details.all-homes summary { cursor: pointer; color: var(--cold); font-weight: 600; font-size: 16px; padding: var(--s3) 0; }
+main:focus { outline: none; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin: var(--s5) 0 0; }
+.go .btn { background: var(--lamp); line-height: 1.25; }
+.go .btn:hover { background: #ffd27a; }
+.go .go-n { font-weight: 500; }
+.go-map { color: var(--cold); font-weight: 600; font-size: 16px; }
+.why-line { margin-top: var(--s3); font-size: 15px; color: var(--muted); }
+.why-line b { color: var(--paper); font-weight: 600; }
+.q-echo { overflow-wrap: anywhere; word-break: break-word; }
 .sorted { font-size: 15px; color: var(--muted); margin-bottom: var(--s4); }
 .sample { font-size: 13px; color: var(--muted); background: var(--ink-2); padding: var(--s2) var(--s3); display: inline-block; margin-bottom: var(--s5); }
 
@@ -213,8 +226,11 @@ details.all-counties summary { cursor: pointer; color: var(--cold); font-size: 1
 
 @media (max-width: 759px) {
   .mast .wrap { display: block; }
-  .nav { flex-wrap: nowrap; overflow-x: auto; gap: var(--s5); margin-top: var(--s3); padding-bottom: 2px; scrollbar-width: none; }
+  .mast .wrap { padding-top: var(--s4); padding-bottom: var(--s3); }
+  .nav { flex-wrap: wrap; gap: 0 var(--s4); margin-top: var(--s2); }
   .nav a { white-space: nowrap; }
+  .lede { padding: var(--s5) 0 var(--s6); }
+  .lede h1 { font-size: 28px; }
 }
 @media (min-width: 760px) {
   body { font-size: 18px; }
@@ -240,9 +256,13 @@ details.all-counties summary { cursor: pointer; color: var(--cold); font-size: 1
   .homes .rk { grid-row: auto; font-size: 26px; }
   .homes .wh { grid-column: 2; }
   .homes .st { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+  .homes .why { grid-column: 2 / span 2; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
-  .strip, .mast, .foot, .skip { display: none; }
+  .strip, .mast, .nav, .foot, .skip, .go { display: none !important; }
+  .homes .tel { background: none; color: #1A1A1A; padding: 0; }
+  details.all-homes summary { display: none; }
+  details.all-homes::details-content { content-visibility: visible; display: contents; }
   body { background: #fff; color: #1A1A1A; }
 }
