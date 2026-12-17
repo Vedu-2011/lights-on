@@ -203,8 +203,9 @@ them. This snapshot totals **7,518,018 bytes**, with **3,982,044 bytes** for
 `homes.json`. The publisher and verifier enforce a 4,000,000-byte limit
 for that file and a 5,000,000-byte limit for each other file.
 
-The lead owns the npm script table. The commands above are the
-implementations for the requested `data:publish` and `data:verify` aliases.
+`npm run data:publish -- <args>` and `npm run data:verify -- <dir>` run the same
+two commands (arguments pass through after `--`). `data:verify` with no
+directory checks the committed `public-data`.
 The verifier defaults to the committed `public-data` when called without a
 directory.
 

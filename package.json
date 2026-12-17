@@ -9,7 +9,9 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "data:publish": "vite-node --script scripts/publish.ts",
+    "data:verify": "vite-node --script scripts/verify-snapshot.ts"
   },
   "dependencies": {
     "next": "16.5.3",
