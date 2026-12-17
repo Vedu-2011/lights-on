@@ -13,6 +13,7 @@ meta = json.loads((snapshot / "meta.json").read_text())
 stats = json.loads((snapshot / "stats.json").read_text())
 raw = Path(environ.get("DATA_DIR", Path.home() / "Hackathons/_data/lightson/raw")) / meta["release"]
 manifest = json.loads((raw / "meta.json").read_text())
+phones = json.loads((snapshot / "phones.json").read_text())
 homes = {h["ccn"]: h for h in json.loads((snapshot / "homes.json").read_text())}
 seed = int(argv[1]) if len(argv) > 1 else 20261217
 rng = random.Random(seed)
@@ -25,6 +26,7 @@ inside_window = Counter()
 all_dates = Counter()
 unmatched = []
 providers = {}
+raw_phones = {}
 tags_by_provider = defaultdict(Counter)
 undated_by_provider = Counter()
 for file in sorted(manifest["files"], key=lambda file: file["kind"] != "providers"):
@@ -37,6 +39,9 @@ for file in sorted(manifest["files"], key=lambda file: file["kind"] != "provider
             ccn = row[ccn_key]
             if file["kind"] == "providers":
                 providers[ccn] = row["State"]
+                _d = re.sub(r"\D", "", row["Telephone Number"])
+                if re.fullmatch(r"[2-9]\d{9}", _d):
+                    raw_phones[ccn] = _d
                 if homes[ccn]["countyFips"] is None:
                     unmatched.append(ccn)
                 if ccn in sample:
@@ -46,6 +51,8 @@ for file in sorted(manifest["files"], key=lambda file: file["kind"] != "provider
                         ("city", "City/Town"), ("state", "State"), ("zip", "ZIP Code"),
                     ]:
                         assert home[published] == row[original], (ccn, published)
+                    digits = re.sub(r"\D", "", row["Telephone Number"])
+                    assert phones.get(ccn) == (digits if re.fullmatch(r"[2-9]\d{9}", digits) else None), (ccn, "phone")
                     for published, original in [
                         ("latitude", "Latitude"), ("longitude", "Longitude"),
                         ("beds", "Number of Certified Beds"), ("residents", "Average Number of Residents per Day"),
@@ -100,6 +107,7 @@ for ccn, state in providers.items():
         "homes": 1,
         "citedHomes": bool(tags),
         "citations": sum(tags.values()),
+        "anyPowerOrHeatCitationHomes": bool(tags),
         "citedForE0041": "E0041" in tags,
         "citedForE0015": "E0015" in tags,
         "citedForE0041OrE0015": "E0041" in tags or "E0015" in tags,
@@ -109,8 +117,10 @@ for ccn, state in providers.items():
 national = Counter()
 for counts in by_state.values():
     national.update(counts)
+assert phones == raw_phones, "phones.json differs from the raw CMS telephone column"
 assert stats == {"release": manifest["release"], **national, "byState": by_state}
 print(f"Seed {seed}: {len(sample)} providers and {sum(sum(rows.values()) for rows in expected.values())} citations match the raw CSVs")
+print(f"All {len(phones)} phones match the raw CMS telephone column")
 print(f"Stats match the raw CSVs nationally and across {len(by_state)} states and territories")
 print("CCNs:", ", ".join(sorted(sample)))
 print("Unfiltered CMS cycles:", len(all_cycle_homes), dict(sorted(all_dates.items())))

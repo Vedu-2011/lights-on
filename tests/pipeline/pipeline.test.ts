@@ -3,7 +3,7 @@ import { countyMatcher } from '../../pipeline/county';
 import { citationFromRow, citationWindow, compareHomes, orderGroup } from '../../pipeline/tags';
 import type { Citation } from '../../pipeline/tags';
 import { assertDataFileSize, StatsFileSchema } from '../../pipeline/contracts';
-import { buildStats } from '../../scripts/publish';
+import { buildStats, normalizePhone } from '../../scripts/publish';
 
 const window = citationWindow('2026-12-02');
 const row = {
@@ -22,6 +22,17 @@ const row = {
 const emergency = citationFromRow(row, window)!;
 const generator: Citation = { ...emergency, tag: 'K0918' };
 
+describe('normalizePhone', () => {
+  it('keeps ten digits and drops anything else', () => {
+    expect(normalizePhone('(555) 234-5678')).toBe('5552345678');
+    expect(normalizePhone('1-555-234-5678')).toBeNull();
+    expect(normalizePhone('555-234-5678 x12')).toBeNull();
+    expect(normalizePhone('')).toBeNull();
+    expect(normalizePhone('12345')).toBeNull();
+    expect(normalizePhone('0000000000')).toBeNull();
+  });
+});
+
 describe('headline stats', () => {
   it('counts distinct homes, citation rows and states without citations', () => {
     const subsistence: Citation = { ...emergency, tag: 'E0015', correctionDate: null, corrected: false };
@@ -34,7 +45,7 @@ describe('headline stats', () => {
       VA: { '999001': [undatedPower, subsistence], '999002': [emergency] },
     });
     const citedCounts = {
-      homes: 2, citedHomes: 2, citations: 3, citedForE0041: 2, citedForE0015: 1,
+      homes: 2, citedHomes: 2, citations: 3, anyPowerOrHeatCitationHomes: 2, citedForE0041: 2, citedForE0015: 1,
       citedForE0041OrE0015: 2, noCorrectionDateHomes: 1, noCorrectionDateCitations: 2,
     };
     expect(StatsFileSchema.parse(stats)).toEqual({
@@ -43,7 +54,7 @@ describe('headline stats', () => {
       homes: 3,
       byState: {
         AK: {
-          homes: 1, citedHomes: 0, citations: 0, citedForE0041: 0, citedForE0015: 0,
+          homes: 1, citedHomes: 0, citations: 0, anyPowerOrHeatCitationHomes: 0, citedForE0041: 0, citedForE0015: 0,
           citedForE0041OrE0015: 0, noCorrectionDateHomes: 0, noCorrectionDateCitations: 0,
         },
         VA: citedCounts,

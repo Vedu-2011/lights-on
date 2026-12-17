@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CitationsFileSchema, MetaSchema } from '../lib/schema/index';
-import { HomesFileSchema, StatsFileSchema, assertDataFileSize } from '../pipeline/contracts';
+import { HomesFileSchema, PhonesFileSchema, StatsFileSchema, assertDataFileSize } from '../pipeline/contracts';
 import { loadCountyMatcher } from '../pipeline/county';
 import { readCsv } from '../pipeline/csv';
 import type { CsvRow } from '../pipeline/csv';
@@ -14,7 +14,7 @@ import type { Citation } from '../pipeline/tags';
 
 const providerColumns = [
   ccnColumn, 'Provider Name', 'Provider Address', 'City/Town', 'State', 'ZIP Code', 'County/Parish',
-  'Provider SSA County Code', 'Number of Certified Beds', 'Average Number of Residents per Day', 'Latitude', 'Longitude',
+  'Provider SSA County Code', 'Number of Certified Beds', 'Average Number of Residents per Day', 'Latitude', 'Longitude', 'Telephone Number',
 ] as const;
 
 function optionalNumber(row: CsvRow, column: string, min: number, max = Infinity) {
@@ -25,11 +25,18 @@ function optionalNumber(row: CsvRow, column: string, min: number, max = Infinity
   return value;
 }
 
+/** CMS lists 10 digits. Keep digits only; anything else is left out rather than guessed. */
+export function normalizePhone(raw: string): string | null {
+  const digits = raw.replace(/\D/g, '');
+  return /^[2-9]\d{9}$/.test(digits) ? digits : null;
+}
+
 function emptyHeadlineCounts() {
   return {
     homes: 0,
     citedHomes: 0,
     citations: 0,
+    anyPowerOrHeatCitationHomes: 0,
     citedForE0041: 0,
     citedForE0015: 0,
     citedForE0041OrE0015: 0,
@@ -55,6 +62,8 @@ export function buildStats(
       counts.homes++;
       counts.citedHomes += Number(citations.length > 0);
       counts.citations += citations.length;
+      // Every kept citation is a power or heat one, so this is the broader count the pages name in words.
+      counts.anyPowerOrHeatCitationHomes += Number(citations.length > 0);
       counts.citedForE0041 += Number(e0041);
       counts.citedForE0015 += Number(e0015);
       counts.citedForE0041OrE0015 += Number(e0041 || e0015);
@@ -136,6 +145,13 @@ export async function buildSnapshot(releaseDir: string, censusPath: string, nber
     };
   }).sort(compareHomes);
 
+  // Phones live in their own file so homes.json stays under its size cap.
+  const phones: Record<string, string> = {};
+  for (const [ccn, row] of providers) {
+    const phone = normalizePhone(row['Telephone Number']);
+    if (phone) phones[ccn] = phone;
+  }
+
   const counts = {
     homes: homes.length, citedHomes: byProvider.size,
     citations: homes.reduce((total, home) => total + home.citationCount, 0),
@@ -154,11 +170,11 @@ export async function buildSnapshot(releaseDir: string, censusPath: string, nber
     excluded,
   };
 
-  return { homes, citationsByState, meta, unmatched: unmatched.sort() };
+  return { homes, phones, citationsByState, meta, unmatched: unmatched.sort() };
 }
 
 export async function publish(releaseDir: string, censusPath: string, nberPath: string, output: string) {
-  const { homes, citationsByState, meta, unmatched } = await buildSnapshot(releaseDir, censusPath, nberPath);
+  const { homes, phones, citationsByState, meta, unmatched } = await buildSnapshot(releaseDir, censusPath, nberPath);
   if (unmatched.length) {
     throw new Error(`Cannot publish ${unmatched.length} homes without county FIPS. CCNs: ${unmatched.join(', ')}`);
   }
@@ -166,12 +182,14 @@ export async function publish(releaseDir: string, censusPath: string, nberPath: 
   MetaSchema.parse(meta);
   const stats = buildStats(meta.release, homes, citationsByState);
   StatsFileSchema.parse(stats);
+  PhonesFileSchema.parse(phones);
   for (const citations of Object.values(citationsByState)) CitationsFileSchema.parse(citations);
 
   const paths = [
     ['homes.json', JSON.stringify(homes)],
     ['meta.json', JSON.stringify(meta, null, 2)],
     ['stats.json', JSON.stringify(stats)],
+    ['phones.json', JSON.stringify(phones)],
     ...Object.entries(citationsByState).map(([state, citations]) => [`citations/${state}.json`, JSON.stringify(citations)]),
   ];
 
