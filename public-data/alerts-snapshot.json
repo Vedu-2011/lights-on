@@ -1,0 +1,749 @@
+{
+  "asOf": "2026-12-17T20:48:53.000Z",
+  "source": "snapshot",
+  "counties": [
+    {
+      "fips": "02013",
+      "events": [
+        "Blizzard Warning"
+      ],
+      "headline": "Blizzard Warning",
+      "expires": "2026-12-18T02:00:00.000Z"
+    },
+    {
+      "fips": "02016",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-18T02:00:00.000Z"
+    },
+    {
+      "fips": "02100",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T02:15:00.000Z"
+    },
+    {
+      "fips": "02164",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-18T02:00:00.000Z"
+    },
+    {
+      "fips": "02185",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-18T01:00:00.000Z"
+    },
+    {
+      "fips": "02198",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-18T02:15:00.000Z"
+    },
+    {
+      "fips": "02230",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T02:15:00.000Z"
+    },
+    {
+      "fips": "06001",
+      "events": [
+        "Cold Weather Advisory"
+      ],
+      "headline": "Cold Weather Advisory",
+      "expires": "2026-12-18T05:00:00.000Z"
+    },
+    {
+      "fips": "06003",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "06005",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "06007",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "06009",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "06013",
+      "events": [
+        "Cold Weather Advisory"
+      ],
+      "headline": "Cold Weather Advisory",
+      "expires": "2026-12-18T05:00:00.000Z"
+    },
+    {
+      "fips": "06017",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "06035",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "06041",
+      "events": [
+        "Cold Weather Advisory"
+      ],
+      "headline": "Cold Weather Advisory",
+      "expires": "2026-12-18T05:00:00.000Z"
+    },
+    {
+      "fips": "06053",
+      "events": [
+        "Cold Weather Advisory"
+      ],
+      "headline": "Cold Weather Advisory",
+      "expires": "2026-12-18T05:00:00.000Z"
+    },
+    {
+      "fips": "06055",
+      "events": [
+        "Cold Weather Advisory"
+      ],
+      "headline": "Cold Weather Advisory",
+      "expires": "2026-12-18T05:00:00.000Z"
+    },
+    {
+      "fips": "06057",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "06061",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "06063",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "06069",
+      "events": [
+        "Cold Weather Advisory"
+      ],
+      "headline": "Cold Weather Advisory",
+      "expires": "2026-12-18T05:00:00.000Z"
+    },
+    {
+      "fips": "06089",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "06091",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "06093",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T12:00:00.000Z"
+    },
+    {
+      "fips": "06097",
+      "events": [
+        "Cold Weather Advisory"
+      ],
+      "headline": "Cold Weather Advisory",
+      "expires": "2026-12-18T05:00:00.000Z"
+    },
+    {
+      "fips": "06103",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "06109",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-19T00:15:00.000Z"
+    },
+    {
+      "fips": "16009",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T07:30:00.000Z"
+    },
+    {
+      "fips": "16013",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-18T12:00:00.000Z"
+    },
+    {
+      "fips": "16017",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T07:30:00.000Z"
+    },
+    {
+      "fips": "16021",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T07:30:00.000Z"
+    },
+    {
+      "fips": "16035",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-19T21:30:00.000Z"
+    },
+    {
+      "fips": "16037",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-18T12:00:00.000Z"
+    },
+    {
+      "fips": "16049",
+      "events": [
+        "Winter Storm Warning",
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-19T21:30:00.000Z"
+    },
+    {
+      "fips": "16055",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T07:30:00.000Z"
+    },
+    {
+      "fips": "16057",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T07:30:00.000Z"
+    },
+    {
+      "fips": "16079",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T07:30:00.000Z"
+    },
+    {
+      "fips": "26009",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-18T07:00:00.000Z"
+    },
+    {
+      "fips": "26079",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-18T07:00:00.000Z"
+    },
+    {
+      "fips": "27031",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-18T06:45:00.000Z"
+    },
+    {
+      "fips": "30001",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-18T12:30:00.000Z"
+    },
+    {
+      "fips": "30029",
+      "events": [
+        "Winter Storm Warning",
+        "Winter Storm Watch",
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-19T21:30:00.000Z"
+    },
+    {
+      "fips": "30035",
+      "events": [
+        "Winter Storm Watch",
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T12:30:00.000Z"
+    },
+    {
+      "fips": "30039",
+      "events": [
+        "Winter Storm Warning",
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-19T21:30:00.000Z"
+    },
+    {
+      "fips": "30047",
+      "events": [
+        "Winter Storm Warning",
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-19T21:30:00.000Z"
+    },
+    {
+      "fips": "30049",
+      "events": [
+        "Winter Storm Watch",
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T12:30:00.000Z"
+    },
+    {
+      "fips": "30053",
+      "events": [
+        "Winter Storm Watch",
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-19T21:30:00.000Z"
+    },
+    {
+      "fips": "30061",
+      "events": [
+        "Winter Storm Warning",
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-19T21:30:00.000Z"
+    },
+    {
+      "fips": "30063",
+      "events": [
+        "Winter Storm Warning",
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-19T21:30:00.000Z"
+    },
+    {
+      "fips": "30073",
+      "events": [
+        "Winter Storm Watch",
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T12:30:00.000Z"
+    },
+    {
+      "fips": "30077",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-19T21:30:00.000Z"
+    },
+    {
+      "fips": "30081",
+      "events": [
+        "Winter Storm Warning",
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-19T21:30:00.000Z"
+    },
+    {
+      "fips": "30089",
+      "events": [
+        "Winter Storm Warning",
+        "Winter Storm Watch",
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-19T21:30:00.000Z"
+    },
+    {
+      "fips": "30099",
+      "events": [
+        "Winter Storm Watch",
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T12:30:00.000Z"
+    },
+    {
+      "fips": "32005",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T23:15:00.000Z"
+    },
+    {
+      "fips": "32031",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T23:15:00.000Z"
+    },
+    {
+      "fips": "32510",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T23:15:00.000Z"
+    },
+    {
+      "fips": "41005",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T09:00:00.000Z"
+    },
+    {
+      "fips": "41011",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T12:00:00.000Z"
+    },
+    {
+      "fips": "41015",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T12:00:00.000Z"
+    },
+    {
+      "fips": "41017",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "41019",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T12:00:00.000Z"
+    },
+    {
+      "fips": "41027",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T09:00:00.000Z"
+    },
+    {
+      "fips": "41029",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T12:00:00.000Z"
+    },
+    {
+      "fips": "41031",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "41033",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T12:00:00.000Z"
+    },
+    {
+      "fips": "41035",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T12:00:00.000Z"
+    },
+    {
+      "fips": "41039",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T09:00:00.000Z"
+    },
+    {
+      "fips": "41043",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T09:00:00.000Z"
+    },
+    {
+      "fips": "41047",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T09:00:00.000Z"
+    },
+    {
+      "fips": "41051",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T09:00:00.000Z"
+    },
+    {
+      "fips": "41065",
+      "events": [
+        "Winter Storm Watch"
+      ],
+      "headline": "Winter Storm Watch",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "53007",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T07:30:00.000Z"
+    },
+    {
+      "fips": "53009",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "53011",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T09:00:00.000Z"
+    },
+    {
+      "fips": "53015",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T09:00:00.000Z"
+    },
+    {
+      "fips": "53027",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "53031",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "53033",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "53037",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "53039",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "53041",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "53045",
+      "events": [
+        "Winter Weather Advisory"
+      ],
+      "headline": "Winter Weather Advisory",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "53047",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T07:30:00.000Z"
+    },
+    {
+      "fips": "53053",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "53057",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "53059",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T09:00:00.000Z"
+    },
+    {
+      "fips": "53061",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "53073",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T01:45:00.000Z"
+    },
+    {
+      "fips": "53077",
+      "events": [
+        "Winter Storm Warning"
+      ],
+      "headline": "Winter Storm Warning",
+      "expires": "2026-12-18T01:45:00.000Z"
+    }
+  ]
+}
