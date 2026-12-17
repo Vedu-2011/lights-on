@@ -1,0 +1,112 @@
+{
+ "@context": [
+  "https://geojson.org/geojson-ld/geojson-context.jsonld",
+  {
+   "@version": "1.1",
+   "wx": "https://api.weather.gov/ontology#",
+   "s": "https://schema.org/",
+   "geo": "http://www.opengis.net/ont/geosparql#",
+   "unit": "http://codes.wmo.int/common/unit/",
+   "@vocab": "https://api.weather.gov/ontology#",
+   "geometry": {
+    "@id": "s:GeoCoordinates",
+    "@type": "geo:wktLiteral"
+   },
+   "city": "s:addressLocality",
+   "state": "s:addressRegion",
+   "distance": {
+    "@id": "s:Distance",
+    "@type": "s:QuantitativeValue"
+   },
+   "bearing": {
+    "@type": "s:QuantitativeValue"
+   },
+   "value": {
+    "@id": "s:value"
+   },
+   "unitCode": {
+    "@id": "s:unitCode",
+    "@type": "@id"
+   },
+   "forecastOffice": {
+    "@type": "@id"
+   },
+   "forecastGridData": {
+    "@type": "@id"
+   },
+   "publicZone": {
+    "@type": "@id"
+   },
+   "county": {
+    "@type": "@id"
+   }
+  }
+ ],
+ "id": "https://api.weather.gov/points/44.0805,-103.231",
+ "type": "Feature",
+ "geometry": {
+  "type": "Point",
+  "coordinates": [
+   -103.231,
+   44.0805
+  ]
+ },
+ "properties": {
+  "@id": "https://api.weather.gov/points/44.0805,-103.231",
+  "@type": "wx:Point",
+  "cwa": "UNR",
+  "type": "land",
+  "forecastOffice": "https://api.weather.gov/offices/UNR",
+  "gridId": "UNR",
+  "gridX": 97,
+  "gridY": 58,
+  "forecast": "https://api.weather.gov/gridpoints/UNR/97,58/forecast",
+  "forecastHourly": "https://api.weather.gov/gridpoints/UNR/97,58/forecast/hourly",
+  "forecastGridData": "https://api.weather.gov/gridpoints/UNR/97,58",
+  "observationStations": "https://api.weather.gov/gridpoints/UNR/97,58/stations",
+  "relativeLocation": {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -103.2179242,
+     44.0710712
+    ]
+   },
+   "properties": {
+    "city": "Rapid City",
+    "state": "SD",
+    "distance": {
+     "unitCode": "wmoUnit:m",
+     "value": 0
+    },
+    "bearing": {
+     "unitCode": "wmoUnit:degree_(angle)",
+     "value": 0
+    }
+   }
+  },
+  "forecastZone": "https://api.weather.gov/zones/forecast/SDZ026",
+  "county": "https://api.weather.gov/zones/county/SDC103",
+  "fireWeatherZone": "https://api.weather.gov/zones/fire/SDZ324",
+  "timeZone": "America/Denver",
+  "radarStation": "KUDX",
+  "astronomicalData": {
+   "sunrise": "2026-12-16T07:21:46-07:00",
+   "sunset": "2026-12-16T16:15:33-07:00",
+   "transit": "2026-12-16T11:48:40-07:00",
+   "civilTwilightBegin": "2026-12-16T06:48:46-07:00",
+   "civilTwilightEnd": "2026-12-16T16:48:33-07:00",
+   "nauticalTwilightBegin": "2026-12-16T06:12:12-07:00",
+   "nauticalTwilightEnd": "2026-12-16T17:25:07-07:00",
+   "astronomicalTwilightBegin": "2026-12-16T05:37:02-07:00",
+   "astronomicalTwilightEnd": "2026-12-16T18:00:17-07:00"
+  },
+  "nwr": {
+   "transmitter": "WXM63",
+   "sameCode": "046103",
+   "areaBroadcast": "https://api.weather.gov/radio/WXM63/broadcast",
+   "pointBroadcast": "https://api.weather.gov/points/44.0805,-103.231/radio"
+  }
+ }
+}
