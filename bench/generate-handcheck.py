@@ -1,4 +1,4 @@
-"""Generate the CMS CSV column for the wave 3 hand check."""
+"""Compare the seeded sample against two independent CMS data representations."""
 import argparse
 import csv
 from datetime import date
@@ -40,26 +40,66 @@ def read_citations(files, ccns, earliest, release):
     return results
 
 
+def read_published(published, ccns, earliest, release):
+    meta = json.loads((published / "meta.json").read_text(encoding="utf-8"))
+    if meta["release"] != release.isoformat() or meta["window"] != {
+        "from": earliest.isoformat(), "through": release.isoformat()
+    }:
+        raise ValueError("Published CMS release or survey window differs from the raw snapshot")
+
+    homes = json.loads((published / "homes.json").read_text(encoding="utf-8"))
+    states = {home["ccn"]: home["state"] for home in homes}
+    cited_by_state = {}
+    results = {}
+    for ccn in ccns:
+        state = states[ccn]
+        if state not in cited_by_state:
+            state_file = published / "citations" / f"{state}.json"
+            cited_by_state[state] = json.loads(state_file.read_text(encoding="utf-8"))
+        results[ccn] = {
+            (entry["tag"], entry["date"], entry.get("correctionDate"))
+            for entry in cited_by_state[state].get(ccn, [])
+        }
+    return results
+
+
+def serialize(citations):
+    entries = [
+        {"tag": tag, "surveyDate": survey, "correctionDate": correction}
+        for tag, survey, correction in sorted(
+            citations, key=lambda entry: (entry[0], entry[1], entry[2] or "")
+        )
+    ]
+    return json.dumps(entries, separators=(",", ":"))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("provider_csv", type=Path)
     parser.add_argument("fire_csv", type=Path)
     parser.add_argument("health_csv", type=Path)
     parser.add_argument("--release", required=True, type=date.fromisoformat)
+    parser.add_argument("--published", required=True, type=Path)
     args = parser.parse_args()
     ccns = sampled_ccns(args.provider_csv)
     start = args.release.replace(year=args.release.year - 3)
-    results = read_citations([args.fire_csv, args.health_csv], ccns, start, args.release)
+    raw = read_citations([args.fire_csv, args.health_csv], ccns, start, args.release)
+    published = read_published(args.published, ccns, start, args.release)
     with Path("bench/handcheck-40.csv").open("w", encoding="utf-8", newline="") as target:
         writer = csv.writer(target, lineterminator="\n")
         writer.writerow(["ccn", "our_tags_dates", "cms_csv_tags_dates", "medicare_care_compare_tags_dates"])
-        for ccn, citations in results.items():
-            entries = [
-                {"tag": tag, "surveyDate": survey, "correctionDate": correction}
-                for tag, survey, correction in sorted(citations, key=lambda entry: (entry[0], entry[1], entry[2] or ""))
-            ]
-            writer.writerow([ccn, "", json.dumps(entries, separators=(",", ":")), ""])
-    print(f"{len(ccns)} CCNs, {sum(bool(entries) for entries in results.values())} with matching citations")
+        for ccn in ccns:
+            writer.writerow([ccn, serialize(published[ccn]), serialize(raw[ccn]), ""])
+
+    matches = sum(raw[ccn] == published[ccn] for ccn in ccns)
+    cited_homes = sum(bool(entries) for entries in raw.values())
+    triples = sum(map(len, raw.values()))
+    print(f"{matches}/{len(ccns)} exact matches; {triples} distinct CMS triples across {cited_homes} homes")
+    for ccn in ccns:
+        if raw[ccn] != published[ccn]:
+            print(f"{ccn}: app={serialize(published[ccn])} CMS={serialize(raw[ccn])}")
+    if matches != len(ccns):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

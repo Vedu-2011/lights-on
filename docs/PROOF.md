@@ -52,6 +52,6 @@ Sources [Census county codes](https://www2.census.gov/geo/docs/reference/codes20
 
 ## 40-home check
 
-The seed 20261206 picks 40 distinct CCNs from the CMS provider file dated Dec 2, 2026. The corresponding raw deficiency files produced 44 unique tag, survey date and correction date triples across 21 CCNs in the three-year window. The CMS CSV column is complete for the stub. The app's output and Medicare Care Compare comparisons are pending.
+The seed 20261206 picks 40 distinct CCNs from the Dec 2, 2026 CMS provider file. All **40 of 40 homes** matched exactly between the app and the raw files on the set of tag, survey date and correction date triples. The 21 cited homes had 44 distinct triples. The other 19 homes had no qualifying citations in either dataset. The app column used the hs3 scratch publication (commit ffcdc47), because the CMS data had not landed on next when this check ran. The raw provider, fire safety and health CSV hashes matched that release's metadata. Blank correction dates are compared as null. The Care Compare column is blank for a separate person-led check.
 
 Source [CMS nursing home datasets](https://data.cms.gov/provider-data/topics/nursing-homes).
