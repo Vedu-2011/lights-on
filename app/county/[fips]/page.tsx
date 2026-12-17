@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { AlertLine } from "@/components/ui/AlertLine";
 import { MapKey, StormMap } from "@/components/ui/StormMap";
 import { loadAlerts } from "@/lib/data/cached";
@@ -7,6 +6,7 @@ import {
   citationsFor,
   countySummary,
   dataSource,
+  loadHomes,
   formatCount,
   isKnownPlace,
   place,
@@ -151,10 +151,12 @@ async function County({ params }: Props) {
           <div id="list">
             <p className="label">Who to call first</p>
             <p className="sorted">
-              Sorted by what inspectors found: emergency power or heat with no
-              correction date first, then cited more than once, then serious
-              findings, then fixed ones, then generator upkeep only. Same group:
-              more residents first.
+              Sorted by what inspectors found: first, emergency power or heat
+              with no correction date listed. Then the same rule cited at two or
+              more inspection cycles. Then serious findings (CMS severity G to
+              L). Then emergency power or heat that CMS lists as corrected. Then
+              all other power citations. Same group: more residents first. The
+              order says who to check first, not who is safe.
             </p>
             {dataSource() === "sample" ? (
               <p className="sample">Sample data: these homes are made up.</p>
@@ -187,8 +189,9 @@ async function County({ params }: Props) {
               </>
             ) : (
               <p className="sevkey">
-                No map for this area yet: the county map I use is from before
-                Connecticut switched to planning regions.
+                {fips.startsWith("09")
+                  ? "No map for this area yet: the county map I use is from before Connecticut switched to planning regions."
+                  : "No map shape for this area yet."}
               </p>
             )}
           </div>
@@ -198,18 +201,13 @@ async function County({ params }: Props) {
   );
 }
 
-export default function Page(props: Props) {
-  return (
-    <Suspense
-      fallback={
-        <section className="title">
-          <div className="wrap">
-            <p className="sub">Loading county…</p>
-          </div>
-        </section>
-      }
-    >
-      <County {...props} />
-    </Suspense>
-  );
+/** One example so the route builds; every other page renders on first visit, then is cached like the alerts. */
+export function generateStaticParams() {
+  return [{ fips: loadHomes()[0]?.countyFips ?? "53033" }];
+}
+
+/** Cached whole-page render: the HTML arrives complete, so the page reads fine with JavaScript off. */
+export default async function Page(props: Props) {
+  "use cache";
+  return <County {...props} />;
 }

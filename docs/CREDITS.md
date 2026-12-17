@@ -12,6 +12,8 @@
 
 ## Libraries
 - Next.js and React (Vercel / Meta) — the site. Tailwind CSS — styling. Zod — checks data shapes.
+- d3-geo (Mike Bostock / Observable) — places home dots on the map. topojson-client — turns the us-atlas file into shapes.
+- Fonts: Newsreader (Production Type) and Public Sans (USWDS / GSA), both from Google Fonts under the SIL Open Font License.
 - Vitest — unit tests. Playwright — browser tests. axe-core (Deque) via @axe-core/playwright — accessibility checks.
 
 ## AI tools used

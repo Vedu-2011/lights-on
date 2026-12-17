@@ -13,12 +13,12 @@ describe("homeStatus", () => {
     expect(s).toEqual({ kind: "a", text: "Emergency power, cited twice · no correction date listed", noDate: true });
   });
   it("shows the latest correction month for corrected tags", () => {
-    expect(homeStatus({ tags: ["E0015"] }, [c("E0015", "2025-05-01", "2025-06-10")]).text).toBe("Heat and power for food and water · corrected Jun 2025");
+    expect(homeStatus({ tags: ["E0015"] }, [c("E0015", "2025-05-01", "2025-06-10")]).text).toBe("Heat and power for food and water · CMS lists it corrected Jun 2025");
   });
   it("uses the most frequent K tag when there is no E tag", () => {
     const s = homeStatus({ tags: ["K0918", "K0911"] }, [c("K0911", "2025-01-01", "2025-02-01"), c("K0918", "2025-01-01", "2025-02-01"), c("K0918", "2024-01-01", "2024-02-01")]);
     expect(s.kind).toBe("c");
-    expect(s.text).toBe("Generator testing, cited twice · corrected Feb 2025");
+    expect(s.text).toBe("Generator testing, cited twice · CMS lists it corrected Feb 2025");
   });
   it("ties a missing date to the tag that lacks it, not another tag", () => {
     const s = homeStatus({ tags: ["K0918", "K0911"] }, [c("K0911", "2025-01-01", "2025-02-01"), c("K0911", "2024-01-01", "2024-02-01"), c("K0918", "2025-01-01", null)]);

@@ -23,5 +23,10 @@ test.describe("without JavaScript", () => {
     await expect(page).toHaveURL(/\/search\/seattle$/);
     await expect(page.getByRole("status")).toContainText("match");
     await expect(page.locator("ol.homes li").first()).toBeVisible();
+    await page.locator("ol.homes li a").first().click();
+    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.getByText("What inspectors cited")).toBeVisible();
+    await page.locator(".crumb a").nth(1).click();
+    await expect(page.getByText("Who to call first")).toBeVisible();
   });
 });

@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { AlertLine } from "@/components/ui/AlertLine";
 import { loadAlerts } from "@/lib/data/cached";
 import {
   citationsFor,
   dataSource,
+  loadHomes,
   formatCount,
   formatDay,
   groupByInspection,
@@ -44,7 +44,7 @@ function CiteItem({ c, showMeaning }: { c: Citation; showMeaning: boolean }) {
       <p className="rule-label">The rule CMS cited</p>
       <blockquote>“{c.description}”</blockquote>
       <div className="when">
-        Cited {formatDay(c.date)} · {c.complaint ? "complaint inspection" : "standard inspection"} · severity {c.scopeSeverity}
+        Cited {formatDay(c.date)} · {[c.standard ? "standard inspection" : null, c.complaint ? "complaint inspection" : null].filter(Boolean).join(" and ") || "inspection"} · severity {c.scopeSeverity}
       </div>
       <div className={`fix ${fix.kind}`}>{fix.text}</div>
       {showMeaning && info.about ? (
@@ -132,7 +132,7 @@ async function HomePage({ params }: Props) {
           <p className="crumb">
             <Link href="/">Tonight</Link> / <Link href={`/county/${home.countyFips}`}>{p.countyFull}, {p.stateCode}</Link>
           </p>
-          {alert ? <AlertLine alert={alert} prefix="Inside a " saved={alerts.source === "snapshot"} /> : null}
+          {alert ? <AlertLine alert={alert} prefix="County under a " saved={alerts.source === "snapshot"} note="the alert may not cover every part of the county" /> : null}
           <h1>{titleCase(home.name)}</h1>
           <p className="sub">{facts.join(" · ")}</p>
           {dataSource() === "sample" ? (
@@ -176,10 +176,13 @@ async function HomePage({ params }: Props) {
   );
 }
 
-export default function Page(props: Props) {
-  return (
-    <Suspense fallback={<section className="title"><div className="wrap"><p className="sub">Loading home…</p></div></section>}>
-      <HomePage {...props} />
-    </Suspense>
-  );
+/** One example so the route builds; every other page renders on first visit, then is cached like the alerts. */
+export function generateStaticParams() {
+  return [{ ccn: loadHomes()[0]?.ccn ?? "000000" }];
+}
+
+/** Cached whole-page render: the HTML arrives complete, so the page reads fine with JavaScript off. */
+export default async function Page(props: Props) {
+  "use cache";
+  return <HomePage {...props} />;
 }

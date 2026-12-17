@@ -28,7 +28,8 @@ function CountyRow({ c }: { c: CountySummary }) {
         </span>
         <span className="ev">
           {c.alert.headline}
-          {c.alert.events.length > 1 ? " and more" : ""} until {formatShortStamp(c.alert.expires)} PT · {plural(c.homes, "home")}
+          {c.alert.events.length > 1 ? " and more · last ends " : " until "}
+          {formatShortStamp(c.alert.expires)} PT · {plural(c.homes, "home")}
         </span>
         <span className="num">
           <b className={c.lampCited === 0 ? "zero" : undefined}>{formatCount(c.lampCited)}</b>

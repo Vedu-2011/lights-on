@@ -1,5 +1,9 @@
 import type { GeometryCollection, Topology } from "topojson-specification";
 import atlas from "us-atlas/counties-albers-10m.json";
+import census from "@/lib/geo/counties.json";
+
+/** Full Census county names ("Richmond city", "Kent County"), from the alerts lane. The atlas is only for shapes. */
+const CENSUS = census as Record<string, { name: string; state: string }>;
 
 /** State FIPS -> [postal code, name]. 50 states, DC and territories CMS lists homes in. */
 export const STATES: Record<string, [string, string]> = {
@@ -56,15 +60,20 @@ const HAS_KIND = /\b(County|Parish|Borough|Census Area|Municipality|City and Bor
 
 export type Place = { fips: string; county: string; countyFull: string; stateCode: string; stateName: string };
 
-/** "King" -> { county: "King", countyFull: "King County", stateCode: "WA", stateName: "Washington" }. */
 /** True when the county code is one I have a name for (atlas county or Connecticut planning region). */
 export function isKnownPlace(fips: string): boolean {
-  return countyNames().has(fips) || fips in CT_REGIONS;
+  return fips in CENSUS || countyNames().has(fips) || fips in CT_REGIONS;
 }
 
+/** "53033" -> { county: "King", countyFull: "King County", stateCode: "WA", stateName: "Washington" }. */
 export function place(fips: string): Place {
   const [stateCode, stateName] = STATES[fips.slice(0, 2)] ?? ["", ""];
-  const raw = countyNames().get(fips) ?? CT_REGIONS[fips];
+  const full = CENSUS[fips]?.name ?? CT_REGIONS[fips];
+  if (full) {
+    // Short form drops only "County"/"Parish", so "Richmond city" and "Richmond County" stay different.
+    return { fips, county: full.replace(/ (County|Parish)$/, ""), countyFull: full, stateCode, stateName };
+  }
+  const raw = countyNames().get(fips);
   if (!raw) {
     const county = stateCode ? `County ${fips}` : `Sample county ${fips}`;
     return { fips, county, countyFull: county, stateCode: stateCode || "ZZ", stateName: stateName || "Sample state" };
