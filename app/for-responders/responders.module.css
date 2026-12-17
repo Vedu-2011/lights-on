@@ -38,3 +38,24 @@
 }
 
 .page a { text-decoration:underline; text-underline-offset:3px; }
+
+/* Call list v2 (Dec 17): order, reason, phone, address, CMS link, alert end */
+.order { font-weight:700; color:var(--muted); width:2.2em; }
+.phone { font-weight:600; color:var(--paper); white-space:nowrap; }
+.ccn { color:var(--cold); }
+.srOnly { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.size { white-space:nowrap; }
+.reason { font-weight:600; margin:0 0 6px; }
+.reasonCited { font-weight:600; margin:0 0 6px; color:var(--lamp); }
+.lampText { color:var(--lamp); }
+.tags { list-style:none; padding:0; margin:0; display:grid; gap:4px; }
+.tagPlain { font-weight:600; white-space:nowrap; }
+.alert { min-width:150px; }
+@media print {
+  .phone { color:var(--color-print-ink); }
+  .ccn { color:var(--color-print-ink); }
+  .reasonCited { color:var(--color-print-lamp); }
+  .lampText { color:var(--color-print-lamp); }
+  .order { color:var(--color-print-muted); }
+  .alert { min-width:0; }
+}

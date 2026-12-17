@@ -1,20 +1,113 @@
 import { describe, expect, test } from "vitest";
-import { toCsv, type ResponderList } from "@/components/storm/responders";
+import { CSV_HEAD, tagLines, toCsv, toRow, type ResponderList } from "@/components/storm/responders";
+import type { Citation, CountyAlert, Home } from "@/lib/schema";
 
-const list = (name: string): ResponderList => ({
-  rows: [{ county: "Test County, ZZ", home: { ccn: "999001", state: "ZZ", name, address: "1 Road", city: "Town", zip: "00001", countyFips: "99001", latitude: null, longitude: null, beds: 10, residents: null, tags: ["E0041", "K0918"], citationCount: 2, orderGroup: 2 } }],
-  scope: "x", asOf: null, source: "sample", sample: true, alertedCounties: [], unknownCounty: false,
+// Made-up home and citations only (rules: no real homes in tests).
+const home = (over: Partial<Home> = {}): Home => ({
+  ccn: "999001",
+  state: "WA",
+  name: "MADE UP  HAVEN OF THE PINES",
+  address: "1  TEST ROAD",
+  city: "SAMPLE TOWN",
+  zip: "00001",
+  countyFips: "53033",
+  latitude: null,
+  longitude: null,
+  beds: 120,
+  residents: 108.3,
+  tags: ["E0041", "K0918"],
+  citationCount: 3,
+  orderGroup: 1,
+  phone: "2065550100",
+  ...over,
+});
+
+const cite = (over: Partial<Citation>): Citation => ({
+  tag: "K0918",
+  date: "2025-03-04",
+  description: "made up",
+  scopeSeverity: "D",
+  corrected: true,
+  correctionDate: "2025-04-01",
+  correctionStatus: "Deficient, Provider has date of correction",
+  cycle: 1,
+  standard: true,
+  complaint: false,
+  ...over,
+});
+
+const CITES = [
+  cite({ tag: "E0041", date: "2025-06-10", corrected: false, correctionDate: null, correctionStatus: "Deficient" }),
+  cite({ tag: "K0918", date: "2024-01-02" }),
+  cite({ tag: "K0918", date: "2025-03-04" }),
+];
+
+const ALERT: CountyAlert = { fips: "53033", events: ["Winter Storm Warning"], headline: "Winter Storm Warning", expires: "2026-12-18T05:00:00Z" };
+
+const list = (rows = [toRow(home(), CITES, ALERT)]): ResponderList => ({
+  rows,
+  scope: "x",
+  asOf: null,
+  source: "sample",
+  sample: true,
+  counts: { cited: 1, any: 1 },
+  alertedCounties: [],
+  unknownCounty: false,
+});
+
+describe("toRow", () => {
+  const r = toRow(home(), CITES, ALERT);
+  test("cleans CMS names: one space, title case", () => {
+    expect(r.name).toBe("Made Up Haven of the Pines");
+    expect(r.address).toBe("1 Test Road");
+    expect(r.city).toBe("Sample Town");
+  });
+  test("whole residents, formatted phone, tel link", () => {
+    expect(r.residents).toBe(108);
+    expect(r.phone).toBe("(206) 555-0100");
+    expect(r.tel).toBe("tel:+12065550100");
+  });
+  test("cited only for E0041/E0015, with a plain reason", () => {
+    expect(r.cited).toBe(true);
+    expect(r.reason).toBe("Cited for emergency power, no correction date listed");
+    expect(toRow(home({ tags: ["K0918"], orderGroup: 5 }), CITES.slice(1), null).cited).toBe(false);
+  });
+  test("Care Compare link and alert end", () => {
+    expect(r.careCompare).toBe("https://www.medicare.gov/care-compare/inspections/nursing-home/999001/fire?state=WA");
+    expect(r.alert?.words).toBe("Winter Storm Warning");
+    expect(r.alert?.ends).toMatch(/PT$/);
+  });
+  test("no phone stays empty", () => {
+    expect(toRow(home({ phone: null }), CITES, null).phone).toBeNull();
+  });
+});
+
+describe("tagLines", () => {
+  test("newest citation per tag, cited tags first, plain labels and fix words", () => {
+    const lines = tagLines(CITES);
+    expect(lines.map((l) => l.tag)).toEqual(["E0041", "K0918"]);
+    expect(lines[0]).toMatchObject({ label: "Emergency power", cited: true, fix: "No correction date listed" });
+    expect(lines[1]).toMatchObject({ label: "Generator testing", date: "Mar 4, 2025", fix: "CMS lists it as corrected on Apr 1, 2025" });
+    expect(lines.some((l) => /still open|not fixed/i.test(l.fix))).toBe(false);
+  });
 });
 
 describe("toCsv", () => {
+  test("has the header and one row per home", () => {
+    const [head, row, end] = toCsv(list()).split("\r\n");
+    expect(head.split(",").length).toBe(CSV_HEAD.length);
+    expect(row.startsWith('1,"Cited for emergency power, no correction date listed",Made Up Haven of the Pines,(206) 555-0100,')).toBe(true);
+    expect(row).toContain(",108,Yes,");
+    expect(row).not.toContain("K0918 ");
+    expect(row.endsWith(",999001,https://www.medicare.gov/care-compare/inspections/nursing-home/999001/fire?state=WA,,")).toBe(true);
+    expect(end).toBe("");
+  });
   test("quotes commas and doubles quotes", () => {
-    expect(toCsv(list('Made, "Up" Home'))).toContain('"Made, ""Up"" Home"');
+    const r = { ...toRow(home(), CITES, ALERT), name: 'Made, "Up" Home' };
+    expect(toCsv(list([r]))).toContain('"Made, ""Up"" Home"');
   });
   test("neutralizes spreadsheet formulas", () => {
-    expect(toCsv(list("=SUM(A1)"))).toContain("'=SUM(A1)");
-  });
-  test("has blank called and notes columns", () => {
-    const row = toCsv(list("Plain Home")).split("\r\n")[1];
-    expect(row.endsWith(",E0041 K0918,,")).toBe(true);
+    const r = { ...toRow(home(), CITES, ALERT), name: "=SUM(A1)" };
+    expect(toCsv(list([r]))).toContain("'=SUM(A1)");
   });
 });

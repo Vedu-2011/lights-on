@@ -1,52 +1,145 @@
 import { loadAlerts } from "@/lib/data/cached";
-import { dataSource, loadHomes, place, sortByPriority, type LoadedAlerts } from "@/lib/data";
-import type { Home } from "@/lib/schema";
+import {
+  anyPowerHeat,
+  citationsFor,
+  collapseSpaces,
+  dataSource,
+  formatDay,
+  formatPhone,
+  formatStamp,
+  groupReason,
+  homeName,
+  isCited,
+  isCitedTag,
+  loadHomes,
+  place,
+  sortByPriority,
+  tagLabel,
+  telHref,
+  titleCase,
+  wholeResidents,
+  type LoadedAlerts,
+} from "@/lib/data";
+import type { Citation, CountyAlert, Home } from "@/lib/schema";
+import { correctionLine } from "@/lib/ui/status";
+
+const CARE_COMPARE = "https://www.medicare.gov/care-compare";
+
+/** Care Compare's fire safety + emergency preparedness page for one home (same link the home page uses). */
+export function careCompareUrl(home: Pick<Home, "ccn" | "state">): string {
+  return `${CARE_COMPARE}/inspections/nursing-home/${encodeURIComponent(home.ccn)}/fire?state=${home.state}`;
+}
 
 const countyLabel = (fips: string) => {
   const p = place(fips);
   return `${p.countyFull}, ${p.stateCode}`;
 };
 
-export const TAG_WORDS: Readonly<Record<string, string>> = {
-  E0041: "Backup power plan",
-  E0015: "Emergency needs plan",
-  K0918: "Generator start time",
-  K0911: "Electrical systems",
-  K0916: "Remote alarm panel",
-  F0584: "Heat or temperature",
+/** One tag on one home: its plain label, newest citation date and what CMS lists about fixing that one. */
+export type TagLine = { tag: string; label: string; cited: boolean; date: string; fix: string };
+
+export type ResponderRow = {
+  ccn: string;
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  zip: string;
+  county: string;
+  phone: string | null;
+  tel: string | null;
+  beds: number | null;
+  residents: number | null;
+  group: number | null;
+  /** E0041 or E0015: the amber "cited" meaning used on every page. */
+  cited: boolean;
+  reason: string;
+  tags: TagLine[];
+  alert: { words: string; ends: string } | null;
+  careCompare: string;
 };
 
 export type ResponderList = {
-  rows: { home: Home; county: string }[];
+  rows: ResponderRow[];
   scope: string;
   asOf: string | null;
   /** Same alert source as the header strip: live, snapshot (saved copy), sample or none. */
   source: LoadedAlerts["source"];
   sample: boolean;
-  alertedCounties: { fips: string; label: string; cited: number }[];
+  /** Rows cited for E0041/E0015 (amber) vs any power or heat citation (every row). */
+  counts: { cited: number; any: number };
+  alertedCounties: { fips: string; label: string; cited: number; any: number }[];
   unknownCounty: boolean;
 };
+
+/** Newest citation per tag, cited tags (E0041, E0015) first. */
+export function tagLines(cites: readonly Citation[]): TagLine[] {
+  const newest = new Map<string, Citation>();
+  for (const c of cites) {
+    const seen = newest.get(c.tag);
+    if (!seen || c.date > seen.date) newest.set(c.tag, c);
+  }
+  return [...newest.values()]
+    .map((c) => ({ tag: c.tag, label: tagLabel(c.tag), cited: isCitedTag(c.tag), date: formatDay(c.date), fix: correctionLine(c).text }))
+    .sort((a, b) => Number(b.cited) - Number(a.cited) || a.tag.localeCompare(b.tag));
+}
+
+/** "Winter Storm Warning until Thu Dec 17, 9:00 PM PT" (or "…; the last one ends …" with several alerts). */
+export function alertWords(alert: CountyAlert): { words: string; ends: string } {
+  const others = alert.events.filter((e) => e !== alert.headline);
+  const ends = formatStamp(alert.expires);
+  const words = others.length ? `${alert.headline}, also ${others.join(", ")}` : alert.headline;
+  return { words, ends };
+}
+
+export function toRow(home: Home, cites: readonly Citation[], alert: CountyAlert | null): ResponderRow {
+  return {
+    ccn: home.ccn,
+    name: homeName(home.name),
+    address: titleCase(collapseSpaces(home.address)),
+    city: titleCase(collapseSpaces(home.city)),
+    state: home.state,
+    zip: home.zip,
+    county: countyLabel(home.countyFips),
+    phone: formatPhone(home.phone),
+    tel: telHref(home.phone),
+    beds: home.beds,
+    residents: wholeResidents(home.residents),
+    group: home.orderGroup,
+    cited: isCited(home),
+    reason: groupReason(home, cites),
+    tags: tagLines(cites),
+    alert: alert ? alertWords(alert) : null,
+    careCompare: careCompareUrl(home),
+  };
+}
 
 export async function buildResponderList(countyParam: string | undefined): Promise<ResponderList> {
   const alertData = await loadAlerts();
   const homes = loadHomes();
-  const alerted = new Set(alertData.counties.map((c) => c.fips));
-  const cited = homes.filter((h) => h.citationCount > 0);
-  const counts = new Map<string, number>();
-  for (const h of cited) if (alerted.has(h.countyFips)) counts.set(h.countyFips, (counts.get(h.countyFips) ?? 0) + 1);
-  const alertedCounties = [...alerted]
-    .map((fips) => ({ fips, label: countyLabel(fips), cited: counts.get(fips) ?? 0 }))
-    .sort((a, b) => b.cited - a.cited || a.label.localeCompare(b.label));
+  const alertBy = new Map(alertData.counties.map((c) => [c.fips, c]));
+  const flagged = homes.filter(anyPowerHeat);
+
+  const perCounty = new Map<string, { cited: number; any: number }>();
+  for (const h of flagged) {
+    if (!alertBy.has(h.countyFips)) continue;
+    const c = perCounty.get(h.countyFips) ?? { cited: 0, any: 0 };
+    perCounty.set(h.countyFips, { cited: c.cited + (isCited(h) ? 1 : 0), any: c.any + 1 });
+  }
+  const alertedCounties = [...alertBy.keys()]
+    .map((fips) => ({ fips, label: countyLabel(fips), cited: 0, any: 0, ...perCounty.get(fips) }))
+    .sort((a, b) => b.cited - a.cited || b.any - a.any || a.label.localeCompare(b.label));
 
   const fips = countyParam && /^\d{5}$/.test(countyParam) ? countyParam : null;
-  const picked = fips ? cited.filter((h) => h.countyFips === fips) : cited.filter((h) => alerted.has(h.countyFips));
-  const rows = sortByPriority(picked).map((home) => ({ home, county: countyLabel(home.countyFips) }));
+  const picked = fips ? flagged.filter((h) => h.countyFips === fips) : flagged.filter((h) => alertBy.has(h.countyFips));
+  const rows = sortByPriority(picked).map((h) => toRow(h, citationsFor(h), alertBy.get(h.countyFips) ?? null));
   return {
     rows,
     scope: fips ? countyLabel(fips) : "All counties under a winter alert",
     asOf: alertData.asOf,
     source: alertData.source,
     sample: dataSource() !== "real",
+    counts: { cited: rows.filter((r) => r.cited).length, any: rows.length },
     alertedCounties,
     unknownCounty: Boolean(countyParam) && fips === null,
   };
@@ -59,10 +152,53 @@ function csvCell(value: string | number | null): string {
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
+export const CSV_HEAD = [
+  "Order",
+  "Why this order",
+  "Home",
+  "Phone",
+  "Address",
+  "City",
+  "State",
+  "ZIP",
+  "County",
+  "Beds",
+  "Residents per day",
+  "Cited for emergency power or heat (E0041/E0015)",
+  "Citations (newest per rule)",
+  "Alert",
+  "Alert ends",
+  "CMS number",
+  "Medicare Care Compare",
+  "Called",
+  "Notes",
+];
+
 export function toCsv(list: ResponderList): string {
-  const head = ["Home", "City", "State", "County", "Beds", "Residents per day", "Cited for", "Called", "Notes"];
-  const lines = list.rows.map(({ home, county }) =>
-    [home.name, home.city, home.state, county, home.beds, home.residents, home.tags.join(" "), "", ""].map(csvCell).join(","),
+  const lines = list.rows.map((r, i) =>
+    [
+      i + 1,
+      r.reason,
+      r.name,
+      r.phone,
+      r.address,
+      r.city,
+      r.state,
+      r.zip,
+      r.county,
+      r.beds,
+      r.residents,
+      r.cited ? "Yes" : "No",
+      r.tags.map((t) => `${t.label} (${t.date}): ${t.fix}`).join(" | "),
+      r.alert?.words ?? "",
+      r.alert?.ends ?? "",
+      r.ccn,
+      r.careCompare,
+      "",
+      "",
+    ]
+      .map(csvCell)
+      .join(","),
   );
-  return [head.join(","), ...lines].join("\r\n") + "\r\n";
+  return [CSV_HEAD.map(csvCell).join(","), ...lines].join("\r\n") + "\r\n";
 }

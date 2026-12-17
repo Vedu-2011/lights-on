@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { buildResponderList, TAG_WORDS } from "@/components/storm/responders";
+import { buildResponderList } from "@/components/storm/responders";
 import { PrintButton } from "@/components/storm/PrintButton";
-import { formatStamp } from "@/lib/data/format";
+import { ANY_POWER_HEAT_WORDS, CITED_WORDS, formatCount, formatStamp, plural } from "@/lib/data";
 import styles from "./responders.module.css";
 
 export const metadata: Metadata = {
   title: "Call list for responders — Lights On",
-  description: "A printable call list of nursing homes cited for emergency power problems, for counties under a winter alert.",
+  description: "A printable call list, in the order to call first, of nursing homes with emergency power or heat citations in counties under a winter alert.",
 };
 
 type Props = { searchParams: Promise<{ county?: string | string[] }> };
@@ -26,9 +26,11 @@ async function ResponderList({ searchParams }: Props) {
     <div className={styles.page}>
       <h1 className={styles.title}>Call list for responders</h1>
       <p className={styles.sub}>
-        {list.scope}. Homes CMS lists as cited for emergency power, generator or heat problems in the last three years.
-        {list.asOf ? ` NWS alerts as of ${formatStamp(list.asOf)}${saved}.` : " NWS alerts are not available right now."} CMS data released Dec 2, 2026. A citation is a place to
-        start asking, not a prediction.
+        {list.scope}. {plural(list.counts.any, "home")} with {ANY_POWER_HEAT_WORDS} in the last three years.{" "}
+        <b className={styles.lampText}>{formatCount(list.counts.cited)}</b> of them were {CITED_WORDS} (E0041 or E0015).
+        Homes are in the order to call first, and each row says why.
+        {list.asOf ? ` NWS alerts as of ${formatStamp(list.asOf)}${saved}.` : " NWS alerts are not available right now."} CMS data
+        released Dec 2, 2026. A citation is a place to start asking, not a prediction.
       </p>
       {list.sample && <p className={styles.note}>Showing made-up sample homes, not real data.</p>}
       {list.unknownCounty && <p className={styles.note}>That county code did not look right, so the full list is shown.</p>}
@@ -39,7 +41,7 @@ async function ResponderList({ searchParams }: Props) {
           <option value="">All counties under an alert</option>
           {list.alertedCounties.map((c) => (
             <option key={c.fips} value={c.fips}>
-              {c.label} ({c.cited} cited)
+              {c.label} ({c.cited} cited, {c.any} with any power or heat citation)
             </option>
           ))}
         </select>
@@ -52,36 +54,65 @@ async function ResponderList({ searchParams }: Props) {
           Lights On · {list.scope}{list.asOf ? ` · NWS alerts as of ${formatStamp(list.asOf)}${saved}` : ""} · CMS data Dec 2, 2026
         </p>
         {list.rows.length === 0 ? (
-          <p className={styles.empty}>No cited homes found for this choice.</p>
+          <p className={styles.empty}>No homes with a power or heat citation for this choice.</p>
         ) : (
           <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Call list table, scrolls sideways on small screens">
             <table className={styles.table}>
               <thead>
                 <tr>
+                  <th scope="col">#</th>
                   <th scope="col">Home</th>
-                  <th scope="col">City</th>
-                  <th scope="col">Beds</th>
-                  <th scope="col">Residents / day</th>
-                  <th scope="col">Cited for</th>
+                  <th scope="col">Size</th>
+                  <th scope="col">Why this order · citations</th>
+                  <th scope="col">Alert</th>
                   <th scope="col">Called / notes</th>
                 </tr>
               </thead>
               <tbody>
-                {list.rows.map(({ home, county: countyName }) => (
-                  <tr key={home.ccn}>
-                    <td className={styles.name}>
-                      {home.name}
-                      <div className={styles.note}>{countyName}</div>
-                    </td>
-                    <td>{home.city}, {home.state}</td>
-                    <td>{home.beds ?? "—"}</td>
-                    <td>{home.residents === null ? "—" : Math.round(home.residents)}</td>
+                {list.rows.map((r, i) => (
+                  <tr key={r.ccn}>
+                    <td className={styles.order}>{i + 1}</td>
                     <td>
-                      {home.tags.map((t) => (
-                        <span key={t} className={styles.tag} title={TAG_WORDS[t]}>
-                          {t} {TAG_WORDS[t] ? `· ${TAG_WORDS[t]}` : ""}
-                        </span>
-                      ))}
+                      <div className={styles.name}>{r.name}</div>
+                      {r.phone && r.tel ? (
+                        <div><a href={r.tel} className={styles.phone}>{r.phone}</a></div>
+                      ) : null}
+                      <div className={styles.note}>
+                        {r.address}, {r.city}, {r.state} {r.zip}
+                        <br />
+                        {r.county}
+                        <br />
+                        CMS number{" "}
+                        <a href={r.careCompare} className={styles.ccn}>
+                          {r.ccn}<span className={styles.srOnly}> on Medicare Care Compare</span>
+                        </a>
+                      </div>
+                    </td>
+                    <td className={styles.size}>
+                      {r.residents === null ? "—" : formatCount(r.residents)} <span className={styles.note}>residents/day</span>
+                      <br />
+                      {r.beds === null ? "—" : formatCount(r.beds)} <span className={styles.note}>beds</span>
+                    </td>
+                    <td>
+                      <div className={r.cited ? styles.reasonCited : styles.reason}>{r.reason}</div>
+                      <ul className={styles.tags}>
+                        {r.tags.map((t) => (
+                          <li key={t.tag}>
+                            <span className={t.cited ? styles.tag : styles.tagPlain}>{t.label}</span>{" "}
+                            <span className={styles.note}>{t.date} · {t.fix}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                    <td className={styles.alert}>
+                      {r.alert ? (
+                        <>
+                          {r.alert.words}
+                          <div className={styles.note}>ends {r.alert.ends}</div>
+                        </>
+                      ) : (
+                        <span className={styles.note}>No alert now</span>
+                      )}
                     </td>
                     <td className={styles.fill}>&nbsp;</td>
                   </tr>
@@ -92,7 +123,10 @@ async function ResponderList({ searchParams }: Props) {
         )}
       </section>
       <p className={`${styles.note} ${styles.noPrint}`}>
-        Names and numbers come only from the CMS file. Phone numbers are not included: use your own contact list.
+        {list.rows.some((r) => r.phone)
+          ? "Names, addresses and phone numbers come only from the CMS file (each home’s own public business line). Phone numbers can be out of date, so keep your own contact list too."
+          : "Names and addresses come only from the CMS file. Phone numbers are not in this copy of the data yet: use your own contact list."}{" "}
+        In an emergency, call 911.
         {" "}
         <PrintButton className={`${styles.btn} ${styles.ghost}`} />
       </p>
