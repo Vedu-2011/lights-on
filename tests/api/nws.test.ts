@@ -86,6 +86,17 @@ describe("NWS winter alerts", () => {
       expect(result.counties).toHaveLength(1);
     });
 
+    it("ignores cancelled and expired alerts without counting them, even when they lack a place or an expiry", () => {
+      const result = parseNwsAlerts(collection([
+        good,
+        winter({ messageType: "Cancel" }),
+        winter({ messageType: "Cancel", expires: "2026-12-07T00:00:00Z" }),
+        winter({ expires: "2026-12-05T00:00:00Z", geocode: { SAME: ["008001"] } }),
+      ]));
+      expect(result.skipped).toBe(0);
+      expect(result.counties.map(({ fips }) => fips)).toEqual(["08063"]);
+    });
+
     it("reports zero skipped when every alert is fine", () => {
       expect(parseNwsAlerts(collection([good])).skipped).toBe(0);
     });
@@ -140,6 +151,8 @@ describe("NWS winter alerts", () => {
       expect(bySame.skipped).toBe(0);
       expect(bySame.counties).toHaveLength(ZONE_FEED_COUNTIES);
       expect(byZone.counties).toEqual(bySame.counties);
+      const countyCodesOnly = liveFixture.features.flatMap(({ properties }) => properties.geocode.UGC.filter((code) => code[2] === "C"));
+      expect(countyCodesOnly).toEqual([]);
     });
   });
 

@@ -79,14 +79,14 @@ export function parseNwsAlerts(payload: unknown, receivedAt = new Date()): LiveA
       skipped += 1;
       continue;
     }
-    if (!isWinterEvent(event)) continue;
+    if (!isWinterEvent(event) || properties?.messageType === "Cancel") continue;
     const expires = isoDate(properties?.expires);
     const fipsCodes = alertCounties(properties?.geocode);
     if (!expires || fipsCodes.length === 0) {
       skipped += 1;
       continue;
     }
-    if (expires <= asOf || properties?.messageType === "Cancel") continue;
+    if (expires <= asOf) continue;
     for (const fips of fipsCodes) occurrences.push({ fips, event, expires });
   }
   return { asOf, source: "live", counties: groupByCounty(occurrences), skipped };

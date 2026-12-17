@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { replayCounty } from "../../lib/geo/replay-county";
+import { censusOldCounties, replayCounty } from "../../lib/geo/replay-county";
 
 type Home = { ccn: string; countyFips: string; latitude: number | null; longitude: number | null; citationCount: number };
 type Storm = { counties: { fips: string; events: string[] }[] };
@@ -30,6 +30,13 @@ describe("replay county crosswalk on the published CMS homes", () => {
     expect(methods["point"]! + (methods["nearest"] ?? 0)).toBe(190);
     expect(methods["alaska-split"]).toBe(2);
     expect(placed.filter((match) => match.fips === null)).toHaveLength(0);
+  });
+
+  it("shows CMS planning-region codes that disagree with the Census town table for 15 of 190 homes", () => {
+    const ct = homes.map((home, index) => ({ home, match: placed[index]! })).filter(({ home }) => home.countyFips.startsWith("09"));
+    const disagree = ct.filter(({ home, match }) => !censusOldCounties(home.countyFips).includes(match.fips ?? ""));
+    expect(ct).toHaveLength(190);
+    expect(disagree).toHaveLength(15);
   });
 
   it("changes only Connecticut and Alaska homes", () => {
