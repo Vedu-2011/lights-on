@@ -26,6 +26,29 @@ test("storm slider changes the counts", async ({ page }) => {
   expect(await page.locator("main").innerText()).not.toBe(before);
 });
 
+test("Uri at Feb 15, 6 PM Central shows Texas under a warning and the map", async ({ page }) => {
+  await page.goto("/storm/uri-2021");
+  await expect(page.getByText("12,046").first()).toBeVisible();
+  await expect(page.locator("#replay-map svg")).toBeVisible();
+  await page.getByRole("slider").fill("12");
+  await expect(page.getByText("Mon, Feb 15, 6:00 PM CST")).toBeVisible();
+  await expect(page.getByText(/Wind Chill Warning: 116/)).toBeVisible();
+  const fill = await page.locator('#replay-map [data-c="48113"]').evaluate((el) => getComputedStyle(el).fill);
+  expect(fill).not.toBe("transparent");
+});
+
+test("Elliott shows Eastern Time", async ({ page }) => {
+  await page.goto("/storm/elliott-2022");
+  await expect(page.getByText(/ EST$/).first()).toBeVisible();
+});
+
+test("method proof CSV downloads, 40 homes", async ({ request }) => {
+  const res = await request.get("/method/proof/handcheck-40.csv");
+  expect(res.ok()).toBe(true);
+  expect((await res.text()).trim().split("\n")).toHaveLength(41);
+  expect((await request.get("/method/proof/homes.json")).status()).toBe(404);
+});
+
 test("responders CSV downloads", async ({ request }) => {
   const res = await request.get("/for-responders/csv");
   expect(res.ok()).toBe(true);
