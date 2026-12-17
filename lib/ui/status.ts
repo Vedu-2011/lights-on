@@ -55,5 +55,5 @@ export function homeStatus(home: Pick<Home, "tags">, cites: Citation[]): Status 
     .pop();
   const fix =
     state === "none" ? "no correction date listed" : state === "open" ? "not listed as corrected" : `CMS lists it corrected ${monthYear(latestFix ?? "")}`;
-  return { kind: lamp ? "a" : "c", text: `${tagInfo(tag).short}${times} · ${fix}`, noDate: state === "none" };
+  return { kind: lamp ? "a" : "c", text: `${tagInfo(tag).label}${times} · ${fix}`, noDate: state === "none" };
 }
