@@ -2,12 +2,11 @@ import { z } from "zod";
 import { HomeSchema, type Home } from "@/lib/schema";
 import { dataSource, readJson } from "./files";
 
-/** Tags that make a home "lamp" (amber): emergency power, or heat/power for basic needs. */
-export const LAMP_TAGS = ["E0041", "E0015"] as const;
+import { CITED_TAGS, isCited } from "./cited";
 
-export function isLampCited(home: Pick<Home, "tags">): boolean {
-  return home.tags.some((t) => (LAMP_TAGS as readonly string[]).includes(t));
-}
+/** Old names for the "cited" rule (lib/data/cited.ts). Kept so existing imports keep working. */
+export const LAMP_TAGS = CITED_TAGS;
+export const isLampCited = isCited;
 
 let memo: { key: unknown; homes: Home[]; byCcn: Map<string, Home>; byCounty: Map<string, Home[]> } | null = null;
 

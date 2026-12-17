@@ -2,49 +2,54 @@
  * Plain words for each CMS tag. The rule text itself always comes from the CMS file; these are
  * hand-written helpers (sources: docs/DATA-NOTES.md "What the CMS tags mean", hs2 prototype).
  */
-export type TagInfo = { name: string; short: string; about: string; lamp: boolean };
+/**
+ * ONE label per tag, used by every page, the call list and the CSV (planner decision 4, Dec 17).
+ * `label` is the only name a page shows for a tag. `cited` = this tag alone makes a home "cited" (amber).
+ */
+export type TagInfo = { label: string; about: string; cited: boolean };
 
 export const TAGS: Record<string, TagInfo> = {
   E0041: {
-    name: "Emergency and standby power",
-    short: "Emergency power",
+    label: "Emergency power",
     about: "having backup power that keeps lights, alarms and key equipment running when the grid goes down, and testing it on a schedule.",
-    lamp: true,
+    cited: true,
   },
   E0015: {
-    name: "Food, water, heat and power for them",
-    short: "Heat and power for food and water",
+    label: "Heat and power plan",
     about: "a plan for food, water, medicine, and keeping the building warm or cool enough, including the power to run it.",
-    lamp: true,
+    cited: true,
   },
   K0918: {
-    name: "Generator starts within 10 seconds",
-    short: "Generator testing",
-    about: "the generator has to kick in fast, and the home has to keep records of its monthly and yearly tests.",
-    lamp: false,
+    label: "Generator testing",
+    about: "the generator has to kick in within 10 seconds, and the home has to keep records of its monthly and yearly tests.",
+    cited: false,
   },
   K0911: {
-    name: "Electrical systems",
-    short: "Wiring and electrical",
+    label: "Electrical wiring",
     about: "the building's wiring and electrical equipment have to be put in and kept up the way the fire safety code says.",
-    lamp: false,
+    cited: false,
   },
   K0916: {
-    name: "Generator alarm panel",
-    short: "Generator alarm panel",
+    label: "Generator alarm panel",
     about: "a battery-powered alarm panel, where staff can see it, that warns them when the generator has a problem.",
-    lamp: false,
+    cited: false,
   },
   F0584: {
-    name: "Safe, clean, comfortable home",
-    short: "Comfortable temperature",
+    label: "Comfortable temperature",
     about: "residents' right to a safe, clean, comfortable place to live, including a comfortable temperature.",
-    lamp: false,
+    cited: false,
   },
 };
 
+const UNKNOWN_TAG: TagInfo = { label: "Power or heat rule", about: "", cited: false };
+
 export function tagInfo(tag: string): TagInfo {
-  return TAGS[tag] ?? { name: "Power or heat rule", short: "Power or heat rule", about: "", lamp: false };
+  return TAGS[tag] ?? UNKNOWN_TAG;
+}
+
+/** The plain label for a tag code ("K0918" -> "Generator testing"). */
+export function tagLabel(tag: string): string {
+  return tagInfo(tag).label;
 }
 
 /** CMS scope/severity letters in plain words. */
