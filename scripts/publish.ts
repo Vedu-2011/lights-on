@@ -1,0 +1,183 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { loadCountyMatcher } from '../pipeline/county.ts';
+import { readCsv } from '../pipeline/csv.ts';
+import type { CsvRow } from '../pipeline/csv.ts';
+import { rawRoot } from '../pipeline/download.ts';
+import type { download } from '../pipeline/download.ts';
+import { ccnColumn, citationColumns, citationFromRow, citationWindow, compareHomes, orderGroup } from '../pipeline/tags.ts';
+import type { Citation } from '../pipeline/tags.ts';
+
+const providerColumns = [
+  ccnColumn, 'Provider Name', 'Provider Address', 'City/Town', 'State', 'ZIP Code', 'County/Parish',
+  'Provider SSA County Code', 'Number of Certified Beds', 'Average Number of Residents per Day', 'Latitude', 'Longitude',
+] as const;
+
+function optionalNumber(row: CsvRow, column: string, min: number, max = Infinity) {
+  const raw = row[column].trim();
+  if (!raw) return null;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < min || value > max) throw new Error(`Invalid ${column} for ${row[ccnColumn]}`);
+  return value;
+}
+
+function emptyHeadlineCounts() {
+  return {
+    homes: 0,
+    citedHomes: 0,
+    citations: 0,
+    citedForE0041: 0,
+    citedForE0015: 0,
+    citedForE0041OrE0015: 0,
+    noCorrectionDateHomes: 0,
+    noCorrectionDateCitations: 0,
+  };
+}
+
+export function buildStats(
+  release: string,
+  homes: readonly { ccn: string; state: string; tags: readonly string[] }[],
+  citationsByState: Record<string, Record<string, Citation[]>>,
+) {
+  const national = emptyHeadlineCounts();
+  const states: Record<string, ReturnType<typeof emptyHeadlineCounts>> = {};
+  for (const home of homes) {
+    const state = states[home.state] ??= emptyHeadlineCounts();
+    const citations = citationsByState[home.state]?.[home.ccn] ?? [];
+    const noDate = citations.filter(citation => citation.correctionDate === null).length;
+    const e0041 = home.tags.includes('E0041');
+    const e0015 = home.tags.includes('E0015');
+    for (const counts of [national, state]) {
+      counts.homes++;
+      counts.citedHomes += Number(citations.length > 0);
+      counts.citations += citations.length;
+      counts.citedForE0041 += Number(e0041);
+      counts.citedForE0015 += Number(e0015);
+      counts.citedForE0041OrE0015 += Number(e0041 || e0015);
+      counts.noCorrectionDateHomes += Number(noDate > 0);
+      counts.noCorrectionDateCitations += noDate;
+    }
+  }
+  const byState = Object.fromEntries(Object.keys(states).sort().map(state => [state, states[state]]));
+  return { release, ...national, byState };
+}
+
+export async function buildSnapshot(releaseDir: string, censusPath: string, nberPath: string) {
+  const manifest = JSON.parse(await readFile(join(releaseDir, 'meta.json'), 'utf8')) as Awaited<ReturnType<typeof download>>;
+  const window = citationWindow(manifest.release);
+  const matchCounty = await loadCountyMatcher(censusPath, nberPath);
+  function source(kind: string) {
+    const files = manifest.files.filter(file => file.kind === kind && file.release === manifest.release);
+    if (files.length !== 1) throw new Error(`Expected one ${kind} file for ${manifest.release}`);
+    return join(releaseDir, files[0].file);
+  }
+
+  const providers = new Map<string, CsvRow>();
+  for await (const row of readCsv(source('providers'), providerColumns)) {
+    const ccn = row[ccnColumn].trim();
+    if (!/^[0-9A-Z]{6}$/.test(ccn) || providers.has(ccn) || !/^[A-Z]{2}$/.test(row.State)) {
+      throw new Error(`Invalid or duplicate provider CCN/state: ${ccn}`);
+    }
+    providers.set(ccn, row);
+  }
+
+  const byProvider = new Map<string, Citation[]>();
+  const excluded = { noActiveProvider: 0, stateMismatch: 0 };
+  for (const kind of ['fire', 'health']) {
+    for await (const row of readCsv(source(kind), [...citationColumns, 'State'])) {
+      const citation = citationFromRow(row, window);
+      if (!citation) continue;
+      const ccn = row[ccnColumn].trim();
+      const provider = providers.get(ccn);
+      if (!provider) {
+        excluded.noActiveProvider++;
+        continue;
+      }
+      if (provider.State !== row.State) {
+        excluded.stateMismatch++;
+        continue;
+      }
+      const citations = byProvider.get(ccn) ?? [];
+      citations.push(citation);
+      byProvider.set(ccn, citations);
+    }
+  }
+
+  const citationsByState: Record<string, Record<string, Citation[]>> = {};
+  const countyMatches = { ssa: 0, name: 0, planningRegion: 0 };
+  const unmatched: string[] = [];
+  const homes = Array.from(providers, ([ccn, row]) => {
+    const state = row.State;
+    const county = matchCounty(state, row['Provider SSA County Code'], row['County/Parish']);
+    if (county) countyMatches[county.method]++;
+    else unmatched.push(ccn);
+
+    const citations = byProvider.get(ccn) ?? [];
+    const stateCitations = citationsByState[state] ??= {};
+    if (citations.length) {
+      citations.sort((a, b) => b.date.localeCompare(a.date) || a.tag.localeCompare(b.tag) || a.cycle - b.cycle);
+      stateCitations[ccn] = citations;
+    }
+
+    return {
+      ccn, state, name: row['Provider Name'], address: row['Provider Address'], city: row['City/Town'],
+      zip: row['ZIP Code'], countyFips: county?.fips ?? null,
+      latitude: optionalNumber(row, 'Latitude', -90, 90), longitude: optionalNumber(row, 'Longitude', -180, 180),
+      beds: optionalNumber(row, 'Number of Certified Beds', 0),
+      residents: optionalNumber(row, 'Average Number of Residents per Day', 0),
+      tags: [...new Set(citations.map(citation => citation.tag))].sort(),
+      citationCount: citations.length, orderGroup: orderGroup(citations),
+    };
+  }).sort(compareHomes);
+
+  const counts = {
+    homes: homes.length, citedHomes: byProvider.size,
+    citations: homes.reduce((total, home) => total + home.citationCount, 0),
+    missingCounty: unmatched.length,
+    byGroup: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, none: 0 },
+  };
+  for (const home of homes) counts.byGroup[home.orderGroup ?? 'none']++;
+  const meta = {
+    release: manifest.release,
+    window,
+    files: manifest.files.map(({ id, release, modified, nextUpdateDate, url, sha256, rows }) => ({
+      id, release, modified, nextUpdateDate, url, sha256, rows,
+    })),
+    counts,
+    countyMatches,
+    excluded,
+  };
+
+  return { homes, citationsByState, meta, unmatched: unmatched.sort() };
+}
+
+export async function publish(releaseDir: string, censusPath: string, nberPath: string, output: string) {
+  const { homes, citationsByState, meta } = await buildSnapshot(releaseDir, censusPath, nberPath);
+  const paths = [
+    ['homes.json', JSON.stringify(homes)],
+    ['meta.json', JSON.stringify(meta, null, 2)],
+    ['stats.json', JSON.stringify(buildStats(meta.release, homes, citationsByState))],
+    ...Object.entries(citationsByState).map(([state, citations]) => [`citations/${state}.json`, JSON.stringify(citations)]),
+  ];
+
+  for (const [path, content] of paths) {
+    if (Buffer.byteLength(content) + 1 >= 5_000_000) throw new Error(`${path} reaches the 5 MB file limit`);
+  }
+  // Require a fresh directory so stale state shards cannot survive a rebuild.
+  await mkdir(output);
+  await mkdir(join(output, 'citations'));
+  for (const [path, content] of paths) {
+    await writeFile(join(output, path), content + '\n', { flag: 'wx' });
+  }
+  return meta;
+}
+
+if (import.meta.main) {
+  const [release, censusPath, nberPath, output] = process.argv.slice(2);
+  if (!release || !censusPath || !nberPath || !output) {
+    throw new Error('Usage: node scripts/publish.ts <release> <Census county file> <NBER CSV> <fresh output directory>');
+  }
+  citationWindow(release);
+  const meta = await publish(join(rawRoot, release), censusPath, nberPath, output);
+  console.log(JSON.stringify(meta.counts, null, 2));
+}
