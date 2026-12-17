@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET } from "../../app/api/health/route";
 import { buildHealth } from "../../lib/alerts/health";
 import meta from "../../public-data/meta.json";
+import snapshot from "../../public-data/alerts-snapshot.json";
 import type { Meta } from "../../lib/schema";
 
 vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
@@ -76,8 +77,8 @@ describe("GET /api/health", () => {
     const body = await (await GET()).json();
     expect(body.status).toBe("degraded");
     expect(body.alerts.source).toBe("snapshot");
-    expect(body.alerts.counties).toBe(94);
-    expect(body.alerts.asOf).toBe("2026-12-17T21:13:39.000Z");
+    expect(body.alerts.counties).toBe(snapshot.counties.length);
+    expect(body.alerts.asOf).toBe(snapshot.asOf);
   });
 
   it("still answers when the data folder is missing", async () => {

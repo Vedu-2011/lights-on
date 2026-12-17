@@ -2,7 +2,7 @@
 
 ## Live alerts
 
-The refreshed Dec 17, 2026 NWS snapshot contains **94 counties** as of **21:13:39 UTC (1:13:39 PM PST)**. The refresh used the active-alerts endpoint with the LightsOn User-Agent. It came from the 47 winter alerts then in effect, and none were skipped. The route gives the saved time during an outage. It keeps whole-county SAME codes, orders warnings before watches and advisories, and reports the latest expiry among the county's listed events.
+The refreshed Dec 17, 2026 NWS snapshot contains **94 counties** as of **22:03:40 UTC (2:03:40 PM PST)**. The refresh used the active-alerts endpoint with the LightsOn User-Agent, and none of the winter alerts were skipped. (The earlier 1:13 PM refresh also had 94 counties.) The zone table below was measured on that earlier 1:13 PM feed. The route gives the saved time during an outage. It keeps whole-county SAME codes, orders warnings before watches and advisories, and reports the latest expiry among the county's listed events.
 
 **One bad alert no longer ruins the feed.** A winter alert with a missing or unreadable expiry, or with no usable place code, is dropped. A feature that is not an alert at all is dropped too. The response carries `skipped`, the number dropped (live responses only; the saved snapshot does not carry it). Expired and cancelled alerts are ignored without being counted. A response that is not an alert collection at all still falls back to the saved snapshot. Tests cover missing expires, missing SAME, zone-only alerts, and duplicate counties. Other weather (for example a Red Flag Warning) is not counted.
 
