@@ -19,6 +19,10 @@ Every current winter alert is zone-based, so reading county codes alone finds no
 
 Source [NWS alerts service](https://www.weather.gov/documentation/services-web-alerts).
 
+## Health check
+
+`GET /api/health` tells the demo and the method page what the site is running on right now: where the alerts came from (`live` or the saved `snapshot`), their time (`asOf`) and age in minutes, how many counties are under a winter alert, and the CMS release date, survey window and home counts. `status` is `ok` only when alerts are live and the CMS files loaded, and `degraded` otherwise. It reads the same alerts the pages show, and it never returns an error code: a missing piece shows up as `null` or `none`. Pinned by `tests/api/health.test.ts`.
+
 ## Storm replay
 
 Uri covers Feb 13–20, 2021 UTC. Elliott covers Dec 21–26, 2022 UTC. Both use six-hour frames. The archive requests used the full months of February 2021 and December 2022 to include alerts already in effect when a replay begins. The archive supplies valid intervals and historical forecast zone shapes. A zone is linked to a same-state county when it overlaps at least 1% of that county's mapped area. County-coded alerts use their county ID directly.
