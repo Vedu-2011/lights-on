@@ -17,11 +17,6 @@ export function ReplayPlayer({ frames, texasFocus }: { frames: Frame[]; texasFoc
 
   useEffect(() => {
     if (!playing) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      setPlaying(false);
-      return;
-    }
     const timer = setInterval(() => {
       setIndex((i) => {
         if (i >= last) {
@@ -42,7 +37,7 @@ export function ReplayPlayer({ frames, texasFocus }: { frames: Frame[]; texasFoc
   return (
     <div className={styles.stage}>
       <p className={styles.when} aria-live="polite">
-        Six-hour window {index + 1} of {frames.length} · starts <b>{when(frame.asOf)}</b>
+        Snapshot {index + 1} of {frames.length} · alerts in effect at <b>{when(frame.asOf)}</b>
       </p>
       <div className={styles.facts}>
         <div className={styles.fact}>
@@ -63,7 +58,7 @@ export function ReplayPlayer({ frames, texasFocus }: { frames: Frame[]; texasFoc
           <h2>Texas, Winter Storm Warning</h2>
           <p className={styles.sub}>
             {fmt(frame.texasWarnCounties)} counties · {fmt(frame.texasWarnHomes)} homes ·{" "}
-            <b>{fmt(frame.texasWarnCited)}</b> cited. Other alert types can still be active in this window.
+            <b>{fmt(frame.texasWarnCited)}</b> cited. Other alert types can still be active.
           </p>
         </div>
       )}
@@ -72,6 +67,10 @@ export function ReplayPlayer({ frames, texasFocus }: { frames: Frame[]; texasFoc
           type="button"
           className={styles.btn}
           onClick={() => {
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+              setIndex((i) => (i >= last ? 0 : i + 1));
+              return;
+            }
             if (!playing && index >= last) setIndex(0);
             setPlaying((p) => !p);
           }}
@@ -85,14 +84,14 @@ export function ReplayPlayer({ frames, texasFocus }: { frames: Frame[]; texasFoc
           max={last}
           value={index}
           aria-label="Storm time, six-hour steps"
-          aria-valuetext={`Window ${index + 1} of ${frames.length}, ${when(frame.asOf)}`}
+          aria-valuetext={`Snapshot ${index + 1} of ${frames.length}, ${when(frame.asOf)}`}
           onChange={(e) => {
             setPlaying(false);
             setIndex(Number(e.target.value));
           }}
         />
       </div>
-      <svg className={styles.chart} viewBox={`0 0 ${w} 60`} role="img" aria-label="Counties under an alert in each six-hour window">
+      <svg className={styles.chart} viewBox={`0 0 ${w} 60`} role="img" aria-label="Counties under an alert at each snapshot, taken six hours apart">
         <g className={styles.bars}>
           {frames.map((f, i) => {
             const h = (f.counties / maxCounties) * 56;
@@ -100,7 +99,7 @@ export function ReplayPlayer({ frames, texasFocus }: { frames: Frame[]; texasFoc
           })}
         </g>
       </svg>
-      <p className={styles.chartNote}>Bars: counties under an alert in each window (tallest = {fmt(maxCounties)}). Most cited homes in one window: {fmt(maxCited)}.</p>
+      <p className={styles.chartNote}>Bars: counties under an alert at each snapshot, six hours apart (tallest = {fmt(maxCounties)}). Most cited homes in one snapshot: {fmt(maxCited)}.</p>
     </div>
   );
 }

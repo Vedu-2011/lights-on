@@ -109,7 +109,7 @@ export default function Page() {
         <li>Pick a home on this site. Note its name, state and CMS number.</li>
         <li>Search the same home on <a href="https://www.medicare.gov/care-compare/">Medicare Care Compare</a>.</li>
         <li>Open its inspection history and find the survey date we show.</li>
-        <li>Or open the CMS fire safety file above and filter by the CMS number.</li>
+        <li>Or open the <a href="https://data.cms.gov/provider-data/dataset/ifjz-ge4w">CMS fire safety dataset page</a>, filter it by the CMS number, and compare the survey dates.</li>
       </ol>
       <p className={styles.muted}>
         Not affiliated with CMS or the National Weather Service. See <Link href="/">the home page</Link> for tonight&rsquo;s alerts.

@@ -38,7 +38,7 @@ export async function buildResponderList(countyParam: string | undefined): Promi
     asOf: alertData?.alerts.asOf ?? null,
     sample: sample || (alertData?.sample ?? false),
     alertedCounties,
-    unknownCounty: countyParam !== undefined && fips === null,
+    unknownCounty: Boolean(countyParam) && fips === null,
   };
 }
 

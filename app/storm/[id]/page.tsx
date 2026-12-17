@@ -40,7 +40,7 @@ async function StormBody({ params }: Props) {
       </p>
       {replay.sample && <p className={styles.sub}>Counts use made-up sample homes, not real data.</p>}
       <p className={styles.sub}>
-        Press play or drag the slider. Each step is six hours of alerts. Homes are counted from the CMS file released Dec 2, 2026
+        Press play or drag the slider. Each step is a snapshot of the alerts in effect, six hours apart. Homes are counted from the CMS file released Dec 2, 2026
         (survey dates Dec 2, 2023 to Dec 2, 2026), placed by county code. Connecticut and Alaska are undercounted because county
         codes changed. <Link href="/method">How this works</Link>.
       </p>
