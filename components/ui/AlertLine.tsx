@@ -1,7 +1,11 @@
 import type { CountyAlert } from "@/lib/schema";
 import { formatStamp } from "@/lib/data";
 
-export function AlertLine({ alert, prefix = "" }: { alert: CountyAlert; prefix?: string }) {
+/**
+ * One county's alerts. `expires` is the latest end time across all listed events, so with more than one
+ * event it is labelled as when the last one ends, not as the headline's end.
+ */
+export function AlertLine({ alert, prefix = "", saved = false }: { alert: CountyAlert; prefix?: string; saved?: boolean }) {
   const others = alert.events.filter((e) => e !== alert.headline);
   return (
     <p className="alertline">
@@ -9,8 +13,9 @@ export function AlertLine({ alert, prefix = "" }: { alert: CountyAlert; prefix?:
         {prefix}
         {alert.headline}
       </span>{" "}
-      until {formatStamp(alert.expires)}
-      {others.length ? ` · also ${others.join(", ")}` : ""}
+      {others.length ? `· also ${others.join(", ")} · the last one ends ` : "until "}
+      {formatStamp(alert.expires)}
+      {saved ? " · from the last saved NWS copy, may have ended" : ""}
     </p>
   );
 }

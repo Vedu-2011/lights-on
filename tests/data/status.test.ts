@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homeStatus } from "@/lib/ui/status";
+import { correctionLine, homeStatus } from "@/lib/ui/status";
 import type { Citation } from "@/lib/schema";
 
 const c = (tag: string, date: string, fix: string | null): Citation => ({
@@ -19,6 +19,17 @@ describe("homeStatus", () => {
     const s = homeStatus({ tags: ["K0918", "K0911"] }, [c("K0911", "2025-01-01", "2025-02-01"), c("K0918", "2025-01-01", "2025-02-01"), c("K0918", "2024-01-01", "2024-02-01")]);
     expect(s.kind).toBe("c");
     expect(s.text).toBe("Generator testing, cited twice · corrected Feb 2025");
+  });
+  it("ties a missing date to the tag that lacks it, not another tag", () => {
+    const s = homeStatus({ tags: ["K0918", "K0911"] }, [c("K0911", "2025-01-01", "2025-02-01"), c("K0911", "2024-01-01", "2024-02-01"), c("K0918", "2025-01-01", null)]);
+    expect(s.text).toBe("Generator testing · no correction date listed");
+  });
+  it("never calls a plan of correction corrected", () => {
+    const plan = { ...c("E0041", "2025-01-01", "2025-02-01"), corrected: false, correctionStatus: "Deficient, Provider has plan of correction" };
+    expect(homeStatus({ tags: ["E0041"] }, [plan]).text).toBe("Emergency power · not listed as corrected");
+    expect(correctionLine(plan)).toEqual({ kind: "s", text: "Not listed as corrected. CMS status: provider has plan of correction, dated Feb 1, 2025" });
+    expect(correctionLine(c("E0041", "2025-01-01", "2025-02-01")).text).toBe("CMS lists it as corrected on Feb 1, 2025");
+    expect(correctionLine(c("E0041", "2025-01-01", null)).text).toBe("No correction date listed");
   });
   it("says plainly when there is nothing", () => {
     expect(homeStatus({ tags: [] }, []).kind).toBe("m");

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const paths = ["/", "/search", "/search?q=seattle", "/county/53033", "/county/00000", "/home/505182", "/home/ZZZZZZ", "/storm/uri-2021", "/method", "/for-responders"];
+const paths = ["/", "/search", "/search/seattle", "/search/zzqq", "/county/53033", "/county/09110", "/county/06003", "/county/00000", "/home/505182", "/home/ZZZZZZ", "/storm/uri-2021", "/method", "/for-responders"];
 
 for (const path of paths) {
   test(`page ${path} renders, has footer, passes axe`, async ({ page }) => {
@@ -13,3 +13,15 @@ for (const path of paths) {
     expect(bad).toEqual([]);
   });
 }
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("search form submits and shows results", async ({ page }) => {
+    await page.goto("/search");
+    await page.fill("#q", "seattle");
+    await page.click("button[type=submit]");
+    await expect(page).toHaveURL(/\/search\/seattle$/);
+    await expect(page.getByRole("status")).toContainText("match");
+    await expect(page.locator("ol.homes li").first()).toBeVisible();
+  });
+});

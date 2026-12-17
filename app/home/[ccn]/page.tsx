@@ -16,6 +16,7 @@ import {
   titleCase,
 } from "@/lib/data";
 import type { Citation, Home } from "@/lib/schema";
+import { correctionLine } from "@/lib/ui/status";
 
 type Props = { params: Promise<{ ccn: string }> };
 
@@ -34,6 +35,7 @@ export async function generateMetadata({ params }: Props) {
 
 function CiteItem({ c, showMeaning }: { c: Citation; showMeaning: boolean }) {
   const info = tagInfo(c.tag);
+  const fix = correctionLine(c);
   return (
     <li className={info.lamp ? "cite" : "cite k"}>
       <div className="code">
@@ -44,11 +46,7 @@ function CiteItem({ c, showMeaning }: { c: Citation; showMeaning: boolean }) {
       <div className="when">
         Cited {formatDay(c.date)} · {c.complaint ? "complaint inspection" : "standard inspection"} · severity {c.scopeSeverity}
       </div>
-      {c.correctionDate ? (
-        <div className="fix c">CMS lists it as corrected on {formatDay(c.correctionDate)}</div>
-      ) : (
-        <div className="fix n">No correction date listed</div>
-      )}
+      <div className={`fix ${fix.kind}`}>{fix.text}</div>
       {showMeaning && info.about ? (
         <p className="means">
           <b>What this rule is about:</b> {info.about}
@@ -134,7 +132,7 @@ async function HomePage({ params }: Props) {
           <p className="crumb">
             <Link href="/">Tonight</Link> / <Link href={`/county/${home.countyFips}`}>{p.countyFull}, {p.stateCode}</Link>
           </p>
-          {alert ? <AlertLine alert={alert} prefix="Inside a " /> : null}
+          {alert ? <AlertLine alert={alert} prefix="Inside a " saved={alerts.source === "snapshot"} /> : null}
           <h1>{titleCase(home.name)}</h1>
           <p className="sub">{facts.join(" · ")}</p>
           {dataSource() === "sample" ? (

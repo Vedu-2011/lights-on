@@ -8,6 +8,8 @@ export type CountySummary = Place & {
   lampCited: number;
   anyCited: number;
   residents: number;
+  /** Homes with a resident count in the CMS file; when fewer than all, `residents` covers only these. */
+  residentsReported: number;
 };
 
 export type Tonight = {
@@ -23,6 +25,7 @@ function summarize(alert: CountyAlert, homes: Home[]): CountySummary {
     lampCited: homes.filter(isLampCited).length,
     anyCited: homes.filter((h) => h.citationCount > 0).length,
     residents: Math.round(homes.reduce((sum, h) => sum + (h.residents ?? 0), 0)),
+    residentsReported: homes.filter((h) => h.residents != null).length,
   };
 }
 
@@ -61,5 +64,6 @@ export function countySummary(fips: string, alert: CountyAlert | null) {
     lampCited: homes.filter(isLampCited).length,
     anyCited: homes.filter((h) => h.citationCount > 0).length,
     residents: Math.round(homes.reduce((sum, h) => sum + (h.residents ?? 0), 0)),
+    residentsReported: homes.filter((h) => h.residents != null).length,
   };
 }

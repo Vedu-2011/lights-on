@@ -25,6 +25,22 @@ export const topology = atlas as unknown as Topology<{
   nation: GeometryCollection;
 }>;
 
+/**
+ * Connecticut's 9 planning regions replaced its counties in Census data in 2022. The 2017 atlas has no
+ * shapes for them, so names come from this list (Census county-equivalent names) and their pages show no map.
+ */
+const CT_REGIONS: Record<string, string> = {
+  "09110": "Capitol Planning Region",
+  "09120": "Greater Bridgeport Planning Region",
+  "09130": "Lower Connecticut River Valley Planning Region",
+  "09140": "Naugatuck Valley Planning Region",
+  "09150": "Northeastern Connecticut Planning Region",
+  "09160": "Northwest Hills Planning Region",
+  "09170": "South Central Connecticut Planning Region",
+  "09180": "Southeastern Connecticut Planning Region",
+  "09190": "Western Connecticut Planning Region",
+};
+
 let names: Map<string, string> | null = null;
 function countyNames(): Map<string, string> {
   if (!names) {
@@ -41,9 +57,14 @@ const HAS_KIND = /\b(County|Parish|Borough|Census Area|Municipality|City and Bor
 export type Place = { fips: string; county: string; countyFull: string; stateCode: string; stateName: string };
 
 /** "King" -> { county: "King", countyFull: "King County", stateCode: "WA", stateName: "Washington" }. */
+/** True when the county code is one I have a name for (atlas county or Connecticut planning region). */
+export function isKnownPlace(fips: string): boolean {
+  return countyNames().has(fips) || fips in CT_REGIONS;
+}
+
 export function place(fips: string): Place {
   const [stateCode, stateName] = STATES[fips.slice(0, 2)] ?? ["", ""];
-  const raw = countyNames().get(fips);
+  const raw = countyNames().get(fips) ?? CT_REGIONS[fips];
   if (!raw) {
     const county = stateCode ? `County ${fips}` : `Sample county ${fips}`;
     return { fips, county, countyFull: county, stateCode: stateCode || "ZZ", stateName: stateName || "Sample state" };

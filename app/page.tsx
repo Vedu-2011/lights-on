@@ -27,7 +27,8 @@ function CountyRow({ c }: { c: CountySummary }) {
           {c.county}, {c.stateCode}
         </span>
         <span className="ev">
-          {c.alert.headline} until {formatShortStamp(c.alert.expires)} · {plural(c.homes, "home")}
+          {c.alert.headline}
+          {c.alert.events.length > 1 ? " and more" : ""} until {formatShortStamp(c.alert.expires)} PT · {plural(c.homes, "home")}
         </span>
         <span className="num">
           <b className={c.lampCited === 0 ? "zero" : undefined}>{formatCount(c.lampCited)}</b>
@@ -60,11 +61,18 @@ function Headline({ alerts, tonight, release }: { alerts: LoadedAlerts; tonight:
       </section>
     );
   }
+  const saved = alerts.source === "snapshot";
+  const savedNote = saved ? (
+    <p className="after" style={{ marginTop: 0, fontSize: 15 }}>
+      <span className="saved">The live NWS feed did not answer, so this is the last saved copy.</span> Some of these alerts
+      may have ended, and new ones may have started.
+    </p>
+  ) : null;
   if (t.counties === 0) {
     return (
       <section className="lede">
         <div className="wrap">
-          <h1>No winter weather alerts are active right now.</h1>
+          <h1>{saved ? "The last saved NWS copy showed no winter weather alerts." : "No winter weather alerts are active right now."}</h1>
           <p className="after">
             {when} See how <Link href="/storm/uri-2021">Winter Storm Uri</Link> lines up with today&apos;s inspection
             records.
@@ -77,9 +85,11 @@ function Headline({ alerts, tonight, release }: { alerts: LoadedAlerts; tonight:
     <section className="lede">
       <div className="wrap">
         <h1>
-          <strong>{plural(t.counties, "county", "counties")}</strong> {t.counties === 1 ? "is" : "are"} under winter
-          weather alerts. <strong>{formatCount(t.homes)}</strong> nursing {t.homes === 1 ? "home is" : "homes are"}{" "}
-          inside them. <em>{formatCount(t.lampCited)}</em> {t.lampCited === 1 ? "was" : "were"} cited by federal
+          {saved ? <>In the last saved NWS copy, </> : null}
+          <strong>{plural(t.counties, "county", "counties")}</strong>{" "}
+          {saved ? (t.counties === 1 ? "was" : "were") : t.counties === 1 ? "is" : "are"} under winter weather alerts.{" "}
+          <strong>{formatCount(t.homes)}</strong> nursing{" "}
+          {saved ? (t.homes === 1 ? "home was" : "homes were") : t.homes === 1 ? "home is" : "homes are"} inside them. <em>{formatCount(t.lampCited)}</em> {t.lampCited === 1 ? "was" : "were"} cited by federal
           inspectors for problems with emergency power or heat.
         </h1>
         <p className="after">
@@ -89,6 +99,7 @@ function Headline({ alerts, tonight, release }: { alerts: LoadedAlerts; tonight:
         <p className="after" style={{ marginTop: 0, fontSize: 15 }}>
           {when}
         </p>
+        {savedNote}
       </div>
     </section>
   );
