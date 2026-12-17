@@ -171,3 +171,27 @@ export function describeOffMap(fips: string[]): string {
   if (parts.length <= 1) return parts.join("");
   return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 }
+
+/** The two home-page views, worked out the same way by the page (for its text) and by /map/... (for the picture). */
+/** How many counties the home-page map names. */
+export const HOME_MAP_LABELS = 5;
+
+export function homeMaps(tonight: { counties: { fips: string; homes: number }[] }) {
+  const alertFips = tonight.counties.map((c) => c.fips);
+  const { focus, region, offMap } = chooseFocus(alertFips);
+  const labelFips = tonight.counties.filter((c) => focus.includes(c.fips) && c.homes > 0).slice(0, HOME_MAP_LABELS).map((c) => c.fips);
+  return {
+    alertFips,
+    focus,
+    region,
+    offMap,
+    labelFips,
+    regionMap: buildMap({ alertFips, focus, labelFips }),
+    usMap: buildMap({ alertFips, focus: [], wholeUs: true }),
+  };
+}
+
+/** Close-up map around one county (county page). */
+export function countyMap(alertFips: string[], fips: string): MapData | null {
+  return buildMap({ alertFips, focus: [fips], selected: fips, labelFips: [fips], padFrac: 1.5 });
+}

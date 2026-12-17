@@ -38,6 +38,7 @@
   --soft: #C9D2DB;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
   --serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --serif-italic: var(--font-newsreader-italic), Georgia, "Times New Roman", serif;
   --sans: var(--font-public-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
   --wrap: 1200px;
 }
@@ -96,7 +97,7 @@ p { margin: 0 0 var(--s4); max-width: 68ch; }
 .map { background: var(--ink-2); position: relative; margin: 0 calc(-1 * var(--s4)); }
 .map .tag { background: rgba(13,20,28,.92); color: var(--muted); font-size: 12px; padding: 6px var(--s3); display: flex; justify-content: space-between; gap: var(--s3); }
 .map .tag b { color: var(--paper); font-weight: 600; }
-.map svg { display: block; width: 100%; height: auto; }
+.map svg, .map .mapimg { display: block; width: 100%; height: auto; }
 .key { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); font-size: 14px; color: var(--muted); padding: var(--s3) var(--s4) var(--s4); background: var(--ink-2); }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; transform: translateY(-1px); }
 .dot.d { background: #5E6E80; } .dot.b { background: #C9D6E2; } .dot.a { background: var(--lamp); box-shadow: 0 0 6px 2px rgba(245,181,68,.5); }
@@ -165,7 +166,7 @@ details.all-counties summary { cursor: pointer; color: var(--cold); font-size: 1
 .cite .code { font-weight: 600; font-size: 15px; letter-spacing: .02em; }
 .cite .code span { color: var(--muted); font-weight: 500; letter-spacing: 0; }
 .cite .rule-label { font-size: 13px; color: var(--muted); margin: var(--s3) 0 0; }
-.cite blockquote { margin: var(--s2) 0 var(--s3); padding: var(--s1) 0 var(--s1) var(--s4); box-shadow: inset 4px 0 0 var(--lamp); font: italic 400 22px/1.35 var(--serif); max-width: 40ch; }
+.cite blockquote { margin: var(--s2) 0 var(--s3); padding: var(--s1) 0 var(--s1) var(--s4); box-shadow: inset 4px 0 0 var(--lamp); font: italic 400 22px/1.35 var(--serif-italic); max-width: 40ch; }
 .cite.k blockquote { box-shadow: inset 4px 0 0 #4B6178; }
 .cite .when { font-size: 15px; color: var(--muted); margin-bottom: var(--s2); }
 .cite .fix { font-size: 16px; margin-bottom: var(--s3); }

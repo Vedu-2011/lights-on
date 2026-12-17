@@ -15,7 +15,7 @@ import {
   titleCase,
 } from "@/lib/data";
 import type { Home } from "@/lib/schema";
-import { buildMap } from "@/lib/ui/map";
+import { countyMap } from "@/lib/ui/map";
 import { homeStatus } from "@/lib/ui/status";
 
 type Props = { params: Promise<{ fips: string }> };
@@ -75,13 +75,7 @@ async function County({ params }: Props) {
         : "The NWS alert feed is not answering right now, so I can't say if there is an alert here.";
   const partial = c.residentsReported < c.homes.length;
   const alertFips = alerts.counties.map((a) => a.fips);
-  const map = buildMap({
-    alertFips,
-    focus: [fips],
-    selected: fips,
-    labelFips: [fips],
-    padFrac: 1.5,
-  });
+  const map = countyMap(alertFips, fips);
 
   return (
     <>
@@ -171,6 +165,7 @@ async function County({ params }: Props) {
                   <StormMap
                     map={map}
                     label={`Close-up map around ${c.countyFull}, ${c.stateName}. The county is the lighter area. Amber dots are homes cited for emergency power or heat.`}
+                    src={`/map/${fips}.svg?v=${encodeURIComponent(alerts.asOf ?? "")}`}
                   />
                 </figure>
                 <MapKey dim={false} />

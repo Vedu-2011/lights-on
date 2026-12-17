@@ -14,10 +14,9 @@ import {
   type LoadedAlerts,
   type Tonight,
 } from "@/lib/data";
-import { buildMap, chooseFocus, describeOffMap, hasShape } from "@/lib/ui/map";
+import { describeOffMap, hasShape, homeMaps } from "@/lib/ui/map";
 
 const TOP_ROWS = 8;
-const LABELS = 5;
 
 function CountyRow({ c }: { c: CountySummary }) {
   return (
@@ -125,12 +124,9 @@ function OffMapNote({ fips, tonight }: { fips: string[]; tonight: Tonight }) {
  * the region with most alerts (default) and the whole US with the Alaska and Hawaii insets.
  */
 function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight }) {
-  const alertFips = tonight.counties.map((c) => c.fips);
-  const { focus, region, offMap } = chooseFocus(alertFips);
-  const labelFips = tonight.counties.filter((c) => focus.includes(c.fips) && c.homes > 0).slice(0, LABELS).map((c) => c.fips);
-  const map = buildMap({ alertFips, focus, labelFips });
+  const { alertFips, focus, region, offMap, labelFips, regionMap: map, usMap: us } = homeMaps(tonight);
   if (!map) return null;
-  const us = buildMap({ alertFips, focus: [], wholeUs: true });
+  const v = encodeURIComponent(alerts.asOf ?? "");
   const top = labelFips.map((f) => tonight.counties.find((c) => c.fips === f)?.county).filter(Boolean);
   const label = `Map of the ${region.toLowerCase()}. ${plural(focus.length, "county", "counties")} under alerts are shaded lighter blue. ${plural(map.counts.lamp, "amber dot")} mark homes inside an alert that were cited for emergency power or heat${top.length ? `; the most are in ${top.join(", ")}` : ""}.`;
   const usLabel = us
@@ -159,7 +155,7 @@ function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight 
             <span>{stamp}</span>
             <span>{region}</span>
           </div>
-          <StormMap map={map} label={label} id="map-region" />
+          <StormMap map={map} label={label} src={`/map/region.svg?v=${v}`} />
         </figure>
         <OffMapNote fips={offMap} tonight={tonight} />
         <MapKey />
@@ -171,7 +167,7 @@ function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight 
               <span>{stamp}</span>
               <span>Whole US</span>
             </div>
-            <StormMap map={us} label={usLabel} id="map-us" />
+            <StormMap map={us} label={usLabel} src={`/map/us.svg?v=${v}`} lazy />
           </figure>
           <OffMapNote fips={alertFips.filter((f) => !hasShape(f))} tonight={tonight} />
           <MapKey dim={false} />
