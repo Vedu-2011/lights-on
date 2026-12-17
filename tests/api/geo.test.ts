@@ -7,6 +7,7 @@ it("looks up county equivalents and preserves leading zeroes", () => {
   expect(countyInfo("01001")).toEqual({ name: "Autauga County", state: "AL" });
   expect(countyInfo("06075")).toEqual({ name: "San Francisco County", state: "CA" });
   expect(countyInfo("51510")).toEqual({ name: "Alexandria city", state: "VA" });
+  expect(countyInfo("02261")).toEqual({ name: "Former Valdez-Cordova Census Area", state: "AK" });
   expect(countyInfo("1001")).toBeUndefined();
   expect(countyInfo("99999")).toBeUndefined();
 });

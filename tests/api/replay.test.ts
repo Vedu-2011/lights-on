@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 import { buildReplay, type HistoricalAlert } from "../../lib/alerts/replay";
+import { stormBoundaryNote } from "../../lib/alerts/storm-meta";
+import { loadStormReplay, StormReplaySchema } from "../../lib/alerts/storms";
 
 it("uses six-hour UTC steps and excludes alerts that ended at a frame boundary", () => {
   const alert: HistoricalAlert = {
@@ -11,4 +13,23 @@ it("uses six-hour UTC steps and excludes alerts that ended at a frame boundary",
   expect(replay.counties[0]?.fips).toBe("48001");
   expect(replay.steps[1]?.asOf).toBe(alert.starts);
   expect(replay.steps[1]?.source).toBe("snapshot");
+});
+
+it.each([
+  ["uri-2021", 32, 2768],
+  ["elliott-2022", 24, 2950],
+] as const)("loads and validates %s with its county boundary note", async (id, frames, counties) => {
+  const replay = await loadStormReplay(id);
+  expect(replay).toMatchObject({
+    id,
+    source: "snapshot",
+    meta: { boundaryNote: stormBoundaryNote },
+  });
+  expect(replay?.steps).toHaveLength(frames);
+  expect(replay?.counties).toHaveLength(counties);
+  expect(StormReplaySchema.safeParse({ ...replay, meta: {} }).success).toBe(false);
+});
+
+it("returns no replay for an unrecognized storm ID", async () => {
+  await expect(loadStormReplay("unknown")).resolves.toBeUndefined();
 });
