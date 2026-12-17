@@ -102,6 +102,14 @@ p { margin: 0 0 var(--s4); max-width: 68ch; }
 .dot.d { background: #5E6E80; } .dot.b { background: #C9D6E2; } .dot.a { background: var(--lamp); box-shadow: 0 0 6px 2px rgba(245,181,68,.5); }
 .map-note { font-size: 14px; color: var(--muted); padding: var(--s3) var(--s4) 0; margin: 0; background: var(--ink-2); max-width: none; }
 .map-note + .key { padding-top: var(--s2); }
+/* Map view switch: two radios + CSS only, so it works with JavaScript off. */
+.viewpick { border: 0; margin: 0 0 var(--s3); padding: 0; display: flex; gap: var(--s2); }
+.viewpick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.viewpick label { cursor: pointer; font-size: 15px; font-weight: 600; padding: 10px var(--s4); min-height: 44px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink-2); color: var(--muted); }
+.viewpick input:checked + label { background: var(--paper); color: var(--ink); }
+.viewpick input:focus-visible + label { outline: 3px solid var(--lamp); outline-offset: 2px; }
+.mapviews:has(#mv-us:checked) .mv-region { display: none; }
+.mapviews:not(:has(#mv-us:checked)) .mv-us { display: none; }
 
 /* County list */
 .counties { list-style: none; margin: 0; padding: 0; }
