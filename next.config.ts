@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Pages read public-data/*.json at runtime; make sure Vercel ships them.
+  outputFileTracingIncludes: { "/**": ["./public-data/**/*.json"] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
