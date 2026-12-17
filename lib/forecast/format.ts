@@ -4,7 +4,8 @@ export const UNAVAILABLE_TEXT = "Tonight's forecast is unavailable right now.";
 
 /** −4 with a real minus sign, so screen readers say "minus". */
 export function degrees(n: number): string {
-  return `${n < 0 ? "\u2212" : ""}${Math.abs(Math.round(n))}°F`;
+  const r = Math.round(n);
+  return `${r < 0 ? "\u2212" : ""}${Math.abs(r)}°F`;
 }
 
 /** "2:15 PM CST" in the home's own time zone. */
@@ -28,8 +29,8 @@ function hourOnly(iso: string, timeZone: string): string {
 }
 
 /** "Tonight" for an evening run; NWS sometimes says "Overnight" late at night. */
-function lead(t: Tonight): string {
-  return /overnight/i.test(t.periodName) ? "Overnight" : "Tonight";
+function lead(periodName: string): string {
+  return /overnight/i.test(periodName) ? "Overnight" : "Tonight";
 }
 
 export interface ForecastLine {
@@ -40,14 +41,13 @@ export interface ForecastLine {
 
 const PRECISION_NOTE: Record<Precision, string | null> = {
   home: null,
-  area: "Forecast for the area around the home.",
   county: "Forecast for the county, not the exact building.",
 };
 
 export function homeLine(res: HomeForecastResponse): ForecastLine | null {
   if (res.status !== "ok" || !res.forecast) return null;
   const t = res.forecast;
-  const parts = [`${lead(t)}: low ${degrees(t.low)}`];
+  const parts = [`${lead(t.periodName)}: low ${degrees(t.low)}`];
   if (t.windChill !== null) parts.push(`wind chill ${degrees(t.windChill)}`);
   return {
     main: parts.join(", "),
@@ -60,7 +60,7 @@ export function countyLine(res: CountyForecastResponse): ForecastLine | null {
   const s = res.summary;
   if (res.status === "unavailable" || !s) return null;
   const range = s.lowMin === s.lowMax ? `low ${degrees(s.lowMin)}` : `lows ${degrees(s.lowMin)} to ${degrees(s.lowMax)}`;
-  const parts = [`Tonight near these homes: ${range}`];
+  const parts = [`${lead(res.areas[0]?.forecast.periodName ?? "")} near these homes: ${range}`];
   if (s.windChillMin !== null) parts.push(`wind chill as low as ${degrees(s.windChillMin)}`);
   const missing = res.homesTotal - res.homesCovered;
   return {

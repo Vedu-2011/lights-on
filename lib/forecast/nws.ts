@@ -23,6 +23,8 @@ export function pointPath(lat: number, lon: number): string {
 async function getJson(url: string, fetcher: Fetcher): Promise<unknown> {
   const response = await fetcher(url, {
     signal: AbortSignal.timeout(TIMEOUT_MS),
+    // Never follow a redirect off api.weather.gov.
+    redirect: "error",
     headers: { "User-Agent": USER_AGENT, Accept: "application/geo+json" },
   });
   if (!response.ok) throw new Error(`NWS returned HTTP ${response.status} for ${url}`);
@@ -35,10 +37,14 @@ function assertNwsUrl(url: string): string {
   return url;
 }
 
+const GRID_KEY = /^[A-Z]{3}\/\d+,\d+$/;
+
 export function parsePoint(payload: unknown): GridPoint {
   const { properties: p } = NwsPointSchema.parse(payload);
+  const key = `${p.gridId}/${p.gridX},${p.gridY}`;
+  if (!GRID_KEY.test(key)) throw new Error(`Unexpected grid id: ${key}`);
   return {
-    key: `${p.gridId}/${p.gridX},${p.gridY}`,
+    key,
     forecastUrl: assertNwsUrl(p.forecast),
     hourlyUrl: assertNwsUrl(p.forecastHourly),
     timeZone: p.timeZone,
@@ -55,9 +61,9 @@ export async function fetchForecast(url: string, fetcher: Fetcher = fetch): Prom
 
 const toF = (temp: number, unit: string) => (unit.toUpperCase() === "C" ? Math.round((temp * 9) / 5 + 32) : temp);
 
-/** First night period = tonight (or "Overnight" if it's already late). */
-export function pickTonight(periods: NwsPeriod[]): NwsPeriod | undefined {
-  return periods.find((p) => !p.isDaytime);
+/** First night period that has not ended yet = tonight (or "Overnight" if it's already late). */
+export function pickTonight(periods: NwsPeriod[], now: Date): NwsPeriod | undefined {
+  return periods.find((p) => !p.isDaytime && Date.parse(p.endTime) > now.getTime());
 }
 
 /** "Wind chill values as low as -4." / "...between -10 and -20." → the coldest number NWS names. */
@@ -83,9 +89,9 @@ export function coldestHourIn(hourly: NwsForecast, start: string, end: string): 
 }
 
 /** Turn a forecast (+ optional hourly) into tonight's line. Throws if there is no night period. */
-export function toTonight(grid: GridPoint, forecast: NwsForecast, hourly: NwsForecast | null): Tonight {
-  const night = pickTonight(forecast.properties.periods);
-  if (!night) throw new Error("NWS forecast has no night period");
+export function toTonight(grid: GridPoint, forecast: NwsForecast, hourly: NwsForecast | null, now: Date): Tonight {
+  const night = pickTonight(forecast.properties.periods, now);
+  if (!night) throw new Error("NWS forecast has no night period that is still ahead");
   return {
     grid: grid.key,
     periodName: night.name,

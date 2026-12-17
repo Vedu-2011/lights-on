@@ -19,7 +19,7 @@ const index = buildIndex([
   madeUpHome(3, 30, -140, "99002"),
 ]);
 const get = (q: string, fetcher = fakeNws().fetcher) =>
-  handleForecast(new URL(`http://localhost/api/forecast?${q}`), index, { fetcher });
+  handleForecast(new URL(`http://localhost/api/forecast?${q}`), index, { fetcher, now: () => new Date("2026-12-17T21:00:00Z") });
 
 describe("/api/forecast", () => {
   it("answers a county with Zod-valid JSON and a CDN cache header", async () => {
@@ -127,6 +127,7 @@ describe("forecast words", () => {
 
   it("formats degrees and time", () => {
     expect(degrees(0)).toBe("0°F");
+    expect(degrees(-0.4)).toBe("0°F");
     expect(degrees(-12)).toBe("\u221212°F");
     expect(issuedTime("2026-12-17T20:15:00Z", "America/Denver")).toBe("1:15 PM MST");
     expect(issuedTime("2026-12-17T20:15:00Z", "Not/AZone")).toBe("8:15 PM UTC");

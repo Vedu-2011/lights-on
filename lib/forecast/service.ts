@@ -1,5 +1,6 @@
 import { TtlCache } from "./cache";
 import { fetchForecast, fetchPoint, toTonight, type Fetcher, type GridPoint } from "./nws";
+import type { NwsForecast } from "./schema";
 import type {
   CountyForecastResponse,
   HomeForecastResponse,
@@ -30,29 +31,31 @@ export interface ForecastDeps {
 }
 
 const pointCache = new TtlCache<GridPoint>(POINT_TTL_MS);
-const tonightCache = new TtlCache<Tonight>(FORECAST_TTL_MS);
+/** Raw NWS replies per grid; "tonight" is picked fresh on every read so an ended night is never shown. */
+const forecastCache = new TtlCache<{ forecast: NwsForecast; hourly: NwsForecast | null }>(FORECAST_TTL_MS);
 
 /** For tests. */
 export function clearForecastCaches(): void {
   pointCache.clear();
-  tonightCache.clear();
+  forecastCache.clear();
 }
 
-function tonightForGrid(grid: GridPoint, fetcher: Fetcher): Promise<Tonight> {
-  return tonightCache.get(grid.key, async () => {
-    const [forecast, hourly] = await Promise.all([
+async function tonightForGrid(grid: GridPoint, fetcher: Fetcher, now: Date): Promise<Tonight> {
+  const { forecast, hourly } = await forecastCache.get(grid.key, async () => {
+    const [f, h] = await Promise.all([
       fetchForecast(grid.forecastUrl, fetcher),
       // Hourly only adds "coldest around 5 AM"; never fail the line because of it.
       fetchForecast(grid.hourlyUrl, fetcher).catch(() => null),
     ]);
-    return toTonight(grid, forecast, hourly);
+    return { forecast: f, hourly: h };
   });
+  return toTonight(grid, forecast, hourly, now);
 }
 
-async function tonightAt(lat: number, lon: number, fetcher: Fetcher): Promise<Tonight> {
+async function tonightAt(lat: number, lon: number, fetcher: Fetcher, now: Date): Promise<Tonight> {
   const key = `${lat.toFixed(4)},${lon.toFixed(4)}`;
   const grid = await pointCache.get(key, () => fetchPoint(lat, lon, fetcher));
-  return tonightForGrid(grid, fetcher);
+  return tonightForGrid(grid, fetcher, now);
 }
 
 const hasCoords = (h: HomeLocation): h is HomeLocation & { latitude: number; longitude: number } =>
@@ -119,7 +122,8 @@ export async function forecastForHome(
   deps: ForecastDeps = {},
 ): Promise<HomeForecastResponse> {
   const fetcher = deps.fetcher ?? fetch;
-  const fetchedAt = (deps.now?.() ?? new Date()).toISOString();
+  const now = deps.now?.() ?? new Date();
+  const fetchedAt = now.toISOString();
   const base = { kind: "home" as const, ccn: home.ccn, fetchedAt };
 
   let spot: { lat: number; lon: number } | null = null;
@@ -134,7 +138,7 @@ export async function forecastForHome(
   if (!spot) return { ...base, status: "unavailable", precision: null, forecast: null };
 
   try {
-    const forecast = await tonightAt(spot.lat, spot.lon, fetcher);
+    const forecast = await tonightAt(spot.lat, spot.lon, fetcher, now);
     return { ...base, status: "ok", precision, forecast };
   } catch {
     return { ...base, status: "unavailable", precision: null, forecast: null };
@@ -147,12 +151,13 @@ export async function forecastForCounty(
   deps: ForecastDeps = {},
 ): Promise<CountyForecastResponse> {
   const fetcher = deps.fetcher ?? fetch;
-  const fetchedAt = (deps.now?.() ?? new Date()).toISOString();
+  const now = deps.now?.() ?? new Date();
+  const fetchedAt = now.toISOString();
   const areas = planAreas(homes);
 
   const settled = await mapLimit(areas, CONCURRENCY, async (area) => {
     try {
-      return { area, forecast: await tonightAt(area.lat, area.lon, fetcher) };
+      return { area, forecast: await tonightAt(area.lat, area.lon, fetcher, now) };
     } catch {
       return { area, forecast: null };
     }

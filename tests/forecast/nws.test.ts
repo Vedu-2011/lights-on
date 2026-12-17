@@ -13,6 +13,9 @@ import {
 } from "../../lib/forecast/nws";
 import { NwsForecastSchema, TonightSchema } from "../../lib/forecast/schema";
 
+/** 3 PM in Minneapolis on the day the fixtures were saved. */
+const NOW = new Date("2026-12-17T21:00:00Z");
+
 describe("NWS parsing (recorded replies)", () => {
   it("reads the grid point from /points", () => {
     expect(parsePoint(points)).toEqual({
@@ -34,7 +37,7 @@ describe("NWS parsing (recorded replies)", () => {
   });
 
   it("picks the first night period as tonight", () => {
-    const night = pickTonight(NwsForecastSchema.parse(forecast).properties.periods);
+    const night = pickTonight(NwsForecastSchema.parse(forecast).properties.periods, NOW);
     expect(night?.name).toBe("Tonight");
     expect(night?.temperature).toBe(14);
   });
@@ -48,7 +51,7 @@ describe("NWS parsing (recorded replies)", () => {
 
   it("builds tonight from forecast + hourly (Minneapolis, no wind chill)", () => {
     const grid = parsePoint(points);
-    const t = toTonight(grid, NwsForecastSchema.parse(forecast), NwsForecastSchema.parse(hourly));
+    const t = toTonight(grid, NwsForecastSchema.parse(forecast), NwsForecastSchema.parse(hourly), NOW);
     expect(TonightSchema.parse(t)).toMatchObject({
       grid: "MPX/108,72",
       periodName: "Tonight",
@@ -62,10 +65,23 @@ describe("NWS parsing (recorded replies)", () => {
 
   it("builds tonight with a wind chill (Rapid City) and no hourly", () => {
     const grid = { key: "UNR/97,58", forecastUrl: "", hourlyUrl: "", timeZone: "America/Denver" };
-    const t = toTonight(grid, NwsForecastSchema.parse(forecastUnr), null);
+    const t = toTonight(grid, NwsForecastSchema.parse(forecastUnr), null, NOW);
     expect(t.low).toBe(25);
     expect(t.windChill).toBe(19);
     expect(t.coldestHour).toBeNull();
+  });
+
+  it("skips a night that has already ended (stale cache or old NWS reply)", () => {
+    const periods = NwsForecastSchema.parse(forecast).properties.periods;
+    const night = pickTonight(periods, new Date("2026-12-18T12:30:00Z")); // 6:30 AM CST
+    expect(night?.name).not.toBe("Tonight");
+    expect(Date.parse(night!.startTime)).toBeGreaterThan(Date.parse("2026-12-18T12:00:00Z"));
+  });
+
+  it("rejects an odd grid id instead of breaking the whole county", () => {
+    const bad = structuredClone(points);
+    bad.properties.gridId = "mpx1";
+    expect(() => parsePoint(bad)).toThrow(/Unexpected grid id/);
   });
 
   it("only counts hours inside tonight", () => {
@@ -76,6 +92,6 @@ describe("NWS parsing (recorded replies)", () => {
   it("throws when there is no night period", () => {
     const f = NwsForecastSchema.parse(forecast);
     const dayOnly = { properties: { ...f.properties, periods: f.properties.periods.filter((p) => p.isDaytime) } };
-    expect(() => toTonight(parsePoint(points), dayOnly, null)).toThrow(/no night period/);
+    expect(() => toTonight(parsePoint(points), dayOnly, null, NOW)).toThrow(/no night period/);
   });
 });
