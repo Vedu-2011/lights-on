@@ -1,4 +1,4 @@
-.page { --ink:#0d141c; --paper:#f3efe6; --lamp:#f5b544; --cold:#9cc3de; --muted:#93a1af; --ink2:#162130; --ink3:#1e2c3d; color:var(--paper); background:var(--ink); box-shadow:0 0 0 100vmax var(--ink); clip-path:inset(0 -100vmax); padding-bottom:48px; }
+.page { --ink:#0d141c; --paper:#f3efe6; --lamp:#f5b544; --cold:#9cc3de; --muted:#93a1af; --ink2:#162130; --ink3:#1e2c3d; color:var(--paper); padding-bottom:48px; }
 .crumb { font-size:14px; color:var(--muted); margin:0 0 16px; }
 .crumb a { color:var(--muted); }
 .title { font-family: var(--font-serif, Georgia, serif); font-weight:600; font-size:34px; line-height:1.1; margin:0 0 12px; }

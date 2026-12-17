@@ -21,6 +21,7 @@ async function ResponderList({ searchParams }: Props) {
   const csvHref = county && /^\d{5}$/.test(county) ? `/for-responders/csv?county=${county}` : "/for-responders/csv";
 
   return (
+    <div className="wrap">
     <div className={styles.page}>
       <h1 className={styles.title}>Call list for responders</h1>
       <p className={styles.sub}>
@@ -94,6 +95,7 @@ async function ResponderList({ searchParams }: Props) {
         {" "}
         <PrintButton className={`${styles.btn} ${styles.ghost}`} />
       </p>
+    </div>
     </div>
   );
 }

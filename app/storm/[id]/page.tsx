@@ -23,15 +23,15 @@ async function StormBody({ params }: Props) {
   const replay = await loadReplay(id);
   if (!replay) {
     return (
-      <div className={styles.page}>
+      <div className="wrap"><div className={styles.page}>
         <h1 className={styles.title}>{NAMES[id]}</h1>
         <p className={styles.sub}>This replay is not loaded yet. Please try again later.</p>
-      </div>
+      </div></div>
     );
   }
   const other = STORM_IDS.find((s) => s !== id)!;
   return (
-    <div className={styles.page}>
+    <div className="wrap"><div className={styles.page}>
       <p className={styles.crumb}><Link href="/">Lights On</Link> / Storm replays</p>
       <h1 className={styles.title}>{NAMES[id]}</h1>
       <p className={styles.label}>
@@ -48,7 +48,7 @@ async function StormBody({ params }: Props) {
       <div className={styles.others}>
         <Link href={`/storm/${other}`}>See {NAMES[other]}</Link>
       </div>
-    </div>
+    </div></div>
   );
 }
 

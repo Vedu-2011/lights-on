@@ -19,6 +19,7 @@ const TAGS: [string, string, string][] = [
 
 export default function Page() {
   return (
+    <div className="wrap">
     <article className={styles.page}>
       <h1 className={styles.title}>How this works</h1>
       <p className={styles.lede}>
@@ -115,5 +116,6 @@ export default function Page() {
         Not affiliated with CMS or the National Weather Service. See <Link href="/">the home page</Link> for tonight&rsquo;s alerts.
       </p>
     </article>
+    </div>
   );
 }
