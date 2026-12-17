@@ -13,7 +13,7 @@
 .controls { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:0 0 16px; }
 .btn { font:600 16px/1 inherit; padding:14px 18px; border-radius:4px; background:var(--paper); color:var(--ink); border:0; cursor:pointer; min-width:96px; }
 .slider { flex:1; min-width:200px; accent-color:var(--lamp); height:32px; }
-.chart { display:block; width:100%; height:auto; }
+.chart { display:block; width:100%; height:120px; }
 .chartNote { font-size:14px; color:var(--muted); margin:8px 0 0; }
 .bars rect { fill:var(--color-map-selected); }
 .bars rect.now { fill:var(--lamp); }
@@ -27,3 +27,18 @@
 @media (min-width:760px) { .title { font-size:48px; } .stage { margin:0 0 24px; padding:24px; } }
 
 .page a { text-decoration:underline; text-underline-offset:3px; }
+
+/* Replay map: land by tone, no outlines. ReplayPlayer adds the per-snapshot fills. */
+.map { background:var(--ink); margin:0 0 16px; }
+.mapSvg { display:block; width:100%; height:auto; max-height:70vh; }
+.land { fill:var(--color-map-land); }
+.counties path { fill:transparent; transition:fill .25s; }
+.dots path { fill:none; stroke:var(--color-map-dot); stroke-opacity:.7; transition:stroke .25s; }
+.key { display:flex; flex-wrap:wrap; gap:8px 24px; font-size:14px; color:var(--muted); margin:0 0 16px; }
+.sw { display:inline-block; width:14px; height:14px; margin-right:6px; vertical-align:-2px; border-radius:2px; }
+.swAlert { background:var(--color-map-alert); }
+.swWarn { background:var(--color-map-selected); }
+.swDot { width:9px; height:9px; border-radius:50%; background:var(--lamp); vertical-align:0; }
+.swDim { width:9px; height:9px; border-radius:50%; background:var(--color-map-dot); vertical-align:0; }
+.types { font-size:14px; color:var(--muted); margin:4px 0 0; }
+@media (prefers-reduced-motion: reduce) { .counties path, .dots path { transition:none; } }
