@@ -9,6 +9,7 @@ import re
 
 CCN = "CMS Certification Number (CCN)"
 SEED = 20261206
+CORRECTED_STATUS = "Deficient, Provider has date of correction"
 TAGS = {"E0041", "E0015", "K0918", "K0911", "K0916"}
 
 
@@ -36,7 +37,13 @@ def read_citations(files, ccns, earliest, release):
                 survey = date.fromisoformat(row["Survey Date"].strip())
                 if earliest <= survey <= release:
                     correction = row["Correction Date"].strip() or None
-                    results[ccn].add((tag, survey.isoformat(), correction))
+                    status = row["Deficiency Corrected"].strip()
+                    corrected = (
+                        status == CORRECTED_STATUS
+                        and correction is not None
+                        and date.fromisoformat(correction) <= release
+                    )
+                    results[ccn].add((tag, survey.isoformat(), correction, corrected, status))
     return results
 
 
@@ -57,7 +64,13 @@ def read_published(published, ccns, earliest, release):
             state_file = published / "citations" / f"{state}.json"
             cited_by_state[state] = json.loads(state_file.read_text(encoding="utf-8"))
         results[ccn] = {
-            (entry["tag"], entry["date"], entry.get("correctionDate"))
+            (
+                entry["tag"],
+                entry["date"],
+                entry.get("correctionDate"),
+                entry["corrected"],
+                entry["correctionStatus"],
+            )
             for entry in cited_by_state[state].get(ccn, [])
         }
     return results
@@ -65,9 +78,15 @@ def read_published(published, ccns, earliest, release):
 
 def serialize(citations):
     entries = [
-        {"tag": tag, "surveyDate": survey, "correctionDate": correction}
-        for tag, survey, correction in sorted(
-            citations, key=lambda entry: (entry[0], entry[1], entry[2] or "")
+        {
+            "tag": tag,
+            "surveyDate": survey,
+            "correctionDate": correction,
+            "corrected": corrected,
+            "correctionStatus": status,
+        }
+        for tag, survey, correction, corrected, status in sorted(
+            citations, key=lambda entry: (entry[0], entry[1], entry[2] or "", entry[4])
         )
     ]
     return json.dumps(entries, separators=(",", ":"))

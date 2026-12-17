@@ -36,6 +36,16 @@ describe("40-home hand check", () => {
     }
   });
 
+  it("every app citation carries its CMS correction status and a matching corrected flag", () => {
+    const status = "Deficient, Provider has date of correction";
+    for (const [ccn, ours] of rows) {
+      for (const c of JSON.parse(ours)) {
+        expect(c.correctionStatus, `home ${ccn}`).toBeTypeOf("string");
+        expect(c.corrected, `home ${ccn}`).toBe(c.correctionStatus === status && Boolean(c.correctionDate));
+      }
+    }
+  });
+
   it("leaves the Care Compare column blank for a person to fill", () => {
     expect(rows.every((r) => (r[3] ?? "") === "")).toBe(true);
   });
