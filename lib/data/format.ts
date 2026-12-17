@@ -35,7 +35,7 @@ export function plural(n: number, one: string, many = `${one}s`): string {
   return `${formatCount(n)} ${n === 1 ? one : many}`;
 }
 
-const CAPS_KEEP = new Set(["LLC", "LLP", "LP", "INC", "II", "III", "IV", "PC", "VA", "US", "USA"]);
+const CAPS_KEEP = new Set(["NE", "NW", "SE", "SW", "LLC", "LLP", "LP", "INC", "II", "III", "IV", "PC", "VA", "US", "USA"]);
 
 /** CMS names come in ALL CAPS. Make them readable: "BRIDGEWATER CENTER FOR REHAB" -> "Bridgewater Center for Rehab". */
 export function titleCase(s: string): string {
@@ -48,7 +48,8 @@ export function titleCase(s: string): string {
       const up = w.toUpperCase().replace(/[^A-Z]/g, "");
       if (CAPS_KEEP.has(up)) return w.toUpperCase();
       if (i > 0 && small.has(w)) return w;
-      return w.replace(/^([^a-z]*)([a-z])/, (_m, pre: string, c: string) => pre + c.toUpperCase());
+      // Words that start with a digit stay lower case: "35th", "1st".
+      return w.replace(/^([^a-z0-9]*)([a-z])/, (_m, pre: string, c: string) => pre + c.toUpperCase());
     })
     .join("");
 }

@@ -63,6 +63,8 @@ describe("format helpers", () => {
   it("cleans CMS names", () => {
     expect(collapseSpaces("  BALLARD   CENTER ")).toBe("BALLARD CENTER");
     expect(homeName("MAPLE  HILL CENTER FOR REHAB LLC")).toBe("Maple Hill Center for Rehab LLC");
+    expect(homeName("4831 35TH AVENUE SW 1ST FLOOR")).toBe("4831 35th Avenue SW 1st Floor");
+    expect(homeName("(OLD) ST. MARY'S")).toBe("(Old) St. Mary's");
   });
   it("rounds residents", () => {
     expect(wholeResidents(108.3)).toBe(108);
