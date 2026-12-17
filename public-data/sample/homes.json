@@ -1,0 +1,7 @@
+[
+  {"ccn":"999001","state":"ZZ","name":"Example Pines Care Center","address":"1 Sample Road","city":"Exampleville","zip":"00001","countyFips":"99001","latitude":45.0,"longitude":-93.0,"beds":100,"residents":80.5,"tags":["E0041","K0918"],"citationCount":2,"orderGroup":2},
+  {"ccn":"999002","state":"ZZ","name":"Testfield Lakeside Home","address":"2 Sample Road","city":"Exampleville","zip":"00001","countyFips":"99001","latitude":45.1,"longitude":-93.1,"beds":60,"residents":null,"tags":["K0911"],"citationCount":1,"orderGroup":5},
+  {"ccn":"999003","state":"ZZ","name":"Madeup Hills Nursing","address":"3 Sample Road","city":"Placeholder","zip":"00002","countyFips":"99002","latitude":44.5,"longitude":-92.5,"beds":120,"residents":101,"tags":["E0015","E0041"],"citationCount":3,"orderGroup":1},
+  {"ccn":"999004","state":"ZZ","name":"Nowhere Meadows Rehab","address":"4 Sample Road","city":"Placeholder","zip":"00002","countyFips":"99002","latitude":44.6,"longitude":-92.6,"beds":null,"residents":30,"tags":[],"citationCount":0,"orderGroup":null},
+  {"ccn":"999005","state":"ZZ","name":"Fakeville Elm Court","address":"5 Sample Road","city":"Fakeville","zip":"00003","countyFips":"99003","latitude":43.9,"longitude":-91.9,"beds":45,"residents":38.2,"tags":["K0918"],"citationCount":1,"orderGroup":4}
+]

@@ -1,0 +1,8 @@
+{
+  "asOf": "2026-12-06T21:02:47.000Z",
+  "source": "snapshot",
+  "counties": [
+    {"fips":"99001","events":["Blizzard Warning","Winter Weather Advisory"],"headline":"Blizzard Warning","expires":"2026-12-07T00:00:00.000Z"},
+    {"fips":"99002","events":["Extreme Cold Warning"],"headline":"Extreme Cold Warning","expires":"2026-12-07T17:00:00.000Z"}
+  ]
+}
