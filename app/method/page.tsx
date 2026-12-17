@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AlertCheck } from "@/components/method/AlertCheck";
+import { MIN_STATE_HOMES, methodNumbers } from "@/components/method/numbers";
+import { formatCount } from "@/lib/data/format";
 import styles from "@/components/method/method.module.css";
 
 export const metadata: Metadata = {
@@ -11,15 +13,21 @@ export const metadata: Metadata = {
 
 const cms = (id: string) => `https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/${id}`;
 
-const TAGS: [string, string, string][] = [
-  ["E0041", "Put emergency and standby power systems in place.", "1,073 citations · 961 homes"],
-  ["E0015", "Plan for the basic needs of staff and patients during an emergency.", "957 · 833 homes"],
-  ["K0918", "Have a generator or another power source that can supply service within 10 seconds.", "7,798 · 5,998 homes"],
-  ["K0911", "Meet the rules for installing and maintaining electrical systems.", "953 · 880 homes"],
-  ["K0916", "Have a battery-powered remote alarm panel where operating staff can reach it.", "530 · 513 homes"],
+const TAGS: [string, string][] = [
+  ["E0041", "Put emergency and standby power systems in place."],
+  ["E0015", "Plan for the basic needs of staff and patients during an emergency."],
+  ["K0918", "Have a generator or another power source that can supply service within 10 seconds."],
+  ["K0911", "Meet the rules for installing and maintaining electrical systems."],
+  ["K0916", "Have a battery-powered remote alarm panel where operating staff can reach it."],
 ];
 
+const pct = (part: number, whole: number) => (whole ? Math.round((100 * part) / whole) : 0);
+
 export default function Page() {
+  const n = methodNumbers();
+  const low = n.states[0];
+  const high = n.states.at(-1);
+  const zeroStates = n.states.filter((st) => st.cited === 0).length;
   return (
     <div className="wrap">
     <article className={styles.page}>
@@ -39,7 +47,7 @@ export default function Page() {
           If the service is down the site shows the last saved copy and its time.
         </li>
         <li>
-          <b>Nursing homes:</b> CMS Provider Information (<a href={cms("4pq5-n9py")}>4pq5-n9py</a>, 14,681 homes).
+          <b>Nursing homes:</b> CMS Provider Information (<a href={cms("4pq5-n9py")}>4pq5-n9py</a>, {formatCount(n.homes)} homes).
         </li>
         <li>
           <b>Fire safety citations:</b> <a href={cms("ifjz-ge4w")}>ifjz-ge4w</a> (200,112 rows). <b>Health citations:</b>{" "}
@@ -51,7 +59,7 @@ export default function Page() {
         </li>
         <li>
           <b>Counties:</b> the <a href="https://doi.org/10.60592/rpkm-8m05">FY2026 SSA–FIPS crosswalk</a> and the{" "}
-          <a href="https://www2.census.gov/geo/docs/reference/codes2020/national_county2020.txt">Census 2020 county file</a>. All 14,681 homes
+          <a href="https://www2.census.gov/geo/docs/reference/codes2020/national_county2020.txt">Census 2020 county file</a>. All {formatCount(n.homes)} homes
           matched a county.
         </li>
         <li>
@@ -68,30 +76,60 @@ export default function Page() {
 
       <h2 className={styles.h2}>The tags, in plain words</h2>
       <ul className={styles.tags}>
-        {TAGS.map(([code, words, count]) => (
-          <li key={code}>
-            <span className={styles.code}>{code}</span>
-            {words} <span className={styles.muted}>({count})</span>
-          </li>
-        ))}
+        {TAGS.map(([code, words]) => {
+          const t = n.tags[code] ?? { citations: 0, homes: 0 };
+          return (
+            <li key={code}>
+              <span className={styles.code}>{code}</span>
+              {words}{" "}
+              <span className={styles.muted}>
+                ({formatCount(t.citations)} citations · {formatCount(t.homes)} homes)
+              </span>
+            </li>
+          );
+        })}
       </ul>
       <p>
         I also watch tag F0584, but only when CMS&rsquo;s own text mentions heat, heaters or temperature. In this release none
-        of its 9,059 rows did, so it adds nothing today. All together, <span className={styles.num}>6,919</span> homes had at least one
-        of these in the window.
+        of its 9,059 rows did, so it adds nothing today.
       </p>
+
+      <h2 className={styles.h2} id="cited">What &ldquo;cited&rdquo; means on this site</h2>
+      <p>
+        The amber number everywhere on this site counts only homes cited for <b>E0041</b> (emergency and standby power) or{" "}
+        <b>E0015</b> (food, water, heat and the power to run them):{" "}
+        <span className={styles.num}>{formatCount(n.lampCited)}</span> of {formatCount(n.homes)} homes ({pct(n.lampCited, n.homes)}%).
+      </p>
+      <p>
+        The bigger number always has its own name: <b>any power or heat citation (including generator tests)</b>. That adds the
+        three K tags above. {formatCount(n.anyCited)} homes ({pct(n.anyCited, n.homes)}%) have at least one. The most common
+        is K0918 (generator start time and test records), in {formatCount(n.tags.K0918?.homes ?? 0)} homes.
+      </p>
+      {low && high && (
+        <>
+          <h3 className={styles.h3}>It depends a lot on the state</h3>
+          <p>
+            How often inspectors write E0041 or E0015 changes a lot from state to state. Among the {n.states.length} states with
+            at least {MIN_STATE_HOMES} homes, the share of homes cited runs from {pct(low.cited, low.homes)}% in {low.name} to{" "}
+            {pct(high.cited, high.homes)}% in {high.name}
+            {zeroStates > 1 ? `, and ${zeroStates} of those states have none at all` : ""}. A low number can mean fewer problems, or
+            inspectors there may write these problems under other tags. This site cannot tell which, so compare homes inside one
+            state, not states with each other.
+          </p>
+        </>
+      )}
 
       <h2 className={styles.h2}>Which homes come first</h2>
       <p>Each home goes in the first group it fits. The order is a reading order, not a score.</p>
       <ol className={styles.steps}>
-        <li>E0041 or E0015 with no correction date listed (6 homes)</li>
-        <li>The same tag in two or more inspection cycles (1,719)</li>
-        <li>CMS scope and severity code G through L (5)</li>
-        <li>E0041 or E0015 with a correction date listed (1,060)</li>
-        <li>Other qualifying citations (4,129, all K tags)</li>
+        <li>E0041 or E0015 with no correction date listed ({formatCount(n.groups[1])} homes)</li>
+        <li>The same tag in two or more inspection cycles ({formatCount(n.groups[2])})</li>
+        <li>CMS scope and severity code G through L ({formatCount(n.groups[3])})</li>
+        <li>E0041 or E0015 with a correction date listed ({formatCount(n.groups[4])})</li>
+        <li>Other qualifying citations ({formatCount(n.groups[5])}, K tags only)</li>
       </ol>
       <p>
-        Homes with no qualifying citation (7,762) come last. Inside a group, homes with more residents per day come first.
+        Homes with no qualifying citation ({formatCount(n.ungrouped)}) come last. Inside a group, homes with more residents per day come first.
       </p>
 
       <h2 className={styles.h2}>What this cannot tell you</h2>
@@ -156,6 +194,25 @@ export default function Page() {
         recorded yet, or the fix may still be in progress. Some dates in the file are for a plan or a waiver, not a finished fix,
         so this site only says &ldquo;CMS lists it as corrected on&rdquo; when CMS marks it as corrected. I never call a citation open.
       </p>
+
+      <h2 className={styles.h2} id="built">What I built and what AI tools did</h2>
+      <p>The Hackstead rules allow AI tools if you say which ones and what you made. Here it is plainly.</p>
+      <ul>
+        <li>
+          <b>Me:</b> I picked the problem and the one question this site answers. I picked the data (CMS nursing home files and
+          Weather Service alerts) and made the rules: what counts as &ldquo;cited&rdquo;, the three-year window, the call order, and
+          the words the site may use. I read the check results and decided what to fix.
+        </li>
+        <li>
+          <b>Claude Code (Anthropic)</b> wrote most of the code: the pages, maps, call list, data scripts and tests. A Claude
+          planning chat turned my decisions into step-by-step jobs for it.
+        </li>
+        <li>
+          <b>Codex (OpenAI)</b> wrote early parts of the data pipeline and the storm replay code, and reviewed code early on.
+        </li>
+        <li>AI &ldquo;test judges&rdquo; used the site and listed what was confusing. I chose which fixes to make.</li>
+      </ul>
+      <p>I didn&rsquo;t type the code myself. The question, the data choices, the rules and the checking are mine.</p>
 
       <p className={styles.muted}>
         Not affiliated with CMS or the National Weather Service. See <Link href="/">the home page</Link> for tonight&rsquo;s alerts.
