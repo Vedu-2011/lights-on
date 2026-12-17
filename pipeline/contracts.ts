@@ -2,11 +2,14 @@ import { z } from 'zod';
 import { HomeSchema } from '../lib/schema/index';
 
 export const HomesFileSchema = z.array(HomeSchema);
+/** CCN -> the home's own public business phone from CMS Provider Info (10 digits). */
+export const PhonesFileSchema = z.record(z.string().regex(/^[0-9A-Z]{6}$/), z.string().regex(/^[2-9]\d{9}$/));
 const count = z.number().int().nonnegative();
 const headlineCounts = z.strictObject({
   homes: count,
   citedHomes: count,
   citations: count,
+  anyPowerOrHeatCitationHomes: count,
   citedForE0041: count,
   citedForE0015: count,
   citedForE0041OrE0015: count,
