@@ -78,7 +78,9 @@ export function searchKey(s: string): string {
 
 /** True when the text holds the query, typed in full or with short forms ("moun" still finds "Mount"). */
 function holds(text: string, q: string, qKey: string): boolean {
-  return plainKey(text).includes(q) || searchKey(text).includes(qKey);
+  if (plainKey(text).includes(q)) return true;
+  // Short forms match as whole words only ("saint" finds "St Joseph", not every word that starts with "st").
+  return ` ${searchKey(text)} `.includes(` ${qKey} `);
 }
 
 /** Search by name, city or ZIP. Case-insensitive; Mt/Mount, St/Saint and spacing don't matter; ZIPs match from the start. */

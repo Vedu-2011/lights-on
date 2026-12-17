@@ -260,7 +260,7 @@ main:focus { outline: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
-  .strip, .mast, .nav, .foot, .skip, .go { display: none !important; }
+  .strip, .mast, .nav, .foot, .skip, .lede .go { display: none !important; }
   .homes .tel { background: none; color: #1A1A1A; padding: 0; }
   details.all-homes summary { display: none; }
   details.all-homes::details-content { content-visibility: visible; display: contents; }
