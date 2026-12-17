@@ -65,13 +65,15 @@ export function homeName(name: string): string {
 
 /** CMS gives an average residents per day (108.3). Show a whole number, or null when unknown. */
 export function wholeResidents(n: number | null | undefined): number | null {
-  return n == null || !Number.isFinite(n) ? null : Math.round(n);
+  if (n == null || !Number.isFinite(n)) return null;
+  const r = Math.round(n);
+  return r >= 1 ? r : null;
 }
 
-/** "about 108 residents" style text; "" when unknown. */
+/** "about 108 residents" (CMS gives a daily average); "" when unknown. */
 export function residentsText(n: number | null | undefined): string {
   const r = wholeResidents(n);
-  return r === null ? "" : plural(r, "resident");
+  return r === null ? "" : `about ${plural(r, "resident")}`;
 }
 
 /** Ten-digit US phone -> "(206) 555-0100". Anything else -> null. */

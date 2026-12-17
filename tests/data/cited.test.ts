@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Citation } from "@/lib/schema";
 import { anyPowerHeat, groupReason, isCited, tagLabel, TAGS } from "@/lib/data";
-import { collapseSpaces, formatPhone, homeName, telHref, wholeResidents } from "@/lib/data/format";
+import { collapseSpaces, formatPhone, homeName, residentsText, telHref, wholeResidents } from "@/lib/data/format";
 
 const cite = (tag: string, over: Partial<Citation> = {}): Citation => ({
   tag, date: "2025-03-01", description: "made-up rule text", scopeSeverity: "D", corrected: false,
@@ -37,7 +37,7 @@ describe("groupReason", () => {
   });
   it("group 2 names the repeated rule", () => {
     const r = groupReason({ orderGroup: 2 }, [cite("K0918", { correctionDate: "2024-01-01" }), cite("K0918", { cycle: 2, correctionDate: "2025-01-01" })]);
-    expect(r).toBe("Cited for generator testing in two or more different inspections");
+    expect(r).toBe("Repeat citation for generator testing, in two or more inspections");
   });
   it("group 3 says actual harm or immediate jeopardy", () => {
     expect(groupReason({ orderGroup: 3 }, [cite("K0918", { scopeSeverity: "G", correctionDate: "2025-01-01" })])).toMatch(/actual harm \(severity G\)/);
@@ -50,8 +50,10 @@ describe("groupReason", () => {
   });
   it("group 5 lists the other rules; no group = no citations", () => {
     expect(groupReason({ orderGroup: 5 }, [cite("K0918", { correctionDate: "2025-01-01" }), cite("K0911", { correctionDate: "2025-01-01" })])).toBe(
-      "Cited for generator testing and electrical wiring only",
+      "Citation for generator testing and electrical wiring only",
     );
+    expect(groupReason({ orderGroup: 5 }, [cite("E0041", { correctionDate: "2025-01-01" })])).toBe("Cited for emergency power, not listed as corrected");
+    expect(groupReason({ orderGroup: 4 }, [cite("E0041", { corrected: true, correctionDate: "2025-02-01" }), cite("E0015", { corrected: true, correctionDate: "2025-02-01" })])).toMatch(/lists them as corrected/);
     expect(groupReason({ orderGroup: null })).toBe("No power or heat citations in the last 3 years");
     expect(groupReason({ orderGroup: 1 })).toMatch(/no correction date listed/);
   });
@@ -65,11 +67,25 @@ describe("format helpers", () => {
   it("rounds residents", () => {
     expect(wholeResidents(108.3)).toBe(108);
     expect(wholeResidents(null)).toBeNull();
+    expect(wholeResidents(0.4)).toBeNull();
+    expect(residentsText(108.3)).toBe("about 108 residents");
   });
   it("formats phones and tel links", () => {
     expect(formatPhone("2065550100")).toBe("(206) 555-0100");
     expect(telHref("206-555-0100")).toBe("tel:+12065550100");
     expect(formatPhone("12345")).toBeNull();
     expect(telHref(null)).toBeNull();
+  });
+});
+
+describe("phone in the schema", () => {
+  it("cleans odd phones and nulls bad ones instead of failing", async () => {
+    const { HomeSchema } = await import("@/lib/schema");
+    const base = { ccn: "999001", state: "ZZ", name: "Made-up Home", address: "1 Road", city: "Town", zip: "00001", countyFips: "99001",
+      latitude: null, longitude: null, beds: 10, residents: 9, tags: [], citationCount: 0, orderGroup: null };
+    expect(HomeSchema.parse({ ...base, phone: "2065550100.0" }).phone).toBe("2065550100");
+    expect(HomeSchema.parse({ ...base, phone: "(206) 555-0100" }).phone).toBe("2065550100");
+    expect(HomeSchema.parse({ ...base, phone: "555" }).phone).toBeNull();
+    expect(HomeSchema.parse(base).phone).toBeUndefined();
   });
 });
