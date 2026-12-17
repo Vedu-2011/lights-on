@@ -1,0 +1,136 @@
+# Lights On — Devpost write-up (draft for Hackstead: Winterfest)
+
+Paste-ready. Every outside fact is in docs/FACTS.md with its source; every number of ours is in FACTS.md Part 2.
+🔄 = check or refresh on submit day. Vedhanth: read it out loud once and change any sentence that doesn't sound like you.
+
+---
+
+**Tagline (Devpost "elevator pitch", 200 characters max):**
+When a winter storm warning goes up, Lights On shows which nursing homes inside it were cited by federal inspectors for backup power, generator or heat problems.
+
+---
+
+## Inspiration
+
+In February 2021, Winter Storm Uri knocked out power across Texas. A federal audit later counted 118 Texas nursing homes that lost
+power, and residents from many of them had to be moved out.
+
+A nursing home can't just leave when the power goes out. Many people living there can't walk on their own, and some need machines
+that run on electricity. So the backup generator really matters.
+
+The same audit, from April 2026, estimated that about 7 in 10 US nursing homes don't have reliable emergency power. And inspectors
+already write down these problems. Every citation is public on a government website. But you can only look at one home at a time,
+and nothing connects it to the weather.
+
+So I asked one question: **when a storm warning goes up tonight, which nursing homes inside it were cited for power or heat
+problems, and does the government say they were fixed?** I couldn't find a place that answers that. So I built one.
+
+## What it does
+
+Lights On puts two public data sets side by side: live winter storm alerts from the National Weather Service, and every US nursing
+home's inspection citations from CMS (the federal agency that inspects nursing homes for Medicare and Medicaid).
+
+- **Tonight:** the home page shows how many counties are under a winter alert right now, how many nursing homes are inside them, and
+  how many were cited for emergency power, generator or heat problems in the last 3 years. Each county links to its homes.
+- **A county:** every nursing home in it, with the homes to check first at the top. First come homes with a power or heat citation
+  and no correction date listed, then repeat citations, then the rest.
+- **A home:** each citation with the rule CMS cited, in plain words, the inspection date, and either "CMS lists it as corrected on
+  (date)" or "No correction date listed". It also lists questions to ask the home before the storm, like "Does your generator run the
+  heat, or only the lights?", and links to the home's full Medicare report.
+- **Call list:** for county emergency managers and responders. Pick a county under an alert and get a printable list or a CSV, with
+  a blank "called / notes" column.
+- **Storm replay:** Winter Storm Uri (Feb 2021) and Winter Storm Elliott (Dec 2022), six hours at a time. It shows how many counties
+  were under alerts and how many of today's cited homes sit inside them. This means the demo works even on a night with no storms.
+- **How this works:** where every number comes from, what the site can't tell you, and how to check it yourself.
+
+Every number on the site shows its date ("CMS data released Dec 2, 2026", "NWS alerts as of ..."). Every page says it is not
+connected to CMS or the Weather Service, and that in an emergency you call 911.
+
+**What it is NOT:** it doesn't say a home is good or bad, and it doesn't predict anything. A 2026 study of Hurricane Michael found
+that these preparedness citations didn't predict how residents did after the storm. So a citation here is a reason to call and ask,
+not a grade.
+
+## How I built it
+
+**What I did:** I picked the problem and the question. I picked the data sets and decided the rules: which citation codes count, the
+3-year window, the order homes show up in, and the words the site is allowed to use ("cited for", "no correction date listed", and
+never "unsafe"). I tested every page myself, checked the numbers against the government files, and recorded the video.
+
+**What AI tools did:** I used AI coding tools to write the code while I directed them, and I'm saying exactly which:
+- **Claude Code (Anthropic)** wrote the website pages, the data checks, the tests, and this write-up's first draft.
+- **Codex (OpenAI)** wrote the data pipeline (the scripts that download and join the CMS files) and the storm-alert and replay
+  code, and reviewed code.
+- **Claude (chat)** helped me plan: pick the idea, poke holes in it, and split the work into steps.
+
+**Data (all public):**
+- CMS nursing home files: Provider Information, Fire Safety Deficiencies, Health Deficiencies (released Dec 2, 2026).
+- National Weather Service alerts API (api.weather.gov), live.
+- Iowa Environmental Mesonet storm warning archive (for the Uri and Elliott replays).
+- US Census county codes, the NBER Social Security–to–FIPS county crosswalk, and us-atlas county map shapes.
+
+**Code:** Next.js and React, TypeScript, Tailwind CSS, Zod (checks the data shape), Vitest (unit tests), Playwright and axe
+(browser and accessibility tests). Hosted on Vercel. There is no database: a script on my laptop builds small data files, and the
+site reads them. Live alerts are fetched from the Weather Service and saved for 5 minutes at a time. If the Weather Service doesn't
+answer, the site shows the last saved copy with its time.
+
+The site uses 5 citation codes: E0041 (emergency and standby power), E0015 (food, water and heat for residents and staff), K0918
+(generator starts within 10 seconds), K0911 (electrical systems) and K0916 (generator alarm).
+
+## Challenges I ran into
+
+- **Counties don't match.** CMS labels each home's county with an old Social Security code. The Weather Service uses a different code
+  (FIPS). I had to translate every home with a crosswalk. Connecticut was the hardest because its counties were replaced by
+  "planning regions," so old storm maps and new CMS data use different names. Every one of the 14,681 homes now has a county.
+- **"No correction date" doesn't mean "not fixed."** A blank date can mean many things. So the site says exactly what CMS says, not
+  more.
+- **The government site blocks some computers.** The CMS download refused some machines, so the data is built on my laptop and
+  saved with the site.
+- **Old storms, new citations.** The replay puts today's citations on Uri's 2021 map. That is NOT what inspectors knew in 2021, and
+  the page says so in a box at the top.
+- **Not scaring people.** It would be easy to write "dangerous nursing homes near you." That would be unfair and wrong. I wrote word
+  rules and made the site follow them everywhere.
+
+## Accomplishments that I'm proud of
+
+- It works on real data for the whole country: 14,681 nursing homes, 11,311 power and heat citations from the last 3 years.
+- I checked it. For 40 randomly picked homes, every citation code and date on the site matched the raw government files, 40 out of 40.
+- The replay works: during Winter Storm Uri, 254 Texas counties had a Winter Storm Warning at some point. Those counties hold 1,177
+  nursing homes today, and 435 of them have a power or heat citation in the last 3 years.
+- The call list prints cleanly on paper. When the power is out, paper still works.
+- It works on a phone, and every page passes automated accessibility checks (axe) with no serious problems.
+
+## What I learned
+
+- Joining two government data sets is mostly about the boring part: codes, dates and what a blank cell means.
+- A number needs its date next to it, or it's not honest.
+- Being careful with words matters as much as being right with numbers. "Cited for" and "unsafe" are very different claims.
+- A good research paper can tell you what your app should NOT claim. The Hurricane Michael study changed how I wrote every page.
+- How to direct AI coding tools: write exact rules, have them check their own work, and check the important parts myself.
+
+## What's next for Lights On
+
+- Show it to a county emergency manager and a long-term care ombudsman (a state advocate for nursing home residents) and ask what
+  they'd change.
+- Add the next CMS update (Jan 27, 2027) automatically, with a check that the numbers still add up.
+- Text or email alerts for one county: "a storm warning just covered 3 homes you follow."
+- Add other places that can't easily evacuate, like assisted living and dialysis centers, if their data is public.
+
+---
+
+## Links (🔄 fill on submit day)
+- Live site: https://lights-on-theta.vercel.app 🔄 (confirm the newest version is on main after Vedhanth says "merge")
+- Code: https://github.com/Vedu-2011/lights-on 🔄 (must be PUBLIC — event rule)
+- Video: 🔄 (YouTube, unlisted is fine; 3–5 minutes)
+
+## Built with (Devpost tags)
+next.js · react · typescript · tailwindcss · zod · vitest · playwright · vercel · national-weather-service-api · cms-data ·
+claude-code · codex
+
+## Check before pasting (🔄)
+- Numbers above (14,681 / 11,311 / 40 of 40 / 254 / 1,177 / 435) come from the CMS release of Dec 2, 2026. If CMS releases new
+  data before submit (next scheduled: Jan 27, 2027), recheck them in FACTS.md Part 2.
+- The home, county and single-home pages are being finished on Dec 17 (hs1). Re-read "What it does" against the live site and
+  cut anything that didn't ship (for example the "questions to ask" list).
+- The "Tonight" numbers change every hour, so they're NOT written here on purpose.
+- The Medicare Care Compare part of the 40-home check is still blank (docs/PROOF.md). Don't claim Care Compare was checked unless
+  Vedhanth fills it in.
