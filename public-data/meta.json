@@ -1,0 +1,59 @@
+{
+  "release": "2026-12-02",
+  "window": {
+    "from": "2023-12-02",
+    "through": "2026-12-02"
+  },
+  "files": [
+    {
+      "id": "4pq5-n9py",
+      "release": "2026-12-02",
+      "modified": "2026-11-01",
+      "nextUpdateDate": "2027-01-27",
+      "url": "https://data.cms.gov/provider-data/sites/default/files/resources/9922f04cf94ba3989edb593db05b27b8_1795025715/NH_ProviderInfo_Nov2026.csv",
+      "sha256": "7f7cbd6fb5a100d56e51bfd771c6ad8282aaebfb4e750c2d415239a64c12a69d",
+      "rows": 14681
+    },
+    {
+      "id": "ifjz-ge4w",
+      "release": "2026-12-02",
+      "modified": "2026-11-01",
+      "nextUpdateDate": "2027-01-27",
+      "url": "https://data.cms.gov/provider-data/sites/default/files/resources/0001411ef4695994d165b35117cd14c3_1795025711/NH_FireSafetyCitations_Nov2026.csv",
+      "sha256": "dc8e315c0c4b967dde5a682696ab31bc65ea6c363578baef242b807cd911fba9",
+      "rows": 200112
+    },
+    {
+      "id": "r5ix-sfxw",
+      "release": "2026-12-02",
+      "modified": "2026-11-01",
+      "nextUpdateDate": "2027-01-27",
+      "url": "https://data.cms.gov/provider-data/sites/default/files/resources/605fbe37c48be0436ffe91deb5749b69_1795025712/NH_HealthCitations_Nov2026.csv",
+      "sha256": "3453fd86feb6dd016a177f68978c72ec43566ec60df6ce70ca4c7ad024785b35",
+      "rows": 418221
+    }
+  ],
+  "counts": {
+    "homes": 14681,
+    "citedHomes": 6919,
+    "citations": 11311,
+    "missingCounty": 0,
+    "byGroup": {
+      "1": 6,
+      "2": 1719,
+      "3": 5,
+      "4": 1060,
+      "5": 4129,
+      "none": 7762
+    }
+  },
+  "countyMatches": {
+    "ssa": 14481,
+    "name": 10,
+    "planningRegion": 190
+  },
+  "excluded": {
+    "noActiveProvider": 0,
+    "stateMismatch": 0
+  }
+}
