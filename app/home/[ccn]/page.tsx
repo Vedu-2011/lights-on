@@ -24,9 +24,16 @@ type Props = { params: Promise<{ ccn: string }> };
 
 const CCN = /^[0-9A-Za-z]{6}$/;
 
-/** Medicare Care Compare profile for one home (full inspection reports live there). */
+const CARE_COMPARE = "https://www.medicare.gov/care-compare";
+
+/** Medicare Care Compare profile for one home. Checked with 3 real homes on Dec 17, 2026. */
 function careCompareUrl(home: Home): string {
-  return `https://www.medicare.gov/care-compare/details/nursing-home/${encodeURIComponent(home.ccn)}?state=${home.state}`;
+  return `${CARE_COMPARE}/details/nursing-home/${encodeURIComponent(home.ccn)}?state=${home.state}`;
+}
+
+/** Care Compare's fire safety + emergency preparedness inspections page, where the E and K citations are listed. */
+function careCompareFireUrl(home: Home): string {
+  return `${CARE_COMPARE}/inspections/nursing-home/${encodeURIComponent(home.ccn)}/fire?state=${home.state}`;
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -148,8 +155,9 @@ async function HomePage({ params }: Props) {
           <div style={{ padding: "24px 0" }}>
             <p className="label">Check it yourself</p>
             <p style={{ fontSize: 16 }}>
-              Every citation here comes from the CMS file. The full inspection report is on{" "}
-              <a href={careCompareUrl(home)}>Medicare Care Compare</a> under &quot;Inspections.&quot;
+              Every citation here comes from the CMS file. Medicare Care Compare shows the same home&apos;s{" "}
+              <a href={careCompareFireUrl(home)}>fire safety and emergency preparedness inspections</a> and its{" "}
+              <a href={careCompareUrl(home)}>full profile</a>.
             </p>
             <div className="actions">
               <Link className="btn ghost" href={`/for-responders?county=${home.countyFips}`}>
