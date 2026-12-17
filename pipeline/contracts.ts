@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { HomeSchema } from '../lib/schema/index.ts';
+import { HomeSchema } from '../lib/schema/index';
 
 export const HomesFileSchema = z.array(HomeSchema);
 const count = z.number().int().nonnegative();

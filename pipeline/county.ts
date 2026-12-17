@@ -1,8 +1,10 @@
+import { resolve as resolvePath } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { downloadFile, rawRoot } from './download.ts';
-import { readCsv } from './csv.ts';
+import { downloadFile, rawRoot } from './download';
+import { readCsv } from './csv';
 
 export const countySources = {
   nber: 'https://data.nber.org/ssa-fips-state-county-crosswalk/2026/ssa_fips_state_county_2026.csv',
@@ -108,10 +110,10 @@ export async function downloadCountyReferences(root: string) {
   return { censusPath, nberPath };
 }
 
-if (import.meta.main) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolvePath(process.argv[1])) {
   const [providerPath, censusPath, nberPath] = process.argv.slice(2);
   if (!providerPath || Boolean(censusPath) !== Boolean(nberPath)) {
-    throw new Error('Usage: node pipeline/county.ts <provider CSV> [<Census county file> <NBER CSV>]');
+    throw new Error('Usage: vite-node --script pipeline/county.ts <provider CSV> [<Census county file> <NBER CSV>]');
   }
   const references = censusPath && nberPath ? { censusPath, nberPath } : await downloadCountyReferences(rawRoot);
   const match = await loadCountyMatcher(references.censusPath, references.nberPath);

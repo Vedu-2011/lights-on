@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { countyMatcher } from '../../pipeline/county.ts';
-import { citationFromRow, citationWindow, compareHomes, orderGroup } from '../../pipeline/tags.ts';
-import type { Citation } from '../../pipeline/tags.ts';
-import { assertDataFileSize, StatsFileSchema } from '../../pipeline/contracts.ts';
-import { buildStats } from '../../scripts/publish.ts';
+import { countyMatcher } from '../../pipeline/county';
+import { citationFromRow, citationWindow, compareHomes, orderGroup } from '../../pipeline/tags';
+import type { Citation } from '../../pipeline/tags';
+import { assertDataFileSize, StatsFileSchema } from '../../pipeline/contracts';
+import { buildStats } from '../../scripts/publish';
 
 const window = citationWindow('2026-12-02');
 const row = {

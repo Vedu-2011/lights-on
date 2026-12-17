@@ -1,14 +1,16 @@
+import { resolve as resolvePath } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { CitationsFileSchema, MetaSchema } from '../lib/schema/index.ts';
-import { HomesFileSchema, StatsFileSchema, assertDataFileSize } from '../pipeline/contracts.ts';
-import { loadCountyMatcher } from '../pipeline/county.ts';
-import { readCsv } from '../pipeline/csv.ts';
-import type { CsvRow } from '../pipeline/csv.ts';
-import { rawRoot } from '../pipeline/download.ts';
-import type { download } from '../pipeline/download.ts';
-import { ccnColumn, citationColumns, citationFromRow, citationWindow, compareHomes, orderGroup } from '../pipeline/tags.ts';
-import type { Citation } from '../pipeline/tags.ts';
+import { CitationsFileSchema, MetaSchema } from '../lib/schema/index';
+import { HomesFileSchema, StatsFileSchema, assertDataFileSize } from '../pipeline/contracts';
+import { loadCountyMatcher } from '../pipeline/county';
+import { readCsv } from '../pipeline/csv';
+import type { CsvRow } from '../pipeline/csv';
+import { rawRoot } from '../pipeline/download';
+import type { download } from '../pipeline/download';
+import { ccnColumn, citationColumns, citationFromRow, citationWindow, compareHomes, orderGroup } from '../pipeline/tags';
+import type { Citation } from '../pipeline/tags';
 
 const providerColumns = [
   ccnColumn, 'Provider Name', 'Provider Address', 'City/Town', 'State', 'ZIP Code', 'County/Parish',
@@ -39,7 +41,7 @@ function emptyHeadlineCounts() {
 export function buildStats(
   release: string,
   homes: readonly { ccn: string; state: string; tags: readonly string[] }[],
-  citationsByState: Record<string, Record<string, Citation[]>>,
+  citationsByState: Record<string, Record<string, readonly { correctionDate?: string | null }[]>>,
 ) {
   const national = emptyHeadlineCounts();
   const states: Record<string, ReturnType<typeof emptyHeadlineCounts>> = {};
@@ -183,10 +185,10 @@ export async function publish(releaseDir: string, censusPath: string, nberPath: 
   return meta;
 }
 
-if (import.meta.main) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolvePath(process.argv[1])) {
   const [release, censusPath, nberPath, output] = process.argv.slice(2);
   if (!release || !censusPath || !nberPath || !output) {
-    throw new Error('Usage: node scripts/publish.ts <release> <Census county file> <NBER CSV> <fresh output directory>');
+    throw new Error('Usage: vite-node --script scripts/publish.ts <release> <Census county file> <NBER CSV> <fresh output directory>');
   }
   citationWindow(release);
   const meta = await publish(join(rawRoot, release), censusPath, nberPath, output);

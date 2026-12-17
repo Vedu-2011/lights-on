@@ -1,4 +1,4 @@
-import type { CsvRow } from './csv.ts';
+import type { CsvRow } from './csv';
 
 export const ccnColumn = 'CMS Certification Number (CCN)';
 const emergencyTags = new Set(['E0041', 'E0015']);
@@ -66,7 +66,7 @@ export function citationFromRow(row: CsvRow, window: CitationWindow): Citation |
   };
 }
 
-export function orderGroup(citations: readonly Citation[]): OrderGroup | null {
+export function orderGroup(citations: readonly (Pick<Citation, 'tag' | 'cycle' | 'scopeSeverity'> & { correctionDate?: string | null })[]): OrderGroup | null {
   if (!citations.length) return null;
   const cyclesByTag = new Map<string, number>();
   let repeated = false;

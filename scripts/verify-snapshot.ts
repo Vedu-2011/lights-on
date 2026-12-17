@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { CitationsFileSchema, MetaSchema, type Citation } from '../lib/schema/index.ts';
-import { HomesFileSchema, StatsFileSchema, assertDataFileSize } from '../pipeline/contracts.ts';
-import { orderGroup } from '../pipeline/tags.ts';
-import { buildStats } from './publish.ts';
+import { CitationsFileSchema, MetaSchema, type Citation } from '../lib/schema/index';
+import { HomesFileSchema, StatsFileSchema, assertDataFileSize } from '../pipeline/contracts';
+import { orderGroup } from '../pipeline/tags';
+import { buildStats } from './publish';
 
 const output = process.argv[2] ?? 'public-data';
 const paths = readdirSync(join(output, 'citations')).map(file => join('citations', file));
@@ -35,7 +35,8 @@ for (const path of paths) {
     visited.add(id);
     assert.deepEqual(home.tags, [...new Set(citations.map(citation => citation.tag))].sort());
     for (const citation of citations) {
-      assert.equal(citation.corrected, citation.correctionDate != null);
+      assert.notEqual(citation.correctionDate, undefined);
+      assert.equal(citation.corrected, citation.correctionDate !== null);
       assert(citation.date >= meta.window.from && citation.date <= meta.window.through);
     }
     total += citations.length;

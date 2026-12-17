@@ -1,3 +1,5 @@
+import { resolve as resolvePath } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createHash, randomUUID } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { createReadStream } from 'node:fs';
@@ -5,7 +7,7 @@ import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 import { promisify } from 'node:util';
-import { readCsv } from './csv.ts';
+import { readCsv } from './csv';
 
 export const datasets = {
   providers: '4pq5-n9py',
@@ -79,6 +81,6 @@ export async function download() {
   return metadata;
 }
 
-if (import.meta.main) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolvePath(process.argv[1])) {
   await download();
 }
