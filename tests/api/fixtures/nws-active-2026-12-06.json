@@ -1,0 +1,608 @@
+{
+  "type": "FeatureCollection",
+  "updated": "2026-12-06T09:15:07+00:00",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T17:15:00-07:00",
+        "geocode": {
+          "SAME": [
+            "008125",
+            "008017"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Storm Warning",
+        "expires": "2026-12-06T17:15:00-07:00",
+        "geocode": {
+          "SAME": [
+            "008063"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Storm Warning",
+        "expires": "2026-12-06T11:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "031007",
+            "031105",
+            "056021"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Storm Warning",
+        "expires": "2026-12-06T11:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056001",
+            "056009",
+            "056031"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T11:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056009",
+            "056031",
+            "056015"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T11:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056001",
+            "056007"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T11:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "031045",
+            "031013",
+            "031123",
+            "031033"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T08:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056007"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T08:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056001",
+            "056007"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T08:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056007",
+            "056001"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T08:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056007"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T11:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056001",
+            "056021",
+            "056031"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T11:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "031157",
+            "031165"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Storm Warning",
+        "expires": "2026-12-06T11:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "031165",
+            "056027"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Storm Warning",
+        "expires": "2026-12-06T06:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "035007",
+            "035059"
+          ]
+        },
+        "messageType": "Alert"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T07:30:00-07:00",
+        "geocode": {
+          "SAME": [
+            "008071"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T07:30:00-07:00",
+        "geocode": {
+          "SAME": [
+            "008041",
+            "008043",
+            "008119"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T07:30:00-07:00",
+        "geocode": {
+          "SAME": [
+            "008025",
+            "008089",
+            "008061",
+            "008011",
+            "008099",
+            "008009"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Storm Warning",
+        "expires": "2026-12-06T07:30:00-07:00",
+        "geocode": {
+          "SAME": [
+            "008041"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T07:30:00-07:00",
+        "geocode": {
+          "SAME": [
+            "008023",
+            "008055",
+            "008071"
+          ]
+        },
+        "messageType": "Alert"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T05:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "049013",
+            "049043",
+            "049051",
+            "049007",
+            "049015",
+            "049039",
+            "049049"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T03:00:00-09:00",
+        "geocode": {
+          "SAME": [
+            "002230",
+            "002100"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T05:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056025"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T05:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056017"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T05:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056013"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T05:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056013",
+            "056017",
+            "056025"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T05:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056013"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T05:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056013",
+            "056025",
+            "056037"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T05:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056003",
+            "056013",
+            "056019",
+            "056025",
+            "056043"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Storm Warning",
+        "expires": "2026-12-06T05:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056013",
+            "056035"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Storm Warning",
+        "expires": "2026-12-06T05:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056025"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T05:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056019"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T05:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "056005"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Storm Warning",
+        "expires": "2026-12-06T06:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "008005",
+            "008035",
+            "008039",
+            "008001",
+            "008073",
+            "008121"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Storm Warning",
+        "expires": "2026-12-06T06:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "008019",
+            "008035",
+            "008047",
+            "008059",
+            "008093"
+          ]
+        },
+        "messageType": "Alert"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T06:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "008123",
+            "008087"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T06:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "008039",
+            "008073"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T06:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "008013",
+            "008014",
+            "008059",
+            "008001",
+            "008005",
+            "008031",
+            "008035"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T06:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "008013",
+            "008049",
+            "008057",
+            "008069",
+            "008019",
+            "008047",
+            "008059",
+            "008093",
+            "008117"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-06T07:00:00-09:00",
+        "geocode": {
+          "SAME": [
+            "002180"
+          ]
+        },
+        "messageType": "Update"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "event": "Winter Weather Advisory",
+        "expires": "2026-12-05T23:00:00-07:00",
+        "geocode": {
+          "SAME": [
+            "049009",
+            "049047"
+          ]
+        },
+        "messageType": "Update"
+      }
+    }
+  ]
+}
