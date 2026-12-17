@@ -89,7 +89,7 @@ p { margin: 0 0 var(--s4); max-width: 68ch; }
 .lede h1 strong { font-weight: 700; }
 .lede .after { margin-top: var(--s5); color: var(--muted); font-size: 17px; max-width: 56ch; }
 .lede .after b { color: var(--paper); font-weight: 600; }
-.saved { color: var(--alert); font-weight: 600; }
+.saved { color: var(--paper); font-weight: 600; }
 
 /* Map */
 .split { display: grid; gap: var(--s7); }

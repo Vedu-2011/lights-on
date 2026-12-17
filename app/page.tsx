@@ -1,9 +1,205 @@
-import { PlainPage } from "@/components/PlainPage";
+import Link from "next/link";
+import { MapKey, StormMap } from "@/components/ui/StormMap";
+import { loadAlerts } from "@/lib/data/cached";
+import {
+  dataSource,
+  formatCount,
+  formatDay,
+  formatShortStamp,
+  formatStamp,
+  joinAlerts,
+  loadMeta,
+  plural,
+  type CountySummary,
+  type LoadedAlerts,
+  type Tonight,
+} from "@/lib/data";
+import { buildMap, chooseFocus, describeOffMap } from "@/lib/ui/map";
 
-export default function Home() {
+const TOP_ROWS = 8;
+const LABELS = 5;
+
+function CountyRow({ c }: { c: CountySummary }) {
   return (
-    <PlainPage title="Lights On">
-      Which nursing homes in tonight&apos;s storm area were cited for emergency power problems?
-    </PlainPage>
+    <li>
+      <Link href={`/county/${c.fips}`}>
+        <span className="cn">
+          {c.county}, {c.stateCode}
+        </span>
+        <span className="ev">
+          {c.alert.headline} until {formatShortStamp(c.alert.expires)} · {plural(c.homes, "home")}
+        </span>
+        <span className="num">
+          <b className={c.lampCited === 0 ? "zero" : undefined}>{formatCount(c.lampCited)}</b>
+          <span>cited</span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+function Headline({ alerts, tonight, release }: { alerts: LoadedAlerts; tonight: Tonight; release: string }) {
+  const t = tonight.totals;
+  const when = alerts.asOf ? (
+    <>
+      Alerts as of {formatStamp(alerts.asOf)}
+      {alerts.source === "snapshot" ? <span className="saved"> (saved copy)</span> : null}
+      . Inspections from CMS data released {formatDay(release)}.
+    </>
+  ) : null;
+  if (alerts.source === "none") {
+    return (
+      <section className="lede">
+        <div className="wrap">
+          <h1>The National Weather Service alert feed is not answering right now.</h1>
+          <p className="after">
+            You can still <Link href="/search">look up any nursing home</Link> or see how{" "}
+            <Link href="/storm/uri-2021">Winter Storm Uri</Link> lines up with today&apos;s inspection records.
+          </p>
+        </div>
+      </section>
+    );
+  }
+  if (t.counties === 0) {
+    return (
+      <section className="lede">
+        <div className="wrap">
+          <h1>No winter weather alerts are active right now.</h1>
+          <p className="after">
+            {when} See how <Link href="/storm/uri-2021">Winter Storm Uri</Link> lines up with today&apos;s inspection
+            records.
+          </p>
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section className="lede">
+      <div className="wrap">
+        <h1>
+          <strong>{plural(t.counties, "county", "counties")}</strong> {t.counties === 1 ? "is" : "are"} under winter
+          weather alerts. <strong>{formatCount(t.homes)}</strong> nursing {t.homes === 1 ? "home is" : "homes are"}{" "}
+          inside them. <em>{formatCount(t.lampCited)}</em> {t.lampCited === 1 ? "was" : "were"} cited by federal
+          inspectors for problems with emergency power or heat.
+        </h1>
+        <p className="after">
+          Cited means an inspector wrote it up in the last three years. It doesn&apos;t mean a home will lose heat
+          tonight. <b>It tells you who to call first.</b>
+        </p>
+        <p className="after" style={{ marginTop: 0, fontSize: 15 }}>
+          {when}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight }) {
+  const alertFips = tonight.counties.map((c) => c.fips);
+  const { focus, region, offMap } = chooseFocus(alertFips);
+  const labelFips = tonight.counties.filter((c) => focus.includes(c.fips) && c.homes > 0).slice(0, LABELS).map((c) => c.fips);
+  const map = buildMap({ alertFips, focus, labelFips });
+  if (!map) return null;
+  const off = tonight.counties.filter((c) => offMap.includes(c.fips));
+  const offHomes = off.reduce((s, c) => s + c.homes, 0);
+  const offLamp = off.reduce((s, c) => s + c.lampCited, 0);
+  const top = labelFips.map((f) => tonight.counties.find((c) => c.fips === f)?.county).filter(Boolean);
+  const label = `Map of the ${region.toLowerCase()}. ${plural(focus.length, "county", "counties")} under alerts are shaded lighter blue. ${plural(map.counts.lamp, "amber dot")} mark homes inside an alert that were cited for emergency power or heat${top.length ? `; the most are in ${top.join(", ")}` : ""}.`;
+  return (
+    <div>
+      <figure className="map" style={{ margin: 0 }}>
+        <div className="tag">
+          <span>
+            Winter alerts · <b>{alerts.asOf ? formatStamp(alerts.asOf) : ""}</b>
+            {alerts.source === "snapshot" ? " · saved copy" : ""}
+          </span>
+          <span>{region}</span>
+        </div>
+        <StormMap map={map} label={label} />
+      </figure>
+      {off.length ? (
+        <p className="map-note">
+          Not on this map: {describeOffMap(offMap)} ({plural(offHomes, "home")}
+          {offHomes ? `, ${offLamp === 0 ? "none" : formatCount(offLamp)} cited for emergency power or heat` : ""}). They
+          are in the list.
+        </p>
+      ) : null}
+      <MapKey />
+    </div>
+  );
+}
+
+export default async function Home() {
+  const alerts = await loadAlerts();
+  const meta = loadMeta();
+  const tonight = joinAlerts(alerts.counties);
+  const rows = tonight.counties;
+  return (
+    <>
+      <Headline alerts={alerts} tonight={tonight} release={meta.release} />
+
+      {rows.length ? (
+        <section className="wrap split" aria-label="Map and county list">
+          <MapBlock alerts={alerts} tonight={tonight} />
+          <div>
+            {dataSource() === "sample" ? (
+              <p className="sample">Sample data: these counties and homes are made up.</p>
+            ) : null}
+            <h2 className="label">Counties under alerts, most cited homes first</h2>
+            <ul className="counties">
+              {rows.slice(0, TOP_ROWS).map((c) => (
+                <CountyRow key={c.fips} c={c} />
+              ))}
+            </ul>
+            {rows.length > TOP_ROWS ? (
+              <details className="all-counties">
+                <summary>All {formatCount(rows.length)} counties</summary>
+                <ul className="counties">
+                  {rows.slice(TOP_ROWS).map((c) => (
+                    <CountyRow key={c.fips} c={c} />
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+            <p className="more">
+              <Link href="/for-responders">Print a call list</Link> · <Link href="/search">Find a home by name</Link>
+            </p>
+            <p className="sevkey">
+              &ldquo;Cited&rdquo; here = tag E0041 (emergency and standby power) or E0015 (food, water, heat and power
+              for them). Counting every power and heat tag, like monthly generator tests,{" "}
+              {formatCount(tonight.totals.anyCited)} of the {formatCount(tonight.totals.homes)} homes have at least one.
+              Each county page shows them all.
+            </p>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="band">
+        <div className="wrap cols">
+          <div>
+            <h2>Why I built this</h2>
+            <p>
+              When a storm knocks out power, a nursing home runs on its generator. Federal inspectors check those
+              generators and write down what they find. That record is public, but you have to look up one home at a
+              time, and it says nothing about the weather.
+            </p>
+            <p>
+              Lights On puts the two together: tonight&apos;s National Weather Service alerts, and three years of
+              inspection records about power and heat, for every nursing home in the country.
+            </p>
+          </div>
+          <div>
+            <h2>What it can&apos;t tell you</h2>
+            <p>
+              A citation is a warning sign, not a prediction. A home with none can still have trouble. I don&apos;t rate
+              homes or call any of them unsafe. I show what CMS wrote, the date, and whether CMS lists it as corrected.
+            </p>
+            <p>
+              <Link href="/method">How I check the data</Link>
+            </p>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
