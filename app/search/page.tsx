@@ -89,7 +89,7 @@ async function Results({ searchParams }: Props) {
 
 export default function Page(props: Props) {
   return (
-    <Suspense fallback={<section className="title"><div className="wrap"><h1>Find a nursing home</h1><Form q="" /></div></section>}>
+    <Suspense fallback={<section className="title"><div className="wrap"><p className="sub">Loading search…</p></div></section>}>
       <Results {...props} />
     </Suspense>
   );

@@ -137,7 +137,7 @@ async function County({ params }: Props) {
 
 export default function Page(props: Props) {
   return (
-    <Suspense fallback={<section className="title"><div className="wrap"><h1>Loading county…</h1></div></section>}>
+    <Suspense fallback={<section className="title"><div className="wrap"><p className="sub">Loading county…</p></div></section>}>
       <County {...props} />
     </Suspense>
   );

@@ -180,7 +180,7 @@ async function HomePage({ params }: Props) {
 
 export default function Page(props: Props) {
   return (
-    <Suspense fallback={<section className="title"><div className="wrap"><h1>Loading home…</h1></div></section>}>
+    <Suspense fallback={<section className="title"><div className="wrap"><p className="sub">Loading home…</p></div></section>}>
       <HomePage {...props} />
     </Suspense>
   );
