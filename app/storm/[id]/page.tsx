@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ReplayPlayer } from "@/components/storm/ReplayPlayer";
 import { STORM_IDS, isStormId, loadReplay } from "@/components/storm/replay";
 import styles from "@/components/storm/storm.module.css";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const dynamicParams = false;
 export const generateStaticParams = () => STORM_IDS.map((id) => ({ id }));
 
 const NAMES: Record<string, string> = { "uri-2021": "Winter Storm Uri, February 2021", "elliott-2022": "Winter Storm Elliott, December 2022" };
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${NAMES[id] ?? "Storm replay"} — Lights On` };
 }
 
-export default async function Page({ params }: Props) {
+async function StormBody({ params }: Props) {
   const { id } = await params;
   if (!isStormId(id)) notFound();
   const replay = await loadReplay(id);
@@ -49,5 +49,13 @@ export default async function Page({ params }: Props) {
         <Link href={`/storm/${other}`}>See {NAMES[other]}</Link>
       </div>
     </div>
+  );
+}
+
+export default function Page(props: Props) {
+  return (
+    <Suspense fallback={<p>Loading the replay…</p>}>
+      <StormBody {...props} />
+    </Suspense>
   );
 }

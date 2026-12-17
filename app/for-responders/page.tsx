@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { buildResponderList, TAG_WORDS } from "@/components/storm/responders";
 import { PrintButton } from "@/components/storm/PrintButton";
 import styles from "./responders.module.css";
@@ -7,14 +8,13 @@ export const metadata: Metadata = {
   title: "Call list for responders — Lights On",
   description: "A printable call list of nursing homes cited for emergency power problems, for counties under a winter alert.",
 };
-export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ county?: string | string[] }> };
 
 const stamp = (iso: string) =>
   new Date(iso).toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" }) + " PT";
 
-export default async function Page({ searchParams }: Props) {
+async function ResponderList({ searchParams }: Props) {
   const raw = (await searchParams).county;
   const county = Array.isArray(raw) ? raw[0] : raw;
   const list = await buildResponderList(county);
@@ -52,7 +52,7 @@ export default async function Page({ searchParams }: Props) {
         {list.rows.length === 0 ? (
           <p className={styles.empty}>No cited homes found for this choice.</p>
         ) : (
-          <div className={styles.tableWrap}>
+          <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Call list table, scrolls sideways on small screens">
             <table className={styles.table}>
               <thead>
                 <tr>
@@ -95,5 +95,13 @@ export default async function Page({ searchParams }: Props) {
         <PrintButton className={`${styles.btn} ${styles.ghost}`} />
       </p>
     </div>
+  );
+}
+
+export default function Page(props: Props) {
+  return (
+    <Suspense fallback={<p>Loading the call list…</p>}>
+      <ResponderList {...props} />
+    </Suspense>
   );
 }

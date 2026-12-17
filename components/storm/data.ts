@@ -5,7 +5,7 @@ import { AlertsResponseSchema, HomeSchema, type Home } from "@/lib/schema";
 
 const ROOT = process.cwd();
 const readJson = async (...parts: string[]): Promise<unknown> =>
-  JSON.parse(await readFile(path.join(ROOT, ...parts), "utf8"));
+  JSON.parse(await readFile(path.join(/*turbopackIgnore: true*/ ROOT, ...parts), "utf8"));
 
 /** Real file from the pipeline if it is there, else the made-up sample. */
 async function firstJson(candidates: string[][]): Promise<{ data: unknown; sample: boolean } | null> {

@@ -63,7 +63,7 @@ export function ReplayPlayer({ frames, texasFocus }: { frames: Frame[]; texasFoc
           <h2>Texas, Winter Storm Warning</h2>
           <p className={styles.sub}>
             {fmt(frame.texasWarnCounties)} counties · {fmt(frame.texasWarnHomes)} homes ·{" "}
-            <b>{fmt(frame.texasWarnCited)}</b> cited
+            <b>{fmt(frame.texasWarnCited)}</b> cited. Other alert types can still be active in this window.
           </p>
         </div>
       )}

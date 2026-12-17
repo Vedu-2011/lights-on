@@ -38,7 +38,7 @@ export const isStormId = (id: string): id is StormId => (STORM_IDS as readonly s
 export async function loadReplay(id: StormId): Promise<Replay | null> {
   let raw: string;
   try {
-    raw = await readFile(path.join(process.cwd(), "public-data", "storms", `${id}.json`), "utf8");
+    raw = await readFile(path.join(/*turbopackIgnore: true*/ process.cwd(), "public-data", "storms", `${id}.json`), "utf8");
   } catch {
     return null;
   }
