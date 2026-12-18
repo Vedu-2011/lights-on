@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Old or hand-typed links like /search?q=houston: /find turns ?q= into the /search/<q> page (query is passed along).
   async redirects() {
-    return [{ source: "/search", has: [{ type: "query", key: "q" }], destination: "/find", permanent: false }];
+    return [{ source: "/search", has: [{ type: "query", key: "q" }], destination: "/find", permanent: true }];
   },
   partialPrefetching: true,
   turbopack: {

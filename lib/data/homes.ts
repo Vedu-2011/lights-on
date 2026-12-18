@@ -89,3 +89,43 @@ export function searchHomes(query: string, limit = 50): { total: number; results
   const sorted = [...hits].sort((a, b) => exactCity(a) - exactCity(b) || a.name.localeCompare(b.name));
   return { total: hits.length, results: sorted.slice(0, limit) };
 }
+
+export type SearchHint = { kind: "zip"; prefix: string; count: number } | { kind: "city"; city: string } | null;
+
+/** Edit distance, stopping early once it passes `max`. */
+function editDistance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    if (Math.min(...row) > max) return max + 1;
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+/**
+ * When a search finds nothing: a ZIP with no homes suggests nearby ZIPs (same first 3 numbers);
+ * a near-miss city ("seatle") suggests the closest city name.
+ */
+export function searchHint(query: string): SearchHint {
+  const q = plainKey(query);
+  if (/^\d{5}$/.test(q)) {
+    const prefix = q.slice(0, 3);
+    const count = loadHomes().filter((h) => h.zip.startsWith(prefix)).length;
+    return count ? { kind: "zip", prefix, count } : null;
+  }
+  if (q.length < 4 || /\d/.test(q)) return null;
+  const max = q.length >= 7 ? 2 : 1;
+  let best: { city: string; d: number; n: number } | null = null;
+  const seen = new Map<string, number>();
+  for (const h of loadHomes()) seen.set(h.city, (seen.get(h.city) ?? 0) + 1);
+  for (const [city, n] of seen) {
+    const d = editDistance(q, plainKey(city), max);
+    if (d <= max && (!best || d < best.d || (d === best.d && n > best.n))) best = { city, d, n };
+  }
+  return best ? { kind: "city", city: best.city } : null;
+}

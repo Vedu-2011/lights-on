@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { citationsFor, dataSource, formatCount, homeName, plural, searchHomes, titleCase } from "@/lib/data";
+import { citationsFor, dataSource, formatCount, homeName, plural, searchHint, searchHomes, titleCase, type SearchHint } from "@/lib/data";
 import { homeStatus } from "@/lib/ui/status";
 
 import { MAX_QUERY } from "@/lib/data/known";
@@ -29,6 +29,28 @@ function Help() {
   );
 }
 
+/** "Did you mean Seattle?" or "Try ZIPs that start with 945" when nothing matched. */
+function Hint({ hint }: { hint: SearchHint }) {
+  if (!hint) return null;
+  if (hint.kind === "city") {
+    const city = titleCase(hint.city);
+    return (
+      <p className="sub">
+        Did you mean <Link href={`/search/${encodeURIComponent(city)}`}>{city}</Link>?
+      </p>
+    );
+  }
+  return (
+    <p className="sub">
+      No nursing home in the CMS file has that ZIP code.{" "}
+      <Link href={`/search/${hint.prefix}`}>
+        See the {plural(hint.count, "home")} in ZIP codes that start with {hint.prefix}
+      </Link>
+      .
+    </p>
+  );
+}
+
 /** The whole search page. Plain server HTML: the form is a GET form, so it works with JavaScript turned off. */
 export function SearchPage({ q }: { q: string }) {
   const { total, results } = searchHomes(q);
@@ -50,6 +72,7 @@ export function SearchPage({ q }: { q: string }) {
               <p className="label" role="status">
                 No homes match <span className="q-echo">&quot;{q}&quot;</span>
               </p>
+              <Hint hint={searchHint(q)} />
               <Help />
             </>
           ) : (

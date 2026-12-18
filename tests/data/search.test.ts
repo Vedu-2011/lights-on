@@ -15,3 +15,14 @@ describe("searchHomes short forms", () => {
     for (const h of saint) expect(/saint|\bst\b/i.test(`${h.name} ${h.city}`)).toBe(true);
   });
 });
+
+describe("searchHint (nothing matched)", () => {
+  it("suggests the closest city for a typo and nearby ZIPs for an empty ZIP", async () => {
+    const { searchHint } = await import("@/lib/data/homes");
+    expect(searchHint("seatle")).toEqual({ kind: "city", city: "SEATTLE" });
+    const zip = searchHint("94539");
+    expect(zip).toMatchObject({ kind: "zip", prefix: "945" });
+    expect(searchHomes("945").total).toBe(zip && zip.kind === "zip" ? zip.count : -1);
+    expect(searchHint("qqqqqqqqq")).toBeNull();
+  });
+});
