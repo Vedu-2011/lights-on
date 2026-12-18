@@ -11,6 +11,7 @@
 - **US Census Bureau county codes (FIPS)**: county names and codes.
 - **us-atlas (Mike Bostock)**: county map shapes.
 - **US Census Bureau Connecticut county → planning-region file** (www2.census.gov/geo/docs/reference/ct_change/): Connecticut's new county-level codes.
+- **Medicare Care Compare (medicare.gov)**: each home's public fire-safety page, used to hand-check 203 power citations in 130 homes (/method#checked).
 
 ## Libraries
 - Next.js and React (Vercel / Meta) — the site. Tailwind CSS — styling. Zod — checks data shapes.
