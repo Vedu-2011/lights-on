@@ -64,6 +64,9 @@ async function ResponderList({ searchParams }: Props) {
         </select>
         <button type="submit" className={styles.btn}>Show list</button>
         <a className={`${styles.btn} ${styles.ghost}`} href={csvHref}>Download CSV</a>
+        <a className={`${styles.btn} ${styles.ghost}`} href={countyQuery ? `/for-responders/brief?${countyQuery}` : "/for-responders/brief"}>
+          One-page brief
+        </a>
       </form>
 
       <section id={LIST_ID} className={styles.sheet} aria-label="Call list" data-limited={limited ? "true" : "false"}>
