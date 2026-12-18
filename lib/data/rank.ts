@@ -64,7 +64,8 @@ const label = (tag: string) => tagLabel(tag).toLowerCase();
 
 function fixWords(c: Citation): string {
   if (!c.correctionDate) return "no correction date listed";
-  return c.corrected ? "CMS lists it as corrected" : "not listed as corrected";
+  if (c.corrected) return `CMS lists it as corrected on ${formatDay(c.correctionDate)}`;
+  return `CMS status: ${c.correctionStatus.replace(/^Deficient,\s*/i, "").toLowerCase()}, dated ${formatDay(c.correctionDate)}`;
 }
 
 function reasonFor(tier: Tier, setBy: Citation | null, cycles: number): string {

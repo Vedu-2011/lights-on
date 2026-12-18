@@ -20,7 +20,7 @@ function plainStatus(status: string): string {
 export function correctionLine(c: Citation): Correction {
   if (c.corrected && c.correctionDate) return { kind: "c", text: `CMS lists it as corrected on ${formatDay(c.correctionDate)}` };
   if (!c.correctionDate) return { kind: "n", text: "No correction date listed" };
-  return { kind: "s", text: `Not listed as corrected. CMS status: ${plainStatus(c.correctionStatus)}, dated ${formatDay(c.correctionDate)}` };
+  return { kind: "s", text: `CMS status: ${plainStatus(c.correctionStatus)}, dated ${formatDay(c.correctionDate)}` };
 }
 
 type Fix = "none" | "open" | "done";
@@ -54,6 +54,6 @@ export function homeStatus(home: Pick<Home, "tags">, cites: Citation[]): Status 
     .sort()
     .pop();
   const fix =
-    state === "none" ? "no correction date listed" : state === "open" ? "not listed as corrected" : `CMS lists it corrected ${monthYear(latestFix ?? "")}`;
+    state === "none" ? "no correction date listed" : state === "open" ? "CMS lists a plan or other status" : `CMS lists it as corrected in ${monthYear(latestFix ?? "")}`;
   return { kind: lamp ? "a" : "c", text: `${tagInfo(tag).label}${times} · ${fix}`, noDate: state === "none" };
 }
