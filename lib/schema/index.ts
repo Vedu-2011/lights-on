@@ -96,7 +96,9 @@ export const MetaSchema = z.object({
   ),
   counts: z.object({
     homes: z.number().int(),
-    citedHomes: z.number().int(),
+    /** Homes with any power or heat citation (6 tags). The headline "cited" number is citedHomesE0041E0015. */
+    homesAnyPowerHeatCitation: z.number().int(),
+    citedHomesE0041E0015: z.number().int(),
     citations: z.number().int(),
     missingCounty: z.number().int(),
     byGroup: z.record(z.string(), z.number().int()),

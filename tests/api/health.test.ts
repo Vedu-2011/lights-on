@@ -32,7 +32,8 @@ describe("buildHealth", () => {
         release: realMeta.release,
         window: realMeta.window,
         homes: realMeta.counts.homes,
-        citedHomes: realMeta.counts.citedHomes,
+        homesAnyPowerHeatCitation: realMeta.counts.homesAnyPowerHeatCitation,
+        citedHomesE0041E0015: realMeta.counts.citedHomesE0041E0015,
       },
     });
   });
@@ -47,7 +48,7 @@ describe("buildHealth", () => {
     const report = buildHealth({ source: "none", asOf: null, counties: [] }, null, NOW);
     expect(report.status).toBe("degraded");
     expect(report.alerts).toEqual({ source: "none", asOf: null, ageMinutes: null, counties: 0 });
-    expect(report.cms).toEqual({ release: null, window: null, homes: null, citedHomes: null });
+    expect(report.cms).toEqual({ release: null, window: null, homes: null, homesAnyPowerHeatCitation: null, citedHomesE0041E0015: null });
   });
 
   it("never reports a negative age when asOf is slightly in the future", () => {

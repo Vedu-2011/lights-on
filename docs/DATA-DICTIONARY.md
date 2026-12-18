@@ -1,6 +1,6 @@
 # Lights On dataset: data dictionary
 
-Version **2026-12-02.1** (CMS release 2026-12-02, column layout 1). Written Dec 17, 2026.
+Version **2026-12-02.2** (CMS release 2026-12-02, column layout 2). Written Dec 17, 2026.
 
 Two files, both free to download, no sign-up:
 
@@ -11,7 +11,7 @@ Two files, both free to download, no sign-up:
 
 CSV is the default. It has one header row, no comment lines, CRLF line ends, UTF-8, RFC 4180 quoting, no byte-order mark (in Excel use Data > From Text/CSV and pick UTF-8; pandas and R read it as is). Empty cell = no value.
 One safety rule: a text cell that starts with `=`, `+`, `-` or `@` gets a leading `'` so a spreadsheet cannot run it as a formula. Numbers are never touched, and no cell in release 2026-12-02 starts that way (a test checks), so every `name` and `description` is exactly CMS's text.
-JSON (about 6.6 MB homes, 5.4 MB citations, sent in pieces) is `{ "meta": {...}, "rows": [...] }`; `meta` repeats the version, CMS release, window, sources (with SHA-256), column list and how to cite.
+JSON (about 8.8 MB homes, 5.4 MB citations, sent in pieces) is `{ "meta": {...}, "rows": [...] }`; `meta` repeats the version, CMS release, window, sources (with SHA-256), column list and how to cite.
 Both responses also send `X-Lights-On-Dataset-Version` and `X-Lights-On-CMS-Release` headers. Join the two files on `ccn`.
 
 ## What is in the data
@@ -52,6 +52,12 @@ Both responses also send `X-Lights-On-Dataset-Version` and `X-Lights-On-CMS-Rele
 | `longitude` | number | Provider Info `Longitude`, degrees. Empty if CMS gives none. |
 | `certified_beds` | number | Provider Info `Number of Certified Beds`. |
 | `avg_residents_per_day` | number | Provider Info `Average Number of Residents per Day`. Can have a decimal. |
+| `ownership_type` | text | Provider Info `Ownership Type`, unchanged. 13 values in the 2026-12-02 release (4 for profit, 3 non profit, 6 government kinds, for example `For profit - Corporation`). |
+| `ownership_group` | text | The first word group of `ownership_type`: `for-profit`, `non-profit` or `government`. Empty if CMS writes something else. |
+| `in_chain` | `true`/`false` | `true` when Provider Info `Chain ID` is filled in. 10,277 homes are in a chain (613 chains); 4,404 are not. |
+| `chain_id` | text | Provider Info `Chain ID`, unchanged. Empty when the home is not in a chain. Keep as text. |
+| `chain_facilities` | integer | Provider Info `Number of Facilities in Chain`. Empty when the home is not in a chain. |
+| `urban` | `true`/`false` | Provider Info `Urban`: `Y` is `true`, `N` is `false`. CMS marks 10,677 homes `Y` and 4,004 `N`. The file gives no other rural/urban rule, so `false` means CMS did not mark it urban. |
 | `tags` | text | Distinct tags among the home's kept citations, sorted, joined with `\|`. Example `E0041\|K0911\|K0918`. Empty if none. |
 | `cited` | `true`/`false` | `true` when `tags` contains `E0041` or `E0015`. |
 | `rank_tier` | integer 1 to 5 | The call-list tier (`lib/data/rank.ts`). 1 = cited home with a citation that has no correction date listed; 2 = any other power or heat citation with no correction date listed; 3 = cited, CMS lists a correction date; 4 = other power or heat citation, correction date listed; 5 = no power or heat citation. Counts: tier 1 = 13 homes, tier 2 = 49, tier 3 = 1,624, tier 4 = 5,233, tier 5 = 7,762 (14,681 in all; tiers 1 and 2 together are the 62 homes with a citation CMS lists no correction date for). A sort aid, not a score of safety. (The older pipeline field `orderGroup` in `public-data/homes.json` is a different, coarser grouping and is not in this file.) |
@@ -74,12 +80,12 @@ Both responses also send `X-Lights-On-Dataset-Version` and `X-Lights-On-CMS-Rele
 | `cited_tag` | `true`/`false` | `true` for `E0041` and `E0015`. |
 | `survey_date` | date | `Survey Date`: the inspection that wrote the citation. |
 | `inspection_cycle` | integer | `Inspection Cycle`, the CMS inspection-round number. A tag in two or more different cycles is a repeat. |
-| `scope_severity` | letter A to L | `Scope Severity Code`. A to C: no actual harm, minimal harm possible; D to F: more than minimal harm possible; G to I: actual harm; J to L: immediate jeopardy. Within each group the three letters mean isolated, pattern, widespread, in that order. |
+| `scope_severity` | letter A to L | `Scope Severity Code`. A to C: no actual harm, minimal harm possible; D to F: more than minimal harm possible; G to I: actual harm; J to L: immediate jeopardy. Within each group the three letters mean isolated, pattern, widespread, in that order. So **F** = widespread, no actual harm, but could cause more than minimal harm (1,415 of the 2,030 E0041/E0015 rows); **G** = one place, actual harm (1 of those rows; G or higher is 3). Source: CMS data dictionary, field `Scope Severity Code`, [NH_Data_Dictionary.pdf](https://data.cms.gov/provider-data/sites/default/files/data_dictionaries/nursing_home/NH_Data_Dictionary.pdf). The split of all rows is in `docs/FINDINGS.md`. |
 | `correction_date` | date or `none listed` | `Correction Date`; `none listed` if blank. 65 rows. Some dates are after the release date (16 rows, up to 2027-09-30): CMS lists them as written. |
 | `cms_correction_status` | text | `Deficiency Corrected`, unchanged. Values seen: `Deficient, Provider has date of correction` (11,040); `Deficient, Provider has plan of correction` (128); `Waiver has been granted` (89); `Deficient, Provider has no plan of correction` (32); `No revisit needed` (14); `Past Non-Compliance` (8). |
 | `listed_as_corrected` | `true`/`false` | `true` only when the status is `Deficient, Provider has date of correction` **and** the date is on or before 2026-12-02. Plans of correction, waivers and future dates are `false`. |
-| `standard_survey` | `true`/`false` | `Standard Deficiency` = `Y`. |
-| `complaint_survey` | `true`/`false` | `Complaint Deficiency` = `Y`. |
+| `standard_survey` | `true`/`false` | `Standard Deficiency` = `Y`: written on the home's regular (standard) inspection. A row can be both standard and complaint (3 E0041/E0015 rows, 8 of all 11,311). |
+| `complaint_survey` | `true`/`false` | `Complaint Deficiency` = `Y`: written while investigating a complaint (36 of the 2,030 E0041/E0015 rows, 143 of all 11,311). |
 | `description` | text | `Deficiency Description`, unchanged CMS text (may contain commas and quotes; the CSV quotes them). |
 | `cms_release` | date | `2026-12-02`. |
 
@@ -96,17 +102,18 @@ Both responses also send `X-Lights-On-Dataset-Version` and `X-Lights-On-CMS-Rele
 - States write up these rules differently (for example 9 states with 50 or more homes have zero cited homes), so a state-to-state gap can come from inspectors, not homes.
 - The window is three years. Older inspections are not here.
 - Resident counts and coordinates are CMS's. Some coordinates are approximate (26 homes sit up to 1.1 km outside their state on a coarse map).
-- Missing in the data on purpose: phone numbers, administrators and owners.
+- Missing in the data on purpose: phone numbers, administrators and owner names. Only the kind of owner (`ownership_type`) and the chain id are here.
+- `avg_residents_per_day`, `ownership_*`, `in_chain`, `chain_*` and `urban` are CMS's own Provider Info fields. Nothing is estimated. They are there so a researcher can adjust for home size, ownership, chains and urban or rural setting.
 
 ## Versions
 
-`2026-12-02.1` = CMS release date + column layout number. A new CMS release gives a new date (the next one is due 2027-01-27 per CMS). A column
+`2026-12-02.2` = CMS release date + column layout number. A new CMS release gives a new date (the next one is due 2027-01-27 per CMS). A column
 added, removed, renamed or changed in meaning raises the layout number, and this file changes in the same commit. Old versions
-stay in git history. Rows are sorted by `ccn` (homes) or `ccn` then newest `survey_date` (citations), so two downloads of one version are byte-identical apart from the JSON `generatedAt`.
+stay in git history. Layout 2 (Dec 18, 2026) added `ownership_type`, `ownership_group`, `in_chain`, `chain_id`, `chain_facilities` and `urban` to the homes file; the citations file did not change. Rows are sorted by `ccn` (homes) or `ccn` then newest `survey_date` (citations), so two downloads of one version are byte-identical apart from the JSON `generatedAt`.
 
 ## How to cite
 
-Mellamputi, V. (2026). *Lights On dataset: nursing-home emergency power and heat citations, CMS release 2026-12-02* (version 2026-12-02.1) [Data set].
+Mellamputi, V. (2026). *Lights On dataset: nursing-home emergency power and heat citations, CMS release 2026-12-02* (version 2026-12-02.2) [Data set].
 <https://lights-on-theta.vercel.app/research/dataset>
 
 Please also cite CMS: Centers for Medicare & Medicaid Services, *Nursing Home Provider Information, Fire Safety Deficiencies and Health Deficiencies*

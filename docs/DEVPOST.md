@@ -90,12 +90,25 @@ inspectors for emergency power or heat problems, and does CMS list the citation 
 - **The weather side:** I asked the Weather Service which forecast zone 30 homes are in (25 random, 5 in King County, WA). All **30
   of 30** matched my own placement. For 10 random homes I label "same county, outside the warning area", the Weather Service's zone is outside the alert's zones
   too (10 of 10). 14,327 of the 14,681 homes could be placed in a zone. The other 354 stay on the plain county rule.
-- **Not checked yet:** each home's county code against an independent source, such as a Census address lookup.
+- **The county each home gets:** a random 100 of the 14,681 homes (seed 20261217, Dec 17) were checked against the U.S. Census
+  Bureau's address lookup. The county I use matched for **99 of 100** (95% range 94.6% to 99.8%). The Census could place 90 of the
+  street addresses and agreed on 89 of 90. For the other 10, the home's map pin agreed 10 of 10. The one miss is a CMS record whose
+  county field says one county while the address and the pin are in the next county over. I copy CMS's county, so that is CMS's
+  mismatch, not mine. No Connecticut home was in the sample.
+- **"Inside the warning area":** on 4 real Weather Service alerts (3 live on Dec 17, 1 from Dec 15), my code marked **115** homes as
+  inside. A separate check of all 14,681 homes against each alert's own zone shapes found **115** inside, so **115 of 115 were right,
+  0 wrongly marked, 0 missed**. A plain county rule would have marked 344 homes, and 229 of those (67%) are outside every zone the
+  alerts name. The Weather Service's own point lookup matched my stored zone for 344 of 344 homes in those counties. This shows I match
+  the Weather Service's zone shapes. It does not show that a zone is the exact ground where power fails. None of the 4 alerts carried a
+  drawn shape, so that path was not tested.
 
 **What this can't tell you.** A citation is a record that an inspector wrote something up, not a prediction. The Hurricane Michael
 study found that emergency-planning citations did not predict how residents did afterward. A blank correction date does not mean
 "not fixed". The storm replays put today's citations on old alert areas. The data comes from one CMS release (Dec 2, 2026), and
-CMS updates about every two months. Counts are not rates, and states may differ in how inspectors write citations.
+CMS updates about every two months. Counts are not rates, and states may differ in how inspectors write citations. Homes that closed
+before the release are not in the CMS files, so they are not here. Homes were inspected a different number of times in the 3 years, and
+I don't adjust for that (I haven't counted how many had one inspection and how many had two or more). E tags (the emergency rule) and K tags
+(the fire and building code) are different kinds of rules and are not added together.
 
 **Get the data and check my work.** The cleaned files (every home, every power or heat citation by state, the storm replays and the
 findings) are in the public repo: github.com/Vedu-2011/lights-on/tree/main/public-data. Its `meta.json` lists the three raw CMS

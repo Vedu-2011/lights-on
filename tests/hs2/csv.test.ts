@@ -118,6 +118,14 @@ describe("toCsv", () => {
     expect(row.endsWith(",999001,https://www.medicare.gov/care-compare/inspections/nursing-home/999001/fire?state=WA,,")).toBe(true);
     expect(end).toBe("");
   });
+  test("shows the severity letter and standard-or-complaint of the citation that set the order", () => {
+    const rows = toCsv(list()).split("\r\n");
+    expect(rows[0]).toContain("Severity letter (citation that set the order),Standard or complaint (that citation)");
+    expect(rows[1]).toContain(",D,standard inspection,");
+    const complaint = toRow(home(), [cite({ tag: "E0041", scopeSeverity: "G", standard: false, complaint: true })], ALERT);
+    expect(complaint.setBy).toMatchObject({ severity: "G", source: "complaint investigation" });
+    expect(toCsv(list([complaint])).split("\r\n")[1]).toContain(",G,complaint investigation,");
+  });
   test("quotes commas and doubles quotes", () => {
     const r = { ...toRow(home(), CITES, ALERT), name: 'Made, "Up" Home' };
     expect(toCsv(list([r]))).toContain('"Made, ""Up"" Home"');

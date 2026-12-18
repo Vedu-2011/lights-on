@@ -26,7 +26,7 @@ map-alt checks are clean. There is **1 real finding (replay screen-reader chatte
 | Reduced motion | `/storm/uri-2021`, `/` | PASS — 0 running animations; Play no longer autoplays, it steps one snapshot per press |
 | Print | `/`, `/county/53033`, `/home/505182`, `/for-responders` | PASS on what I could read: white page, #1A1A1A text, nav hidden, 0 px overflow. NOT RUN: a visual PDF check |
 
-**Map alt text does describe the data.** Home region map: "92 counties under alerts are shaded lighter blue. 138 amber dots mark homes inside an
+**Map alt text does describe the data.** (The 92 and 138 below are from the Dec 17, 2026 build; the alert feed time was not recorded. See the dated alert-count ledger in `docs/METHOD-LIMITS.md`.) Home region map: "92 counties under alerts are shaded lighter blue. 138 amber dots mark homes inside an
 alert that were cited for emergency power or heat; the most are in King, Pierce, Alameda, Snohomish, Multnomah." The US map and the county
 close-up say the same kind of thing. The Texas replay map and the chart are `role="img"` with a label.
 

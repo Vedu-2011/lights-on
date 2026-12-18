@@ -4,11 +4,15 @@
 import { createReadStream, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 
-export const INTERVAL_HOURS = 0.25; // EAGLE-I rows are 15-minute snapshots (assumed, not yet checked on the real files; a county with nobody out is assumed to have no row).
+export const INTERVAL_HOURS = 0.25; // EAGLE-I rows are 15-minute snapshots (checked on the real files: 15-minute spacing, no row for a county with nobody out).
 export const BIG_OUTAGE_SHARE = 0.1;
+const STEP_MS = 6 * 60 * 60 * 1000;
+/** Legend buckets for the map, by peak share of customers out inside one replay step. 0 = no row listed (zero out OR a gap). */
+export const SHARE_BUCKETS = [0.01, 0.1, 0.5] as const; // digits: 1 under 1% · 2 1% to under 10% · 3 10% to under 50% · 4 50% or more
 
 export type OutageRow = { fips: string; customersOut: number; time: string };
 export type Window = { startIso: string; endIso: string };
+export type StepTimes = readonly string[];
 export type CountyOutage = {
   fips: string;
   peakCustomersOut: number;
@@ -104,6 +108,36 @@ export function summarize(rows: Iterable<OutageRow>, win: Window, customers: Rea
     .sort((a, b) => a.fips.localeCompare(b.fips));
 }
 
+export function bucketOf(share: number): "1" | "2" | "3" | "4" {
+  if (share >= SHARE_BUCKETS[2]) return "4";
+  if (share >= SHARE_BUCKETS[1]) return "3";
+  return share >= SHARE_BUCKETS[0] ? "2" : "1";
+}
+
+/**
+ * One digit per replay step per county: the biggest share of customers out in the 6 hours ending at that step
+ * (step 0 = just that snapshot). Counties with no number for every step are left out. A county with no customer count is left out.
+ */
+export function stepSeries(rows: Iterable<OutageRow>, steps: StepTimes, customers: ReadonlyMap<string, number> | null): Record<string, string> {
+  const stepMs = steps.map((iso) => Date.parse(iso));
+  const peaks = new Map<string, number[]>();
+  for (const row of rows) {
+    const total = customers?.get(row.fips);
+    if (!total) continue;
+    const at = Date.parse(row.time);
+    const i = stepMs.findIndex((end, k) => at <= end && (k === 0 ? at === end : at > end - STEP_MS));
+    if (i < 0) continue;
+    const list = peaks.get(row.fips) ?? new Array<number>(steps.length).fill(-1);
+    list[i] = Math.max(list[i]!, row.customersOut / total);
+    peaks.set(row.fips, list);
+  }
+  const out: Record<string, string> = {};
+  for (const [fips, list] of [...peaks].sort(([a], [b]) => a.localeCompare(b))) {
+    out[fips] = list.map((share) => (share < 0 ? "0" : bucketOf(share))).join("");
+  }
+  return out;
+}
+
 /** Plain-words count: counties (from `fipsOfInterest`) whose peak share reached `share`. Needs a customer count for every county it counts. */
 export function countOverShare(rows: CountyOutage[], fipsOfInterest: Iterable<string>, share: number) {
   const byFips = new Map(rows.map((row) => [row.fips, row]));
@@ -126,10 +160,15 @@ async function* lines(path: string) {
 
 export const MAX_BAD_ROW_SHARE = 0.001;
 
-export async function readOutageFile(path: string, win: Window): Promise<OutageRow[]> {
+export type FileRead = { rows: OutageRow[]; emptyCountRows: number; emptyCountRowsInWindow: number };
+
+/** The real files have rows with a county and time but an EMPTY customers_out cell (about 4% of 2021). Those are "not reported", not zero: skipped, and counted so the output says how many. */
+export async function readOutageFile(path: string, win: Window): Promise<FileRead> {
   const rows: OutageRow[] = [];
   let dataLines = 0;
   let bad = 0;
+  let emptyCountRows = 0;
+  let emptyCountRowsInWindow = 0;
   let cols: Record<string, number> | null = null;
   const start = Date.parse(win.startIso);
   const end = Date.parse(win.endIso);
@@ -142,13 +181,21 @@ export async function readOutageFile(path: string, win: Window): Promise<OutageR
     }
     dataLines += 1;
     const row = parseOutageRow(cells, cols);
-    if (!row) { bad += 1; continue; }
+    if (!row) {
+      const time = parseTime(cells[cols.time] ?? "");
+      if (padFips(cells[cols.fips] ?? "") && time && (cells[cols.out] ?? "").trim() === "") {
+        emptyCountRows += 1;
+        const at = Date.parse(time);
+        if (at >= start && at <= end) emptyCountRowsInWindow += 1;
+      } else bad += 1;
+      continue;
+    }
     const at = Date.parse(row.time);
     if (at >= start && at <= end) rows.push(row); // keep only the replay window in memory
   }
   if (dataLines && bad / dataLines > MAX_BAD_ROW_SHARE) throw new Error(`${path}: ${bad} of ${dataLines} rows could not be read (bad county code, empty count or unknown time format). Check the file format.`);
   if (bad) console.warn(`${path}: skipped ${bad} unreadable rows of ${dataLines}`);
-  return rows;
+  return { rows, emptyCountRows, emptyCountRowsInWindow };
 }
 
 /** Customer counts per county. Only used when the file clearly names a county code and a customer count. */
@@ -167,6 +214,10 @@ export async function readCustomerFile(path: string): Promise<Map<string, number
 }
 
 /** Replay window = first to last snapshot of the saved storm file. */
+export function stormSteps(storm: { steps: { asOf: string }[] }): string[] {
+  return storm.steps.map((step) => step.asOf);
+}
+
 export function stormWindow(storm: { steps: { asOf: string }[] }): Window {
   return { startIso: storm.steps[0]!.asOf, endIso: storm.steps[storm.steps.length - 1]!.asOf };
 }
@@ -177,14 +228,24 @@ async function main() {
   const storm = flag("--storm");
   const files = (flag("--files") ?? "").split(",").filter(Boolean);
   if (!storm || !files.length) throw new Error("Usage: --storm <id> --files a.csv[,b.csv] [--customers c.csv] [--doi <doi>]");
-  const win = stormWindow(JSON.parse(readFileSync(`public-data/storms/${storm}.json`, "utf8")));
+  const stormFile = JSON.parse(readFileSync(`public-data/storms/${storm}.json`, "utf8"));
+  const win = stormWindow(stormFile);
+  const steps = stormSteps(stormFile);
   const customers = flag("--customers") ? await readCustomerFile(flag("--customers")!) : null;
-  const rows = (await Promise.all(files.map((file) => readOutageFile(file, win)))).flat();
+  const reads = await Promise.all(files.map((file) => readOutageFile(file, win)));
+  const rows = reads.flatMap((read) => read.rows);
+  const emptyCountRowsInWindow = reads.reduce((sum, read) => sum + read.emptyCountRowsInWindow, 0);
   const counties = summarize(rows, win, customers);
   const out = {
     storm, window: win, source: { name: "EAGLE-I (ORNL / DOE CESER)", doi: flag("--doi") ?? null },
     denominator: customers ? "customer counts file" : "none: raw customer counts only",
-    intervalHours: INTERVAL_HOURS, timeNote: "File timestamps are read as UTC; check the metadata DOI before relying on hour-level numbers.",
+    intervalHours: INTERVAL_HOURS, timeNote: "File timestamps are UTC (Brelsford et al. 2024). A missing row means zero customers out OR a gap in collection; rows with an empty count are skipped.",
+    rowsInWindow: rows.length,
+    emptyCountRowsInWindow,
+    steps,
+    legend: { digits: "1 under 1% · 2 1% to under 10% · 3 10% to under 50% · 4 50% or more; 0 or missing = no row listed", thresholds: SHARE_BUCKETS },
+    series: stepSeries(rows, steps, customers),
+    snapshotsInWindow: new Set(rows.map((row) => row.time)).size,
     counties,
   };
   mkdirSync("lib/data/outages", { recursive: true });

@@ -1,4 +1,4 @@
-import { CITED_TAGS, MIN_HOMES_FOR_HEADLINE, SAME_SHARE_POINTS, BIG_GAP_POINTS, type FindingsData } from './findings';
+import { CITED_TAGS, MIN_HOMES_FOR_HEADLINE, SAME_SHARE_POINTS, BIG_GAP_POINTS, type FindingsData, type SeverityTally } from './findings';
 
 export type Finding = {
   id: 'repeat' | 'state-gap' | 'no-correction-date' | 'winter-counties';
@@ -129,6 +129,58 @@ export function buildFindingsFile(data: FindingsData): FindingsFile {
   };
 }
 
+const pct = (part: number, whole: number) => (whole === 0 ? '0' : ((part / whole) * 100).toFixed(1));
+
+function severityRows(label: string, tally: SeverityTally): string[] {
+  const letters = Object.entries(tally.byLetter).map(([letter, count]) => `${letter} ${n(count)}`).join(', ');
+  const complaint = tally.complaintOnly + tally.both;
+  return [
+    `| ${label} | ${n(tally.citations)} | ${letters} | ${n(tally.byLetter.F ?? 0)} (${pct(tally.byLetter.F ?? 0, tally.citations)}%) | ${n(tally.gOrHigher)} | ${n(complaint)} (${pct(complaint, tally.citations)}%) |`,
+  ];
+}
+
+/** The severity and complaint split, written for docs/FINDINGS.md (not a headline finding). */
+export function renderSeveritySection(data: FindingsData): string[] {
+  const { window } = data;
+  const inWindow = `survey_date BETWEEN '${window.from}' AND '${window.through}'`;
+  const cited = data.severity.cited;
+  return [
+    '## How serious the citations were, and how they were found',
+    '',
+    `Counts are citation rows, not homes. CMS release ${data.release}, surveys from ${window.from} through ${window.through}.`,
+    '',
+    '| Which rows | Rows | By CMS letter | Letter F | Letter G or higher | Complaint-driven |',
+    '| --- | ---: | --- | ---: | ---: | ---: |',
+    ...severityRows('E0041 or E0015 (the headline "cited")', data.severity.cited),
+    ...severityRows('Any power or heat tag', data.severity.any),
+    '',
+    `**Of ${n(cited.citations)} E0041/E0015 citations, ${n(cited.byLetter.F ?? 0)} are letter F and ${n(cited.gOrHigher)} are G or higher. ` +
+      `${n(cited.complaintOnly + cited.both)} came from a complaint investigation (${n(cited.both)} of them also marked standard).**`,
+    '',
+    'What the letters mean (CMS scope and severity grid): the letter has two parts, how many residents could be touched (one place, a pattern, or widespread) and how bad. ' +
+      'F means widespread, no actual harm, but the inspector found it could cause more than minimal harm. ' +
+      'G means one place, and actual harm happened. Letters G to I are actual harm; J to L are immediate jeopardy. ' +
+      'Source: the CMS Provider Data Catalog data dictionary, https://data.cms.gov/provider-data/sites/default/files/data_dictionaries/nursing_home/NH_Data_Dictionary.pdf (field "Scope Severity Code").',
+    '',
+    'Careful: a letter is the inspector\'s judgment on one day. Most power and heat citations are F, so F alone does not tell two homes apart. A complaint row was written during an investigation of a complaint; a standard row was written during the home\'s regular inspection.',
+    '',
+    'Exact query:',
+    '',
+    '```sql',
+    'SELECT c.scope_severity,',
+    '       COUNT(*) AS citations,',
+    '       SUM(c.complaint_survey) AS complaint_rows,',
+    '       SUM(c.standard_survey AND c.complaint_survey) AS both_rows',
+    'FROM citations c',
+    `WHERE c.tag IN (${TAGS}) AND c.${inWindow}`,
+    'GROUP BY c.scope_severity ORDER BY c.scope_severity;',
+    '```',
+    '',
+    'Run it on the `/research/dataset/citations?format=csv` file (columns `scope_severity`, `standard_survey`, `complaint_survey`). For all power and heat rows, drop the `tag` filter.',
+    '',
+  ];
+}
+
 export function renderFindingsMarkdown(file: FindingsFile): string {
   const { data } = file;
   const lines: string[] = [
@@ -160,6 +212,7 @@ export function renderFindingsMarkdown(file: FindingsFile): string {
     );
   });
   lines.push(
+    ...renderSeveritySection(data),
     '## State table (share of homes cited for E0041 or E0015)',
     '',
     '| Rank | State | Homes | Cited | Share |',

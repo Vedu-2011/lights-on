@@ -35,7 +35,8 @@
   ],
   "counts": {
     "homes": 14681,
-    "citedHomes": 6919,
+    "homesAnyPowerHeatCitation": 6919,
+    "citedHomesE0041E0015": 1637,
     "citations": 11311,
     "missingCounty": 0,
     "byGroup": {

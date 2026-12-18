@@ -20,7 +20,7 @@ export function newerReason(catalog: readonly CatalogItem[], committed: Committe
 
 export const headlineFields = [
   ['homes', 'Homes'],
-  ['citedHomes', 'Homes with any power or heat citation'],
+  ['homesAnyPowerHeatCitation', 'Homes with any power or heat citation'],
   ['citations', 'Power or heat citation rows'],
   ['citedForE0041', 'Homes cited for E0041'],
   ['citedForE0015', 'Homes cited for E0015'],

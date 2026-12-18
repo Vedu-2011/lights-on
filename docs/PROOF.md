@@ -15,7 +15,7 @@ The refreshed Dec 17, 2026 NWS snapshot contains **94 counties** as of **22:03:4
 | UGC zones through the correlation file (new) | 94 |
 | Zones with SAME codes removed, through the app's parser | 94, identical list |
 
-Every current winter alert is zone-based, so reading county codes alone finds nothing. The zone path finds the same 94 counties as SAME today, which means it adds none right now. It is a check on SAME and a fallback for alerts where SAME is missing. Checked by `tests/api/nws.test.ts` against a saved copy of that feed.
+Every current winter alert is zone-based, so reading county codes alone finds nothing. The zone path finds the same 94 counties as SAME (2:03 PM PST feed, Dec 17, 2026), which means it adds none right now. It is a check on SAME and a fallback for alerts where SAME is missing. Checked by `tests/api/nws.test.ts` against a saved copy of that feed.
 
 Source [NWS alerts service](https://www.weather.gov/documentation/services-web-alerts).
 
@@ -40,7 +40,7 @@ that count also includes the 5 made-up sample homes, whose made-up counties matc
 
 | Tonight: 46 winter alerts, NWS feed of Dec 18, 2026 03:03:44 UTC (7:03 PM PST Dec 17) | County rule (before) | Inside the zones (now) | Moved to "county only" |
 | --- | ---: | ---: | ---: |
-| Homes in alerted counties (99 counties) | 525 | 104 | **421** |
+| Homes in alerted counties (99 counties, 7:03 PM PST feed) | 525 | 104 | **421** |
 | Cited (E0041 or E0015) | 138 | 10 | **128** |
 | Any power or heat citation (including generator tests) | 386 | 69 | **317** |
 

@@ -6,7 +6,8 @@ export const StatsSchema = z
   .object({
     release: z.string(),
     homes: z.number().int(),
-    citedHomes: z.number().int(),
+    homesAnyPowerHeatCitation: z.number().int(),
+    citedHomesE0041E0015: z.number().int(),
     citations: z.number().int(),
     citedForE0041OrE0015: z.number().int(),
     noCorrectionDateHomes: z.number().int().optional(),
@@ -24,7 +25,8 @@ export function loadStats(): Stats {
   return {
     release: "",
     homes: homes.length,
-    citedHomes: homes.filter((h) => h.citationCount > 0).length,
+    homesAnyPowerHeatCitation: homes.filter((h) => h.citationCount > 0).length,
+    citedHomesE0041E0015: homes.filter(isLampCited).length,
     citations: homes.reduce((s, h) => s + h.citationCount, 0),
     citedForE0041OrE0015: homes.filter(isLampCited).length,
   };

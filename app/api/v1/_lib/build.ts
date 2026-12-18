@@ -8,6 +8,7 @@ import {
   dataSource,
   formatPhone,
   homesInCounty,
+  loadHomes,
   rankHome,
   homeName,
   isCited,
@@ -23,6 +24,9 @@ import {
   type CountySummary,
   type LoadedAlerts,
 } from "@/lib/data";
+import { buildExposure, type CountyExposure, type StormSteps } from "@/lib/alerts/exposure";
+import { OUTAGE_SOURCE, loadOutage, outageFor, type CountyOutage } from "@/lib/alerts/outage";
+import { countHomesByReplayCounty, groupByReplayCounty, stormNumbers } from "@/lib/alerts/storm-numbers";
 import { MetaSchema, type Citation, type CountyAlert, type Home } from "@/lib/schema";
 import { correctionLine } from "@/lib/ui/status";
 import type { AlertAreas } from "@/lib/alerts/areas";
@@ -81,9 +85,9 @@ const placeOut = (fips: string) => {
   return { fips, county: p.countyFull, state: p.stateCode, stateName: p.stateName };
 };
 
-function countyRow(c: CountySummary, areas: AlertAreas | undefined): z.input<typeof CountyRowSchema> {
+function countyRow(c: CountySummary, areas: AlertAreas | undefined, homesFor: (fips: string) => Home[] = homesInCounty): z.input<typeof CountyRowSchema> {
   return {
-    ...insideCounts(homesInCounty(c.fips), areas, c.fips),
+    ...insideCounts(homesFor(c.fips), areas, c.fips),
     ...placeOut(c.fips),
     alert: alertOut(c.alert),
     homes: c.homes,
@@ -95,9 +99,9 @@ function countyRow(c: CountySummary, areas: AlertAreas | undefined): z.input<typ
   };
 }
 
-function countyList(alerts: CountyAlert[], areas?: AlertAreas) {
-  const { counties, totals } = joinAlerts(alerts);
-  const rows = counties.map((c) => countyRow(c, areas));
+function countyList(alerts: CountyAlert[], areas?: AlertAreas, homesFor?: (fips: string) => Home[]) {
+  const { counties, totals } = joinAlerts(alerts, homesFor);
+  const rows = counties.map((c) => countyRow(c, areas, homesFor));
   const sum = (pick: (r: (typeof rows)[number]) => number) => rows.reduce((n, r) => n + pick(r), 0);
   return {
     totals: {
@@ -117,15 +121,67 @@ export function tonightBody(alerts: Alerts): z.input<typeof TonightSchema> {
   return { data: dataDates(alerts), words: WORDS, ...countyList(alerts.counties, alerts.areas) };
 }
 
-/** GET /api/v1/storm/[id]: the same county list, for a saved past storm. */
-export function stormBody(storm: StormFile): z.input<typeof StormBodySchema> {
+type StormWithSteps = StormFile & { steps?: StormSteps["steps"] };
+
+const exposureOut = (e: CountyExposure) => ({
+  level: e.level,
+  highestEvent: e.highestEvent,
+  warningHours: e.warningHours,
+  alertHours: e.alertHours,
+  firstAlert: e.firstAlert,
+  lastAlert: e.lastAlert,
+});
+
+const outageOut = (row: CountyOutage | null) =>
+  row
+    ? {
+        peakCustomersOut: row.peakCustomersOut,
+        customerHoursOut: row.customerHoursOut,
+        peakShare: row.peakShare,
+        hoursAtLeast10Pct: row.hoursAtLeast10Pct,
+        peakOverModeledTotal: row.peakShare !== null && row.peakShare > 1,
+      }
+    : null;
+
+/**
+ * GET /api/v1/storm/[id]: the same county list, for a saved past storm. Homes are placed with the same replay-county
+ * crosswalk as the /storm page and the totals come from stormNumbers(), the one function both use (docs/EXPOSURE.md).
+ */
+export function stormBody(storm: StormWithSteps): z.input<typeof StormBodySchema> {
+  const groups = groupByReplayCounty(loadHomes());
+  const homesFor = (fips: string) => groups.get(fips) ?? [];
+  const base = countyList(storm.counties, undefined, homesFor);
+  const numbers = stormNumbers(storm, countHomesByReplayCounty(loadHomes()));
+  const exposure = storm.steps?.length ? buildExposure({ steps: storm.steps }) : null;
+  const outage = loadOutage(storm.id);
   return {
     storm: { id: storm.id, title: storm.title },
     data: dataDates({ source: "storm", asOf: storm.asOf }),
     words: WORDS,
-    ...countyList(storm.counties),
+    totals: {
+      ...base.totals,
+      counties: numbers.total.counties,
+      homes: numbers.total.homes,
+      cited: numbers.total.citedHomes,
+      anyPowerHeat: numbers.total.anyHomes,
+    },
+    texasWarning: storm.id.startsWith("uri") ? { counties: numbers.texasWarning.counties, homes: numbers.texasWarning.homes, cited: numbers.texasWarning.citedHomes, anyPowerHeat: numbers.texasWarning.anyHomes } : null,
+    counties: base.counties.map((row) => {
+      const found = exposure?.get(row.fips);
+      return { ...row, exposure: found ? exposureOut(found) : null, outage: outage ? outageOut(outageFor(outage, row.fips)) : null };
+    }),
+    notes: {
+      exposure: EXPOSURE_NOTE,
+      outage: outage ? OUTAGE_NOTE : null,
+      source: outage ? { paper: OUTAGE_SOURCE.paperUrl, data: OUTAGE_SOURCE.dataUrl, name: OUTAGE_SOURCE.name } : null,
+    },
   };
 }
+
+export const EXPOSURE_NOTE =
+  "Exposure comes from 6-hour snapshots of the alerts, so hours are counts of snapshots x 6 and can be off by up to 6 hours. Citations are today's (CMS, Dec 2026) laid over a past storm, not what inspectors knew then. Rules: docs/EXPOSURE.md.";
+export const OUTAGE_NOTE =
+  "Power outages are EAGLE-I county counts (Brelsford et al. 2024) divided by that dataset's modeled customers per county. A missing 15-minute row means zero out OR a gap in collection. In some counties the model total is smaller than the number listed out (peakOverModeledTotal).";
 
 /** Rank tier from lib/data/rank.ts (1–4); null = no power or heat citation. */
 function priorityOf(home: Home, cites: Citation[]) {
@@ -202,6 +258,7 @@ function citationRow(c: Citation): z.input<typeof CitationRowSchema> {
       cmsStatus: c.correctionStatus,
       words: correctionLine(c).text,
     },
+    standard: c.standard,
     complaint: c.complaint,
   };
 }

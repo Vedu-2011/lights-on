@@ -48,6 +48,10 @@ export default function Page() {
         Two public lists, side by side: counties under a winter alert, and nursing homes that CMS lists as cited for emergency
         power or heat problems. This page says where each one comes from and what it cannot tell you.
       </p>
+      <p>
+        Researchers: the <Link href="/research">research page</Link> has the method in short, validation numbers with
+        denominators, open questions a study could test, and how to download and cite the data.
+      </p>
 
       <h2 className={styles.h2}>Where the data comes from</h2>
       <ul>

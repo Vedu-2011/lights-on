@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CitationsFileSchema, MetaSchema } from '../lib/schema/index';
-import { HomesFileSchema, PhonesFileSchema, StatsFileSchema, assertDataFileSize } from '../pipeline/contracts';
+import { covariateColumns, covariatesFromRow, type Covariates } from '../pipeline/covariates';
+import { CovariatesFileSchema, HomesFileSchema, PhonesFileSchema, StatsFileSchema, assertDataFileSize } from '../pipeline/contracts';
 import { loadCountyMatcher } from '../pipeline/county';
 import { readCsv } from '../pipeline/csv';
 import type { CsvRow } from '../pipeline/csv';
@@ -15,6 +16,7 @@ import type { Citation } from '../pipeline/tags';
 const providerColumns = [
   ccnColumn, 'Provider Name', 'Provider Address', 'City/Town', 'State', 'ZIP Code', 'County/Parish',
   'Provider SSA County Code', 'Number of Certified Beds', 'Average Number of Residents per Day', 'Latitude', 'Longitude', 'Telephone Number',
+  ...covariateColumns,
 ] as const;
 
 function optionalNumber(row: CsvRow, column: string, min: number, max = Infinity) {
@@ -34,7 +36,8 @@ export function normalizePhone(raw: string): string | null {
 function emptyHeadlineCounts() {
   return {
     homes: 0,
-    citedHomes: 0,
+    homesAnyPowerHeatCitation: 0,
+    citedHomesE0041E0015: 0,
     citations: 0,
     anyPowerOrHeatCitationHomes: 0,
     citedForE0041: 0,
@@ -60,7 +63,8 @@ export function buildStats(
     const e0015 = home.tags.includes('E0015');
     for (const counts of [national, state]) {
       counts.homes++;
-      counts.citedHomes += Number(citations.length > 0);
+      counts.homesAnyPowerHeatCitation += Number(citations.length > 0);
+      counts.citedHomesE0041E0015 += Number(e0041 || e0015);
       counts.citations += citations.length;
       // Every kept citation is a power or heat one, so this is the broader count the pages name in words.
       counts.anyPowerOrHeatCitationHomes += Number(citations.length > 0);
@@ -145,6 +149,10 @@ export async function buildSnapshot(releaseDir: string, censusPath: string, nber
     };
   }).sort(compareHomes);
 
+  // Covariates (ownership, chain, urban) also live in their own file, for the same reason.
+  const covariates: Record<string, Covariates> = {};
+  for (const [ccn, row] of providers) covariates[ccn] = covariatesFromRow(row);
+
   // Phones live in their own file so homes.json stays under its size cap.
   const phones: Record<string, string> = {};
   for (const [ccn, row] of providers) {
@@ -153,7 +161,8 @@ export async function buildSnapshot(releaseDir: string, censusPath: string, nber
   }
 
   const counts = {
-    homes: homes.length, citedHomes: byProvider.size,
+    homes: homes.length, homesAnyPowerHeatCitation: byProvider.size,
+    citedHomesE0041E0015: homes.filter(home => home.tags.includes('E0041') || home.tags.includes('E0015')).length,
     citations: homes.reduce((total, home) => total + home.citationCount, 0),
     missingCounty: unmatched.length,
     byGroup: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, none: 0 },
@@ -170,11 +179,11 @@ export async function buildSnapshot(releaseDir: string, censusPath: string, nber
     excluded,
   };
 
-  return { homes, phones, citationsByState, meta, unmatched: unmatched.sort() };
+  return { homes, phones, covariates, citationsByState, meta, unmatched: unmatched.sort() };
 }
 
 export async function publish(releaseDir: string, censusPath: string, nberPath: string, output: string) {
-  const { homes, phones, citationsByState, meta, unmatched } = await buildSnapshot(releaseDir, censusPath, nberPath);
+  const { homes, phones, covariates, citationsByState, meta, unmatched } = await buildSnapshot(releaseDir, censusPath, nberPath);
   if (unmatched.length) {
     throw new Error(`Cannot publish ${unmatched.length} homes without county FIPS. CCNs: ${unmatched.join(', ')}`);
   }
@@ -183,6 +192,7 @@ export async function publish(releaseDir: string, censusPath: string, nberPath: 
   const stats = buildStats(meta.release, homes, citationsByState);
   StatsFileSchema.parse(stats);
   PhonesFileSchema.parse(phones);
+  CovariatesFileSchema.parse(covariates);
   for (const citations of Object.values(citationsByState)) CitationsFileSchema.parse(citations);
 
   const paths = [
@@ -190,6 +200,7 @@ export async function publish(releaseDir: string, censusPath: string, nberPath: 
     ['meta.json', JSON.stringify(meta, null, 2)],
     ['stats.json', JSON.stringify(stats)],
     ['phones.json', JSON.stringify(phones)],
+    ['covariates.json', JSON.stringify(covariates)],
     ...Object.entries(citationsByState).map(([state, citations]) => [`citations/${state}.json`, JSON.stringify(citations)]),
   ];
 
