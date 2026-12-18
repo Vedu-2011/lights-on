@@ -27,8 +27,14 @@ function Nav({ pathname }: { pathname: string | null }) {
           aria-current={pathname && isCurrent(pathname, l.href) ? "page" : undefined}
         >
           {/* Short words on phones keep the nav on one line at 375px; the full name is still what screen readers say. */}
-          <span className="nav-long">{l.label}</span>
-          <span className="nav-short" aria-hidden="true">{l.short}</span>
+          {l.short === l.label ? (
+            l.label
+          ) : (
+            <>
+              <span className="nav-long">{l.label}</span>
+              <span className="nav-short" aria-hidden="true">{l.short}</span>
+            </>
+          )}
         </Link>
       ))}
     </nav>
