@@ -1,18 +1,18 @@
 // Builds lib/geo/home-zones.json: which NWS public forecast zone each nursing home's point sits in.
-// Usage: node lib/geo/build-home-zones.ts <z_DDmmYY.shp> <effective YYYY-MM-DD>
+// Usage: npx vite-node --script lib/geo/build-home-zones.ts <z_DDmmYY.shp> <effective YYYY-MM-DD>
 // Source: NWS Public Forecast Zones shapefile, https://www.weather.gov/gis/PublicZones (z_16ap26.zip, effective 2026-04-16).
 // The .dbf must sit next to the .shp. Reads public-data/homes.json and public-data/sample/homes.json (lat/lon from CMS).
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
-import { inPolygon, type PolygonCoords, type Ring } from "./point-in-polygon.ts";
-import zoneData from "./zone-counties.json" with { type: "json" };
+import { inPolygon, type PolygonCoords, type Ring } from "./point-in-polygon";
+import zoneData from "./zone-counties.json";
 
 type Zone = { code: string; box: [number, number, number, number]; polygon: PolygonCoords };
 type HomePoint = { ccn: string; countyFips: string; latitude: number | null; longitude: number | null };
 
 const [shpPath, effective] = process.argv.slice(2);
 if (!shpPath || !effective || !/^\d{4}-\d\d-\d\d$/.test(effective)) {
-  throw new Error("Usage: node lib/geo/build-home-zones.ts <z_DDmmYY.shp> <effective YYYY-MM-DD>");
+  throw new Error("Usage: npx vite-node --script lib/geo/build-home-zones.ts <z_DDmmYY.shp> <effective YYYY-MM-DD>");
 }
 
 /** dBASE III table → one string record per row (trimmed). */
