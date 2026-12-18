@@ -18,6 +18,7 @@ it("uses six-hour UTC steps and excludes alerts that ended at a frame boundary",
 it.each([
   ["uri-2021", 32, 2768],
   ["elliott-2022", 24, 2950],
+  ["jan-2024-cold", 24, 2816],
 ] as const)("loads and validates %s with its county boundary note", async (id, frames, counties) => {
   const replay = await loadStormReplay(id);
   expect(replay).toMatchObject({

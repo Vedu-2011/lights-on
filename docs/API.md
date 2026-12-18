@@ -8,7 +8,7 @@ Code: `app/api/v1/` (routes), `app/api/v1/_lib/` (schemas, builders, HTTP helper
 | `GET /api/v1/tonight` | Counties under a winter alert now: alert, homes, `cited`, `anyPowerHeat`, residents. Sorted cited → any → homes. | `public, max-age=60, s-maxage=300, stale-while-revalidate=120` |
 | `GET /api/v1/county/{fips}` | Every home in the county in call order (priority groups 1–5, then uncited) with plain reason, tags, public business phone or null; county alert or null. | same |
 | `GET /api/v1/home/{ccn}` | The home, its county + alert, each power/heat citation with CMS status and plain correction words. | same |
-| `GET /api/v1/storm/{id}` | `uri-2021` / `elliott-2022`: counties the saved storm covered, joined to today's CMS file. Same shape as tonight + `storm`. | `public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800` |
+| `GET /api/v1/storm/{id}` | `uri-2021` / `elliott-2022` / `jan-2024-cold`: counties the saved storm covered, joined to today's CMS file. Same shape as tonight + `storm`. | `public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800` |
 | `OPTIONS` on each | 204 CORS preflight | — |
 
 Every 200 body has:
