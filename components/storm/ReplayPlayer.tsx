@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { frameFromParam, frameHref } from "./peak";
 import type { Frame } from "./replay";
 import styles from "./storm.module.css";
 
@@ -14,6 +16,10 @@ export type PlayerFrame = Omit<Frame, "alertFips" | "warnFips">;
 export type MapCell = { fips: string; s: string };
 
 type Props = { frames: PlayerFrame[]; cells: MapCell[]; map: ReactNode; mapKey: ReactNode; texasFocus: boolean; start: number };
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+/** Focus on these means the key already does something there (the slider has its own arrows, buttons their own space). */
+const OWN_KEYS = "input, select, textarea, button, a, summary, [contenteditable='true']";
 
 /** Style rule that shades this snapshot's counties and lights the cited homes inside them. */
 function snapshotStyle(cells: MapCell[], index: number): string {
@@ -33,18 +39,47 @@ function snapshotStyle(cells: MapCell[], index: number): string {
   ].join("");
 }
 
+const noSubscribe = () => () => {};
+const searchNow = () => window.location.search;
+const searchOnServer = () => "";
+function subscribeMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+const motionNow = () => window.matchMedia(REDUCED_MOTION).matches;
+const motionOnServer = () => false;
+
 export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: Props) {
-  const [index, setIndex] = useState(start);
-  const [playing, setPlaying] = useState(false);
+  // "Share this frame": ?t=13 opens on snapshot 13 (read in the browser; the server page opens on the peak).
+  const search = useSyncExternalStore(noSubscribe, searchNow, searchOnServer);
+  const asked = frameFromParam(new URLSearchParams(search).get("t"), frames.length);
+  // The snapshot someone picked (null = still the one the page opened on).
+  const [chosen, setChosen] = useState<number | null>(null);
+  const index = chosen ?? asked ?? start;
+  const setIndex = (next: number | ((i: number) => number)) =>
+    setChosen((c) => {
+      const now = c ?? asked ?? start;
+      return typeof next === "function" ? next(now) : next;
+    });
+  const [playingWanted, setPlaying] = useState(false);
   // The page opens on the peak; the first Play runs the storm from its first snapshot.
-  const [moved, setMoved] = useState(false);
+  const [movedByHand, setMoved] = useState(false);
+  const moved = movedByHand || asked !== null;
+  const shared = asked !== null && chosen === null;
+  // People who ask for less motion get one snapshot per press instead of an auto-playing loop.
+  const reduced = useSyncExternalStore(subscribeMotion, motionNow, motionOnServer);
+  const playing = playingWanted && !reduced;
+  const [copyNote, setCopyNote] = useState("");
+  const pathname = usePathname() ?? "";
   const last = frames.length - 1;
   const frame = frames[index];
 
   useEffect(() => {
     if (!playing) return;
     const timer = setInterval(() => {
-      setIndex((i) => {
+      setChosen((c) => {
+        const i = c ?? asked ?? start;
         if (i >= last) {
           setPlaying(false);
           return i;
@@ -53,7 +88,68 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
       });
     }, PLAY_MS);
     return () => clearInterval(timer);
-  }, [playing, last]);
+  }, [playing, last, asked, start]);
+
+  function playOrPause() {
+    const fresh = !moved;
+    setMoved(true);
+    setCopyNote("");
+    if (reduced) {
+      setIndex((i) => (fresh || i >= last ? 0 : i + 1));
+      return;
+    }
+    if (!playing && (fresh || index >= last)) setIndex(0);
+    setPlaying((p) => !p);
+  }
+
+  function step(delta: number) {
+    setPlaying(false);
+    setMoved(true);
+    setCopyNote("");
+    setIndex((i) => Math.min(last, Math.max(0, i + delta)));
+  }
+
+  // Space = play or pause, ← → = one snapshot, anywhere on the page except where the key already does something.
+  function onKey(e: KeyboardEvent) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.target instanceof Element && e.target.closest(OWN_KEYS)) return;
+    if (e.key === " ") playOrPause();
+    else if (e.key === "ArrowRight") step(1);
+    else if (e.key === "ArrowLeft") step(-1);
+    else return;
+    e.preventDefault();
+  }
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    keys.current = onKey;
+  });
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => keys.current(e);
+    window.addEventListener("keydown", listen);
+    return () => window.removeEventListener("keydown", listen);
+  }, []);
+
+  const shareHref = frameHref(pathname, index);
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(new URL(shareHref, window.location.origin).toString());
+      setCopyNote("Link copied.");
+    } catch {
+      setCopyNote("Copy did not work here. Use the link next to the button.");
+    }
+  }
+
+  const playLabel = reduced
+    ? moved
+      ? index >= last
+        ? "Back to the start"
+        : "Next snapshot"
+      : "Start from the first snapshot"
+    : playing
+      ? "Pause"
+      : moved
+        ? "Play"
+        : "Play from the start";
 
   const css = useMemo(() => snapshotStyle(cells, index), [cells, index]);
   const maxCounties = Math.max(1, ...frames.map((f) => f.counties));
@@ -69,21 +165,8 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
       <style>{css}</style>
       <div id={MAP_ID} className={styles.map}>{map}</div>
       <div className={styles.controls}>
-        <button
-          type="button"
-          className={styles.btn}
-          onClick={() => {
-            const fresh = !moved;
-            setMoved(true);
-            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-              setIndex((i) => (fresh || i >= last ? 0 : i + 1));
-              return;
-            }
-            if (!playing && (fresh || index >= last)) setIndex(0);
-            setPlaying((p) => !p);
-          }}
-        >
-          {playing ? "Pause" : moved ? "Play" : "Play from the start"}
+        <button type="button" className={styles.btn} onClick={playOrPause} aria-keyshortcuts="Space">
+          {playLabel}
         </button>
         <input
           className={styles.slider}
@@ -96,13 +179,28 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
           onChange={(e) => {
             setPlaying(false);
             setMoved(true);
-            setIndex(Number(e.target.value));
+            setCopyNote("");
+                    setIndex(Number(e.target.value));
           }}
         />
       </div>
       {!moved && start > 0 && (
         <p className={styles.chartNote}>Opening on the worst snapshot ({frame.label}). Press play to watch the storm from its start.</p>
       )}
+      {shared && <p className={styles.chartNote}>Opened on snapshot {index + 1} from a shared link.</p>}
+      <p className={styles.share}>
+        <button type="button" className={`${styles.btn} ${styles.ghostBtn}`} onClick={copyLink}>
+          Copy link to this snapshot
+        </button>
+        <a href={shareHref} className={styles.shareLink}>
+          Link to snapshot {index + 1}
+        </a>
+        <span role="status" className={styles.chartNote}>{copyNote}</span>
+      </p>
+      <p className={styles.chartNote}>
+        Keys: <kbd>Space</kbd> {reduced ? "next snapshot" : "play or pause"} · <kbd>←</kbd> <kbd>→</kbd> one snapshot back or forward.
+        {reduced ? " Your device asks for less motion, so the replay moves one snapshot per press." : ""}
+      </p>
       {mapKey}
       <div className={styles.facts}>
         <div className={styles.fact}>

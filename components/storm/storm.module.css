@@ -43,3 +43,11 @@
 .swDim { width:9px; height:9px; border-radius:50%; background:var(--color-map-dot); vertical-align:0; }
 .types { font-size:14px; color:var(--muted); margin:4px 0 0; }
 @media (prefers-reduced-motion: reduce) { .counties path, .dots path { transition:none; } }
+
+/* Round 7: share this snapshot + key hints. */
+.share { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin:12px 0 0; }
+.share .chartNote { margin:0; }
+.ghostBtn { background:var(--ink-3); color:var(--paper); }
+.shareLink { color:var(--paper); text-underline-offset:3px; }
+.chartNote kbd { font:600 13px/1 inherit; background:var(--ink-3); color:var(--paper); padding:2px 6px; border-radius:3px; }
+@media print { .share { display:none; } }

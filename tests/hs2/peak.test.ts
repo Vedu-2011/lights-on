@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { peakIndex } from "@/components/storm/peak";
+import { frameFromParam, frameHref, peakIndex } from "@/components/storm/peak";
 
 const f = (citedHomes: number, counties: number, tx?: [number, number]) => ({
   counties,
@@ -20,5 +20,22 @@ describe("peakIndex", () => {
   });
   it("uses Texas warning counts when Texas focus is on", () => {
     expect(peakIndex([f(0, 0, [0, 0]), f(90, 500, [2, 10]), f(40, 300, [7, 120])], true)).toBe(2);
+  });
+});
+
+describe("share this frame (?t=)", () => {
+  it("reads the 1-based snapshot number and gives the 0-based index", () => {
+    expect(frameFromParam("1", 40)).toBe(0);
+    expect(frameFromParam("13", 40)).toBe(12);
+    expect(frameFromParam(" 40 ", 40)).toBe(39);
+  });
+
+  it.each([null, undefined, "", "0", "41", "-1", "1.5", "abc", "12abc", "1e1", "0001"])("ignores %s", (raw) => {
+    expect(frameFromParam(raw, 40)).toBeNull();
+  });
+
+  it("builds the link with the number people see", () => {
+    expect(frameHref("/storm/uri-2021", 12)).toBe("/storm/uri-2021?t=13");
+    expect(frameFromParam(frameHref("/storm/uri-2021", 12).split("=")[1], 40)).toBe(12);
   });
 });
