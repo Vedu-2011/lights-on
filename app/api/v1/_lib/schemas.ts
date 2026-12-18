@@ -117,7 +117,7 @@ export const StormBodySchema = TonightSchema.extend({
   }),
 });
 
-export const TagSchema = z.object({ tag: z.string(), label: z.string(), cited: z.boolean() });
+export const TagSchema = z.object({ tag: z.string(), label: z.string(), countsInHeadline: z.boolean() });
 
 const Phone = z.object({ digits: z.string().regex(/^\d{10}$/), display: z.string() }).nullable();
 
@@ -132,7 +132,7 @@ export const HomeRowSchema = z.object({
   residents: z.number().int().nullable(),
   beds: z.number().nullable(),
   phone: Phone,
-  cited: z.boolean(),
+  countsInHeadline: z.boolean(),
   anyPowerHeat: z.boolean(),
   priority: z.object({ group: z.number().int().min(1).max(4).nullable(), reason: z.string(), inHeadlineCount: z.boolean() }),
   tags: z.array(TagSchema),
@@ -164,7 +164,7 @@ export const HomeOutSchema = HomeRowSchema.omit({ rank: true });
 export const CitationRowSchema = z.object({
   tag: z.string(),
   label: z.string(),
-  cited: z.boolean(),
+  countsInHeadline: z.boolean(),
   inspected: isoDay,
   severity: z.string(),
   severityWords: z.string(),

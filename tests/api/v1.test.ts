@@ -128,16 +128,16 @@ describe("GET /api/v1/county/[fips]", () => {
     expect(first).toMatchObject({
       rank: 1,
       name: "Madeup Hills Nursing",
-      cited: true,
+      countsInHeadline: true,
       residents: 101,
       phone: { digits: "5550100123", display: "(555) 010-0123" },
       priority: { group: 1 },
     });
     expect(first.priority.reason).toMatch(/no correction date listed/);
     expect(first.tags).toEqual(
-      expect.arrayContaining([{ tag: "E0041", label: "Emergency power", cited: true }]),
+      expect.arrayContaining([{ tag: "E0041", label: "Emergency power", countsInHeadline: true }]),
     );
-    expect(second).toMatchObject({ rank: 2, cited: false, anyPowerHeat: false, phone: null, priority: { group: null } });
+    expect(second).toMatchObject({ rank: 2, countsInHeadline: false, anyPowerHeat: false, phone: null, priority: { group: null } });
     expect(body.data.cms.release).toBe("2026-12-02");
   });
 
@@ -167,7 +167,7 @@ describe("GET /api/v1/home/[ccn]", () => {
       name: "Example Pines Care Center",
       county: { fips: "99001" },
       residents: 81,
-      cited: true,
+      countsInHeadline: true,
     });
     expect(body.home.rank).toBeUndefined();
     expect(body.alert).toMatchObject({ headline: "Blizzard Warning" });

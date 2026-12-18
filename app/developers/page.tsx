@@ -23,7 +23,7 @@ const ENDPOINTS: Endpoint[] = [
     path: "/api/v1/county/{fips}",
     title: "Every home in one county, in call order",
     about:
-      "Homes in the same rank order the county page uses (group 1 to 4; null = no power or heat citation), each with the one citation that set its rank, whether it is one of the amber “cited” homes (E0041 or E0015; inHeadlineCount), its power and heat tags, and its public business phone when CMS lists one. Includes the county's alert, or null.",
+      "Homes in the same rank order the county page uses (group 1 to 4; null = no power or heat citation), each with the one citation that set its rank, whether it is one of the amber “cited” homes (E0041 or E0015; countsInHeadline), a flag on each tag saying whether it counts in the headline (K0918 generator testing is shown but never counted), its power and heat tags, and its public business phone when CMS lists one. Includes the county's alert, or null.",
   },
   {
     path: "/api/v1/home/{ccn}",
@@ -58,10 +58,10 @@ const EXAMPLE = `{
       "name": "Example Pines Care Center",
       "residents": 81,
       "phone": null,
-      "cited": true,
+      "countsInHeadline": true,
       "anyPowerHeat": true,
       "priority": { "group": 1, "reason": "Cited for emergency power, no correction date listed", "inHeadlineCount": true },
-      "tags": [{ "tag": "E0041", "label": "Emergency power", "cited": true }],
+      "tags": [{ "tag": "E0041", "label": "Emergency power", "countsInHeadline": true }],
       "links": { "api": "/api/v1/home/999001", "page": "/home/999001" }
     }
   ]

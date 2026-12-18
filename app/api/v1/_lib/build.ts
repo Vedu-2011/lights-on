@@ -215,10 +215,10 @@ function homeRow(home: Home, rank: number, cites: Citation[], inside: ReturnType
     residents: wholeResidents(home.residents),
     beds: home.beds,
     phone: digits && display ? { digits, display } : null,
-    cited: isCited(home),
+    countsInHeadline: isCited(home),
     anyPowerHeat: anyPowerHeat(home),
     priority: priorityOf(home, cites),
-    tags: [...new Set(home.tags)].map((tag) => ({ tag, label: tagInfo(tag).label, cited: tagInfo(tag).cited })),
+    tags: [...new Set(home.tags)].map((tag) => ({ tag, label: tagInfo(tag).label, countsInHeadline: tagInfo(tag).countsInHeadline })),
     ...inside,
     links: { api: `/api/v1/home/${home.ccn}`, page: `/home/${home.ccn}` },
   };
@@ -253,7 +253,7 @@ function citationRow(c: Citation): z.input<typeof CitationRowSchema> {
   return {
     tag: c.tag,
     label: info.label,
-    cited: info.cited,
+    countsInHeadline: info.countsInHeadline,
     inspected: c.date,
     severity: c.scopeSeverity,
     severityWords: severityWords(c.scopeSeverity),
