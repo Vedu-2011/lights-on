@@ -4,10 +4,12 @@ import { buildHealth } from "../../lib/alerts/health";
 import meta from "../../public-data/meta.json";
 import snapshot from "../../public-data/alerts-snapshot.json";
 import type { Meta } from "../../lib/schema";
+import { forgetLastLive } from "../../lib/data/alerts";
 
 vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
 
 afterEach(() => {
+  forgetLastLive();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -77,7 +79,8 @@ describe("GET /api/health", () => {
     const body = await (await GET()).json();
     expect(body.status).toBe("degraded");
     expect(body.alerts.source).toBe("snapshot");
-    expect(body.alerts.counties).toBe(snapshot.counties.length);
+    // Alerts that have already ended are dropped from the saved copy too.
+    expect(body.alerts.counties).toBe(snapshot.counties.filter((c) => Date.parse(c.expires) > Date.now()).length);
     expect(body.alerts.asOf).toBe(snapshot.asOf);
   });
 
