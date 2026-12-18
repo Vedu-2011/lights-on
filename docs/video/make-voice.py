@@ -12,6 +12,7 @@ import argparse
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 DOC = Path(__file__).resolve().parent / "VOICEOVER.md"
@@ -34,7 +35,8 @@ def load_fill(path):
     for line in Path(path).read_text().splitlines():
         if "=" in line and not line.lstrip().startswith("#"):
             key, value = line.split("=", 1)
-            fill[key.strip()] = value.strip()
+            if value.strip():  # an empty value keeps the slot blank, so the clip stays DRAFT
+                fill[key.strip()] = value.strip()
     return fill
 
 
@@ -72,18 +74,25 @@ def main():
     if not segments:
         sys.exit("No segments found in VOICEOVER.md")
     fill = load_fill(args.fill)
+    used = set(SLOT.findall("".join(quote for _, quote in segments)))
+    for key in fill:
+        if key[1:-1] not in used:
+            print(f"Warning: {key} in the fill file matches no slot in VOICEOVER.md", file=sys.stderr)
     OUT.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
     print("| Clip | Seconds | Final? | Slots still blank |\n|---|---|---|---|")
     for seg_id, quote in segments:
         speech, missing = to_speech(quote.strip(), fill)
         name = f"{seg_id}{'.DRAFT' if missing else ''}.m4a"
+        for old in (OUT / f"{seg_id}.m4a", OUT / f"{seg_id}.DRAFT.m4a"):
+            if old.exists():  # keep every earlier version, never delete
+                old.rename(OUT / f"old-{stamp}-{old.name}")
         aiff = OUT / f"{seg_id}.tmp.aiff"
-        subprocess.run(["say", "-v", args.voice, "-r", str(args.rate), "-o", str(aiff), speech], check=True)
-        subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", str(aiff), str(OUT / name)], check=True)
-        aiff.unlink()
-        stale = OUT / (f"{seg_id}.m4a" if missing else f"{seg_id}.DRAFT.m4a")
-        if stale.exists():  # keep only the newest version of each clip
-            stale.rename(OUT / f"old-{stale.name}")
+        try:
+            subprocess.run(["say", "-v", args.voice, "-r", str(args.rate), "-o", str(aiff), speech], check=True)
+            subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", str(aiff), str(OUT / name)], check=True)
+        finally:
+            aiff.unlink(missing_ok=True)  # our own temp file
         print(f"| {name} | {seconds(OUT / name):.1f} | {'no' if missing else 'yes'} | {' '.join(missing) or '-'} |")
 
 

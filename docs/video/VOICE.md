@@ -11,7 +11,7 @@ So an AI voice looks allowed **if the Devpost text says so** (line in docs/DEVPO
 ## Where the clips are
 `~/Hackathons/_data/lightson/video/voice/` (not in git). One `.m4a` per segment in docs/video/VOICEOVER.md.
 `*.DRAFT.m4a` = a 🔄 live-number slot is still empty (the voice says "blank" there) — use them for timing only.
-`old-*.m4a` = earlier versions (kept, not deleted).
+`old-<date-time>-*.m4a` = every earlier version (moved aside each run, never deleted).
 
 ## Voice
 - **Samantha (en_US), 140 words a minute**, the Mac's built-in `say`. No Premium or Enhanced English voice is installed on this

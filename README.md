@@ -36,7 +36,8 @@ More in [docs/shots](docs/shots).
 ## Data (all public)
 
 - **CMS** (the federal agency that inspects nursing homes), Provider Data Catalog, released Dec 2, 2026: Provider Information,
-  Fire Safety Deficiencies (emergency power K-tags and emergency-preparedness E-tags) and Health Deficiencies (heat, F0584).
+  Fire Safety Deficiencies (emergency power K-tags and emergency-preparedness E-tags) and Health Deficiencies (heat, F0584; it counts only when the text mentions heat, and this
+  release has none).
   14,681 homes; the last 3 years of citations.
 - **National Weather Service API** (api.weather.gov): live winter alerts by county, and tonight's forecast low and wind chill.
 - **Iowa Environmental Mesonet** (Iowa State University): archived storm warnings for the Uri and Elliott replays.
@@ -53,8 +54,9 @@ The 5 citation codes it uses: E0041 (emergency and standby power), E0015 (food, 
   [/method](https://lights-on-theta.vercel.app/method#checked) (files in `public-data/proof/`).
 - **Words are rules.** The site says "cited for", "CMS lists it as corrected on" and "no correction date listed". It never says
   "unsafe" or "dangerous". Tests check this.
-- **Tests:** Vitest unit tests (`npm test`), Playwright browser tests (`npm run e2e`), and axe accessibility checks: every main
-  page has 0 serious or critical problems, at phone (375px) and desktop widths.
+- **Tests:** Vitest unit tests (`npm test`) and Playwright browser tests (`npm run e2e`). The full browser run
+  (`npm run e2e:full`) also runs axe accessibility checks on the main pages at phone (375px) and desktop (1440px) widths:
+  0 serious or critical problems.
 - `npm run data:verify` checks the saved data files against their schemas.
 
 ## Run it locally
@@ -65,7 +67,7 @@ Needs Node 20+. No API keys and no database: the data files are already in `publ
 npm install
 npm run dev          # http://localhost:3020
 npm test             # unit tests
-npm run build && npm start
+npm run build && npm start -- -p 3020
 ```
 
 Live alerts come straight from api.weather.gov. If it doesn't answer, the site shows the last saved copy with its time.
