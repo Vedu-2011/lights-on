@@ -59,3 +59,34 @@
   .order { color:var(--color-print-muted); }
   .alert { min-width:0; }
 }
+
+/* Round 6: first 25 rows on screen, "Show more" for the rest (print shows all). */
+.sheet[data-limited="true"] .more { display:none; }
+.moreBar { margin:16px 0 0; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+@media print { .sheet[data-limited="true"] .more { display:table-row; } }
+
+/* Round 6: phone = one card per home, no sideways scroll. */
+@media screen and (max-width:759px) {
+  .tableWrap { overflow:visible; }
+  .table, .table tbody, .table tr, .table td { display:block; width:auto; min-width:0; }
+  .table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .table tbody { display:grid; gap:12px; }
+  .table tbody tr, .table tbody tr:nth-child(odd) { background:var(--ink); padding:14px 16px; border-radius:6px; }
+  .table td { padding:4px 0; }
+  .order { width:auto; font-size:13px; }
+  .order::before { content:"#"; }
+  .size { white-space:normal; }
+  .alert { min-width:0; }
+  .fill { display:none !important; }
+  .sheet[data-limited="true"] .more { display:none; }
+}
+
+/* Round 6: rank order (lib/data/rank.ts) — headline tag + the citation that set the order. */
+.chipIn, .chipOut { display:inline-block; font:600 12px/1.2 inherit; letter-spacing:.04em; padding:4px 8px; border-radius:999px; margin:0 0 6px; }
+.chipIn { background:color-mix(in srgb, var(--lamp) 22%, transparent); color:var(--lamp); }
+.chipOut { background:var(--ink-3); color:var(--paper); }
+.setBy { margin:0 0 6px; }
+@media print {
+  .chipIn, .chipOut { background:none; padding:0; color:var(--color-print-ink); }
+  .chipIn { color:var(--color-print-lamp); }
+}

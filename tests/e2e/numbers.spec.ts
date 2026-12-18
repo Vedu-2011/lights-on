@@ -205,7 +205,7 @@ for (const id of ["uri-2021", "elliott-2022"]) {
     const allFips = storm.counties.map((c) => c.fips);
     check("total", "homes", await factAfter(page, /^nursing homes in counties under a winter alert/, "first"), frameBounds(allFips, "all"));
     check("total", "cited", await factAfter(page, /^of them cited/, "first"), frameBounds(allFips, "cited"));
-    check("total", "any power/heat", await factAfter(page, /^with any power or heat citation/, "first"), frameBounds(allFips, "any"));
+    check("total", "any power/heat", await factAfter(page, /^with any power or heat citation/, "last"), frameBounds(allFips, "any"));
     expect(await slider.getAttribute("max")).toBe(String(storm.steps.length - 1));
     for (let i = 0; i < storm.steps.length; i++) {
       await slider.fill(String(i));
@@ -215,7 +215,7 @@ for (const id of ["uri-2021", "elliott-2022"]) {
       check(where, "counties", await factAfter(page, /^counties under a winter alert$/, "last"), { lo: fips.length, hi: fips.length });
       check(where, "homes", await factAfter(page, /^nursing homes inside them$/, "last"), frameBounds(fips, "all"));
       check(where, "cited", await factAfter(page, /^of those cited/, "last"), frameBounds(fips, "cited"));
-      check(where, "any power/heat", await factAfter(page, /^with any power or heat citation/, "last"), frameBounds(fips, "any"));
+      check(where, "any power/heat", await factAfter(page, /^with any power or heat citation/, "first"), frameBounds(fips, "any"));
     }
     expect(problems.slice(0, 12), `${problems.length} problems`).toEqual([]);
   });
@@ -255,15 +255,20 @@ test("/method numbers = stats.json, homes.json groups and the citation files", a
     want(`${tag} homes`, new RegExp(`${tag}[^(]*\\([\\d,]+ citations · ([\\d,]+) homes\\)`), t.homes.size);
   }
 
-  // Priority groups.
-  const groups = new Map<number | null, number>();
-  for (const h of all) groups.set(h.orderGroup, (groups.get(h.orderGroup) ?? 0) + 1);
-  want("group 1", /no correction date listed \(([\d,]+) homes?\)/, groups.get(1) ?? 0);
-  want("group 2", /two or more inspection cycles \(([\d,]+)\)/, groups.get(2) ?? 0);
-  want("group 3", /G through L \(([\d,]+)\)/, groups.get(3) ?? 0);
-  want("group 4", /that CMS lists as corrected \(([\d,]+)\)/, groups.get(4) ?? 0);
-  want("group 5", /Other qualifying citations[^(]*\(([\d,]+)\)/, groups.get(5) ?? 0);
-  want("no citation", /no qualifying citation \(([\d,]+)\)/, groups.get(null) ?? 0);
+  // Rank steps (planner decision 5), recounted from homes.json + the citation files, not from app code.
+  const steps = new Map<number, number>();
+  for (const h of all) {
+    const cites = citationsOf(h);
+    const blank = cites.some((c) => !c.correctionDate);
+    const cited = isCited(h);
+    const step = blank ? (cited ? 1 : 2) : cites.length === 0 && h.citationCount > 0 && cited && h.orderGroup === 1 ? 1 : cited ? 3 : cites.length || h.citationCount > 0 ? 4 : 5;
+    steps.set(step, (steps.get(step) ?? 0) + 1);
+  }
+  want("step 1", /a citation that has no correction date listed \(([\d,]+) homes?\)/, steps.get(1) ?? 0);
+  want("step 2", /heat citation with no correction date listed \(([\d,]+) homes?\)/, steps.get(2) ?? 0);
+  want("step 3", /heat, CMS lists a correction date \(([\d,]+) homes?\)/, steps.get(3) ?? 0);
+  want("step 4", /heat citation, CMS lists a correction date \(([\d,]+) homes?\)/, steps.get(4) ?? 0);
+  want("step 5", /No power or heat citations in the last 3 years \(([\d,]+) homes?\)/, steps.get(5) ?? 0);
 
   expect(all.filter(isCited).length, "homes.json cited = stats.json").toBe(stats.citedForE0041OrE0015);
   expect(problems).toEqual([]);

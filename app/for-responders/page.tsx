@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { buildResponderList } from "@/components/storm/responders";
+import { buildResponderList, isKnownCounty, type ResponderRow, type TagLine } from "@/components/storm/responders";
 import { PrintButton } from "@/components/storm/PrintButton";
+import { ShowMore } from "@/components/storm/ShowMore";
 import { ANY_POWER_HEAT_WORDS, CITED_WORDS, formatCount, formatStamp, plural } from "@/lib/data";
 import styles from "./responders.module.css";
 
@@ -10,16 +11,31 @@ export const metadata: Metadata = {
   description: "A printable call list, in the order to call first, of nursing homes with emergency power or heat citations in counties under a winter alert.",
 };
 
-type Props = { searchParams: Promise<{ county?: string | string[] }> };
+type Props = { searchParams: Promise<{ county?: string | string[]; show?: string | string[] }> };
+
+/** Rows shown before "Show more" (all rows always print and go in the CSV). */
+const FIRST_ROWS = 25;
+const LIST_ID = "call-list";
+const rowId = (n: number) => `row-${n}`;
+
+const sameLine = (a: TagLine, b: TagLine | null) => b !== null && a.tag === b.tag && a.date === b.date && a.fix === b.fix;
+/** Newest citation per rule, minus the one already shown as "Set the order" (a newer one of the same rule stays). */
+const otherLines = (r: ResponderRow) => r.tags.filter((t) => !sameLine(t, r.setBy));
 
 const SAVED = " (saved copy)";
 
 async function ResponderList({ searchParams }: Props) {
-  const raw = (await searchParams).county;
+  const params = await searchParams;
+  const raw = params.county;
   const county = Array.isArray(raw) ? raw[0] : raw;
+  const showAll = [params.show].flat().includes("all");
   const list = await buildResponderList(county);
   const saved = list.source === "snapshot" ? SAVED : "";
-  const csvHref = county && /^\d{5}$/.test(county) ? `/for-responders/csv?county=${county}` : "/for-responders/csv";
+  const countyQuery = county && isKnownCounty(county) ? `county=${county}` : "";
+  const csvHref = countyQuery ? `/for-responders/csv?${countyQuery}` : "/for-responders/csv";
+  const limited = !showAll && list.rows.length > FIRST_ROWS;
+  const hidden = list.rows.length - FIRST_ROWS;
+  const allHref = `/for-responders?${countyQuery ? `${countyQuery}&` : ""}show=all#${rowId(FIRST_ROWS + 1)}`;
 
   return (
     <div className="wrap">
@@ -28,7 +44,8 @@ async function ResponderList({ searchParams }: Props) {
       <p className={styles.sub}>
         {list.scope}. {plural(list.counts.any, "home")} with {ANY_POWER_HEAT_WORDS} in the last three years.{" "}
         <b className={styles.lampText}>{formatCount(list.counts.cited)}</b> of them were {CITED_WORDS} (E0041 or E0015).
-        Homes are in the order to call first, and each row says why.
+        Homes are in the order to call first. Each row names the one citation that set its place and says if the home is in the
+        headline count of {formatCount(list.counts.cited)}.
         {list.asOf ? ` NWS alerts as of ${formatStamp(list.asOf)}${saved}.` : " NWS alerts are not available right now."} CMS data
         released Dec 2, 2026. A citation is a place to start asking, not a prediction.
       </p>
@@ -41,7 +58,7 @@ async function ResponderList({ searchParams }: Props) {
           <option value="">All counties under an alert</option>
           {list.alertedCounties.map((c) => (
             <option key={c.fips} value={c.fips}>
-              {c.label} ({c.cited} cited, {c.any} with any power or heat citation, including generator tests)
+              {c.label} ({c.cited} cited · {c.any} with any power or heat citation)
             </option>
           ))}
         </select>
@@ -49,7 +66,7 @@ async function ResponderList({ searchParams }: Props) {
         <a className={`${styles.btn} ${styles.ghost}`} href={csvHref}>Download CSV</a>
       </form>
 
-      <section className={styles.sheet} aria-label="Call list">
+      <section id={LIST_ID} className={styles.sheet} aria-label="Call list" data-limited={limited ? "true" : "false"}>
         <p className={styles.printOnly}>
           Lights On · {list.scope}{list.asOf ? ` · NWS alerts as of ${formatStamp(list.asOf)}${saved}` : ""} · CMS data Dec 2, 2026
         </p>
@@ -70,7 +87,7 @@ async function ResponderList({ searchParams }: Props) {
               </thead>
               <tbody>
                 {list.rows.map((r, i) => (
-                  <tr key={r.ccn}>
+                  <tr key={r.ccn} id={rowId(i + 1)} tabIndex={-1} className={i >= FIRST_ROWS ? styles.more : undefined}>
                     <td className={styles.order}>{i + 1}</td>
                     <td>
                       <div className={styles.name}>{r.name}</div>
@@ -94,15 +111,28 @@ async function ResponderList({ searchParams }: Props) {
                       {r.beds === null ? "—" : formatCount(r.beds)} <span className={styles.note}>beds</span>
                     </td>
                     <td>
+                      <span className={r.cited ? styles.chipIn : styles.chipOut}>{r.headline}</span>
                       <div className={r.cited ? styles.reasonCited : styles.reason}>{r.reason}</div>
-                      <ul className={styles.tags}>
-                        {r.tags.map((t) => (
-                          <li key={t.tag}>
-                            <span className={t.cited ? styles.tag : styles.tagPlain}>{t.label}</span>{" "}
-                            <span className={styles.note}>{t.date} · {t.fix}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      {r.setBy && (
+                        <p className={styles.setBy}>
+                          <span className={styles.note}>Set the order:</span>{" "}
+                          <span className={r.setBy.cited ? styles.tag : styles.tagPlain}>{r.setBy.label}</span>{" "}
+                          <span className={styles.note}>{r.setBy.date} · {r.setBy.fix}</span>
+                        </p>
+                      )}
+                      {otherLines(r).length > 0 && (
+                        <>
+                          <span className={styles.note}>{r.setBy ? "Newest citation for each rule:" : "Citations:"}</span>
+                          <ul className={styles.tags}>
+                            {otherLines(r).map((t) => (
+                              <li key={t.tag}>
+                                <span className={t.cited ? styles.tag : styles.tagPlain}>{t.label}</span>{" "}
+                                <span className={styles.note}>{t.date} · {t.fix}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
                     </td>
                     <td className={styles.alert}>
                       {r.alert ? (
@@ -114,12 +144,25 @@ async function ResponderList({ searchParams }: Props) {
                         <span className={styles.note}>No alert now</span>
                       )}
                     </td>
-                    <td className={styles.fill}>&nbsp;</td>
+                    <td className={styles.fill} aria-hidden="true">&nbsp;</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        )}
+        {limited && (
+          <ShowMore
+            targetId={LIST_ID}
+            firstHiddenId={rowId(FIRST_ROWS + 1)}
+            href={allHref}
+            hidden={hidden}
+            shown={FIRST_ROWS}
+            total={list.rows.length}
+            className={`${styles.moreBar} ${styles.noPrint}`}
+            noteClassName={styles.note}
+            buttonClassName={styles.btn}
+          />
         )}
       </section>
       <p className={`${styles.note} ${styles.noPrint}`}>

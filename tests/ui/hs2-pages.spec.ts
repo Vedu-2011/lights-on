@@ -105,3 +105,67 @@ test("method: findings list and all-rounds proof CSV (203 matched)", async ({ pa
   const rows = (await res.text()).trim().split("\n").slice(1);
   expect(rows.filter((r) => r.split(",")[3] === "MATCH")).toHaveLength(203);
 });
+
+test("round 6: call list CSV answers 400 for a bad county", async ({ request }) => {
+  expect((await request.get("/for-responders/csv?county=xyz")).status()).toBe(400);
+  expect((await request.get("/for-responders/csv?county=99999")).status()).toBe(400);
+  expect((await request.get("/for-responders/csv?county=")).status()).toBe(200);
+  expect((await request.get("/for-responders/csv?county=53033")).status()).toBe(200);
+});
+
+test("round 6: Uri opens on its peak, Play sits right under the map", async ({ page }) => {
+  await page.goto("/storm/uri-2021");
+  await expect(page.getByText(/Opening on the worst snapshot/)).toBeVisible();
+  await expect(page.getByText(/^Texas, under a warning$/)).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("0 counties · 0 homes · 0 cited");
+  const map = await page.locator("#replay-map").boundingBox();
+  const play = await page.getByRole("button", { name: /play/i }).boundingBox();
+  const totals = await page.getByRole("heading", { name: "The whole storm" }).boundingBox();
+  expect(play!.y).toBeGreaterThan(map!.y);
+  expect(play!.y).toBeLessThan(totals!.y);
+  await page.getByRole("button", { name: "Play from the start" }).click();
+  await expect(page.getByText(/^Snapshot [1-5] of /)).toBeVisible();
+});
+
+test("round 6: /method compares county, state and national shares", async ({ page }) => {
+  await page.goto("/method#county-share");
+  await expect(page.locator("#county-share")).toBeVisible();
+  await expect(page.locator("#county-share + p")).toContainText("(11%)");
+  await expect(page.locator("#no-date")).toBeVisible();
+});
+
+test("round 6: phone call list = cards, first 25, Show more opens the rest", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/for-responders");
+  const rows = page.locator("tbody tr");
+  const total = await rows.count();
+  test.skip(total <= 25, "25 or fewer alerted homes right now");
+  await expect(rows.nth(24)).toBeVisible();
+  await expect(rows.nth(25)).toBeHidden();
+  const width = await rows.first().evaluate((el) => el.getBoundingClientRect().width);
+  expect(width).toBeLessThanOrEqual(375);
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  expect(height).toBeLessThan(25_000);
+  await page.getByRole("link", { name: /^Show [\d,]+ more homes?$/ }).click();
+  await expect(rows.nth(25)).toBeVisible();
+  await expect(rows.nth(25)).toBeFocused();
+});
+
+test("round 6: ?show=all link sends every home un-hidden (fallback when the button script has not loaded)", async ({ request }) => {
+  const html = await (await request.get("/for-responders?show=all")).text();
+  expect(html).toContain('data-limited="false"');
+  expect(html).not.toContain('data-limited="true"');
+});
+
+test("round 6: call list follows the rank order — headline tag and the citation that set it", async ({ page }) => {
+  await page.goto("/for-responders");
+  const rows = page.locator("tbody tr");
+  test.skip((await rows.count()) === 0, "no alerted homes right now");
+  await expect(rows.first()).toContainText(/(In|Not in) the headline count/);
+  await expect(rows.first()).toContainText("Set the order:");
+  // Any undated power/heat citation outranks every dated one, so if one exists it is row 1.
+  const undated = await page.locator("tbody tr", { hasText: "Set the order:" }).filter({ hasText: /No correction date listed/ }).count();
+  if (undated > 0) await expect(rows.first()).toContainText(/no correction date listed/i);
+  const csv = (await (await page.request.get("/for-responders/csv")).text()).split("\r\n")[0];
+  expect(csv).toContain("Citation that set the order");
+});

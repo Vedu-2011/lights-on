@@ -7,10 +7,13 @@ import {
   formatDay,
   formatPhone,
   formatStamp,
-  groupReason,
+  HEADLINE_IN,
+  HEADLINE_OUT,
+  rankHome,
   homeName,
   isCited,
   isCitedTag,
+  isKnownPlace,
   loadHomes,
   phoneFor,
   place,
@@ -55,9 +58,14 @@ export type ResponderRow = {
   beds: number | null;
   residents: number | null;
   group: number | null;
-  /** E0041 or E0015: the amber "cited" meaning used on every page. */
+  /** E0041 or E0015: the amber "cited" meaning used on every page (= in the headline count). */
   cited: boolean;
+  /** "In the headline count" / "Not in the headline count". */
+  headline: string;
+  /** Plain line from lib/data/rank.ts naming the one citation that set this row's place. */
   reason: string;
+  /** That citation, in the same words as the tag list. Null when the home's citation file is missing. */
+  setBy: TagLine | null;
   tags: TagLine[];
   alert: { words: string; ends: string } | null;
   careCompare: string;
@@ -76,6 +84,11 @@ export type ResponderList = {
   unknownCounty: boolean;
 };
 
+/** One citation in the tag-list words. */
+export function tagLine(c: Citation): TagLine {
+  return { tag: c.tag, label: tagLabel(c.tag), cited: isCitedTag(c.tag), date: formatDay(c.date), fix: correctionLine(c).text };
+}
+
 /** Newest citation per tag, cited tags (E0041, E0015) first. */
 export function tagLines(cites: readonly Citation[]): TagLine[] {
   const newest = new Map<string, Citation>();
@@ -84,7 +97,7 @@ export function tagLines(cites: readonly Citation[]): TagLine[] {
     if (!seen || c.date > seen.date) newest.set(c.tag, c);
   }
   return [...newest.values()]
-    .map((c) => ({ tag: c.tag, label: tagLabel(c.tag), cited: isCitedTag(c.tag), date: formatDay(c.date), fix: correctionLine(c).text }))
+    .map(tagLine)
     .sort((a, b) => Number(b.cited) - Number(a.cited) || a.tag.localeCompare(b.tag));
 }
 
@@ -98,6 +111,7 @@ export function alertWords(alert: CountyAlert): { words: string; ends: string } 
 
 export function toRow(home: Home, cites: readonly Citation[], alert: CountyAlert | null): ResponderRow {
   const rawPhone = phoneFor(home);
+  const rank = rankHome(home, cites);
   return {
     ccn: home.ccn,
     name: fixOrdinals(homeName(home.name)),
@@ -111,12 +125,20 @@ export function toRow(home: Home, cites: readonly Citation[], alert: CountyAlert
     beds: home.beds,
     residents: wholeResidents(home.residents),
     group: home.orderGroup,
-    cited: isCited(home),
-    reason: groupReason(home, cites),
+    cited: rank.inHeadline,
+    headline: rank.inHeadline ? HEADLINE_IN : HEADLINE_OUT,
+    reason: rank.reason,
+    setBy: rank.setBy ? tagLine(rank.setBy) : null,
     tags: tagLines(cites),
     alert: alert ? alertWords(alert) : null,
     careCompare: careCompareUrl(home),
   };
+}
+
+/** A county code the call list can filter by: 5 digits, and a county I have a name for or a home in. */
+export function isKnownCounty(code: string): boolean {
+  if (!/^\d{5}$/.test(code)) return false;
+  return isKnownPlace(code) || loadHomes().some((h) => h.countyFips === code);
 }
 
 export async function buildResponderList(countyParam: string | undefined): Promise<ResponderList> {
@@ -160,6 +182,7 @@ function csvCell(value: string | number | null): string {
 export const CSV_HEAD = [
   "Order",
   "Why this order",
+  "Citation that set the order",
   "Home",
   "Phone",
   "Address",
@@ -169,7 +192,7 @@ export const CSV_HEAD = [
   "County",
   "Beds",
   "Residents per day",
-  "Cited for emergency power or heat (E0041/E0015)",
+  "Cited for emergency power or heat (E0041/E0015) = in the headline count",
   "Citations (newest per rule)",
   "Alert",
   "Alert ends",
@@ -184,6 +207,7 @@ export function toCsv(list: ResponderList): string {
     [
       i + 1,
       r.reason,
+      r.setBy ? `${r.setBy.label} (${r.setBy.date}): ${r.setBy.fix}` : "",
       r.name,
       r.phone,
       r.address,

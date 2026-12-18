@@ -13,7 +13,7 @@ export type PlayerFrame = Omit<Frame, "alertFips" | "warnFips">;
 /** One map county: its code and one character per snapshot: 0 none, 1 alert, 2 warning. */
 export type MapCell = { fips: string; s: string };
 
-type Props = { frames: PlayerFrame[]; cells: MapCell[]; map: ReactNode; mapKey: ReactNode; texasFocus: boolean };
+type Props = { frames: PlayerFrame[]; cells: MapCell[]; map: ReactNode; mapKey: ReactNode; texasFocus: boolean; start: number };
 
 /** Style rule that shades this snapshot's counties and lights the cited homes inside them. */
 function snapshotStyle(cells: MapCell[], index: number): string {
@@ -33,9 +33,11 @@ function snapshotStyle(cells: MapCell[], index: number): string {
   ].join("");
 }
 
-export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus }: Props) {
-  const [index, setIndex] = useState(0);
+export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: Props) {
+  const [index, setIndex] = useState(start);
   const [playing, setPlaying] = useState(false);
+  // The page opens on the peak; the first Play runs the storm from its first snapshot.
+  const [moved, setMoved] = useState(false);
   const last = frames.length - 1;
   const frame = frames[index];
 
@@ -66,6 +68,41 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus }: Props) 
       </p>
       <style>{css}</style>
       <div id={MAP_ID} className={styles.map}>{map}</div>
+      <div className={styles.controls}>
+        <button
+          type="button"
+          className={styles.btn}
+          onClick={() => {
+            const fresh = !moved;
+            setMoved(true);
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+              setIndex((i) => (fresh || i >= last ? 0 : i + 1));
+              return;
+            }
+            if (!playing && (fresh || index >= last)) setIndex(0);
+            setPlaying((p) => !p);
+          }}
+        >
+          {playing ? "Pause" : moved ? "Play" : "Play from the start"}
+        </button>
+        <input
+          className={styles.slider}
+          type="range"
+          min={0}
+          max={last}
+          value={index}
+          aria-label="Storm time, six-hour steps"
+          aria-valuetext={`Snapshot ${index + 1} of ${frames.length}, ${frame.label}`}
+          onChange={(e) => {
+            setPlaying(false);
+            setMoved(true);
+            setIndex(Number(e.target.value));
+          }}
+        />
+      </div>
+      {!moved && start > 0 && (
+        <p className={styles.chartNote}>Opening on the worst snapshot ({frame.label}). Press play to watch the storm from its start.</p>
+      )}
       {mapKey}
       <div className={styles.facts}>
         <div className={styles.fact}>
@@ -99,35 +136,6 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus }: Props) 
           </p>
         </div>
       )}
-      <div className={styles.controls}>
-        <button
-          type="button"
-          className={styles.btn}
-          onClick={() => {
-            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-              setIndex((i) => (i >= last ? 0 : i + 1));
-              return;
-            }
-            if (!playing && index >= last) setIndex(0);
-            setPlaying((p) => !p);
-          }}
-        >
-          {playing ? "Pause" : "Play"}
-        </button>
-        <input
-          className={styles.slider}
-          type="range"
-          min={0}
-          max={last}
-          value={index}
-          aria-label="Storm time, six-hour steps"
-          aria-valuetext={`Snapshot ${index + 1} of ${frames.length}, ${frame.label}`}
-          onChange={(e) => {
-            setPlaying(false);
-            setIndex(Number(e.target.value));
-          }}
-        />
-      </div>
       <svg className={styles.chart} viewBox={`0 0 ${w} 60`} preserveAspectRatio="none" role="img" aria-label="Counties under an alert at each snapshot, taken six hours apart">
         <g className={styles.bars}>
           {frames.map((f, i) => {

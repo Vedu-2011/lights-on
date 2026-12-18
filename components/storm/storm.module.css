@@ -21,6 +21,7 @@
 .cited rect.now { fill:var(--lamp); }
 .sub { color:var(--muted); max-width:64ch; }
 .focus { margin:0 0 24px; padding-left:16px; box-shadow: inset 4px 0 0 var(--cold); }
+.h2 { font-family: var(--font-serif, Georgia, serif); font-size:22px; margin:0 0 12px; }
 .focus h2 { font-family: var(--font-serif, Georgia, serif); font-size:22px; margin:0 0 8px; }
 .others { display:flex; gap:16px; flex-wrap:wrap; margin-top:24px; }
 .others a { color:var(--cold); }

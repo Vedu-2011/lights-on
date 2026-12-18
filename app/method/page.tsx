@@ -6,7 +6,10 @@ import { loadFindings } from "@/components/method/findings";
 import { loadProof } from "@/components/method/proof";
 import { MIN_STATE_HOMES, methodNumbers } from "@/components/method/numbers";
 import { formatCount } from "@/lib/data/format";
+import { HEADLINE_IN, TIER_WORDS, type Tier } from "@/lib/data";
 import styles from "@/components/method/method.module.css";
+
+const TIERS: Tier[] = [1, 2, 3, 4, 5];
 
 export const metadata: Metadata = {
   title: "How this works — Lights On",
@@ -125,20 +128,76 @@ export default function Page() {
             inspectors there may write these problems under other tags. This site cannot tell which, so compare homes inside one
             state, not states with each other.
           </p>
+          <h3 className={styles.h3} id="county-share">Why some counties have such a high share</h3>
+          <p>
+            Across the whole country, {formatCount(n.lampCited)} of {formatCount(n.homes)} homes are cited ({pct(n.lampCited, n.homes)}%). States differ a lot,
+            so compare a county with its own state, not only with the whole country:
+          </p>
+          <ul>
+            {n.counties.map((c) => (
+              <li key={c.fips}>
+                <b>{c.label}:</b> {formatCount(c.cited)} of {formatCount(c.homes)} homes cited ({pct(c.cited, c.homes)}%).
+                {c.state ? ` ${c.state.name} as a whole: ${formatCount(c.state.cited)} of ${formatCount(c.state.homes)} (${pct(c.state.cited, c.state.homes)}%).` : ""}
+              </li>
+            ))}
+          </ul>
+          <p>
+            A high county share is a reason to look closer, not proof that homes there are worse. It can also come from how often
+            that state&rsquo;s inspectors use these two tags.
+          </p>
+          <details className={styles.query}>
+            <summary>Every state&rsquo;s share, highest first</summary>
+            <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <caption className={styles.muted}>Homes cited for E0041 or E0015 out of all homes in the CMS file, by state</caption>
+              <thead>
+                <tr><th scope="col">State</th><th scope="col">Cited</th><th scope="col">Homes</th><th scope="col">Share</th></tr>
+              </thead>
+              <tbody>
+                {n.allStates.map((st) => (
+                  <tr key={st.code}>
+                    <th scope="row">{st.name}</th>
+                    <td>{formatCount(st.cited)}</td>
+                    <td>{formatCount(st.homes)}</td>
+                    <td>{pct(st.cited, st.homes)}%</td>
+                  </tr>
+                ))}
+                <tr>
+                  <th scope="row">Whole country</th>
+                  <td>{formatCount(n.lampCited)}</td>
+                  <td>{formatCount(n.homes)}</td>
+                  <td>{pct(n.lampCited, n.homes)}%</td>
+                </tr>
+              </tbody>
+            </table>
+            </div>
+          </details>
         </>
       )}
+      <h3 className={styles.h3} id="no-date">How many have no correction date listed</h3>
+      <p>
+        <span className={styles.num}>{formatCount(n.noDate.citations)}</span> power or heat citations, at {formatCount(n.noDate.homes)} homes,
+        have no correction date in the CMS file. Only {formatCount(n.noDate.citedHomes)} of those homes have it on an E0041 or E0015
+        citation; the rest are generator or electrical (K) tags. It only means CMS shows no correction date.
+      </p>
 
-      <h2 className={styles.h2}>Which homes come first</h2>
-      <p>Each home goes in the first group it fits. The order is a reading order, not a score.</p>
+      <h2 className={styles.h2} id="order">Which homes come first</h2>
+      <p>
+        The county pages, the call list, the CSV and the API all use the same order. Each home goes in the first step it fits.
+        The order is a reading order, not a score.
+      </p>
       <ol className={styles.steps}>
-        <li>E0041 or E0015 with no correction date listed ({formatCount(n.groups[1])} homes)</li>
-        <li>The same tag in two or more inspection cycles ({formatCount(n.groups[2])})</li>
-        <li>CMS scope and severity code G through L ({formatCount(n.groups[3])})</li>
-        <li>E0041 or E0015 that CMS lists as corrected ({formatCount(n.groups[4])})</li>
-        <li>Other qualifying citations, or E0041/E0015 not listed as corrected ({formatCount(n.groups[5])})</li>
+        {TIERS.map((t) => (
+          <li key={t}>
+            {TIER_WORDS[t]} ({formatCount(n.tiers[t])} {n.tiers[t] === 1 ? "home" : "homes"})
+          </li>
+        ))}
       </ol>
       <p>
-        Homes with no qualifying citation ({formatCount(n.ungrouped)}) come last. Inside a group, homes with more residents per day come first.
+        Inside each step, a rule cited in two or more inspection cycles comes first, then the newest citation. After that,
+        homes with more residents per day come first. Each row names the one citation that set its place, and says if the home
+        is &ldquo;{HEADLINE_IN.toLowerCase()}&rdquo; (cited for E0041 or E0015) or not. A home can be near the top without being in
+        the headline count, for example when a generator citation has no correction date listed.
       </p>
 
       <h2 className={styles.h2} id="findings">What I found in the CMS data</h2>
