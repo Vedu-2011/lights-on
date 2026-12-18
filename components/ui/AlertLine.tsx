@@ -17,7 +17,7 @@ export function AlertLine({ alert, prefix = "", savedAt = null, note }: Props) {
         {alert.headline}
       </span>{" "}
       {others.length ? `· also ${others.join(", ")} · the last one ends ` : "until "}
-      {formatStamp(alert.expires)}
+      <time className="nowrap" dateTime={alert.expires}>{formatStamp(alert.expires)}</time>
       {savedAt ? ` · from the last saved NWS copy (${formatStamp(savedAt)}), may have ended` : ""}
       {note ? ` · ${note}` : ""}
     </p>

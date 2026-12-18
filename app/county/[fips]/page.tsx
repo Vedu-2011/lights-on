@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertLine } from "@/components/ui/AlertLine";
 import { CountyForecast } from "@/components/ui/CountyForecast";
+import { ShareTools, ShowAll } from "@/components/ui/ShareTools";
 import { MapKey, StormMap } from "@/components/ui/StormMap";
 import { loadAlerts } from "@/lib/data/cached";
 import {
@@ -98,14 +99,13 @@ function HomeList({ homes }: { homes: Home[] }) {
         ))}
       </ol>
       {rest.length ? (
-        <details className="all-homes">
-          <summary>Show all {formatCount(homes.length)} homes</summary>
+        <ShowAll summary={`Show all ${formatCount(homes.length)} homes`}>
           <ol className="homes" start={FIRST_ROWS + 1}>
             {rest.map((h, i) => (
               <HomeRow key={h.ccn} home={h} rank={FIRST_ROWS + i + 1} />
             ))}
           </ol>
-        </details>
+        </ShowAll>
       ) : null}
     </>
   );
@@ -170,6 +170,7 @@ async function County({ params }: Props) {
               {c.anyCited === 1 ? "has" : "have"} {ANY_POWER_HEAT_WORDS}.
             </p>
           )}
+          <ShareTools />
           {c.homes.length > 0 ? (
             <CountyForecast
               fips={fips}
