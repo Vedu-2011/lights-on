@@ -127,15 +127,14 @@ export default function Page() {
           </p>
           <h3 className={styles.h3} id="county-share">Why some counties have such a high share</h3>
           <p>
-            Across the whole country, {formatCount(n.lampCited)} of {formatCount(n.homes)} homes are cited ({pct(n.lampCited, n.homes)}%). A county&rsquo;s share
-            mostly follows its own state, so compare a county with its state first:
+            Across the whole country, {formatCount(n.lampCited)} of {formatCount(n.homes)} homes are cited ({pct(n.lampCited, n.homes)}%). States differ a lot,
+            so compare a county with its own state, not only with the whole country:
           </p>
           <ul>
             {n.counties.map((c) => (
               <li key={c.fips}>
                 <b>{c.label}:</b> {formatCount(c.cited)} of {formatCount(c.homes)} homes cited ({pct(c.cited, c.homes)}%).
-                {c.state ? ` ${c.state.name} as a whole: ${formatCount(c.state.cited)} of ${formatCount(c.state.homes)} (${pct(c.state.cited, c.state.homes)}%).` : ""}{" "}
-                The whole country: {pct(n.lampCited, n.homes)}%.
+                {c.state ? ` ${c.state.name} as a whole: ${formatCount(c.state.cited)} of ${formatCount(c.state.homes)} (${pct(c.state.cited, c.state.homes)}%).` : ""}
               </li>
             ))}
           </ul>

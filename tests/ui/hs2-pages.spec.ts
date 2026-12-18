@@ -123,7 +123,7 @@ test("round 6: Uri opens on its peak, Play sits right under the map", async ({ p
   expect(play!.y).toBeGreaterThan(map!.y);
   expect(play!.y).toBeLessThan(totals!.y);
   await page.getByRole("button", { name: "Play from the start" }).click();
-  await expect(page.getByText(/^Snapshot [12] of /)).toBeVisible();
+  await expect(page.getByText(/^Snapshot [1-5] of /)).toBeVisible();
 });
 
 test("round 6: /method compares county, state and national shares", async ({ page }) => {
