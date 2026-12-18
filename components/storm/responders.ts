@@ -12,8 +12,8 @@ import {
   isCited,
   isCitedTag,
   loadHomes,
+  phoneFor,
   place,
-  readJson,
   sortByPriority,
   tagLabel,
   telHref,
@@ -23,16 +23,6 @@ import {
 } from "@/lib/data";
 import type { Citation, CountyAlert, Home } from "@/lib/schema";
 import { correctionLine } from "@/lib/ui/status";
-
-/** Facility phone from hs3's public-data/phones.json (CMS Provider Info, nursing homes only), if the home has none. */
-function phoneFor(home: Pick<Home, "ccn" | "phone">): string | null {
-  if (home.phone) return home.phone;
-  if (dataSource() !== "real") return null;
-  const map = readJson("phones.json");
-  if (!map || typeof map !== "object") return null;
-  const v = (map as Record<string, unknown>)[home.ccn];
-  return typeof v === "string" ? v : null;
-}
 
 const CARE_COMPARE = "https://www.medicare.gov/care-compare";
 

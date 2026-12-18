@@ -6,6 +6,7 @@ export * from "./files";
 export * from "./format";
 export * from "./homes";
 export * from "./meta";
+export * from "./phones";
 export * from "./places";
 export * from "./stats";
 export * from "./storms";

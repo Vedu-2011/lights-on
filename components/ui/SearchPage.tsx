@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { citationsFor, dataSource, formatCount, plural, searchHomes, titleCase } from "@/lib/data";
+import { citationsFor, dataSource, formatCount, homeName, plural, searchHomes, titleCase } from "@/lib/data";
 import { homeStatus } from "@/lib/ui/status";
 
 export const MAX_QUERY = 80;
@@ -46,14 +46,14 @@ export function SearchPage({ q }: { q: string }) {
           {total === 0 ? (
             <>
               <p className="label" role="status">
-                No homes match &quot;{q}&quot;
+                No homes match <span className="q-echo">&quot;{q}&quot;</span>
               </p>
               <Help />
             </>
           ) : (
             <>
               <p className="label" role="status">
-                {plural(total, "home")} match &quot;{q}&quot;
+                {plural(total, "home")} match <span className="q-echo">&quot;{q}&quot;</span>
                 {total > results.length ? ` · showing the first ${formatCount(results.length)}` : ""}
               </p>
               <ol className="homes plain">
@@ -62,7 +62,7 @@ export function SearchPage({ q }: { q: string }) {
                   return (
                     <li key={h.ccn}>
                       <Link href={`/home/${h.ccn}`}>
-                        <span className="nm">{titleCase(h.name)}</span>
+                        <span className="nm">{homeName(h.name)}</span>
                         <span className="wh">
                           {titleCase(h.city)}, {h.state} {h.zip}
                         </span>
