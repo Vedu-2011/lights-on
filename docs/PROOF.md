@@ -23,6 +23,45 @@ Source [NWS alerts service](https://www.weather.gov/documentation/services-web-a
 
 `GET /api/health` tells the demo and the method page what the site is running on right now: where the alerts came from (`live` or the saved `snapshot`), their time (`asOf`) and age in minutes, how many counties are under a winter alert, and the CMS release date, survey window and home counts. `status` is `ok` only when alerts are live and the CMS files loaded, and `degraded` otherwise. It reads the same alerts the pages show, and it never returns an error code: a missing piece shows up as `null` or `none`. Pinned by `tests/api/health.test.ts`.
 
+## Inside the warning area, not just the same county (round 7, hs4)
+
+Until now a home counted as "inside" when its county had a winter alert. But winter alerts are issued by **forecast zone**,
+and a big county can have several zones: King County, WA has the Seattle lowlands and the Cascades. An alert for the Cascades
+used to put all 47 King County homes "inside". Now each home's CMS lat/lon is placed in an NWS public forecast zone, and a home is
+`inside: "yes"` only if its zone is one the alert names (or the alert's own polygon covers it, or the alert covers the whole county).
+Otherwise it is `"county-only"`: same county, outside the warning area.
+
+**Zone shapes.** [NWS Public Forecast Zones](https://www.weather.gov/gis/PublicZones), `z_16ap26.zip` (effective Apr 16, 2026,
+the same date as the correlation file above; SHA-256 010dc5eab64b…; 4,157 zones). `lib/geo/build-home-zones.ts` reads the
+shapefile with no map library (even-odd point-in-polygon, holes count as outside) and writes `lib/geo/home-zones.json`:
+14,327 of 14,681 real homes placed. Left on the county rule (never guessed): 4 homes outside every zone and 350 whose point
+falls in a zone NWS ties to a different county than the CMS county (CMS point and CMS county disagree). (The build log says 355:
+that count also includes the 5 made-up sample homes, whose made-up counties match no zone.)
+
+| Tonight: 46 winter alerts, NWS feed of Dec 18, 2026 03:03:44 UTC (7:03 PM PST Dec 17) | County rule (before) | Inside the zones (now) | Moved to "county only" |
+| --- | ---: | ---: | ---: |
+| Homes in alerted counties (99 counties) | 525 | 104 | **421** |
+| Cited (E0041 or E0015) | 138 | 10 | **128** |
+| Any power or heat citation (including generator tests) | 386 | 69 | **317** |
+
+How each of the 525 was decided: 524 by forecast zone, 1 by the county rule (home could not be placed), 0 by alert shape
+(none of tonight's winter alerts carried a polygon), 0 whole-county. 71 of the 99 counties have at least one county-only home.
+Biggest moves: King County, WA 47 of 47 (alert is for the Cascades zones WAZ302/WAZ303), Alameda County, CA 64 of 69 (CAZ510),
+Multnomah County, OR 33 of 33 (ORZ119/ORZ126), Pierce County, WA 21 of 21 (WAZ304).
+
+How I checked it:
+- Re-run: `npx vite-node --script bench/inside-tonight.ts bench/nws-winter-alerts-2026-12-18T03Z.json` (saved copy of tonight's
+  46 winter alerts, trimmed to the fields used) → the numbers above. With no file it fetches live NWS ($0).
+- Independent count straight from the saved feed in Python (alert SAME counties × the UGC zones each alert names, no app code): 421 moved. Same.
+- NWS's own answer: for 30 homes (25 random + 5 in King County) I asked `api.weather.gov/points/{lat},{lon}` for the forecast zone:
+  **30 of 30 match** `home-zones.json`. For 10 random "county-only" homes the NWS zone is also not in their county's alert zones: **10 of 10**.
+- Tests: `tests/api/inside.test.ts` (point-in-polygon with holes, area building from UGC county/zone codes and polygons,
+  every `insideBy` path) and `tests/api/v1.test.ts` (made-up homes: a made-up alert shape puts one home inside and one county-only).
+
+Backward compatible: county counts (`homes`, `cited`, `anyPowerHeat`) are unchanged everywhere. The new numbers sit next to them
+(`inside`, `countyOnly`). Storm replays, the sample, and the saved snapshot carry no zone list, so they keep the county rule
+(`insideBy: "county-rule"`) until `scripts/snapshot-alerts.ts` also saves `areas` (one-line change, not my file — noted on BOARD).
+
 ## Storm replay
 
 Uri covers Feb 13–20, 2021 UTC. Elliott covers Dec 21–26, 2022 UTC. Both use six-hour frames. The archive requests used the full months of February 2021 and December 2022 to include alerts already in effect when a replay begins. The archive supplies valid intervals and historical forecast zone shapes. A zone is linked to a same-state county when it overlaps at least 1% of that county's mapped area. County-coded alerts use their county ID directly.
