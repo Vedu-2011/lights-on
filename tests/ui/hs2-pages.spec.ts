@@ -129,6 +129,6 @@ test("round 6: Uri opens on its peak, Play sits right under the map", async ({ p
 test("round 6: /method compares county, state and national shares", async ({ page }) => {
   await page.goto("/method#county-share");
   await expect(page.locator("#county-share")).toBeVisible();
-  await expect(page.getByText(/whole country: 11%/i).first()).toBeVisible();
+  await expect(page.locator("#county-share + p")).toContainText("(11%)");
   await expect(page.locator("#no-date")).toBeVisible();
 });
