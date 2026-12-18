@@ -16,6 +16,9 @@ export async function SiteFooter() {
             <b>In an emergency, call 911.</b> Not affiliated with CMS or the National Weather Service.
           </p>
           <p>This copy shows made-up sample homes and alerts. The real site reads CMS nursing home files and api.weather.gov.</p>
+          <p>
+            <Link href="/developers">For developers</Link>
+          </p>
         </div>
       </footer>
     );
@@ -54,7 +57,8 @@ export async function SiteFooter() {
           ) : null}
         </dl>
         <p>
-          Made by Vedhanth for Hackstead: Winterfest, 2026. <Link href="/method">How I check the data</Link>
+          Made by Vedhanth for Hackstead: Winterfest, 2026. <Link href="/method">How I check the data</Link> ·{" "}
+          <Link href="/developers">For developers</Link>
         </p>
       </div>
     </footer>
