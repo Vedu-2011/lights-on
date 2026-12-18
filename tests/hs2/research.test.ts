@@ -88,6 +88,7 @@ describe("downloads and citation", () => {
 });
 
 describe("limits list (fix #8)", () => {
+  // Guard on purpose: SURVEYS is hand-copied from the 2026-12-02 CMS release. A new release must fail here until it is recounted.
   test("survey-count groups add up to every home and every cited home", async () => {
     const { SURVEYS } = await import("@/components/research/Limits");
     const { methodNumbers } = await import("@/components/method/numbers");

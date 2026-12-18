@@ -60,7 +60,7 @@ const VALIDATION_2: Check[] = [
   },
   {
     id: "alert-inside",
-    what: "Homes my code marks as inside the warning area on 4 real Weather Service alerts (3 live on Dec 17, 1 from Dec 15), against a separate test of all 14,681 homes inside each alert's own zone shapes",
+    what: "Homes my code marks as inside the warning area on 4 real Weather Service alerts (3 live on Dec 17, 1 from Dec 15), checked again by a separate test that places all 14,681 homes against each alert's own zone shapes",
     agreed: 115,
     total: 115,
     unit: "homes",

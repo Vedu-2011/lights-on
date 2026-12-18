@@ -86,7 +86,7 @@ function Citations({ cites }: { cites: Citation[] }) {
   return (
     <>
       <p className="sevkey">
-        {plural(cites.length, "citation")} about emergency power, generators and emergency plans in the last 3 years, at {plural(groups.length, "inspection")}.
+        {plural(cites.length, "citation")} about emergency power, generators, wiring and emergency plans in the last 3 years, at {plural(groups.length, "inspection")}.
       </p>
       {groups.map((g) => (
         <div key={g.date}>

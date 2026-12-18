@@ -64,7 +64,8 @@ export default function Page() {
           real study could test next. Every number here is counted from files in the{" "}
           <a href={REPO_URL}>public code repository</a> or quoted from a cited source.
         </p>
-        <dl className={styles.glance} aria-label="At a glance">
+        <section aria-label="At a glance">
+        <dl className={styles.glance}>
           <div>
             <dt>Nursing homes in the CMS file</dt>
             <dd>{formatCount(n.homes)}</dd>
@@ -82,6 +83,7 @@ export default function Page() {
             <dd>{formatCount(sources.filter((s) => s.status !== "proposed").length)}</dd>
           </div>
         </dl>
+        </section>
         <nav aria-label="On this page" className={styles.tocInline}>
           <Toc />
         </nav>

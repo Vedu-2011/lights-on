@@ -131,8 +131,8 @@ export default function Page() {
           <h3 className={styles.h3}>It depends a lot on the state</h3>
           <p>
             How often inspectors write E0041 or E0015 changes a lot from state to state. Among the {n.states.length} states with
-            at least {MIN_STATE_HOMES} homes, the share of homes cited runs from {pct(low.cited, low.homes)}% in {low.name} to{" "}
-            {pct(high.cited, high.homes)}% in {high.name}
+            at least {MIN_STATE_HOMES} homes, the share of homes cited runs from {pctTenth(low.cited, low.homes)}% in {low.name} to{" "}
+            {pctTenth(high.cited, high.homes)}% in {high.name}
             {zeroStates > 1 ? `, and ${zeroStates} of those states have none at all` : ""}. A low number can mean fewer problems, or
             inspectors there may write these problems under other tags. This site cannot tell which, so compare homes inside one
             state, not states with each other.
