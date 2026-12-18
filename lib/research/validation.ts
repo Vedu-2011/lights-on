@@ -147,13 +147,13 @@ export const CHECKS: readonly Check[] = [
   },
   {
     id: "care-compare-zero",
-    what: "Homes where we list no power or heat citation: Care Compare also showed none inside the three-year window.",
+    what: "Homes where we list no power or emergency-supply citation: Care Compare also showed none inside the three-year window.",
     agreed: CARE_COMPARE.zeroCitationHomesConfirmed,
     of: CARE_COMPARE.zeroCitationHomesChecked,
     unit: "homes",
     date: CARE_COMPARE.date,
     source: CARE_COMPARE.source,
-    limit: "Ten homes is a small sample for the 7,762 homes with no power or heat citation.",
+    limit: "Ten homes is a small sample for the 7,762 homes with no power or emergency-supply citation.",
   },
   {
     id: "app-vs-raw-40",
@@ -163,7 +163,7 @@ export const CHECKS: readonly Check[] = [
     unit: "homes",
     date: "2026-12-17",
     source: "docs/PROOF.md (40-home check); bench/generate-handcheck.py; tests/bench/handcheck.test.ts",
-    limit: "21 of the 40 had a power or heat citation (44 distinct citations). Same CMS files on both sides.",
+    limit: "21 of the 40 had a power or emergency-supply citation (44 distinct citations). Same CMS files on both sides.",
   },
   {
     id: "raw-spot-check",

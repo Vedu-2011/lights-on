@@ -21,7 +21,7 @@ describe("call list groups (round 8)", () => {
   test("no 'headline count' words in group headings or CSV header", () => {
     const words = [1, 2, 3, 4].map((g) => groupHeading(g, g === 1)).concat(CSV_HEAD).join(" ");
     expect(words).not.toMatch(/headline count/i);
-    expect(CSV_HEAD).toContain("Cited for emergency power or heat (E0041/E0015)");
+    expect(CSV_HEAD).toContain("Cited for emergency power or supplies (E0041/E0015)");
   });
   test("empty list has no groups", () => {
     expect(groupRows([])).toEqual([]);

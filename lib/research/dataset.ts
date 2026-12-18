@@ -126,7 +126,7 @@ export type DatasetMeta = {
 const DICTIONARY_URL = "https://github.com/Vedu-2011/lights-on/blob/main/docs/DATA-DICTIONARY.md";
 
 export function citeAs(release: string): string {
-  return `Mellamputi, V. (2026). Lights On dataset: nursing-home emergency power and heat citations, CMS release ${release} (version ${datasetVersion(release)}) [Data set]. https://lights-on-theta.vercel.app/research/dataset`;
+  return `Mellamputi, V. (2026). Lights On dataset: nursing-home emergency power and supply citations, CMS release ${release} (version ${datasetVersion(release)}) [Data set]. https://lights-on-theta.vercel.app/research/dataset`;
 }
 
 /** "2026-12-02.2" = CMS release date + column-layout version. */
@@ -137,7 +137,7 @@ export function datasetVersion(release: string): string {
 export function buildMeta(file: "homes" | "citations", rows: number, now: Date = new Date()): DatasetMeta {
   const meta = loadMeta();
   return {
-    name: file === "homes" ? "Lights On: one row per nursing home" : "Lights On: one row per power or heat citation",
+    name: file === "homes" ? "Lights On: one row per nursing home" : "Lights On: one row per power or emergency-supply citation",
     datasetVersion: datasetVersion(meta.release),
     schemaVersion: DATASET_SCHEMA_VERSION,
     cmsRelease: meta.release,

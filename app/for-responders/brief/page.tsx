@@ -34,7 +34,7 @@ async function Picker({ badCode }: { badCode: boolean }) {
             <option value="" disabled>Pick a county under a winter alert</option>
             {list.alertedCounties.map((c) => (
               <option key={c.fips} value={c.fips}>
-                {c.label} ({c.cited} cited · {c.any} with any power or heat citation)
+                {c.label} ({c.cited} cited · {c.any} with any power or emergency-supply citation)
               </option>
             ))}
           </select>
@@ -103,7 +103,7 @@ async function BriefPage({ fips }: { fips: string }) {
           {top.length === 0 ? "Who to call first" : `Call first: ${top.length === BRIEF_TOP ? "top" : "all"} ${top.length}`}
         </h2>
         {top.length === 0 ? (
-          <p>No homes in this county have a power or heat citation in the last three years.</p>
+          <p>No homes in this county have a power or emergency-supply citation in the last three years.</p>
         ) : (
           <ol className={styles.list}>
             {top.map((r, i) => (
@@ -144,7 +144,7 @@ async function BriefPage({ fips }: { fips: string }) {
             <h2 id="read-it" className={styles.h3}>How to read it</h2>
             <ul className={styles.howto}>
               <li>Order: homes with a citation that has no correction date listed come first, then the rest.</li>
-              <li>&ldquo;Cited&rdquo; means inspectors cited the home for emergency power (E0041) or a heat and power plan (E0015).</li>
+              <li>&ldquo;Cited&rdquo; means inspectors cited the home for emergency power (E0041) or an emergency supplies plan (E0015).</li>
               <li>&ldquo;No correction date listed&rdquo; means CMS shows no date. It does not prove the problem is still there.</li>
               <li>A citation is a reason to call and ask, not a prediction. Phone numbers are each home&rsquo;s public line from CMS and can be out of date.</li>
             </ul>
