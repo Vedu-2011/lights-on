@@ -1,4 +1,4 @@
-import { STATES, isCitedTag, isLampCited, loadHomes, loadStateCitations, place } from "@/lib/data";
+import { STATES, citationsFor, isCitedTag, isLampCited, loadHomes, loadStateCitations, place, rankHome, type Tier } from "@/lib/data";
 
 /** States with fewer homes than this are left out of the state spread (a few homes swing the percent too much). */
 export const MIN_STATE_HOMES = 50;
@@ -19,8 +19,8 @@ export type MethodNumbers = {
   lampCited: number;
   /** Any power or heat citation, including generator tests. */
   anyCited: number;
-  groups: Record<1 | 2 | 3 | 4 | 5, number>;
-  ungrouped: number;
+  /** Homes in each rank step of lib/data/rank.ts (5 = no power or heat citation). */
+  tiers: Record<Tier, number>;
   tags: Record<string, { citations: number; homes: number }>;
   /** States with MIN_STATE_HOMES+ homes, lowest share of E0041/E0015-cited homes first. */
   states: StateShare[];
@@ -55,12 +55,10 @@ function tagCounts(states: string[]): { tags: MethodNumbers["tags"]; noDate: NoD
 /** Every number /method shows, counted from the same files the pages read (never typed in by hand). */
 export function methodNumbers(): MethodNumbers {
   const homes = loadHomes();
-  const groups: MethodNumbers["groups"] = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  const tiers: MethodNumbers["tiers"] = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   const byState = new Map<string, { homes: number; cited: number }>();
-  let ungrouped = 0;
   for (const h of homes) {
-    if (h.orderGroup === null) ungrouped += 1;
-    else groups[h.orderGroup as 1 | 2 | 3 | 4 | 5] += 1;
+    tiers[rankHome(h, citationsFor(h)).tier] += 1;
     const s = byState.get(h.state) ?? { homes: 0, cited: 0 };
     byState.set(h.state, { homes: s.homes + 1, cited: s.cited + (isLampCited(h) ? 1 : 0) });
   }
@@ -84,8 +82,7 @@ export function methodNumbers(): MethodNumbers {
     homes: homes.length,
     lampCited: homes.filter(isLampCited).length,
     anyCited: homes.filter((h) => h.citationCount > 0).length,
-    groups,
-    ungrouped,
+    tiers,
     tags: counted.tags,
     states,
     allStates,

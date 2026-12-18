@@ -6,6 +6,9 @@ import { loadFindings } from "@/components/method/findings";
 import { loadProof } from "@/components/method/proof";
 import { MIN_STATE_HOMES, methodNumbers } from "@/components/method/numbers";
 import { formatCount } from "@/lib/data/format";
+import { HEADLINE_IN, TIER_WORDS, type Tier } from "@/lib/data";
+
+const TIERS: Tier[] = [1, 2, 3, 4, 5];
 import styles from "@/components/method/method.module.css";
 
 export const metadata: Metadata = {
@@ -179,17 +182,23 @@ export default function Page() {
         means CMS shows no date.
       </p>
 
-      <h2 className={styles.h2}>Which homes come first</h2>
-      <p>Each home goes in the first group it fits. The order is a reading order, not a score.</p>
+      <h2 className={styles.h2} id="order">Which homes come first</h2>
+      <p>
+        The county pages, the call list, the CSV and the API all use the same order. Each home goes in the first step it fits.
+        The order is a reading order, not a score.
+      </p>
       <ol className={styles.steps}>
-        <li>E0041 or E0015 with no correction date listed ({formatCount(n.groups[1])} homes)</li>
-        <li>The same tag in two or more inspection cycles ({formatCount(n.groups[2])})</li>
-        <li>CMS scope and severity code G through L ({formatCount(n.groups[3])})</li>
-        <li>E0041 or E0015 that CMS lists as corrected ({formatCount(n.groups[4])})</li>
-        <li>Other qualifying citations, or E0041/E0015 not listed as corrected ({formatCount(n.groups[5])})</li>
+        {TIERS.map((t) => (
+          <li key={t}>
+            {TIER_WORDS[t]} ({formatCount(n.tiers[t])} {n.tiers[t] === 1 ? "home" : "homes"})
+          </li>
+        ))}
       </ol>
       <p>
-        Homes with no qualifying citation ({formatCount(n.ungrouped)}) come last. Inside a group, homes with more residents per day come first.
+        Inside each step, a rule cited in two or more inspection cycles comes first, then the newest citation. After that,
+        homes with more residents per day come first. Each row names the one citation that set its place, and says if the home
+        is &ldquo;{HEADLINE_IN.toLowerCase()}&rdquo; (cited for E0041 or E0015) or not. A home can be near the top without being in
+        the headline count, for example when a generator citation has no correction date listed.
       </p>
 
       <h2 className={styles.h2} id="findings">What I found in the CMS data</h2>

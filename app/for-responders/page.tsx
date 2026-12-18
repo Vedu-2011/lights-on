@@ -40,7 +40,8 @@ async function ResponderList({ searchParams }: Props) {
       <p className={styles.sub}>
         {list.scope}. {plural(list.counts.any, "home")} with {ANY_POWER_HEAT_WORDS} in the last three years.{" "}
         <b className={styles.lampText}>{formatCount(list.counts.cited)}</b> of them were {CITED_WORDS} (E0041 or E0015).
-        Homes are in the order to call first, and each row says why.
+        Homes are in the order to call first. Each row names the one citation that set its place and says if the home is in the
+        headline count of {formatCount(list.counts.cited)}.
         {list.asOf ? ` NWS alerts as of ${formatStamp(list.asOf)}${saved}.` : " NWS alerts are not available right now."} CMS data
         released Dec 2, 2026. A citation is a place to start asking, not a prediction.
       </p>
@@ -106,15 +107,28 @@ async function ResponderList({ searchParams }: Props) {
                       {r.beds === null ? "—" : formatCount(r.beds)} <span className={styles.note}>beds</span>
                     </td>
                     <td>
+                      <span className={r.cited ? styles.chipIn : styles.chipOut}>{r.headline}</span>
                       <div className={r.cited ? styles.reasonCited : styles.reason}>{r.reason}</div>
-                      <ul className={styles.tags}>
-                        {r.tags.map((t) => (
-                          <li key={t.tag}>
-                            <span className={t.cited ? styles.tag : styles.tagPlain}>{t.label}</span>{" "}
-                            <span className={styles.note}>{t.date} · {t.fix}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      {r.setBy && (
+                        <p className={styles.setBy}>
+                          <span className={styles.note}>Set the order:</span>{" "}
+                          <span className={r.setBy.cited ? styles.tag : styles.tagPlain}>{r.setBy.label}</span>{" "}
+                          <span className={styles.note}>{r.setBy.date} · {r.setBy.fix}</span>
+                        </p>
+                      )}
+                      {r.tags.filter((t) => t.tag !== r.setBy?.tag).length > 0 && (
+                        <>
+                          <span className={styles.note}>{r.setBy ? "Its other citations:" : "Citations:"}</span>
+                          <ul className={styles.tags}>
+                            {r.tags.filter((t) => t.tag !== r.setBy?.tag).map((t) => (
+                              <li key={t.tag}>
+                                <span className={t.cited ? styles.tag : styles.tagPlain}>{t.label}</span>{" "}
+                                <span className={styles.note}>{t.date} · {t.fix}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
                     </td>
                     <td className={styles.alert}>
                       {r.alert ? (

@@ -11,9 +11,23 @@ describe("methodNumbers", () => {
     expect(n.lampCited).toBeLessThanOrEqual(n.anyCited);
   });
 
-  test("groups plus ungrouped add up to every home", () => {
-    const grouped = Object.values(n.groups).reduce((a, b) => a + b, 0);
-    expect(grouped + n.ungrouped).toBe(n.homes);
+  test("rank steps add up to every home, and steps 1 + 3 are the cited homes", () => {
+    const all = Object.values(n.tiers).reduce((a, b) => a + b, 0);
+    expect(all).toBe(n.homes);
+    expect(n.tiers[1] + n.tiers[3]).toBe(n.lampCited);
+  });
+
+  test("no correction date counts match stats.json", () => {
+    expect(n.noDate.citations).toBeGreaterThanOrEqual(n.noDate.homes);
+    expect(n.noDate.citedHomes).toBeLessThanOrEqual(n.noDate.homes);
+    expect(n.tiers[1] + n.tiers[2]).toBe(n.noDate.homes);
+    expect(n.tiers[1]).toBeGreaterThanOrEqual(n.noDate.citedHomes);
+  });
+
+  test("every state's share, highest first; example counties found", () => {
+    for (let i = 1; i < n.allStates.length; i++) expect(n.allStates[i].pct).toBeLessThanOrEqual(n.allStates[i - 1].pct);
+    expect(n.allStates.reduce((a, s) => a + s.homes, 0)).toBe(n.homes);
+    for (const c of n.counties) expect(c.cited).toBeLessThanOrEqual(c.homes);
   });
 
   test("state spread is sorted low to high and only big states", () => {

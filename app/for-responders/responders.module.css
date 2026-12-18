@@ -80,3 +80,13 @@
   .fill { display:none !important; }
   .sheet[data-limited="true"] .more { display:none; }
 }
+
+/* Round 6: rank order (lib/data/rank.ts) — headline tag + the citation that set the order. */
+.chipIn, .chipOut { display:inline-block; font:600 12px/1.2 inherit; letter-spacing:.04em; padding:4px 8px; border-radius:999px; margin:0 0 6px; }
+.chipIn { background:color-mix(in srgb, var(--lamp) 22%, transparent); color:var(--lamp); }
+.chipOut { background:var(--ink-3); color:var(--paper); }
+.setBy { margin:0 0 6px; }
+@media print {
+  .chipIn, .chipOut { background:none; padding:0; color:var(--color-print-ink); }
+  .chipIn { color:var(--color-print-lamp); }
+}

@@ -155,3 +155,16 @@ test("round 6: ?show=all link sends every home un-hidden (fallback when the butt
   expect(html).toContain('data-limited="false"');
   expect(html).not.toContain('data-limited="true"');
 });
+
+test("round 6: call list follows the rank order — headline tag and the citation that set it", async ({ page }) => {
+  await page.goto("/for-responders");
+  const rows = page.locator("tbody tr");
+  test.skip((await rows.count()) === 0, "no alerted homes right now");
+  await expect(rows.first()).toContainText(/(In|Not in) the headline count/);
+  await expect(rows.first()).toContainText("Set the order:");
+  // Any undated power/heat citation outranks every dated one, so if one exists it is row 1.
+  const undated = await page.locator("tbody tr", { hasText: "Set the order:" }).filter({ hasText: /No correction date listed/ }).count();
+  if (undated > 0) await expect(rows.first()).toContainText(/no correction date listed/i);
+  const csv = (await (await page.request.get("/for-responders/csv")).text()).split("\r\n")[0];
+  expect(csv).toContain("Citation that set the order");
+});

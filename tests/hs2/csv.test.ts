@@ -72,6 +72,14 @@ describe("toRow", () => {
     expect(r.reason).toBe("Cited for emergency power, no correction date listed");
     expect(toRow(home({ tags: ["K0918"], orderGroup: 5 }), CITES.slice(1), null).cited).toBe(false);
   });
+  test("rank: headline tag and the one citation that set the order", () => {
+    expect(r.headline).toBe("In the headline count");
+    expect(r.setBy).toMatchObject({ tag: "E0041", date: "Jun 10, 2025", fix: "No correction date listed" });
+    const repeat = toRow(home({ tags: ["K0918"], orderGroup: 2 }), [CITES[1]!, { ...CITES[2]!, cycle: 2 }], null);
+    expect(repeat.headline).toBe("Not in the headline count");
+    expect(repeat.setBy).toMatchObject({ tag: "K0918", date: "Mar 4, 2025" });
+    expect(repeat.reason).toMatch(/^Repeat: citation for generator testing in 2 inspections/);
+  });
   test("Care Compare link and alert end", () => {
     expect(r.careCompare).toBe("https://www.medicare.gov/care-compare/inspections/nursing-home/999001/fire?state=WA");
     expect(r.alert?.words).toBe("Winter Storm Warning");
@@ -102,7 +110,9 @@ describe("toCsv", () => {
   test("has the header and one row per home", () => {
     const [head, row, end] = toCsv(list()).split("\r\n");
     expect(head.split(",").length).toBe(CSV_HEAD.length);
-    expect(row.startsWith('1,"Cited for emergency power, no correction date listed",Made Up Haven of the Pines,(206) 555-0100,')).toBe(true);
+    expect(
+      row.startsWith('1,"Cited for emergency power, no correction date listed","Emergency power (Jun 10, 2025): No correction date listed",Made Up Haven of the Pines,(206) 555-0100,'),
+    ).toBe(true);
     expect(row).toContain(",108,Yes,");
     expect(row).not.toContain("K0918 ");
     expect(row.endsWith(",999001,https://www.medicare.gov/care-compare/inspections/nursing-home/999001/fire?state=WA,,")).toBe(true);
