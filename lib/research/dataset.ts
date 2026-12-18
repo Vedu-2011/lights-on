@@ -5,6 +5,8 @@ import { loadStateCitations } from "@/lib/data/citations";
 import { isCitedTag, isCited } from "@/lib/data/cited";
 import type { Tier } from "@/lib/data/rank";
 import { tagLabel } from "@/lib/data/tags";
+import { loadCovariates, ownershipGroup } from "./covariates";
+import type { Covariates } from "../../pipeline/covariates";
 import {
   CITATION_COLUMNS,
   DATASET_SCHEMA_VERSION,
@@ -37,7 +39,7 @@ export function tierOf(home: Pick<Home, "tags" | "citationCount" | "orderGroup">
   return cites.length > 0 || home.citationCount > 0 ? 4 : 5;
 }
 
-export function homeRow(home: Home, cites: readonly Citation[], release: string): HomeRow {
+export function homeRow(home: Home, cites: readonly Citation[], release: string, covariates?: Covariates): HomeRow {
   const latest = [...cites].sort(newestFirst)[0];
   return {
     ccn: home.ccn,
@@ -50,6 +52,12 @@ export function homeRow(home: Home, cites: readonly Citation[], release: string)
     longitude: emptyToNull(home.longitude),
     certified_beds: emptyToNull(home.beds),
     avg_residents_per_day: emptyToNull(home.residents),
+    ownership_type: covariates?.ownership ?? "",
+    ownership_group: covariates ? ownershipGroup(covariates.ownership) : "",
+    in_chain: covariates ? covariates.chainId !== null : null,
+    chain_id: covariates?.chainId ?? "",
+    chain_facilities: covariates?.chainFacilities ?? null,
+    urban: covariates ? covariates.urban : null,
     tags: [...home.tags].sort().join("|"),
     cited: isCited(home),
     rank_tier: tierOf(home, cites),
@@ -84,8 +92,13 @@ export function citationRow(home: Home, c: Citation, release: string): CitationR
 }
 
 /** One row per home, in CMS-number order so the file is the same every time. */
-export function buildHomeRows(homes: readonly Home[], citesOf: (h: Home) => readonly Citation[], release: string): HomeRow[] {
-  return [...homes].sort((a, b) => byText(a.ccn, b.ccn)).map((h) => homeRow(h, citesOf(h), release));
+export function buildHomeRows(
+  homes: readonly Home[],
+  citesOf: (h: Home) => readonly Citation[],
+  release: string,
+  covariatesOf: (ccn: string) => Covariates | undefined = () => undefined,
+): HomeRow[] {
+  return [...homes].sort((a, b) => byText(a.ccn, b.ccn)).map((h) => homeRow(h, citesOf(h), release, covariatesOf(h.ccn)));
 }
 
 /** One row per citation: by CMS number, then newest first. */
@@ -116,7 +129,7 @@ export function citeAs(release: string): string {
   return `Mellamputi, V. (2026). Lights On dataset: nursing-home emergency power and heat citations, CMS release ${release} (version ${datasetVersion(release)}) [Data set]. https://lights-on-theta.vercel.app/research/dataset`;
 }
 
-/** "2026-12-02.1" = CMS release date + column-layout version. */
+/** "2026-12-02.2" = CMS release date + column-layout version. */
 export function datasetVersion(release: string): string {
   return `${release}.${DATASET_SCHEMA_VERSION}`;
 }
@@ -159,7 +172,7 @@ function slot(homes: readonly Home[]) {
 export function loadHomeRows(): HomeRow[] {
   const homes = loadHomes();
   const s = slot(homes);
-  return (s.homes ??= buildHomeRows(homes, citesOfHome, loadMeta().release));
+  return (s.homes ??= buildHomeRows(homes, citesOfHome, loadMeta().release, (ccn) => loadCovariates()[ccn]));
 }
 
 export function loadCitationRows(): CitationRow[] {

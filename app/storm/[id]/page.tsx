@@ -6,6 +6,7 @@ import { ReplayMap } from "@/components/storm/ReplayMap";
 import { ReplayPlayer } from "@/components/storm/ReplayPlayer";
 import { STORM_IDS, STORM_VIEW, isStormId } from "@/components/storm/replay";
 import { loadStormView } from "@/components/storm/view";
+import { OUTAGE_SOURCE } from "@/lib/alerts/outage";
 import styles from "@/components/storm/storm.module.css";
 
 type Props = { params: Promise<{ id: string }> };
@@ -50,6 +51,22 @@ async function StormBody({ params }: Props) {
         cells={replay.cells}
         texasFocus={isUri}
         start={replay.start}
+        outage={
+          replay.outage && {
+            cells: replay.outage.cells,
+            citedByFips: replay.outage.citedByFips,
+            key: (
+              <p className={styles.key}>
+                <span><i className={`${styles.sw} ${styles.swNone}`} />No outage row listed</span>
+                <span><i className={`${styles.sw} ${styles.swOut1}`} />Under 1% of customers out</span>
+                <span><i className={`${styles.sw} ${styles.swOut2}`} />1% to 10%</span>
+                <span><i className={`${styles.sw} ${styles.swOut3}`} />10% to 50%</span>
+                <span><i className={`${styles.sw} ${styles.swOut4}`} />50% or more</span>
+                <span><i className={`${styles.sw} ${styles.swDot}`} />Home cited for emergency power or heat, in a county with 10% or more out</span>
+              </p>
+            ),
+          }
+        }
         map={<ReplayMap map={replay.map} label={isUri ? "Map of Texas counties under an alert at this snapshot" : "Map of US counties under an alert at this snapshot"} />}
         mapKey={
           <p className={styles.key}>
@@ -93,6 +110,27 @@ async function StormBody({ params }: Props) {
         {isUri ? " (most of Texas; El Paso is one hour earlier)" : " (the East Coast)"}. Homes are counted from the CMS file released Dec 2, 2026 (survey dates Dec 2, 2023
         to Dec 2, 2026). <Link href="/method">How this works</Link>.
       </p>
+      {replay.outage && (
+        <>
+          <h2 className={styles.h2}>About the power outage layer</h2>
+          <p className={styles.sub}>
+            Outage counts are from EAGLE-I, a record of how many customers had no power, county by county, every 15 minutes. Source:
+            Brelsford et al., <i>Scientific Data</i> 2024 (<a href={OUTAGE_SOURCE.paperUrl}>doi:{OUTAGE_SOURCE.paperDoi}</a>); data{" "}
+            <a href={OUTAGE_SOURCE.dataUrl}>doi:{OUTAGE_SOURCE.dataDoi}</a>, CC BY 4.0. Each county shows its worst 15-minute count in the 6 hours up
+            to the snapshot, divided by the number of customers the dataset models for that county.
+          </p>
+          <p className={styles.sub}>
+            {replay.outage.coverageWords} A county with no row means zero customers out or a gap in collection; the file cannot tell which. In some
+            counties the count listed out is bigger than the modeled number of customers, so the map shows those as 50% or more. The citations on
+            the homes are today&rsquo;s, laid over this storm.
+          </p>
+          <p className={styles.sub}>
+            <b>{replay.outage.finding.over10}</b> of the <b>{replay.outage.finding.counties}</b>{" "}
+            {isUri ? "Texas counties in the warning area" : "counties under an alert"} that have a home cited for emergency power or heat had 10% or
+            more of customers out at the worst moment.
+          </p>
+        </>
+      )}
       {replay.boundaryNote && (
         <p className={styles.sub}>
           County lines changed in Connecticut (2022) and Alaska (2019), and this storm map uses the older lines. I put Connecticut

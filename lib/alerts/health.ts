@@ -18,7 +18,10 @@ export type HealthReport = {
     release: string | null;
     window: { from: string; through: string } | null;
     homes: number | null;
-    citedHomes: number | null;
+    /** Homes with any power or heat citation (E0041, E0015, K0918, K0911, K0916, F0584 heat). */
+    homesAnyPowerHeatCitation: number | null;
+    /** Homes cited for E0041 or E0015: the headline "cited" number. */
+    citedHomesE0041E0015: number | null;
   };
 };
 
@@ -47,7 +50,8 @@ export function buildHealth(alerts: AlertsInput, meta: Meta | null, now: Date = 
       release: meta?.release ?? null,
       window: meta ? { from: meta.window.from, through: meta.window.through } : null,
       homes: meta?.counts.homes ?? null,
-      citedHomes: meta?.counts.citedHomes ?? null,
+      homesAnyPowerHeatCitation: meta?.counts.homesAnyPowerHeatCitation ?? null,
+      citedHomesE0041E0015: meta?.counts.citedHomesE0041E0015 ?? null,
     },
   };
 }

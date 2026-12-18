@@ -8,7 +8,7 @@ export type ColumnType = "string" | "integer" | "number" | "boolean" | "date" | 
 export type Column = { name: string; type: ColumnType; description: string };
 
 /** Bump when a column is added, removed, renamed or changes meaning. */
-export const DATASET_SCHEMA_VERSION = 1;
+export const DATASET_SCHEMA_VERSION = 2;
 
 /** The text written where CMS lists no correction date. It is not a date and says nothing about whether the work was done. */
 export const NONE_LISTED = "none listed";
@@ -24,6 +24,12 @@ export const HOME_COLUMNS = [
   { name: "longitude", type: "number", description: "Longitude in degrees, from CMS. Empty if CMS gives none." },
   { name: "certified_beds", type: "number", description: "Number of certified beds. Empty if CMS gives none." },
   { name: "avg_residents_per_day", type: "number", description: "Average residents per day (can be fractional). Empty if CMS gives none." },
+  { name: "ownership_type", type: "string", description: "CMS 'Ownership Type', unchanged (for example 'For profit - Corporation'). Empty if the covariates file has no row for the home." },
+  { name: "ownership_group", type: "string", description: "for-profit, non-profit or government: the first part of ownership_type." },
+  { name: "in_chain", type: "boolean", description: "true if CMS gives the home a Chain ID (it is part of a nursing-home chain). false if CMS lists none." },
+  { name: "chain_id", type: "string", description: "CMS 'Chain ID'. Empty if the home is not in a chain. Homes with the same chain_id share a chain." },
+  { name: "chain_facilities", type: "integer", description: "CMS 'Number of Facilities in Chain' (all CMS-listed homes in the chain, so 2 or more). Empty if not in a chain." },
+  { name: "urban", type: "boolean", description: "CMS 'Urban' flag: true = Y (urban), false = N (not urban, so rural). CMS does not say more about the rule in the file." },
   { name: "tags", type: "string", description: "Distinct power/heat tags among the home's citations in the window, sorted, joined with |. Empty if none." },
   { name: "cited", type: "boolean", description: "true if cited for E0041 (emergency power) or E0015 (heat and power plan) in the window. This is the headline 'cited' number." },
   { name: "rank_tier", type: "integer", description: "Call-list tier 1 to 5 (1 = cited, with a citation that has no correction date listed; 5 = no power or heat citation)." },
@@ -65,6 +71,12 @@ export type HomeRow = {
   longitude: number | null;
   certified_beds: number | null;
   avg_residents_per_day: number | null;
+  ownership_type: string;
+  ownership_group: string;
+  in_chain: boolean | null;
+  chain_id: string;
+  chain_facilities: number | null;
+  urban: boolean | null;
   tags: string;
   cited: boolean;
   rank_tier: number;

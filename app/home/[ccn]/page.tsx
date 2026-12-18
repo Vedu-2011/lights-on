@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TonightForecast } from "@/components/forecast/TonightForecast";
+import { PastStorms } from "@/components/home/PastStorms";
 import { AlertLine } from "@/components/ui/AlertLine";
 import { loadAlerts } from "@/lib/data/cached";
 import {
@@ -186,6 +187,7 @@ async function HomePage({ params }: Props) {
           </div>
         </aside>
       </section>
+      <PastStorms home={home} />
     </>
   );
 }

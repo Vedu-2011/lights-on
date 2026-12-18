@@ -16,7 +16,7 @@ const run = promisify(execFile);
 const viteNode = './node_modules/.bin/vite-node';
 const publicData = 'public-data';
 /** Files and folders this command owns. Everything else in public-data (findings, proof, storms, map) is left alone. */
-const publishedFiles = ['homes.json', 'meta.json', 'stats.json', 'phones.json'] as const;
+const publishedFiles = ['homes.json', 'meta.json', 'stats.json', 'phones.json', 'covariates.json'] as const;
 const derivedFiles = ['public-data/findings.json', 'docs/FINDINGS.md'] as const;
 const flags = new Set(process.argv.slice(2));
 
@@ -133,7 +133,7 @@ async function main() {
     await copyInto(staged, publicData, [...publishedFiles]);
     await rename(join(publicData, 'citations'), join(work, 'citations-replaced'));
     await rename(join(staged, 'citations'), join(publicData, 'citations'));
-    log('Promoted homes, meta, stats, phones and citations into public-data. Rebuilding findings.');
+    log('Promoted homes, meta, stats, phones, covariates and citations into public-data. Rebuilding findings.');
     await tool(viteNode, ['--script', 'scripts/findings.ts'], 'rebuild public-data/findings.json and docs/FINDINGS.md');
     await tool(viteNode, ['--script', 'scripts/verify-snapshot.ts'], 'verify committed public-data');
     const seed = release.replace(/-/g, '');

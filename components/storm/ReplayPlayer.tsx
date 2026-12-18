@@ -15,7 +15,21 @@ export type PlayerFrame = Omit<Frame, "alertFips" | "warnFips">;
 /** One map county: its code and one character per snapshot: 0 none, 1 alert, 2 warning. */
 export type MapCell = { fips: string; s: string };
 
-type Props = { frames: PlayerFrame[]; cells: MapCell[]; map: ReactNode; mapKey: ReactNode; texasFocus: boolean; start: number };
+/** Power outage layer: `cells` carry one digit per snapshot (0 none listed, 1 under 1%, 2 1-10%, 3 10-50%, 4 50%+ of customers out). */
+export type OutageLayer = { cells: MapCell[]; citedByFips: Record<string, number>; key: ReactNode };
+
+type Props = {
+  frames: PlayerFrame[];
+  cells: MapCell[];
+  map: ReactNode;
+  mapKey: ReactNode;
+  texasFocus: boolean;
+  start: number;
+  outage?: OutageLayer | null;
+};
+
+/** From this digit up a county counts as "10% or more of customers out". */
+const BIG_DIGIT = "3";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 /** Focus on these means Space already does something there (press a button, follow a link, type). */
@@ -41,6 +55,33 @@ function snapshotStyle(cells: MapCell[], index: number): string {
   ].join("");
 }
 
+/** Style rule for the outage layer: shades counties by outage share, rings cited homes where 10%+ were out. */
+export function outageStyle(cells: MapCell[], index: number): string {
+  const byDigit: Record<string, string[]> = { "1": [], "2": [], "3": [], "4": [] };
+  const lit: string[] = [];
+  for (const c of cells) {
+    const digit = c.s[index];
+    if (digit === undefined || digit === "0") continue;
+    byDigit[digit]?.push(`#${MAP_ID} [data-c="${c.fips}"]`);
+    if (digit >= BIG_DIGIT) lit.push(`#${MAP_ID} [data-d="${c.fips}"]`);
+  }
+  const fills = Object.entries(byDigit).map(([d, sel]) => (sel.length ? `${sel.join(",")}{fill:var(--outage-${d})}` : ""));
+  return [...fills, lit.length ? `${lit.join(",")}{stroke:var(--lamp);stroke-opacity:1}` : ""].join("");
+}
+
+/** How many map counties had 10%+ of customers out at this snapshot, and how many cited homes sit in them. */
+export function bigOutageCounts(cells: MapCell[], citedByFips: Record<string, number>, index: number): { counties: number; citedHomes: number } {
+  let counties = 0;
+  let citedHomes = 0;
+  for (const c of cells) {
+    const digit = c.s[index];
+    if (digit === undefined || digit < BIG_DIGIT) continue;
+    counties += 1;
+    citedHomes += citedByFips[c.fips] ?? 0;
+  }
+  return { counties, citedHomes };
+}
+
 const noSubscribe = () => () => {};
 const searchNow = () => window.location.search;
 const searchOnServer = () => "";
@@ -61,7 +102,7 @@ export function chartLabel(frames: Pick<PlayerFrame, "counties" | "citedHomes" |
   return `${base} Most counties: ${fmt(top.counties)} at ${top.label}. Most homes cited for emergency power or heat in one snapshot: ${fmt(lit.citedHomes)} at ${lit.label}.`;
 }
 
-export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: Props) {
+export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start, outage = null }: Props) {
   // "Share this frame": ?t=13 opens on snapshot 13 (read in the browser; the server page opens on the peak).
   const search = useSyncExternalStore(noSubscribe, searchNow, searchOnServer);
   const asked = frameFromParam(new URLSearchParams(search).get("t"), frames.length);
@@ -82,6 +123,8 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
   const reduced = useSyncExternalStore(subscribeMotion, motionNow, motionOnServer);
   const playing = playingWanted && !reduced;
   const [copyNote, setCopyNote] = useState("");
+  const [layer, setLayer] = useState<"alerts" | "outages">("alerts");
+  const showOutage = layer === "outages" && outage !== null;
   const pathname = usePathname() ?? "";
   const last = frames.length - 1;
   const frame = frames[index];
@@ -172,7 +215,11 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
         ? "Play"
         : "Play from the start";
 
-  const css = useMemo(() => snapshotStyle(cells, index), [cells, index]);
+  const css = useMemo(
+    () => (showOutage && outage ? outageStyle(outage.cells, index) : snapshotStyle(cells, index)),
+    [cells, index, showOutage, outage],
+  );
+  const big = outage ? bigOutageCounts(outage.cells, outage.citedByFips, index) : null;
   const maxCounties = Math.max(1, ...frames.map((f) => f.counties));
   const maxCited = Math.max(0, ...frames.map((f) => f.citedHomes));
   const status = reduced ? "" : playing ? "Playing" : moved ? "Paused" : "";
@@ -186,6 +233,16 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
         Snapshot {index + 1} of {frames.length} · alerts in effect at <b>{frame.label}</b>
       </p>
       <style>{css}</style>
+      {outage && (
+        <div className={styles.layers} role="group" aria-label="Map layer">
+          <button type="button" className={`${styles.btn} ${layer === "alerts" ? "" : styles.ghostBtn}`} aria-pressed={layer === "alerts"} onClick={() => setLayer("alerts")}>
+            Winter alerts
+          </button>
+          <button type="button" className={`${styles.btn} ${layer === "outages" ? "" : styles.ghostBtn}`} aria-pressed={layer === "outages"} onClick={() => setLayer("outages")}>
+            Power outages (EAGLE-I)
+          </button>
+        </div>
+      )}
       <div id={MAP_ID} className={styles.map}>{map}</div>
       <div className={styles.controls}>
         <button type="button" className={styles.btn} onClick={playOrPause} aria-keyshortcuts="Space">
@@ -229,7 +286,13 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
         Keys: <kbd>Space</kbd> {reduced ? "next snapshot" : "play or pause"} · <kbd>←</kbd> <kbd>→</kbd> one snapshot back or forward.
         {reduced ? " Your device asks for less motion, so the replay moves one snapshot per press." : ""}
       </p>
-      {mapKey}
+      {showOutage && outage ? outage.key : mapKey}
+      {showOutage && big && (
+        <p className={styles.outageLine} role="status">
+          <b>{fmt(big.counties)}</b> {texasFocus ? (big.counties === 1 ? "Texas county has" : "Texas counties have") : big.counties === 1 ? "county has" : "counties have"} 10% or more of customers out in the 6 hours up to this snapshot.{" "}
+          <b className={styles.lamp}>{fmt(big.citedHomes)}</b> {big.citedHomes === 1 ? "home" : "homes"} cited for emergency power or heat {big.citedHomes === 1 ? "is" : "are"} in {big.citedHomes === 1 ? "it" : "them"}.
+        </p>
+      )}
       {texasFocus && <p className={styles.chartNote}>Nationwide at this snapshot (the map shows Texas only):</p>}
       <div className={styles.facts}>
         <div className={styles.fact}>

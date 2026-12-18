@@ -3,32 +3,29 @@
 Source: EAGLE-I Power Outage Data, Oak Ridge National Laboratory (ORNL) for DOE CESER. County, every 15 minutes, customers without power.
 Suggested by Dr. Joan Casey (University of Washington) — data-suggestion credit only, not an endorsement.
 
-## Status: data NOT downloaded
-Every yearly file is offered only through Globus (free login). Without a login the Globus API returns 401, so nothing could be fetched on Dec 17.
-No mirror was used and no outage number in this repo comes from EAGLE-I yet. Links and Globus paths: `~/Hackathons/_data/lightson/eaglei/MANIFEST.md`.
+## Status: downloaded and computed (Dec 18, hs4)
+The data is the public EAGLE-I release on figshare (Brelsford et al. 2024, Scientific Data, doi:10.1038/s41597-024-03095-5; data doi:10.6084/m9.figshare.24237376, CC BY 4.0). No Globus login needed. Raw files are in `~/Hackathons/_data/lightson/eaglei/` (never committed); `MANIFEST.md` there lists each file's figshare id, size, MD5 and SHA256.
+Files used: `eaglei_outages_2021.csv`, `eaglei_outages_2022.csv`, `MCC.csv` (modeled customers per county), `coverage_history.csv`, `DQI.csv`.
+Download note: figshare returns 403 to a browser-style User-Agent; use a plain one (`curl -A "LightsOn-student-research/1.0"`).
 
-| What | DOI |
-|---|---|
-| 2014–2022 (covers Uri 2021 and Elliott 2022) | 10.13139/ORNLNCCS/1975202 |
-| 2023 | 10.13139/OLCF/2297398 |
-| 2024 (covers the Jan 2024 cold wave) | 10.13139/OLCF/2500278 |
-| 2025 | 10.13139/ORNLNCCS/3012826 |
-| Metadata | 10.13139/ORNLNCCS/1975203 |
-| County customer counts, Fall 2025 | 10.13139/ORNLNCCS/3022751 |
+## What the files really look like (checked on the real data)
+- Columns: `fips_code,county,state,customers_out,run_start_time`. Times are UTC, 15 minutes apart.
+- A county with nobody out has NO row. So a missing row means zero out OR a gap in collection; the file cannot say which.
+- Some rows have an empty `customers_out` (about 4% of 2021; 23,624 inside the Uri window; none in the Elliott window). They are skipped and counted (`emptyCountRowsInWindow` in the output).
+- `MCC.csv` is `County_FIPS,Customers`, with a byte-order mark and a "Grand Total" row. It is modeled and uneven: in 87 counties nationwide (55 in Texas) Uri's peak customers out is bigger than the modeled total. The site shows those as "50% or more", counts them as 10%+, and the number in FINDINGS.md reports how many there were.
+- Coverage (`coverage_history.csv`, lowest and highest seen in the calendar year): Texas 2021 = 82% to 94%; nationwide 2021 = 86% to 92%, 2022 = 89% to 92%. Output: `lib/data/outages/coverage.json` (`bench/eaglei/coverage.ts`).
 
-## What is built (works on a made-up fixture only)
-`bench/eaglei/compute.ts`, tests in `tests/bench/eaglei.test.ts`. For one replay (window = first to last snapshot in `public-data/storms/<id>.json`) it gives, per county FIPS:
-peak customers out · customer-hours out (sum of customers out × 0.25 h; a repeated county+time row is counted once) · peak share and hours with 10% or more of customers out (only when a customer-count file is given; otherwise raw counts only and those two are null).
-
+## What is built
+`bench/eaglei/compute.ts`, tests in `tests/bench/eaglei.test.ts`. For one replay it writes `lib/data/outages/<storm>.json` (committed: uri-2021, elliott-2022): per county peak customers out, customer-hours, peak share, hours at 10%+, and one digit per replay snapshot (0 no row, 1 under 1%, 2 1-10%, 3 10-50%, 4 50%+ of the worst 15-minute count in the 6 hours up to that snapshot).
 ```
-npx vite-node --script bench/eaglei/compute.ts -- --storm uri-2021 --files <eaglei csv>[,more.csv] [--customers <county customers csv>] [--doi <doi>]
+npx vite-node --script bench/eaglei/compute.ts -- --storm uri-2021 --files <eaglei csv>[,more.csv] --customers <MCC.csv> --doi 10.6084/m9.figshare.24237376
 ```
-Writes `lib/data/outages/<storm>.json` (small; commit it, never the raw files). Reads the CSV as a stream.
+Takes 3 to 4 minutes (about 25 million rows a year, streamed).
 
-## Not verified (check on the real files before trusting any number)
-- Column names are matched by name from this list: fips_code/fips, customers_out, run_start_time/timestamp; customers file: county_fips/fips + customers/total_customers/max_customer_count. A different header stops the script with a plain message — it never guesses.
-- Time zone of `run_start_time` is assumed UTC (see the metadata DOI). A county with nobody out has no row (assumed).
-- The customer-count file is from Fall 2025; using it for 2021–2022 is an approximation, and Connecticut (planning regions since 2022) and Alaska county codes may not match the replay's old boundaries.
+## Where it shows
+`/storm/<id>` (layer toggle, legend, source line, coverage caveat), `/home/<ccn>` ("This county in past storms"), `GET /api/v1/storm/<id>` (`outage` and `exposure` per county). Rules for storm to county: `docs/EXPOSURE.md`. Number: `docs/FINDINGS.md` finding 5.
 
-## Left to do once the files exist (job d8-hs4-eaglei steps 1, 3, 4, 5)
-Download + manifest · county layer and per-home peak outage on the replay pages · winter "days with a big outage" note · one number for the method page with its exact query in docs/FINDINGS.md (use `countOverShare`).
+## Not done
+- Jan 2024 cold wave has no outage file (2024 files are not in this figshare release; they are on the ORNL Globus site).
+- DQI (data quality index) is downloaded but not shown; only the coverage history is used.
+- "Days with a big outage" winter note: not built.

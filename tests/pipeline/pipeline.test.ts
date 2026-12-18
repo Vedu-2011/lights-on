@@ -45,7 +45,7 @@ describe('headline stats', () => {
       VA: { '999001': [undatedPower, subsistence], '999002': [emergency] },
     });
     const citedCounts = {
-      homes: 2, citedHomes: 2, citations: 3, anyPowerOrHeatCitationHomes: 2, citedForE0041: 2, citedForE0015: 1,
+      homes: 2, homesAnyPowerHeatCitation: 2, citedHomesE0041E0015: 2, citations: 3, anyPowerOrHeatCitationHomes: 2, citedForE0041: 2, citedForE0015: 1,
       citedForE0041OrE0015: 2, noCorrectionDateHomes: 1, noCorrectionDateCitations: 2,
     };
     expect(StatsFileSchema.parse(stats)).toEqual({
@@ -54,13 +54,13 @@ describe('headline stats', () => {
       homes: 3,
       byState: {
         AK: {
-          homes: 1, citedHomes: 0, citations: 0, anyPowerOrHeatCitationHomes: 0, citedForE0041: 0, citedForE0015: 0,
+          homes: 1, homesAnyPowerHeatCitation: 0, citedHomesE0041E0015: 0, citations: 0, anyPowerOrHeatCitationHomes: 0, citedForE0041: 0, citedForE0015: 0,
           citedForE0041OrE0015: 0, noCorrectionDateHomes: 0, noCorrectionDateCitations: 0,
         },
         VA: citedCounts,
       },
     });
-    expect(StatsFileSchema.safeParse({ ...stats, citedHomes: -1 }).success).toBe(false);
+    expect(StatsFileSchema.safeParse({ ...stats, homesAnyPowerHeatCitation: -1 }).success).toBe(false);
   });
 
   it('enforces the lower cap for the national home index', () => {

@@ -1,7 +1,7 @@
 # Credits — Lights On
 
 ## Data (all public, used under their open terms)
-- **CMS Provider Data Catalog — Nursing Home Provider Information** (id 4pq5-n9py): which homes exist, beds, residents.
+- **CMS Provider Data Catalog — Nursing Home Provider Information** (id 4pq5-n9py): which homes exist, beds, residents, and (for the research dataset) ownership type, chain and the urban flag.
 - **CMS — Nursing Home Fire Safety Citations** (id ifjz-ge4w): emergency power and electrical citations (K-tags) and emergency preparedness citations (E-tags) — CMS puts both in this file.
 - **CMS — Nursing Home Health Citations** (id r5ix-sfxw): heat and temperature citations (F0584).
 - **National Weather Service API (api.weather.gov)**: live winter alerts by county, and the /points, gridpoint forecast and hourly
@@ -25,6 +25,7 @@
 - d3-geo (Mike Bostock / Observable) — places home dots on the map. topojson-client — turns the us-atlas file into shapes.
 - Fonts: Newsreader (Production Type) and Public Sans (USWDS / GSA), both from Google Fonts under the SIL Open Font License.
 - Vitest — unit tests. Playwright — browser tests. axe-core (Deque) via @axe-core/playwright — accessibility checks.
+- EAGLE-I power outage data (Oak Ridge National Laboratory for the US Department of Energy): Brelsford et al., "A dataset of recorded electricity outages by United States county 2014-2022", Scientific Data 2024, doi:10.1038/s41597-024-03095-5; data doi:10.6084/m9.figshare.24237376, license CC BY 4.0. Suggested by Dr. Joan Casey (University of Washington); a data suggestion, not an endorsement.
 
 ## AI tools used
 - **Claude Code (Anthropic)** wrote the site skeleton, data contracts, pages and tests, and planned the work.

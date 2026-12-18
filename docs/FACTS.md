@@ -133,7 +133,7 @@ Sources, read Dec 17: (A) `public-data/stats.json` on `next` (identical to the h
 | Number | What it means | Where it comes from |
 |---:|---|---|
 | 14,681 | US nursing homes in the CMS file | A `homes`; B source table |
-| 6,919 | homes with **any power or heat citation** (E0041, E0015, K0918, K0911, K0916) in 3 years — say it in these words, never just "cited" | A `citedHomes`; B |
+| 6,919 | homes with **any power or heat citation** (E0041, E0015, K0918, K0911, K0916) in 3 years — say it in these words, never just "cited" | A `stats.json` `homesAnyPowerHeatCitation` (renamed from `citedHomes` Dec 18; the headline "cited" number is `citedHomesE0041E0015`); B |
 | 11,311 | those citations (rows) | A `citations`; B |
 | 961 | homes cited for E0041 (emergency/standby power) | A `citedForE0041`; B table |
 | 833 | homes cited for E0015 (subsistence needs) | A `citedForE0015`; B table |
@@ -149,8 +149,12 @@ Sources, read Dec 17: (A) `public-data/stats.json` on `next` (identical to the h
 | 91 counties | under a winter alert in the saved NWS snapshot, **Dec 17, 2026 12:48:53 PM PST** | C "Live alerts" — 🔄 FRESH ON RECORDING DAY |
 | 254 counties / 1,177 homes / 48 cited / 435 any power or heat citation | Uri's Texas Winter Storm Warning footprint with today's citations | C replay table (435); 48 counted from public-data/storms/uri-2021.json + homes.json on next 71a0984 (all 254 TX counties had a warning).  /storm/uri-2021 shows "48 homes cited … in the 254 Texas counties" (read Dec 17 round 6) |
 | 2,768 / 11,854 / 5,500 | Uri, all alert areas: counties / homes / homes with any power or heat citation (not "cited" under decision 1). OLD — the /storm/uri-2021 page now shows 12,046 homes / 1,262 cited / 5,593 any (read Dec 17 round 6) | C replay table; /storm/uri-2021 |
+| 12,046 / 1,262 / 5,593 | Uri, all alert areas: homes / cited for emergency power or heat (E0041 or E0015) / any power or heat citation. The /storm/uri-2021 page, GET /api/v1/storm/uri-2021 and this row all come from one function, `stormNumbers()` (lib/alerts/storm-numbers.ts); tests/api/storm-numbers.test.ts fails if they differ | C replay; tests/api/storm-numbers.test.ts |
+| 12,239 / 1,188 / 5,407 | Elliott, all alert areas: homes / cited / any power or heat citation (same function and test as the Uri row) | C replay; tests/api/storm-numbers.test.ts |
+| 254 vs 252 counties | Texas had 254 counties with a warning at some point in Uri (all of them a Winter Storm Warning). 252 is the count with a Winter Storm Warning at the single worst snapshot. Both are right; say which one you mean | C replay; tests/api/storm-numbers.test.ts "252 vs 254" |
+| 23 of 26 | Uri: Texas warning-area counties with a home cited for E0041/E0015 that had 10%+ of customers out at the worst 15-minute moment (EAGLE-I; 5 of the 23 had more out than the modeled total; Texas coverage 82% to 94%) | docs/FINDINGS.md finding 5; tests/hs2/outage-layer.test.ts |
 | 2,184 | most counties under an alert in one Uri snapshot | C; also /storm/uri-2021 bars |
-| 2,950 / 12,226 / 5,400 | Winter Storm Elliott (Dec 2022): counties / homes / any power or heat citation (not "cited" under decision 1) | C replay table |
+| 2,950 / 12,226 / 5,400 | Winter Storm Elliott (Dec 2022): counties / homes / any power or heat citation. OLD — the /storm/elliott-2022 page now shows 12,239 homes / 1,188 cited / 5,407 any (Dec 18, one function; see the row above) | C replay table |
 | 40 of 40 (NOT on the site — don't use in Devpost/video) | random homes (seed 20261206) where the app matched the raw CMS files on every tag, survey date and correction date (21 cited homes, 44 triples) | C "40-home check" |
 | 44 of 44 | power citations in the same 40 random homes that a script found on Medicare's Care Compare fire-safety/emergency-preparedness pages with the same survey date and correction date (same bench/handcheck-40.csv homes as the row above; hs6 counts 24 cited homes and PROOF.md counts 21, superseded: use the 203 of 203 / 130 homes row below, not 44 of 44; 17 older page rows fall before our 3-year window, as expected). Care Compare showed "Data last updated: December 2, 2026". Say "a script compared", never "I checked by hand". | ~/Hackathons/_data/lightson/work/hs6/RESULT.md (hs6, Dec 17) + docs/PROOF.md "40-home check" |
 | — | (Old note, replaced Dec 17) The Care Compare check is done by hs6's script; PROOF.md "40-home check" now describes it. Use the 44 of 44 row above | docs/PROOF.md on next (8927d9e) |

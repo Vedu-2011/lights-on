@@ -3,7 +3,10 @@ import { computeFindings, percent, type FindingsInput } from '../../pipeline/fin
 import { buildFindingsFile, renderFindingsMarkdown } from '../../pipeline/findings-text';
 
 type Row = FindingsInput['citations'][string][number];
-const row = (tag: string, date: string, cycle: number, correctionDate: string | null = '2025-01-01'): Row => ({ tag, date, cycle, correctionDate });
+const row = (
+  tag: string, date: string, cycle: number, correctionDate: string | null = '2025-01-01',
+  scopeSeverity = 'F', standard = true, complaint = false,
+): Row => ({ tag, date, cycle, correctionDate, scopeSeverity, standard, complaint });
 const home = (ccn: string, state: string, countyFips: string) => ({ ccn, state, countyFips, latitude: null, longitude: null });
 
 // Made-up homes only.
@@ -22,7 +25,7 @@ const input: FindingsInput = {
     '000001': [row('E0041', '2024-03-01', 2), row('E0015', '2026-05-01', 1)],
     '000002': [row('E0041', '2025-03-01', 1), row('E0015', '2025-03-01', 1)],
     '000003': [row('K0918', '2025-03-01', 1, null)],
-    '000004': [row('E0015', '2025-03-01', 1, null)],
+    '000004': [row('E0015', '2025-03-01', 1, null, 'G', false, true)],
   },
   replay: {
     id: 'test-storm',
@@ -42,6 +45,22 @@ describe('computeFindings', () => {
   it('counts cited homes only for E0041 or E0015', () => {
     expect(data.homes).toBe(6);
     expect(data.citedHomes).toBe(3);
+  });
+
+  it('splits citation rows by CMS letter and by standard vs complaint', () => {
+    expect(data.severity.cited).toEqual({
+      citations: 5, byLetter: { F: 4, G: 1 }, gOrHigher: 1, standardOnly: 4, complaintOnly: 1, both: 0, neither: 0,
+    });
+    expect(data.severity.any).toMatchObject({ citations: 6, byLetter: { F: 5, G: 1 }, gOrHigher: 1 });
+  });
+
+  it('writes the severity section with the F and G meaning and the query', () => {
+    const text = renderFindingsMarkdown(buildFindingsFile(data));
+    expect(text).toContain('## How serious the citations were, and how they were found');
+    expect(text).toContain('F means widespread, no actual harm');
+    expect(text).toContain('G means one place, and actual harm happened');
+    expect(text).toContain("WHERE c.tag IN ('E0041', 'E0015')");
+    expect(text).toContain('Of 5 E0041/E0015 citations, 4 are letter F and 1 are G or higher.');
   });
 
   it('counts a repeat only when the survey dates differ', () => {

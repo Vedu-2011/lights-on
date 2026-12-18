@@ -470,6 +470,44 @@
       "VT",
       "WV"
     ],
+    "severity": {
+      "cited": {
+        "citations": 2030,
+        "gOrHigher": 3,
+        "standardOnly": 1994,
+        "complaintOnly": 33,
+        "both": 3,
+        "neither": 0,
+        "byLetter": {
+          "C": 280,
+          "D": 185,
+          "E": 147,
+          "F": 1415,
+          "G": 1,
+          "K": 1,
+          "L": 1
+        }
+      },
+      "any": {
+        "citations": 11311,
+        "gOrHigher": 8,
+        "standardOnly": 11168,
+        "complaintOnly": 135,
+        "both": 8,
+        "neither": 0,
+        "byLetter": {
+          "B": 12,
+          "C": 672,
+          "D": 1613,
+          "E": 1160,
+          "F": 7846,
+          "G": 1,
+          "J": 2,
+          "K": 1,
+          "L": 4
+        }
+      }
+    },
     "noCorrectionDate": {
       "citedHomes": 6,
       "citedByState": {

@@ -64,8 +64,26 @@ export function groupRows(rows: ResponderRow[]): { group: number | null; heading
   return out;
 }
 
+/** Which kind of inspection wrote the citation, from CMS's two Y/N flags. Neither flag set says so plainly. */
+export function citationSourceWords(c: Pick<Citation, "standard" | "complaint">): string {
+  if (c.standard && c.complaint) return "standard inspection and complaint investigation";
+  if (c.complaint) return "complaint investigation";
+  if (c.standard) return "standard inspection";
+  return "not marked standard or complaint";
+}
+
 /** One tag on one home: its plain label, newest citation date and what CMS lists about fixing that one. */
-export type TagLine = { tag: string; label: string; cited: boolean; date: string; fix: string };
+export type TagLine = {
+  tag: string;
+  label: string;
+  cited: boolean;
+  date: string;
+  fix: string;
+  /** CMS scope/severity letter, A to L (F = widespread, no actual harm, could cause more than minimal harm). */
+  severity: string;
+  /** "standard inspection", "complaint investigation" or both, as CMS marks the citation. */
+  source: string;
+};
 
 export type ResponderRow = {
   ccn: string;
@@ -109,7 +127,15 @@ export type ResponderList = {
 
 /** One citation in the tag-list words. */
 export function tagLine(c: Citation): TagLine {
-  return { tag: c.tag, label: tagLabel(c.tag), cited: isCitedTag(c.tag), date: formatDay(c.date), fix: correctionLine(c).text };
+  return {
+    tag: c.tag,
+    label: tagLabel(c.tag),
+    cited: isCitedTag(c.tag),
+    date: formatDay(c.date),
+    fix: correctionLine(c).text,
+    severity: c.scopeSeverity,
+    source: citationSourceWords(c),
+  };
 }
 
 /** Newest citation per tag, cited tags (E0041, E0015) first. */
@@ -217,6 +243,8 @@ export const CSV_HEAD = [
   "Residents per day",
   "Cited for emergency power or heat (E0041/E0015)",
   "Citations (newest per rule)",
+  "Severity letter (citation that set the order)",
+  "Standard or complaint (that citation)",
   "Alert",
   "Alert ends",
   "CMS number",
@@ -241,7 +269,9 @@ export function toCsv(list: ResponderList): string {
       r.beds,
       r.residents,
       r.cited ? "Yes" : "No",
-      r.tags.map((t) => `${t.label} (${t.date}): ${t.fix}`).join(" | "),
+      r.tags.map((t) => `${t.label} (${t.date}, severity ${t.severity}): ${t.fix}`).join(" | "),
+      r.setBy?.severity ?? "",
+      r.setBy?.source ?? "",
       r.alert?.words ?? "",
       r.alert?.ends ?? "",
       r.ccn,

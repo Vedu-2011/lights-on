@@ -179,6 +179,16 @@ describe("GET /api/v1/home/[ccn]", () => {
     expect(JSON.stringify(body)).not.toMatch(/unsafe|dangerous|still open/i);
   });
 
+  it("gives every citation its severity letter, standard flag and complaint flag", async () => {
+    const body = await (await home(req, ctx("ccn", "999001"))).json();
+    expect(body.citations.length).toBeGreaterThan(0);
+    for (const c of body.citations) {
+      expect(c.severity).toMatch(/^[A-L]$/);
+      expect(typeof c.standard).toBe("boolean");
+      expect(typeof c.complaint).toBe("boolean");
+    }
+  });
+
   it("finds a home whose CCN has a letter, typed in lower case", async () => {
     const res = await home(req, ctx("ccn", "99a005"));
     expect(res.status).toBe(200);

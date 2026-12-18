@@ -94,7 +94,9 @@ for kind in ("fire", "health"):
         date = row["Survey Date"].strip()
         if not first_day <= date <= last_day:
             continue
-        cites[ccn].append((tag, date, int(row["Inspection Cycle"]), row["Correction Date"].strip() != ""))
+        cites[ccn].append((tag, date, int(row["Inspection Cycle"]), row["Correction Date"].strip() != "",
+                           row["Scope Severity Code"].strip().upper(), row["Standard Deficiency"].strip() == "Y",
+                           row["Complaint Deficiency"].strip() == "Y"))
 
 # Winter counties, from the replay file. This is the same JSON file the TypeScript script reads (the storm alerts
 # are not in the CMS files), so the county list itself is not checked independently; the home-to-county step is.
@@ -147,6 +149,20 @@ for ccn, provider in providers.items():
     counts[2] += bool(rows)
 
 
+def severity_tally(rows):
+    letters = defaultdict(int)
+    out = {"citations": len(rows), "gOrHigher": 0, "standardOnly": 0, "complaintOnly": 0, "both": 0, "neither": 0}
+    for r in rows:
+        letters[r[4]] += 1
+        out["gOrHigher"] += "G" <= r[4] <= "L"
+        key = "both" if r[5] and r[6] else "complaintOnly" if r[6] else "standardOnly" if r[5] else "neither"
+        out[key] += 1
+    return {**out, "byLetter": dict(sorted(letters.items()))}
+
+
+all_rows = [r for rows in cites.values() for r in rows]
+
+
 def by_count(counts):
     return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
 
@@ -174,6 +190,7 @@ expected = {
     "repeat": {"homes": repeat, "threeOrMoreDays": three_days, "twoOrMoreCycles": two_cycles, "repeatAndTwoCycles": repeat_two_cycles, "byState": by_count(repeat_by_state)},
     "states": states,
     "statesWithNoCitedHomes": sorted(s["state"] for s in states if s["cited"] == 0),
+    "severity": {"cited": severity_tally([r for r in all_rows if r[0] in CITED]), "any": severity_tally(all_rows)},
     "noCorrectionDate": {
         "citedHomes": sum(undated_cited_by_state.values()),
         "citedByState": by_count(undated_cited_by_state),
