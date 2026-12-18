@@ -1,4 +1,4 @@
-import { formatCount } from "@/lib/data/format";
+import { formatCount, formatDay } from "@/lib/data/format";
 import type { OpenQuestion } from "./questions";
 import type { Source } from "./sources";
 import { lowerBoundAllAgree, type Check } from "./validation";
@@ -50,7 +50,7 @@ export function CheckList({ checks }: { checks: Check[] }) {
             </p>
             <p>{c.what}.</p>
             <p className={styles.small}>
-              {c.how}
+              Checked {formatDay(c.date)}. {c.limit}
               {all ? ` Even with every one agreeing, ${formatCount(c.total)} checks only show the true agreement rate is likely at least ${pct1(lowerBoundAllAgree(c.total))} (95% exact interval).` : ""}
             </p>
             <p className={styles.small}>

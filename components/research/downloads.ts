@@ -7,7 +7,7 @@ export const CONTACT_URL = `${REPO_URL}/issues/new`;
  * hs3 builds /research/dataset (one row per home) and /research/dataset/citations (one row per citation),
  * plus docs/DATA-DICTIONARY.md. Set to true once those routes are on `next`, so the page never links to a 404.
  */
-export const DATASET_READY = false;
+export const DATASET_READY = true;
 
 export type Download = { href: string; label: string; note: string };
 

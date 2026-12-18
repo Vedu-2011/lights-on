@@ -35,7 +35,7 @@ const pct = (part: number, whole: number) => (whole ? Math.round((100 * part) / 
 export default function Page() {
   const meta = loadMeta();
   const n = methodNumbers();
-  const v = loadValidation();
+  const checks = loadValidation();
   const matches = meta.countyMatches;
   const dataset = datasetDownloads();
   return (
@@ -125,8 +125,7 @@ export default function Page() {
           Each check names what was compared and how many. A check only covers what it compared: it shows the site copies the
           public record faithfully, not that the record is right.
         </p>
-        <CheckList checks={v.checks} />
-        {!v.careCompare && <p className={m.muted}>The Care Compare result file is not loaded right now, so those two checks are missing.</p>}
+        <CheckList checks={checks} />
         <p className={styles.small}>
           Not checked: heat citations (F0584) on Care Compare, because the window has none that name heat. Citations from the same
           home are not independent, so the home count is the more careful denominator.
