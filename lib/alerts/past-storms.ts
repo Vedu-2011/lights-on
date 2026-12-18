@@ -10,6 +10,8 @@ export type PastStormLine = {
   level: AlertLevel | null;
   highestEvent: string | null;
   warningHours: number;
+  /** Hours under any alert (advisory, watch or warning). */
+  alertHours: number;
   /** "county peak: 38% of customers out (EAGLE-I)" or a plain reason there is no number. */
   outageText: string;
 };
@@ -21,22 +23,26 @@ export const levelWords = (level: AlertLevel) => LEVEL_WORDS[level];
 export function pastStormLine(stormId: string, name: string, storm: StormSteps | null, home: ReplayCountyHome): PastStormLine | null {
   if (!storm) return null;
   const fips = replayCounty(home).fips;
-  const found = fips ? buildExposure(storm).get(fips) : undefined;
+  if (!fips) return null;
+  const found = buildExposure(storm).get(fips);
   const outage = loadOutage(stormId);
-  const row = outage && fips ? outageFor(outage, fips) : null;
+  const row = outage ? outageFor(outage, fips) : null;
   const outageText = !outage
     ? "no outage data for this storm"
     : !row
       ? "no EAGLE-I outage row for this county in the storm (zero out, or a gap in collection)"
       : row.peakShare === null
         ? "county peak: EAGLE-I has no customer total for this county, so no percent"
-        : `county peak: ${shareWords(row.peakShare)} of customers out (EAGLE-I)`;
+        : row.peakShare > 1
+          ? "county peak: over 100% of customers out (EAGLE-I lists more customers out than its modeled total for this county)"
+          : `county peak: ${shareWords(row.peakShare)} of customers out (EAGLE-I)`;
   return {
     stormId,
     name,
     level: found?.level ?? null,
     highestEvent: found?.highestEvent ?? null,
     warningHours: found?.warningHours ?? 0,
+    alertHours: found?.alertHours ?? 0,
     outageText,
   };
 }

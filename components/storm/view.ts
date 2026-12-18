@@ -43,8 +43,8 @@ export function coverageWords(year: "2021" | "2022", stateCode: string | null): 
   const national = `${pct(entry.national.minPct)} to ${pct(entry.national.maxPct)} of customers nationwide`;
   const state = stateCode ? (entry.states as Record<string, { minPct: number; maxPct: number }>)[stateCode] : null;
   return state
-    ? `In ${year} EAGLE-I's utility feeds covered ${pct(state.minPct)} to ${pct(state.maxPct)} of ${stateCode === "TX" ? "Texas" : stateCode} customers (${national}). Customers it could not see are not counted, so real outages were at least as large as shown.`
-    : `In ${year} EAGLE-I's utility feeds covered ${national}; coverage differs by state. Customers it could not see are not counted, so real outages were at least as large as shown.`;
+    ? `In ${year} EAGLE-I's utility feeds covered ${pct(state.minPct)} to ${pct(state.maxPct)} of ${stateCode === "TX" ? "Texas" : stateCode} customers (${national}). Customers it could not see are not counted. Those percents are the lowest and highest seen over the whole year, not just during the storm.`
+    : `In ${year} EAGLE-I's utility feeds covered ${national}; coverage differs by state. Customers it could not see are not counted. Those percents are the lowest and highest seen over the whole year, not just during the storm.`;
 }
 
 function outageView(storm: StormFile, id: StormId, mapFips: string[], homes: Parameters<typeof citedPerCounty>[0], state: string | null): OutageView | null {

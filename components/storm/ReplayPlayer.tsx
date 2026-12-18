@@ -289,7 +289,7 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start, ou
       {showOutage && outage ? outage.key : mapKey}
       {showOutage && big && (
         <p className={styles.outageLine} role="status">
-          <b>{fmt(big.counties)}</b> {big.counties === 1 ? "county has" : "counties have"} 10% or more of customers out in the 6 hours up to this snapshot.{" "}
+          <b>{fmt(big.counties)}</b> {texasFocus ? (big.counties === 1 ? "Texas county has" : "Texas counties have") : big.counties === 1 ? "county has" : "counties have"} 10% or more of customers out in the 6 hours up to this snapshot.{" "}
           <b className={styles.lamp}>{fmt(big.citedHomes)}</b> {big.citedHomes === 1 ? "home" : "homes"} cited for emergency power or heat {big.citedHomes === 1 ? "is" : "are"} in {big.citedHomes === 1 ? "it" : "them"}.
         </p>
       )}

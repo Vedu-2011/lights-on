@@ -65,9 +65,9 @@ export function outageFor(data: OutageData, fips: string): CountyOutage | null {
  */
 export function shareWords(share: number | null): string {
   if (share === null) return "no customer total to compare with";
-  if (share > 1) return "over 100% (more customers listed out than EAGLE-I's modeled total)";
+  if (share > 1) return "over 100%";
   if (share < 0.01) return "under 1%";
-  return `${Math.round(share * 100)}%`;
+  return `${Math.floor(share * 100)}%`;
 }
 
 export const isBigOutage = (row: CountyOutage | null) => row?.peakShare != null && row.peakShare >= BIG_OUTAGE_SHARE;

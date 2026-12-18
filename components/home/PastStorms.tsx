@@ -22,7 +22,7 @@ export async function PastStorms({ home }: { home: Home }) {
           <li key={l.stormId}>
             <b>{l.name}:</b>{" "}
             {l.level
-              ? `under ${levelWords(l.level)} (${l.highestEvent}), about ${l.warningHours} hours under a warning; `
+              ? `under ${levelWords(l.level)} (${l.highestEvent}), ${l.level === "warning" ? `about ${l.warningHours} hours under a warning` : `about ${l.alertHours} hours under an alert`}; `
               : "no winter alert for this county; "}
             {l.outageText}.{" "}
             <Link href={`/storm/${l.stormId}`}>Replay</Link>

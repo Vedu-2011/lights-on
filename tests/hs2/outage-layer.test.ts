@@ -35,7 +35,7 @@ describe("coverage words", () => {
   it("says what EAGLE-I could not see, in plain words", () => {
     const text = coverageWords("2021", "TX");
     expect(text).toMatch(/Texas/);
-    expect(text).toMatch(/at least as large/);
+    expect(text).toMatch(/not counted/);
   });
 });
 
@@ -54,6 +54,15 @@ describe("exposure and the one finding", () => {
     const line = pastStormLine("uri-2021", "Uri", { steps: uriFile.steps ?? [] }, { countyFips: "48201", latitude: 29.76, longitude: -95.37 });
     expect(line?.level).toBe("warning");
     expect(line?.outageText).toMatch(/^county peak: .+ of customers out \(EAGLE-I\)$/);
+  });
+  it("says 'over 100%' once, and does not round 9.6% up to 10%", async () => {
+    const { shareWords } = await import("@/lib/alerts/outage");
+    expect(shareWords(1.4)).toBe("over 100%");
+    expect(shareWords(0.096)).toBe("9%");
+    expect(shareWords(0.1)).toBe("10%");
+  });
+  it("returns no line for a home that cannot be placed in a replay county", () => {
+    expect(pastStormLine("uri-2021", "Uri", { steps: [] }, { countyFips: "09110" })).toBeNull();
   });
   it("says so when a county never had an alert", () => {
     const line = pastStormLine("uri-2021", "Uri", { steps: [] }, { countyFips: "48201" });

@@ -116,7 +116,7 @@ export function bucketOf(share: number): "1" | "2" | "3" | "4" {
 
 /**
  * One digit per replay step per county: the biggest share of customers out in the 6 hours ending at that step
- * (step 0 = just that snapshot). Counties with no number for every step are left out. A county with no customer count gets "0".
+ * (step 0 = just that snapshot). Counties with no number for every step are left out. A county with no customer count is left out.
  */
 export function stepSeries(rows: Iterable<OutageRow>, steps: StepTimes, customers: ReadonlyMap<string, number> | null): Record<string, string> {
   const stepMs = steps.map((iso) => Date.parse(iso));
