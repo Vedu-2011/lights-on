@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   citationsFor, countySummary, formatDay, formatStamp, groupByInspection, homeByCcn, homesInCounty,
-  joinAlerts, loadStats, place, searchHomes, sortByPriority, titleCase,
+  homeName, joinAlerts, loadStats, place, searchHomes, sortByPriority, titleCase,
 } from "@/lib/data";
 import type { Home } from "@/lib/schema";
 import { makeDataDir, readSample } from "./helpers";
@@ -88,5 +88,12 @@ describe("format + places", () => {
   it("title-cases CMS names", () => {
     expect(titleCase("MAPLE GROVE CENTER FOR REHAB & NURSING L L C")).toBe("Maple Grove Center for Rehab & Nursing L L C");
     expect(titleCase("THE OAKS OF SMITHVILLE, LLC")).toBe("The Oaks of Smithville, LLC");
+    // Round 3 judges: small word at the end, D/P SNF, O' names, ordinals.
+    expect(homeName("KIN ON  HEALTH CARE CENTER")).toBe("Kin On Health Care Center");
+    expect(titleCase("LAKESIDE CARE CENTER D/P SNF")).toBe("Lakeside Care Center D/P SNF");
+    expect(titleCase("O'BRIEN HOUSE")).toBe("O'Brien House");
+    expect(titleCase("ST. MARY'S HOME")).toBe("St. Mary's Home");
+    expect(titleCase("35TH STREET CENTER")).toBe("35th Street Center");
+    expect(titleCase("A PLACE TO STAY IN")).toBe("A Place to Stay In");
   });
 });
