@@ -256,3 +256,101 @@ reach a replay county through `replayCounty` (script 1) and through the SSA cros
 with a Census name match for the few leftovers (script 2); no Connecticut replay county
 has 3 alert names, so Connecticut homes are "other" in both. The winter-county list itself comes from the same replay JSON in both scripts (storm alerts are not in the CMS files). No Census population file
 is in the project data, so there is no homes-per-10,000-people number.
+
+## Data quality audit (December 17, 2026)
+
+`npm run data:audit -- 2026-12-02 [public-data] [--json report.json]` reads the raw CMS
+files (SHA-256 and row counts checked against the manifest), every row of both citation
+files (618,333 rows, not only the 11,311 the site publishes), and the published
+`homes.json`. It changes nothing. The checks live in `pipeline/audit.ts`; tests are in
+`tests/pipeline/audit.test.ts`. The release of December 2, 2026 (CMS data processed
+November 1, 2026) came out like this:
+
+| Check | Result |
+|---|---|
+| Same CCN twice in Provider Info | 0 (14,681 rows, 14,681 CCNs) |
+| CCN not six letters or digits | 0 |
+| Home with no latitude or longitude | 0 |
+| Latitude or longitude zero or out of range | 0 |
+| Pin outside the home's state | 0 more than 25 km out; 26 homes sit up to 1.1 km outside the state edge drawn on our coarse 10 m map (shoreline or border, not errors) |
+| County code from a different state than the home | 0 |
+| Closed or terminated homes | CMS Provider Info has no status column and lists only current homes. All 618,333 citation rows have a CCN that is in Provider Info (0 left over), so no closed home is in the data. |
+| Citation CCN not in Provider Info | 0 rows, in all rows and in the published ones |
+| Citation state differs from the home's state | 0 |
+| Survey date after the release date, or not a real date | 0 |
+| Scope severity code outside A to L | 0 |
+| Correction date not a real date | 0 |
+
+Nothing in the table needed a publisher change. The publisher already stops on a bad
+date, a bad severity code, a duplicate CCN or a missing county, and drops citation rows for
+CCNs it cannot match (0 today). The audit is the second look that proves those guards had nothing to catch.
+
+### Known data issues
+
+These come from CMS's files. We keep the rows as CMS lists them, because nothing else in
+the CMS data says what the right value is. Counts are citation rows on the published list
+(power or heat, December 2, 2023 through December 2, 2026), with all-rows counts in brackets.
+
+1. **Correction date after the release date: 16 rows (58).** These are dates CMS lists in
+   the future (up to September 30, 2027). All 16 are fire-safety tags (K0916, K0918), 9 of them with
+   the status "plan of correction". The publisher already treats them as not listed as corrected, and the site
+   says "Not listed as corrected. CMS status: …, dated <date>", never "corrected on". Homes:
+   055310 055350 055756 055764 056084 056174 056244 125011 366334 555398 555799 655000.
+2. **CMS status "date of correction" but the date is blank: 8 rows, 7 homes (83 rows).** The site
+   shows these as "No correction date listed", which is what the file says, and they count in
+   `noCorrectionDateCitations`. Homes: 065150 145441 145612 175158 235619 245298 675769.
+3. **Correction date earlier than the survey date, with the plain "date of correction" status:
+   153 rows (3,242).** Odd, but possible (a home fixed a problem the surveyor found later in the
+   same cycle). Shown as CMS lists it. "Past Non-Compliance" rows are fixed before the survey by
+   definition and are not counted here.
+4. **804 homes carry CMS geocoding footnote 22** in Provider Info. The file does not say what 22
+   means; it is the only footnote value used. We assume it is CMS's flag for a less exact location
+   (not confirmed against the CMS data dictionary), so their pins and their join to storm counties can be a little off. The county itself comes from
+   the SSA county code, not from the pin.
+5. **58 homes list no average resident count and 13 list zero or no certified beds.** They sort
+   last within their priority group (the sort treats a missing count as smallest). The site leaves
+   the resident number out, or shows a dash on the call list.
+
+## One command to refresh (December 17, 2026)
+
+```sh
+npm run data:refresh               # check CMS; if newer, download, republish, verify, diff, promote
+npm run data:refresh -- --dry-run  # stop before touching public-data (staged files are kept)
+npm run data:refresh -- --force    # rebuild even when CMS has nothing newer
+npm run data:refresh -- --accept-audit  # promote even though the audit found a blocking problem
+```
+
+What it does, in order (`scripts/refresh.ts`, helpers in `pipeline/refresh.ts`):
+
+1. Reads the three dataset records from the CMS metastore (a few kilobytes) and compares them
+   with `public-data/meta.json`. It counts as newer when the release is later, a dataset's
+   `modified` date is later, or a download address changed. If not, it prints "Up to date" and
+   downloads nothing.
+2. Downloads the three CSV files into the raw folder (checksummed and row-counted into a manifest).
+3. Publishes into a fresh staging folder under `~/Hackathons/_data/lightson/work/refresh-<time>/`
+   and runs `verify-snapshot.ts` on it.
+4. Runs the audit above on the raw files and the staged homes. These stop the run (exit 1) unless
+   `--accept-audit`: duplicate or bad CCNs, bad coordinates, bad or future survey dates, bad severity
+   codes, bad correction dates, a citation state that differs from the home, a county from another
+   state, a pin more than 25 km outside its state, a state with no outline on the map, or more than
+   1% of homes with no coordinates. It also refuses to go back to an older CMS release, even with `--force`. The known CMS quirks above never block.
+5. Prints the diff of headline numbers (homes, cited homes and rows, E0041, E0015, the 1,637-type
+   headline, no-correction-date counts, the five priority groups, states added or removed, and the
+   five biggest state changes in the headline).
+6. Unless `--dry-run`: copies the old `homes.json`, `meta.json`, `stats.json`, `phones.json`,
+   `findings.json`, `docs/FINDINGS.md` and the whole `citations/` folder to `previous/` next to the
+   staging folder (copies; nothing is deleted), promotes the new files (the old `citations/` is moved to
+   `citations-replaced/` in the same work folder, in two back-to-back renames), rebuilds `findings.json` and
+   `docs/FINDINGS.md`, and runs `verify-snapshot.ts`, `verify-raw.py` and `verify-findings.py` on the result.
+   If any of those fail it puts the old files back.
+
+It touches only those files. `proof/`, `storms/`, `sample/`, `alerts-snapshot.json` and the county
+map stay as they are. Afterwards read `git diff --stat`, then re-read any text that quotes a
+number (DEVPOST, PROOF, README): pages read the JSON and update by themselves, docs do not.
+Needs the two reference files in `~/Hackathons/_data/lightson/reference/` (Census county file, NBER crosswalk).
+
+Tested December 17, 2026 with `--force` against the same release: CMS gave byte-identical
+files (same SHA-256 in `meta.json`), the staged output was identical to the committed
+`public-data`, the diff was all zeros, `git status` stayed clean, and all four checks passed.
+The "newer" decision has unit tests (`tests/pipeline/refresh.test.ts`). The roll-back branch has
+not been run against a real failure.
