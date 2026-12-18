@@ -55,11 +55,29 @@ const anyIn = (list: E2eHome[]) => list.filter((h) => h.citationCount > 0).lengt
 test("/ headline = sum of the county list, and each row = the CMS file", async ({ page }) => {
   const t = await readTonight(page);
   test.skip(t.rows.length === 0, "no counties under alerts right now");
-  const [counties, homesTotal] = t.strongs.map((s) => num(s));
-  const cited = num(t.em[0]);
+  // JUDGES-PROF fix #1: the headline is homes INSIDE the warned areas (= /api/v1/tonight totals.inside);
+  // the county-wide count has its own line, "in an alerted county".
+  const [counties, insideTotal] = t.strongs.map((s) => num(s));
+  const insideCited = num(t.em[0]);
+  const sum = (pick: (r: (typeof t.rows)[number]) => number) => t.rows.reduce((s, r) => s + pick(r), 0);
   expect(t.rows.length, "headline counties = rows in the list").toBe(counties);
-  expect(t.rows.reduce((s, r) => s + r.homes, 0), "headline homes = sum of county homes").toBe(homesTotal);
-  expect(t.rows.reduce((s, r) => s + r.cited, 0), "headline cited = sum of county cited").toBe(cited);
+  expect(sum((r) => r.inside), "headline homes = sum of homes inside").toBe(insideTotal);
+  expect(sum((r) => r.insideCited), "headline cited = sum of cited inside").toBe(insideCited);
+  expect(t.rows.every((r) => r.shown === r.insideCited), "each row's big number = cited inside").toBe(true);
+  const api = await (await page.request.get("/api/v1/tonight")).json();
+  expect({ homes: insideTotal, cited: insideCited }, "headline = API totals.inside").toEqual({
+    homes: api.totals.inside.homes,
+    cited: api.totals.inside.cited,
+  });
+  if (t.countyWide !== null) {
+    const m = t.countyWide.match(/([\d,]+) homes?, ([\d,]+) cited/);
+    expect({ homes: num(m?.[1]), cited: num(m?.[2]) }, "county-wide line = sum of county rows").toEqual({
+      homes: sum((r) => r.homes),
+      cited: sum((r) => r.cited),
+    });
+  } else {
+    expect(sum((r) => r.homes), "no county-wide line only when it equals the inside count").toBe(insideTotal);
+  }
   const wrong = t.rows
     .map((r) => {
       const inCounty = homesIn(r.fips);
@@ -70,10 +88,11 @@ test("/ headline = sum of the county list, and each row = the CMS file", async (
   expect(wrong, "county rows (homes/cited) vs homes.json").toEqual([]);
 });
 
-test("/ headline cited = cited rows on the all-counties call list = CSV", async ({ page }) => {
+test("/ county-wide cited = cited rows on the all-counties call list = CSV", async ({ page }) => {
   const t = await readTonight(page);
   test.skip(t.rows.length === 0, "no counties under alerts right now");
-  const cited = num(t.em[0]);
+  // The call list covers every home in an alerted county, so it matches the county-wide count, not the inside headline.
+  const cited = t.rows.reduce((s, r) => s + r.cited, 0);
   const any = t.rows.reduce((s, r) => s + anyIn(homesIn(r.fips)), 0);
   const list = await callList(page);
   const csv = await csvCounts(page);

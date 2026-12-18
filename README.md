@@ -1,7 +1,7 @@
 # Lights On
 
 When a winter storm warning goes up, Lights On shows which nursing homes inside it were cited by federal inspectors for problems
-with emergency power or heat, and whether CMS lists the problem as corrected. Built solo for **Hackstead: Winterfest** (Dec 2026).
+with emergency power or emergency supplies, and whether CMS lists the problem as corrected. Built solo for **Hackstead: Winterfest** (Dec 2026).
 
 **Live site: https://lights-on-theta.vercel.app**
 
@@ -43,7 +43,7 @@ More in [docs/shots](docs/shots).
 - **Iowa Environmental Mesonet** (Iowa State University): archived storm warnings for the Uri and Elliott replays.
 - **NBER** SSA-to-FIPS county crosswalk, **US Census** county codes (and Connecticut's planning regions), **us-atlas** county shapes.
 
-The 5 citation codes it uses: E0041 (emergency and standby power), E0015 (food, water and heat), K0918 (generator starts within
+The 5 citation codes it uses: E0041 (emergency and standby power), E0015 (emergency supplies plan: "address subsistence needs for staff and patients"), K0918 (generator starts within
 10 seconds), K0911 (electrical systems), K0916 (generator alarm). Full list of sources: [docs/SOURCES.md](docs/SOURCES.md).
 
 ## How it's checked
@@ -62,7 +62,7 @@ The 5 citation codes it uses: E0041 (emergency and standby power), E0015 (food, 
 ## Research
 
 **The question.** When a winter storm warning covers a county, which nursing homes inside the warning area were cited by federal
-inspectors for emergency power or heat problems, and does CMS list the citation as corrected?
+inspectors for emergency power or emergency supplies problems, and does CMS list the citation as corrected?
 
 **Validation** (numbers and denominators from [docs/PROOF.md](docs/PROOF.md); the comparison results are in `public-data/proof/`):
 

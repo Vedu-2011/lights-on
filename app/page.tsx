@@ -30,8 +30,9 @@ function insideWords(c: CountySummary): string {
 }
 
 function CountyRow({ c }: { c: CountySummary }) {
+  // data-* = the four numbers, so the end-to-end tests can check each row against the CMS file and the API.
   return (
-    <li>
+    <li data-homes={c.homes} data-cited={c.lampCited} data-inside={c.inside.homes} data-inside-cited={c.inside.lampCited}>
       <Link href={`/county/${c.fips}`}>
         <span className="cn">
           {c.county}, {c.stateCode}

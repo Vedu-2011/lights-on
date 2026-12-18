@@ -59,8 +59,8 @@ export default function Page() {
 
         <h2 className={m.h2} id="question">1. The question</h2>
         <p className={styles.question}>
-          Which US nursing homes under a winter weather alert right now does CMS list as cited for emergency power or heat
-          problems, and what does the public record say about whether each was corrected?
+          Which US nursing homes under a winter weather alert right now does CMS list as cited for emergency power or emergency
+          supplies problems, and what does the public record say about whether each was corrected?
         </p>
         <p>
           It is a description of public records, not a prediction. Data: CMS release of {formatDay(meta.release)},{" "}
