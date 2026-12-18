@@ -38,19 +38,72 @@ export function loadSampleAlerts(): LoadedAlerts {
 
 export type LiveFetcher = () => Promise<unknown>;
 
+/** How many times to ask NWS before giving up on this request (first try + one retry). */
+const LIVE_TRIES = 2;
+
 /**
- * Live NWS first (when a fetcher is given), then the saved copy. Sample mode never touches real alerts,
- * and real mode never falls back to made-up ones.
+ * The last good live NWS answer this server instance saw (raw payload, so callers can read extra fields like
+ * `areas`). When NWS is slow or down, a live answer from a few minutes ago beats the saved copy from hours ago.
  */
-export async function resolveAlerts(live: LiveFetcher | null): Promise<LoadedAlerts> {
-  if (dataSource() !== "real") return loadSampleAlerts();
-  if (live) {
+let lastLive: { payload: unknown; parsed: AlertsResponse } | null = null;
+
+/** Tests only: forget the remembered live answer. */
+export function forgetLastLive(): void {
+  lastLive = null;
+}
+
+/** Alerts whose end time has passed are gone; keep the rest (sample alerts keep their made-up times). */
+export function dropExpired(loaded: LoadedAlerts, now: number): LoadedAlerts {
+  if (loaded.source === "sample" || loaded.source === "none") return loaded;
+  const counties = loaded.counties.filter((county) => {
+    const ends = Date.parse(county.expires);
+    return Number.isNaN(ends) || ends > now;
+  });
+  return counties.length === loaded.counties.length ? loaded : { ...loaded, counties };
+}
+
+async function tryLive(live: LiveFetcher): Promise<{ payload: unknown; parsed: AlertsResponse } | null> {
+  for (let attempt = 1; attempt <= LIVE_TRIES; attempt++) {
     try {
-      const parsed = parse(await live());
-      if (parsed) return { asOf: parsed.asOf, source: "live", counties: parsed.counties };
-    } catch {
-      // NWS down or slow: fall through to the saved copy.
+      const payload = await live();
+      const parsed = parse(payload);
+      if (parsed) return { payload, parsed };
+      console.error(`[alerts] NWS answer did not match the schema (try ${attempt} of ${LIVE_TRIES})`);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      console.error(`[alerts] NWS fetch failed (try ${attempt} of ${LIVE_TRIES}): ${reason}`);
     }
   }
-  return loadSnapshot();
+  return null;
+}
+
+export type ResolvedAlerts = { loaded: LoadedAlerts; payload: unknown | null };
+
+/**
+ * Live NWS first (when a fetcher is given, tried twice), then the last good live answer this instance saw,
+ * then the saved copy, whichever is newest. Expired alerts are dropped. `payload` is the raw live answer the
+ * result came from (null for the saved copy). Sample mode never touches real alerts, and real mode never
+ * falls back to made-up ones.
+ */
+export async function resolveAlertsWithPayload(
+  live: LiveFetcher | null,
+  now: () => number = Date.now,
+): Promise<ResolvedAlerts> {
+  if (dataSource() !== "real") return { loaded: loadSampleAlerts(), payload: null };
+  const fresh = live ? await tryLive(live) : null;
+  if (fresh) lastLive = fresh;
+  const remembered = fresh ?? (live ? lastLive : null);
+  const snapshot = loadSnapshot();
+  const useRemembered =
+    remembered !== null &&
+    (snapshot.asOf === null || Date.parse(remembered.parsed.asOf) >= Date.parse(snapshot.asOf));
+  if (useRemembered) {
+    const { asOf, counties } = remembered.parsed;
+    return { loaded: dropExpired({ asOf, source: "live", counties }, now()), payload: remembered.payload };
+  }
+  return { loaded: dropExpired(snapshot, now()), payload: null };
+}
+
+export async function resolveAlerts(live: LiveFetcher | null, now: () => number = Date.now): Promise<LoadedAlerts> {
+  return (await resolveAlertsWithPayload(live, now)).loaded;
 }
