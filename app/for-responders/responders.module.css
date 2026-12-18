@@ -60,10 +60,8 @@
   .alert { min-width:0; }
 }
 
-/* Round 6: first 25 rows on screen, "Show more" for the rest (print shows all). */
-.sheet[data-limited="true"] .more { display:none; }
+/* Round 8: only the first 25 rows are sent; "Show all" loads the rest. */
 .moreBar { margin:16px 0 0; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
-@media print { .sheet[data-limited="true"] .more { display:table-row; } }
 
 /* Round 6: phone = one card per home, no sideways scroll. */
 @media screen and (max-width:759px) {
@@ -78,7 +76,6 @@
   .size { white-space:normal; }
   .alert { min-width:0; }
   .fill { display:none !important; }
-  .sheet[data-limited="true"] .more { display:none; }
 }
 
 /* Round 6: rank order (lib/data/rank.ts) — headline tag + the citation that set the order. */
@@ -105,4 +102,5 @@
   .groupRow th { background:var(--color-print-tint); color:var(--color-print-ink); }
   .groupCount { color:var(--color-print-muted); }
   .group + .group .groupRow th { border-top:0; }
+  .groupRow { break-after:avoid; page-break-after:avoid; }
 }

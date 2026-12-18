@@ -83,7 +83,7 @@ export type ResponderRow = {
   group: number | null;
   /** E0041 or E0015: the amber "cited" meaning used on every page. */
   cited: boolean;
-  /** Short tag for the row: "Cited (E0041/E0015)" or "Other power or heat citation". */
+  /** Short tag for the row: "Cited for emergency power or heat" (E0041/E0015) or "Other power or heat citation". */
   chip: string;
   /** Plain line from lib/data/rank.ts naming the one citation that set this row's place. */
   reason: string;
