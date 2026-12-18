@@ -96,6 +96,25 @@ https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/ifjz-ge
 - County shapes: US Atlas https://github.com/topojson/us-atlas · County codes: Census https://www2.census.gov/geo/docs/reference/codes2020/national_county2020.txt
 - SSA→FIPS crosswalk: NBER https://doi.org/10.60592/rpkm-8m05
 
+### F7. EAGLE-I Power Outage Data (ORNL, for the DOE's CESER) — outage data for the research questions
+Opened: https://www.osti.gov/biblio/3012826 (HTTP 200, read Dec 17, 2026 by hs5; the page text and its citation meta tags)
+- Title: "EAGLE-I Power Outage Data 2025" (a Dataset record on OSTI.GOV). First four of the 11 authors the page lists: Tansakul, Varisara; Myers, Aaron; Tennille, Sarah; Denman, Matthew.
+- DOI: 10.13139/ORNLNCCS/3012826 · OSTI ID 3012826. Research organization: "Oak Ridge National Laboratory (ORNL), Oak Ridge, TN (United States)".
+  Sponsoring organization: "Office of Cybersecurity, Energy Security, and Emergency Response (CESER)".
+- What it measures: "The provided EAGLE-I historic dataset includes power outage information at the county level for 2025 at 15-minute
+  intervals collected by the EAGLE-I program at ORNL. The data has been collected from utility's public outage maps using an ETL process.
+  The dataset details FIPS code, county name, state name, total number of customers without power, and a date/timestamp."
+  So: county, 15-minute steps, customers without power. The record's description lists no total-customers (denominator) column.
+- Years: one OSTI record per year range. The same page links: "EAGLE-I Power Outage Data 2024" (OSTI ID 2500278), "… 2023" (OSTI ID 2297398),
+  "… 2014 - 2022" (OSTI ID 1975202). Metadata record: DOI 10.13139/ORNLNCCS/1975203 ("EAGLE-I Power Outage Data Information"; the page says
+  the 2025 record "is contained in this dataset"). I only opened the 2025 record's page; the other three IDs are as that page lists them.
+- Credit: the data suggestion came from Dr. Joan Casey (University of Washington), by email. Say it only as "Data suggestion: EAGLE-I (ORNL),
+  suggested by Dr. Joan Casey, UW". It is credit for the suggestion, never an endorsement of Lights On.
+- Status on Dec 17: not yet used in any number on the site. hs4 is adding it to the replays (prompt d8-hs4-eaglei). Don't say a replay
+  shows EAGLE-I numbers until that is merged and read on the page.
+- Safe way to say it: "EAGLE-I is a public data set from Oak Ridge National Laboratory with how many customers lost power in each county,
+  every 15 minutes."
+
 ### Facts we will NOT use (could not open, or not true as written)
 - "245 of 1,219 Texas homes" (wrong — see F2).
 - Emergency preparedness rule start date (not opened).
@@ -136,6 +155,12 @@ Sources, read Dec 17: (A) `public-data/stats.json` on `next` (identical to the h
 | 44 of 44 | power citations in the same 40 random homes that a script found on Medicare's Care Compare fire-safety/emergency-preparedness pages with the same survey date and correction date (same bench/handcheck-40.csv homes as the row above; hs6 counts 24 cited homes and PROOF.md counts 21, superseded: use the 203 of 203 / 130 homes row below, not 44 of 44; 17 older page rows fall before our 3-year window, as expected). Care Compare showed "Data last updated: December 2, 2026". Say "a script compared", never "I checked by hand". | ~/Hackathons/_data/lightson/work/hs6/RESULT.md (hs6, Dec 17) + docs/PROOF.md "40-home check" |
 | — | (Old note, replaced Dec 17) The Care Compare check is done by hs6's script; PROOF.md "40-home check" now describes it. Use the 44 of 44 row above | docs/PROOF.md on next (8927d9e) |
 | 203 of 203 / 130 homes / 101 homes | power and generator citations (E0015, E0041, K0911, K0916, K0918) a script found on Care Compare with the same words, survey date and correction date. The script looked up **130 homes** in 3 rounds: round 1, 40 random homes (seed 20261206), 44/44 · round 3, 20 homes in counties under a winter alert (Dec 17), 55/55 · round 4, 60 more random homes (seed 20261218) plus 10 homes with no power citation here, 104/104. The 203 citations belong to **101 homes** (fixed Dec 17 round 6: older rows said 120 read / 104 with citations; /method counts 101 from the CSV). The 10 zero-citation homes showed none on Care Compare either. 55 older Care Compare rows fall before the 3-year window. **Use this one on video and Devpost.** Say "a script looked up 130 homes"; never "130 random homes" (100 were random) and never "I checked by hand". | /method "How I checked it" (components/method/proof.ts counts public-data/proof/handcheck-all-citations.csv), read on the built site Dec 17 |
+| 55 | Care Compare rows (inside the 130 homes) with no match in our file: all 55 have survey dates on or before 2023-12-01, so they sit before the 3-year window (30 flagged ON_PAGE_BEFORE_WINDOW, 25 ON_PAGE_NOT_IN_OURS, latest date 2023-12-01). 0 inside the window | public-data/proof/handcheck-all-citations.csv, counted Dec 17 by hs5 (268 rows = 203 MATCH + 55 + 10 ZERO_CONFIRMED) |
+| 100 / 20 / 10 | the 130 homes: 100 random (round 1: 40, seed 20261206; round 4: 60, seed 20261218), 20 in counties under a winter alert Dec 17 (round 3), 10 with no power citation here. Matches by round: 44 + 55 + 104 = 203 | public-data/proof/handcheck-all-citations.csv (round r1/r3/r4); docs/PROOF.md |
+| 130 of 14,681 (0.9%) | share of homes the Care Compare script looked up | 130 / 14,681 = 0.885% |
+| 30 of 30 / 10 of 10 | homes whose NWS forecast zone from api.weather.gov/points/{lat},{lon} matches the app (25 random + 5 King County, WA) / "county-only" homes whose NWS zone is also outside their county's alert zones | docs/PROOF.md "Inside the warning area" (round 7, hs4), Dec 17 |
+| 14,327 of 14,681 / 354 | homes placed in an NWS forecast zone / left on the county rule (4 outside every zone + 350 whose zone belongs to a different county than CMS lists) | docs/PROOF.md "Inside the warning area" |
+| 354 of 14,681 → not 355 | PROOF's build log says 355 because it also counts the 5 made-up sample homes; real homes: 354 | docs/PROOF.md |
 | 240 | homes cited (E0041 or E0015) on 2+ different survey days, Dec 2, 2023 – Dec 2, 2026 (14.7% of 1,637). By CMS inspection round instead of days: 238. Spoken: "on two or more different days" | docs/FINDINGS.md finding 1 ← public-data/findings.json (re-computed by scripts/verify-findings.py) |
 | 46 of 65 (70.8%) | Nevada homes cited (E0041 or E0015) — highest state. Always add: may come from how each state's inspectors write up these rules; the data can't tell which | docs/FINDINGS.md finding 2 + state table |
 | 11.2% ("about 1 in 9") | 1,637 of 14,681 homes cited nationwide (1/9 = 11.1%) | docs/FINDINGS.md finding 2 |

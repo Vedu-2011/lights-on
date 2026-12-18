@@ -72,6 +72,51 @@ I also looked at the whole country, using only the CMS files (the exact database
   (11.2%), and in 9 states with 50 or more homes, not one home was cited. A gap this big may come from how each state's inspectors write
   up these rules, not only from how ready the homes are. The data can't tell which, so I don't rank states.
 
+## Research: the question, how I checked it, and how you can too
+
+I wrote this project like a small research study, so that someone else could repeat it or take it further.
+
+**The question.** When a winter storm warning covers a county, which nursing homes inside the warning area were cited by federal
+inspectors for emergency power or heat problems, and does CMS list the citation as corrected?
+
+**How I checked my own work** (each number has its denominator; the result files are in the repo):
+- **Against the raw CMS files:** 40 of 40 random homes matched the raw files on every tag, survey date and correction date (seed
+  20261206; 21 of the 40 had citations, 44 citations in all).
+- **Against Medicare's Care Compare:** a script looked up 130 homes (100 random, 20 in counties under a winter alert on Dec 17,
+  and 10 with no power citation here). **203 of 203** power and generator citations matched, with the same words, survey date and
+  correction date. They belong to 101 of the homes. The 10 homes with none here show none there. Care Compare also lists 55 older
+  citations, all surveyed on or before Dec 1, 2023, so before my 3-year window starts. The 130 homes are 0.9% of the 14,681. And
+  Care Compare is also CMS data, so this tests whether my code copies CMS correctly. It can't test whether CMS's records are right.
+- **The weather side:** I asked the Weather Service which forecast zone 30 homes are in (25 random, 5 in King County, WA). All **30
+  of 30** matched my own placement. For 10 random homes I label "same county, outside the warning area", the Weather Service's zone is outside the alert's zones
+  too (10 of 10). 14,327 of the 14,681 homes could be placed in a zone. The other 354 stay on the plain county rule.
+- **Not checked yet:** each home's county code against an independent source, such as a Census address lookup.
+
+**What this can't tell you.** A citation is a record that an inspector wrote something up, not a prediction. The Hurricane Michael
+study found that emergency-planning citations did not predict how residents did afterward. A blank correction date does not mean
+"not fixed". The storm replays put today's citations on old alert areas. The data comes from one CMS release (Dec 2, 2026), and
+CMS updates about every two months. Counts are not rates, and states may differ in how inspectors write citations.
+
+**Get the data and check my work.** The cleaned files (every home, every power or heat citation by state, the storm replays and the
+findings) are in the public repo: github.com/Vedu-2011/lights-on/tree/main/public-data. Its `meta.json` lists the three raw CMS
+files with their download links, SHA-256 hashes and row counts. The raw CMS files are on data.cms.gov (Provider Data Catalog IDs
+4pq5-n9py, ifjz-ge4w, r5ix-sfxw). The API at /developers gives the same numbers as JSON. The Care Compare results are CSV files
+on the "How this works" page. Each finding on that page shows the exact database query.
+
+**Open questions a study could test:**
+1. Do homes cited for E0041 or E0015 do worse in a storm? The Michael study said no for one hurricane. Uri and Elliott could be tested
+   the same way. It needs resident-level outcomes (deaths, hospital transfers), which are not public in the files I used.
+2. Do the big differences between states (Nevada 46 of 65 homes cited, nine states with 50 or more homes and none) come from how
+   inspectors write citations or from how ready homes are? It needs independent readiness data, such as generator test records.
+3. Does "corrected on (date)" mean the fix held? It needs later inspection visits for the same homes.
+4. Do homes in counties with large real outages differ from the rest? This is what the EAGLE-I data below could answer.
+5. What do the 240 homes cited on two or more different days have in common? It needs facts the three files don't have, such as who owns the home.
+
+**Data suggestion:** EAGLE-I Power Outage Data (Oak Ridge National Laboratory, for the Department of Energy's Office of
+Cybersecurity, Energy Security, and Emergency Response). It has the number of customers without power in each county every 15
+minutes (2025 file: DOI 10.13139/ORNLNCCS/3012826). Suggested by Dr. Joan Casey, University of Washington. That is credit for the
+data suggestion only, not an endorsement of this project. I plan to add it to the Uri and Elliott replays.
+
 ## What I did and what AI did
 
 The Hackstead rules allow AI tools if you say which ones and what you made yourself.
@@ -158,6 +203,7 @@ The site uses 5 citation codes. E codes are emergency-planning rules; K codes ar
   they'd change.
 - Add the next CMS update (Jan 27, 2027) automatically, with a check that the numbers still add up.
 - Text or email alerts for one county: "a storm warning just covered 3 homes you follow."
+- Test the open questions above, with a researcher who has resident-level outcome data.
 - Add other places that can't easily evacuate, like assisted living and dialysis centers, if their data is public.
 
 ---

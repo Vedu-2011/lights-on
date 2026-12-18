@@ -28,6 +28,8 @@ const sans = Public_Sans({
 });
 
 export const metadata: Metadata = {
+  // Share cards (opengraph-image.tsx) need a full URL. Local runs use the live site's address too.
+  metadataBase: new URL("https://lights-on-theta.vercel.app"),
   title: "Lights On — nursing homes inside tonight's winter alerts",
   description:
     "Tonight's winter weather alerts, matched to nursing homes federal inspectors cited for emergency power or heat.",
