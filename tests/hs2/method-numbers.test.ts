@@ -24,8 +24,8 @@ describe("methodNumbers", () => {
     expect(n.tiers[1]).toBeGreaterThanOrEqual(n.noDate.citedHomes);
   });
 
-  test("every state's share, highest first; example counties found", () => {
-    for (let i = 1; i < n.allStates.length; i++) expect(n.allStates[i].pct).toBeLessThanOrEqual(n.allStates[i - 1].pct);
+  test("every state's share, A to Z (no state first because of its number); example counties found", () => {
+    for (let i = 1; i < n.allStates.length; i++) expect(n.allStates[i].name.localeCompare(n.allStates[i - 1].name)).toBeGreaterThanOrEqual(0);
     expect(n.allStates.reduce((a, s) => a + s.homes, 0)).toBe(n.homes);
     for (const c of n.counties) expect(c.cited).toBeLessThanOrEqual(c.homes);
   });

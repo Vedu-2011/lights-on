@@ -29,4 +29,51 @@
 .mono { font-family: ui-monospace, Menlo, monospace; font-size:.9em; overflow-wrap:anywhere; }
 
 /* method.module.css sets `.page ul { list-style:disc }` (0,1,1); these beat it (0,1,2). */
-article ul.toc, article ul.cards, article ol.cards, article ul.needs { list-style:none; padding-left:0; }
+article ol.toc, article ul.cards, article ol.cards, article ul.needs { list-style:none; padding-left:0; }
+.misses { font-size:15px; color:var(--paper); background:rgba(255,255,255,.05); padding:8px 10px; border-radius:4px; }
+article ol.limits { list-style:decimal; padding-left:1.6em; margin:0; }
+.limits li::marker { color:var(--muted); font-weight:600; }
+.limits li { margin:0 0 12px; }
+.limits li:last-child { margin-bottom:0; }
+.prereg { background:var(--ink-2); padding:18px 16px; margin:16px -16px; border-radius:6px; box-shadow:0 2px 12px rgba(0,0,0,.25); }
+.prereg h3 { font-weight:600; font-size:18px; margin:0 0 8px; color:var(--paper); }
+.prereg p:last-child { margin-bottom:0; }
+@media (min-width:760px) { .prereg { margin:16px 0; padding:22px 26px; } }
+
+/* Paper-style header (round 9 design pass). */
+.kicker { font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--lamp); margin:0 0 8px; }
+.byline { font-size:15px; color:var(--muted); margin:-8px 0 20px; }
+.glance { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 24px; }
+.glance div { background:var(--ink-2); border-radius:6px; padding:12px 14px; display:flex; flex-direction:column-reverse; justify-content:flex-end; gap:2px; }
+.glance dt { font-size:14px; line-height:1.35; color:var(--soft); }
+.glance dd { margin:0; font-family: var(--font-serif, Georgia, serif); font-weight:700; font-size:28px; line-height:1.1; color:var(--paper); font-variant-numeric: tabular-nums; }
+
+/* Contents rail: only on wide screens. Phones get the inline list under the header. */
+.rail { display:none; }
+.railHead { font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; }
+.railToc { list-style:none; padding:0; margin:0 0 24px; display:grid; gap:2px; }
+.railToc a { display:flex; gap:10px; align-items:baseline; padding:6px 10px; margin-left:-10px; border-radius:4px; color:var(--soft); text-decoration:none; font-size:15px; }
+.railToc a:hover, .railToc a:focus-visible { background:var(--ink-2); color:var(--paper); }
+.railNum { font-family: ui-monospace, Menlo, monospace; font-size:12px; color:var(--muted); }
+.railNote { font-size:14px; line-height:1.5; color:var(--muted); }
+.railNote a { color:var(--cold); }
+
+@media (min-width:760px) {
+  .glance { grid-template-columns:repeat(4, 1fr); }
+  .glance dd { font-size:34px; }
+  .grid2 { grid-template-columns:1fr 1fr; align-items:start; }
+}
+@media (min-width:1100px) {
+  .layout { display:grid; grid-template-columns:200px minmax(0, 1fr); gap:56px; align-items:start; }
+  .rail { display:block; position:sticky; top:24px; padding-top:72px; }
+  .tocInline { display:none; }
+  .paper { max-width:none; }
+  .paper > p, .paper > h2, .paper > h3, .paper > ol, .paper > div, .paper > section { max-width:72ch; }
+}
+.checkTable { width:100%; }
+.checkTable tbody tr:nth-child(odd) { background:var(--ink-2); }
+.checkTable tbody th { font:inherit; text-transform:none; letter-spacing:0; color:var(--paper); padding:8px 16px 8px 10px; }
+.checkTable thead th:first-child { padding-left:10px; }
+.checkTable td { font-variant-numeric: tabular-nums; white-space:nowrap; }
+.checkTable tbody th a { color:var(--paper); }
+.checkTable caption { text-align:left; padding:0 0 8px; }
