@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { CitationsFileSchema, MetaSchema, type Citation } from '../lib/schema/index';
-import { HomesFileSchema, PhonesFileSchema, StatsFileSchema, assertDataFileSize } from '../pipeline/contracts';
+import { CovariatesFileSchema, HomesFileSchema, PhonesFileSchema, StatsFileSchema, assertDataFileSize } from '../pipeline/contracts';
 import { isListedAsCorrected, orderGroup } from '../pipeline/tags';
 import { buildStats } from './publish';
 
@@ -13,6 +13,7 @@ const homes = HomesFileSchema.parse(read('homes.json'));
 const meta = MetaSchema.parse(read('meta.json'));
 const stats = StatsFileSchema.parse(read('stats.json'));
 const phones = PhonesFileSchema.parse(read('phones.json'));
+const covariates = CovariatesFileSchema.parse(read('covariates.json'));
 const homeById = new Map(homes.map(home => [home.ccn, home]));
 const states = new Set(homes.map(home => home.state));
 const byState: Record<string, Record<string, Citation[]>> = {};
@@ -64,8 +65,10 @@ assert.equal(meta.counts.citations, total);
 assert.equal(meta.counts.missingCounty, 0);
 assert.deepEqual(meta.counts.byGroup, byGroup);
 for (const ccn of Object.keys(phones)) assert(homeById.has(ccn), `Phone for unknown CCN: ${ccn}`);
+assert.equal(Object.keys(covariates).length, homes.length, 'covariates.json must have one entry per home');
+for (const ccn of Object.keys(covariates)) assert(homeById.has(ccn), `Covariates for unknown CCN: ${ccn}`);
 assert.deepEqual(stats, buildStats(meta.release, homes, byState));
-const files = ['homes.json', 'meta.json', 'stats.json', 'phones.json', ...paths];
+const files = ['homes.json', 'meta.json', 'stats.json', 'phones.json', 'covariates.json', ...paths];
 let totalBytes = 0;
 for (const path of files) {
   const { size } = statSync(join(output, path));

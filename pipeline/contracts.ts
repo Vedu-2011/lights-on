@@ -4,6 +4,7 @@ import { HomeSchema } from '../lib/schema/index';
 export const HomesFileSchema = z.array(HomeSchema);
 /** CCN -> the home's own public business phone from CMS Provider Info (10 digits). */
 export const PhonesFileSchema = z.record(z.string().regex(/^[0-9A-Z]{6}$/), z.string().regex(/^[2-9]\d{9}$/));
+export { CovariatesFileSchema } from './covariates';
 const count = z.number().int().nonnegative();
 const headlineCounts = z.strictObject({
   homes: count,

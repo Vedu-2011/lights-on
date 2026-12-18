@@ -354,3 +354,9 @@ files (same SHA-256 in `meta.json`), the staged output was identical to the comm
 `public-data`, the diff was all zeros, `git status` stayed clean, and all four checks passed.
 The "newer" decision has unit tests (`tests/pipeline/refresh.test.ts`). The roll-back branch has
 not been run against a real failure.
+
+## Covariates file (Dec 18, 2026)
+`public-data/covariates.json` maps each CCN to CMS Provider Info `Ownership Type`, `Urban` (Y/N), `Chain ID` and `Number of Facilities in Chain`.
+It is its own file so `homes.json` stays under its size cap (same reason as `phones.json`). `scripts/publish.ts` writes it on every refresh;
+`scripts/covariates.ts` rebuilds it for the current release from the raw file (sha-checked). `scripts/verify-raw.py` compares every entry to the raw CSV.
+The research dataset reads it into six home columns (layout 2). Average residents per day was already a column. CMS does give a rural/urban flag (`Urban`); there is no further rural rule in the file.

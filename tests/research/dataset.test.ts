@@ -44,6 +44,7 @@ describe("columns stay stable", () => {
   it("home columns", () => {
     expect(HOME_COLUMNS.map((c) => c.name)).toEqual([
       "ccn", "state", "county_fips", "name", "city", "zip", "latitude", "longitude", "certified_beds", "avg_residents_per_day",
+      "ownership_type", "ownership_group", "in_chain", "chain_id", "chain_facilities", "urban",
       "tags", "cited", "rank_tier", "power_heat_citation_count", "inspection_days_with_citation",
       "latest_citation_date", "latest_citation_tag", "latest_citation_correction_date", "cms_release",
     ]);
@@ -100,6 +101,14 @@ describe("row rules (made-up homes)", () => {
     expect(r.rank_tier).toBe(1);
   });
 
+  it("home rows carry the CMS covariates, and are empty when there are none", () => {
+    const cov = { ownership: "For profit - Corporation", urban: true, chainId: "123", chainFacilities: 7 };
+    const [a] = buildHomeRows([h2], citesOf, "2026-12-02", () => cov);
+    expect(a).toMatchObject({ ownership_type: "For profit - Corporation", ownership_group: "for-profit", in_chain: true, chain_id: "123", chain_facilities: 7, urban: true });
+    const [b] = buildHomeRows([h2], citesOf, "2026-12-02");
+    expect(b).toMatchObject({ ownership_type: "", ownership_group: "", in_chain: null, chain_id: "", chain_facilities: null, urban: null });
+  });
+
   it("a home with no citations has empty citation columns and tier 5", () => {
     const [r] = buildHomeRows([h2], citesOf, "2026-12-02");
     expect(r).toMatchObject({ latest_citation_date: null, latest_citation_tag: null, latest_citation_correction_date: null, cited: false, rank_tier: 5 });
@@ -128,7 +137,7 @@ describe("meta", () => {
   it.skipIf(!real)("carries version, release, window and sources", () => {
     const m = buildMeta("homes", 14681, new Date("2026-12-18T00:00:00Z"));
     expect(m).toMatchObject({
-      datasetVersion: "2026-12-02.1", cmsRelease: "2026-12-02", generatedAt: "2026-12-18T00:00:00.000Z", rows: 14681,
+      datasetVersion: "2026-12-02.2", cmsRelease: "2026-12-02", generatedAt: "2026-12-18T00:00:00.000Z", rows: 14681,
       window: { from: "2023-12-02", through: "2026-12-02" },
     });
     expect(m.sources.map((s) => s.id)).toEqual(["4pq5-n9py", "ifjz-ge4w", "r5ix-sfxw"]);

@@ -1,6 +1,6 @@
 # Lights On dataset: data dictionary
 
-Version **2026-12-02.1** (CMS release 2026-12-02, column layout 1). Written Dec 17, 2026.
+Version **2026-12-02.2** (CMS release 2026-12-02, column layout 2). Written Dec 17, 2026.
 
 Two files, both free to download, no sign-up:
 
@@ -52,6 +52,12 @@ Both responses also send `X-Lights-On-Dataset-Version` and `X-Lights-On-CMS-Rele
 | `longitude` | number | Provider Info `Longitude`, degrees. Empty if CMS gives none. |
 | `certified_beds` | number | Provider Info `Number of Certified Beds`. |
 | `avg_residents_per_day` | number | Provider Info `Average Number of Residents per Day`. Can have a decimal. |
+| `ownership_type` | text | Provider Info `Ownership Type`, unchanged. 13 values in the 2026-12-02 release (5 for profit, 5 non profit, 5 government kinds, for example `For profit - Corporation`). |
+| `ownership_group` | text | The first word group of `ownership_type`: `for-profit`, `non-profit` or `government`. Empty if CMS writes something else. |
+| `in_chain` | `true`/`false` | `true` when Provider Info `Chain ID` is filled in. 10,277 homes are in a chain (613 chains); 4,404 are not. |
+| `chain_id` | text | Provider Info `Chain ID`, unchanged. Empty when the home is not in a chain. Keep as text. |
+| `chain_facilities` | integer | Provider Info `Number of Facilities in Chain`. Empty when the home is not in a chain. |
+| `urban` | `true`/`false` | Provider Info `Urban`: `Y` is `true`, `N` is `false`. CMS marks 10,677 homes `Y` and 4,004 `N`. The file gives no other rural/urban rule, so `false` means CMS did not mark it urban. |
 | `tags` | text | Distinct tags among the home's kept citations, sorted, joined with `\|`. Example `E0041\|K0911\|K0918`. Empty if none. |
 | `cited` | `true`/`false` | `true` when `tags` contains `E0041` or `E0015`. |
 | `rank_tier` | integer 1 to 5 | The call-list tier (`lib/data/rank.ts`). 1 = cited home with a citation that has no correction date listed; 2 = any other power or heat citation with no correction date listed; 3 = cited, CMS lists a correction date; 4 = other power or heat citation, correction date listed; 5 = no power or heat citation. Counts: tier 1 = 13 homes, tier 2 = 49, tier 3 = 1,624, tier 4 = 5,233, tier 5 = 7,762 (14,681 in all; tiers 1 and 2 together are the 62 homes with a citation CMS lists no correction date for). A sort aid, not a score of safety. (The older pipeline field `orderGroup` in `public-data/homes.json` is a different, coarser grouping and is not in this file.) |
@@ -96,17 +102,18 @@ Both responses also send `X-Lights-On-Dataset-Version` and `X-Lights-On-CMS-Rele
 - States write up these rules differently (for example 9 states with 50 or more homes have zero cited homes), so a state-to-state gap can come from inspectors, not homes.
 - The window is three years. Older inspections are not here.
 - Resident counts and coordinates are CMS's. Some coordinates are approximate (26 homes sit up to 1.1 km outside their state on a coarse map).
-- Missing in the data on purpose: phone numbers, administrators and owners.
+- Missing in the data on purpose: phone numbers, administrators and owner names. Only the kind of owner (`ownership_type`) and the chain id are here.
+- `avg_residents_per_day`, `ownership_*`, `in_chain`, `chain_*` and `urban` are CMS's own Provider Info fields. Nothing is estimated. They are there so a researcher can adjust for home size, ownership, chains and urban or rural setting.
 
 ## Versions
 
-`2026-12-02.1` = CMS release date + column layout number. A new CMS release gives a new date (the next one is due 2027-01-27 per CMS). A column
+`2026-12-02.2` = CMS release date + column layout number. A new CMS release gives a new date (the next one is due 2027-01-27 per CMS). A column
 added, removed, renamed or changed in meaning raises the layout number, and this file changes in the same commit. Old versions
-stay in git history. Rows are sorted by `ccn` (homes) or `ccn` then newest `survey_date` (citations), so two downloads of one version are byte-identical apart from the JSON `generatedAt`.
+stay in git history. Layout 2 (Dec 18, 2026) added `ownership_type`, `ownership_group`, `in_chain`, `chain_id`, `chain_facilities` and `urban` to the homes file; the citations file did not change. Rows are sorted by `ccn` (homes) or `ccn` then newest `survey_date` (citations), so two downloads of one version are byte-identical apart from the JSON `generatedAt`.
 
 ## How to cite
 
-Mellamputi, V. (2026). *Lights On dataset: nursing-home emergency power and heat citations, CMS release 2026-12-02* (version 2026-12-02.1) [Data set].
+Mellamputi, V. (2026). *Lights On dataset: nursing-home emergency power and heat citations, CMS release 2026-12-02* (version 2026-12-02.2) [Data set].
 <https://lights-on-theta.vercel.app/research/dataset>
 
 Please also cite CMS: Centers for Medicare & Medicaid Services, *Nursing Home Provider Information, Fire Safety Deficiencies and Health Deficiencies*

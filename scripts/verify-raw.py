@@ -27,6 +27,7 @@ all_dates = Counter()
 unmatched = []
 providers = {}
 raw_phones = {}
+raw_covariates = {}
 tags_by_provider = defaultdict(Counter)
 undated_by_provider = Counter()
 for file in sorted(manifest["files"], key=lambda file: file["kind"] != "providers"):
@@ -42,6 +43,14 @@ for file in sorted(manifest["files"], key=lambda file: file["kind"] != "provider
                 _d = re.sub(r"\D", "", row["Telephone Number"])
                 if re.fullmatch(r"[2-9]\d{9}", _d):
                     raw_phones[ccn] = _d
+                _chain = row["Chain ID"].strip()
+                raw_covariates[ccn] = {
+                    "ownership": row["Ownership Type"].strip(),
+                    "urban": row["Urban"].strip() == "Y",
+                    "chainId": _chain or None,
+                    "chainFacilities": int(row["Number of Facilities in Chain"]) if _chain else None,
+                }
+                assert row["Urban"].strip() in ("Y", "N"), f"Urban is not Y or N for {ccn}"
                 if homes[ccn]["countyFips"] is None:
                     unmatched.append(ccn)
                 if ccn in sample:
@@ -119,9 +128,12 @@ national = Counter()
 for counts in by_state.values():
     national.update(counts)
 assert phones == raw_phones, "phones.json differs from the raw CMS telephone column"
+covariates = json.loads((Path(__file__).resolve().parents[1] / "public-data" / "covariates.json").read_text())
+assert covariates == raw_covariates, "covariates.json differs from the raw CMS Provider Info columns"
 assert stats == {"release": manifest["release"], **national, "byState": by_state}
 print(f"Seed {seed}: {len(sample)} providers and {sum(sum(rows.values()) for rows in expected.values())} citations match the raw CSVs")
 print(f"All {len(phones)} phones match the raw CMS telephone column")
+print(f"All {len(covariates)} homes' ownership, chain and urban values match the raw CMS Provider Info columns")
 print(f"Stats match the raw CSVs nationally and across {len(by_state)} states and territories")
 print("CCNs:", ", ".join(sorted(sample)))
 print("Unfiltered CMS cycles:", len(all_cycle_homes), dict(sorted(all_dates.items())))
