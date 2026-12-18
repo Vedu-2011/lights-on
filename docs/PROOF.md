@@ -64,9 +64,9 @@ Backward compatible: county counts (`homes`, `cited`, `anyPowerHeat`) are unchan
 
 ## Storm replay
 
-Uri covers Feb 13–20, 2021 UTC. Elliott covers Dec 21–26, 2022 UTC. Both use six-hour frames. The archive requests used the full months of February 2021 and December 2022 to include alerts already in effect when a replay begins. The archive supplies valid intervals and historical forecast zone shapes. A zone is linked to a same-state county when it overlaps at least 1% of that county's mapped area. County-coded alerts use their county ID directly.
+Uri covers Feb 13–20, 2021 UTC. Elliott covers Dec 21–26, 2022 UTC. A third replay, the January 2024 cold wave (Jan 12–17, 2024 UTC), is described after the crosswalk. All three use six-hour frames. The archive requests used the full months of February 2021 and December 2022 to include alerts already in effect when a replay begins. The archive supplies valid intervals and historical forecast zone shapes. A zone is linked to a same-state county when it overlaps at least 1% of that county's mapped area. County-coded alerts use their county ID directly.
 
-Both storm JSON files were built from the official IEM shapefiles. Counts use the union of counties with a supported winter alert at any point in each UTC window. Each home is counted once by CCN. The CMS release date is Dec 2, 2026, and its three-year survey window runs Dec 2, 2023 through Dec 2, 2026.
+The Uri and Elliott JSON files were built from the official IEM shapefiles, and so was the January 2024 file. Counts use the union of counties with a supported winter alert at any point in each UTC window. Each home is counted once by CCN. The CMS release date is Dec 2, 2026, and its three-year survey window runs Dec 2, 2023 through Dec 2, 2026.
 
 **Today's 3-year citations placed on Uri's footprint.** Elliott uses the same CMS window. These counts describe the current CMS release over historical alert areas. They cannot establish what happened to a home during either storm.
 
@@ -136,7 +136,7 @@ The initial requests paired only three event/level values because IEM zips the p
 
 - jan-2024-cold — https://mesonet.agron.iastate.edu/cgi-bin/request/gis/watchwarn.py?accept=shapefile&sts=2024-01-01T00%3A00Z&ets=2024-02-01T00%3A00Z&limitps=1&phenomena=BZ%2CIS%2CWS%2CLE%2CEC%2CWC%2CFZ%2CWS%2CEC%2CWW%2CCW%2CWC&significance=W%2CW%2CW%2CW%2CW%2CW%2CW%2CA%2CA%2CY%2CY%2CY — curl HTTP 200; bytes 13127199; time 18.88s, Dec 17, 2026. ZIP integrity passed and the archive was used for replay (one level per event code from the start, so no re-request was needed).
 
-Both required shapefiles were usable. No VTEC, COW or JSON fallback requests were needed.
+All three shapefiles were usable. No VTEC, COW or JSON fallback requests were needed.
 
 ## County data
 

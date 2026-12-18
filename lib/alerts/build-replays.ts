@@ -12,6 +12,8 @@ const storms = [
 
 // Optional extra arguments limit the run to those storm ids (the saved files of the others stay untouched).
 const only = process.argv.slice(3);
+const unknown = only.filter((id) => !storms.some((storm) => storm.id === id));
+if (unknown.length > 0) throw new Error(`Unknown storm ids: ${unknown.join(", ")}`);
 for (const { id, title, start, end } of storms.filter(({ id }) => only.length === 0 || only.includes(id))) {
   const source: HistoricalAlert[] = JSON.parse(readFileSync(`${process.argv[2]}/${id}.json`, "utf8"));
   if (source.length === 0 || source.some(({ event }) => !isWinterEvent(event))) {
