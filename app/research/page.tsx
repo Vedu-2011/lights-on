@@ -5,6 +5,7 @@ import { CONTACT_URL, PROOF_DOWNLOADS, REPO_URL, citationText, datasetDownloads 
 import { OPEN_QUESTIONS } from "@/components/research/questions";
 import { CheckList, DownloadList, QuestionList, SourceList } from "@/components/research/Sections";
 import { EAGLE_I_CREDIT, researchSources } from "@/components/research/sources";
+import { LimitsList, PreStatedQuestion } from "@/components/research/Limits";
 import { loadValidation } from "@/components/research/validation";
 import { formatCount, formatDay } from "@/lib/data/format";
 import { loadMeta } from "@/lib/data/meta";
@@ -132,37 +133,17 @@ export default function Page() {
         </p>
 
         <h2 className={m.h2} id="limits">5. What this can&rsquo;t tell you</h2>
-        <div className={m.band}>
-          <ul>
-            <li>
-              <b>Citations have not been shown to predict harm.</b> A 2026 study of 294 nursing homes hit by Hurricane Michael found
-              that no emergency preparedness citation predicted death, hospital stays or decline afterward; two building-code
-              citations predicted decline (Festa N, et al. &ldquo;Evaluating administrative compliance as a predictor of nursing
-              home postdisaster outcomes in the USA.&rdquo; <i>BMJ Public Health</i>, 2026.{" "}
-              <a href="https://doi.org/10.1136/bmjph-2025-003148">doi:10.1136/bmjph-2025-003148</a>). So this site ranks records;
-              it does not rank danger.
-            </li>
-            <li>
-              <b>States write citations differently.</b> Among states with 50 or more homes, the share cited runs from{" "}
-              {n.states[0] ? `${pct(n.states[0].cited, n.states[0].homes)}% in ${n.states[0].name}` : "—"} to{" "}
-              {n.states.at(-1) ? `${pct(n.states.at(-1)!.cited, n.states.at(-1)!.homes)}% in ${n.states.at(-1)!.name}` : "—"}. That gap
-              may be about inspectors, not homes. Compare homes within a state.
-            </li>
-            <li><b>One snapshot.</b> One CMS release and a three-year window. Homes may have changed since the last inspection.</li>
-            <li>
-              <b>Care Compare is not an independent source.</b> It shows the same CMS records. Matching it proves the copy, not
-              the inspection.
-            </li>
-            <li>
-              <b>Storm replays are anachronistic.</b> They lay today&rsquo;s citations over past alert areas. They are not what anyone
-              knew then and say nothing about what happened to any home.
-            </li>
-            <li>
-              <b>No outcomes, no outages.</b> The site has no data on residents&rsquo; health or on whether a building lost power.
-              County outage counts (like EAGLE-I) cannot say whether one building lost power.
-            </li>
-          </ul>
-        </div>
+        <LimitsList
+          homes={n.homes}
+          release={meta.release}
+          windowFrom={meta.window.from}
+          windowThrough={meta.window.through}
+          lampCited={n.lampCited}
+          anyCited={n.anyCited}
+          low={n.states[0]}
+          high={n.states.at(-1)}
+        />
+        <PreStatedQuestion />
 
         <h2 className={m.h2} id="open-questions">6. Open questions a study could test</h2>
         <p>

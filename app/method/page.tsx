@@ -5,7 +5,9 @@ import { AlertCheck } from "@/components/method/AlertCheck";
 import { loadFindings } from "@/components/method/findings";
 import { loadProof } from "@/components/method/proof";
 import { MIN_STATE_HOMES, methodNumbers } from "@/components/method/numbers";
+import { LimitsList } from "@/components/research/Limits";
 import { formatCount } from "@/lib/data/format";
+import { loadMeta } from "@/lib/data/meta";
 import { HEADLINE_IN, TIER_WORDS, type Tier } from "@/lib/data";
 import styles from "@/components/method/method.module.css";
 
@@ -30,6 +32,7 @@ const pct = (part: number, whole: number) => (whole ? Math.round((100 * part) / 
 
 export default function Page() {
   const n = methodNumbers();
+  const meta = loadMeta();
   const found = loadFindings();
   const proof = loadProof();
   const round = (id: string) => proof?.rounds.find((r) => r.round === id);
@@ -150,10 +153,13 @@ export default function Page() {
             that state&rsquo;s inspectors use these two tags.
           </p>
           <details className={styles.query}>
-            <summary>Every state&rsquo;s share, highest first</summary>
+            <summary>Every state&rsquo;s share, A to Z</summary>
             <div className={styles.tableWrap}>
             <table className={styles.table}>
-              <caption className={styles.muted}>Homes cited for E0041 or E0015 out of all homes in the CMS file, by state</caption>
+              <caption className={styles.muted}>
+                Homes cited for E0041 or E0015 out of all homes in the CMS file, by state. This shows how inspectors in each state
+                write these tags, not which state is worse.
+              </caption>
               <thead>
                 <tr><th scope="col">State</th><th scope="col">Cited</th><th scope="col">Homes</th><th scope="col">Share</th></tr>
               </thead>
@@ -237,21 +243,20 @@ export default function Page() {
         <p className={styles.muted}>The findings file is not loaded right now, so this list is empty. The rest of the site still works.</p>
       )}
 
-      <h2 className={styles.h2}>What this cannot tell you</h2>
-      <div className={styles.band}>
-        <ul>
-          <li>A citation is a warning sign, not a prediction. It does not say what will happen in a storm.</li>
-          <li>&ldquo;No correction date listed&rdquo; only means CMS shows no date. It does not say whether the problem was fixed.</li>
-          <li>CMS updates about every two months. A home may have changed things since.</li>
-          <li>
-            Alerts come by forecast zone and county. I keep only whole-county alerts, so a county can be only partly covered.
-          </li>
-          <li>
-            Storm replays put today&rsquo;s citations on old alert areas. They are not what anyone knew in 2021 or 2022. The replay
-            maps use older county lines for Connecticut and Alaska, so I place Connecticut homes in their old county by location and Alaska homes by the area their county came from.
-          </li>
-        </ul>
-      </div>
+      <h2 className={styles.h2} id="limits">What this can&rsquo;t tell you</h2>
+      <LimitsList
+        homes={n.homes}
+        release={meta.release}
+        windowFrom={meta.window.from}
+        windowThrough={meta.window.through}
+        lampCited={n.lampCited}
+        anyCited={n.anyCited}
+        low={n.states[0]}
+        high={n.states.at(-1)}
+      />
+      <p>
+        A question a study could test, written down before it is run, is on the <Link href="/research#prereg-title">For researchers</Link> page.
+      </p>
 
       <h2 className={styles.h2} id="checked">How I checked it</h2>
       <p>

@@ -31,3 +31,10 @@
 /* method.module.css sets `.page ul { list-style:disc }` (0,1,1); these beat it (0,1,2). */
 article ul.toc, article ul.cards, article ol.cards, article ul.needs { list-style:none; padding-left:0; }
 .misses { font-size:15px; color:var(--paper); background:rgba(255,255,255,.05); padding:8px 10px; border-radius:4px; }
+article ol.limits { padding-left:1.4em; margin:0; }
+.limits li { margin:0 0 12px; }
+.limits li:last-child { margin-bottom:0; }
+.prereg { background:var(--ink-2); padding:18px 16px; margin:16px -16px; border-radius:6px; box-shadow:0 2px 12px rgba(0,0,0,.25); }
+.prereg h3 { font-weight:600; font-size:18px; margin:0 0 8px; color:var(--paper); }
+.prereg p:last-child { margin-bottom:0; }
+@media (min-width:760px) { .prereg { margin:16px 0; padding:22px 26px; } }

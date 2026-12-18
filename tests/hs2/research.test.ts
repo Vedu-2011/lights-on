@@ -86,3 +86,20 @@ describe("downloads and citation", () => {
     expect(CONTACT_URL).not.toMatch(/mailto|@/);
   });
 });
+
+describe("limits list (fix #8)", () => {
+  test("survey-count groups add up to every home and every cited home", async () => {
+    const { SURVEYS } = await import("@/components/research/Limits");
+    const { methodNumbers } = await import("@/components/method/numbers");
+    const n = methodNumbers();
+    const groups = [SURVEYS.one, SURVEYS.twoOrMore, SURVEYS.none];
+    expect(groups.reduce((a, g) => a + g.homes, 0)).toBe(n.homes);
+    expect(groups.reduce((a, g) => a + g.cited, 0)).toBe(n.lampCited);
+  });
+
+  test("never says unsafe or dangerous", async () => {
+    const { readFileSync } = await import("node:fs");
+    const text = readFileSync("components/research/Limits.tsx", "utf8").toLowerCase();
+    expect(text).not.toMatch(/unsafe|dangerous/);
+  });
+});
