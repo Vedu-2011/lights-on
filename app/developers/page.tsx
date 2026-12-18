@@ -179,7 +179,7 @@ export default function Page() {
           See <Link href="/method">How this works</Link> for every source and what the data cannot tell you.
         </p>
         <p className={styles.muted}>
-          <b>In an emergency, call 911.</b> Not affiliated with CMS or the National Weather Service.
+          Not affiliated with CMS or the National Weather Service.
         </p>
       </article>
     </div>
