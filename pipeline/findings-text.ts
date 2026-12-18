@@ -1,4 +1,4 @@
-import { CITED_TAGS, MIN_HOMES_FOR_HEADLINE, type FindingsData } from './findings';
+import { CITED_TAGS, MIN_HOMES_FOR_HEADLINE, SAME_SHARE_POINTS, BIG_GAP_POINTS, type FindingsData } from './findings';
 
 export type Finding = {
   id: 'repeat' | 'state-gap' | 'no-correction-date' | 'winter-counties';
@@ -42,20 +42,23 @@ export function buildFindingsFile(data: FindingsData): FindingsFile {
   const highest = headline[0];
   const emptyBig = data.states.filter((row) => row.cited === 0 && row.homes >= MIN_HOMES_FOR_HEADLINE);
   const w = data.winter;
+  const gap = w.winterSharePercent - w.otherSharePercent;
   const direction =
-    w.winterSharePercent > w.otherSharePercent + 1 ? 'higher' : w.winterSharePercent < w.otherSharePercent - 1 ? 'lower' : 'about the same';
+    Math.abs(gap) <= SAME_SHARE_POINTS
+      ? 'about the same'
+      : `${Math.abs(gap) <= BIG_GAP_POINTS ? 'a bit ' : ''}${gap > 0 ? 'higher' : 'lower'}`;
 
   const repeat: Finding = {
     id: 'repeat',
     title: 'Cited more than once',
     sentence:
-      `${n(data.repeat.homes)} nursing homes were cited for E0041 or E0015 on two or more different inspection days ` +
-      `in the last three years, so the same kind of citation came up again.`,
+      `${n(data.repeat.homes)} nursing homes were cited for emergency power or emergency planning (tags E0041 or E0015) on two or more different inspection days ` +
+      `in the last three years, so a citation like that came up again.`,
     caution:
-      `That is ${((data.repeat.homes / data.citedHomes) * 100).toFixed(1)}% of the ${n(data.citedHomes)} cited homes. ` +
-      `A citation says an inspector wrote it up; it does not say anyone was hurt. ` +
-      `${n(data.repeat.twoOrMoreCycles)} of the ${n(data.repeat.homes)} also span two or more CMS inspection cycles, ` +
-      `and ${n(data.repeat.threeOrMoreDays)} were cited on three or more days. Most repeats are in ${list(top(data.repeat.byState, 4))}.`,
+      `That is ${data.citedHomes === 0 ? 0 : ((data.repeat.homes / data.citedHomes) * 100).toFixed(1)}% of the ${n(data.citedHomes)} cited homes. ` +
+      `A citation says an inspector wrote it up; it does not say anyone was hurt. The two tags can be mixed: E0041 on one day and E0015 on another counts. ` +
+      `Counting CMS inspection rounds instead of days, ${n(data.repeat.twoOrMoreCycles)} cited homes were cited in two or more rounds, and ${n(data.repeat.repeatAndTwoCycles)} homes are in both counts. ` +
+      `${n(data.repeat.threeOrMoreDays)} homes were cited on three or more days. Most repeats are in ${list(top(data.repeat.byState, 4))}.`,
     query:
       `SELECT COUNT(*) FROM homes h WHERE (SELECT COUNT(DISTINCT c.survey_date) FROM citations c ` +
       `WHERE c.ccn = h.ccn AND ${eTags} AND ${inWindow}) >= 2;`,
@@ -66,8 +69,8 @@ export function buildFindingsFile(data: FindingsData): FindingsFile {
     id: 'state-gap',
     title: 'Where the citations are',
     sentence: highest
-      ? `In ${nameOf(highest.state)}, ${highest.cited} of ${highest.homes} nursing homes (${highest.sharePercent}%) were cited for E0041 or E0015, ` +
-        `but in ${emptyBig.length === 0 ? 'some states' : list(emptyBig.map((row) => nameOf(row.state)).slice(0, 3))} not one home was.`
+      ? `In ${nameOf(highest.state)}, ${highest.cited} of ${highest.homes} nursing homes (${highest.sharePercent}%) were cited for emergency power or emergency planning (tags E0041 or E0015), ` +
+        `but in ${emptyBig.length === 0 ? 'some states' : `${list(emptyBig.map((row) => nameOf(row.state)))} (${emptyBig.length} states with ${MIN_HOMES_FOR_HEADLINE}+ homes)`} not one home was.`
       : 'No state has enough homes to rank.',
     caution:
       `Across the country ${data.citedSharePercent}% of homes (${n(data.citedHomes)} of ${n(data.homes)}) were cited. ` +
@@ -84,10 +87,10 @@ export function buildFindingsFile(data: FindingsData): FindingsFile {
     id: 'no-correction-date',
     title: 'No correction date listed',
     sentence:
-      `${n(data.noCorrectionDate.citedHomes)} nursing homes were cited for E0041 or E0015 and CMS lists no correction date for it; ` +
+      `${n(data.noCorrectionDate.citedHomes)} nursing homes were cited for emergency power or emergency planning (tags E0041 or E0015) and CMS lists no correction date for it; ` +
       `${n(data.noCorrectionDate.anyPowerOrHeatHomes)} homes have some power or heat citation (including generator tests) with no correction date listed.`,
     caution:
-      `"No correction date listed" is not the same as "still not fixed". It only means the date column is blank in the CMS file. ` +
+      `"No correction date listed" is not the same as "still not fixed". It only means the date column is blank in the CMS file, and a recent inspection may not have a date yet. ` +
       `E0041/E0015 homes are in ${list(Object.keys(data.noCorrectionDate.citedByState).map(nameOf))}. ` +
       `The ${n(data.noCorrectionDate.anyPowerOrHeatHomes)}-home count (any power or heat citation) is in ${n(Object.keys(data.noCorrectionDate.anyPowerOrHeatByState).length)} states; the biggest are ${list(top(data.noCorrectionDate.anyPowerOrHeatByState, 4))}. Counts only, no home names.`,
     query:
@@ -98,10 +101,10 @@ export function buildFindingsFile(data: FindingsData): FindingsFile {
 
   const winter: Finding = {
     id: 'winter-counties',
-    title: 'Homes in the counties with the most winter alerts',
+    title: 'Homes in counties with 3 or more kinds of winter alerts',
     sentence:
       `In the Winter Storm Elliott replay, ${n(w.winterHomes)} nursing homes were in counties with ${w.alertTypesNeeded} or more kinds of winter alerts, ` +
-      `and ${w.winterSharePercent}% of them were cited for E0041 or E0015, which is ${direction} than the ${w.otherSharePercent}% of homes everywhere else.`,
+      `and ${w.winterSharePercent}% of them were cited for E0041 or E0015, which is ${direction === 'about the same' ? direction + ' as' : direction + ' than'} the ${w.otherSharePercent}% of homes everywhere else (different states, so not a cause).`,
     caution:
       `${n(w.winterCited)} of ${n(w.winterHomes)} homes in ${n(w.winterCounties)} winter counties, against ${n(w.otherCited)} of ${n(w.otherHomes)} elsewhere. The alerts do not cause the citations. They are only two lists put side by side, and the two groups are different states. ` +
       `Counting any power or heat citation (including generator tests), it is ${w.winterAnyPowerOrHeatSharePercent}% in the winter counties and ${w.otherAnyPowerOrHeatSharePercent}% elsewhere. ` +
@@ -115,8 +118,8 @@ export function buildFindingsFile(data: FindingsData): FindingsFile {
   return {
     release: data.release,
     definitions: [
-      `Cited = CMS lists the home with tag E0041 (emergency and standby power) or E0015 (emergency needs of staff and patients) on a survey from ${window.from} through ${window.through}.`,
-      'Separate inspections = different survey dates. (The count by CMS inspection cycle is in the note under finding 1.)',
+      `Cited = CMS lists the home with tag E0041 (emergency and standby power) or E0015 (planning for staff and patients in an emergency) on a survey from ${window.from} through ${window.through}.`,
+      'Separate inspections = different survey dates (days an inspector visited). The count by CMS inspection round is in the note under finding 1.',
       'No correction date listed = the CMS Correction Date column is blank. It is not the same as still not fixed.',
       `Winter county = the storm replay lists ${data.winter.alertTypesNeeded} or more different alert names for it.`,
       'All numbers come from the CMS nursing-home files only. No outside numbers.',

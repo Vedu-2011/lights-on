@@ -96,7 +96,8 @@ for kind in ("fire", "health"):
             continue
         cites[ccn].append((tag, date, int(row["Inspection Cycle"]), row["Correction Date"].strip() != ""))
 
-# Winter counties, from the replay file (its own JSON, read again here).
+# Winter counties, from the replay file. This is the same JSON file the TypeScript script reads (the storm alerts
+# are not in the CMS files), so the county list itself is not checked independently; the home-to-county step is.
 replay = json.loads(Path(f"public-data/storms/{published['winter']['replayId']}.json").read_text())
 winter = {c["fips"] for c in replay["counties"] if len(set(c["events"])) >= WINTER_TYPES}
 assert not any(f.startswith("09") for f in winter), "a Connecticut replay county reached the winter list"
@@ -117,7 +118,7 @@ cited_by_state = defaultdict(int)
 repeat_by_state = defaultdict(int)
 undated_cited_by_state = defaultdict(int)
 undated_any_by_state = defaultdict(int)
-repeat = three_days = two_cycles = cited_total = 0
+repeat = three_days = two_cycles = repeat_two_cycles = cited_total = 0
 bucket = {"winter": [0, 0, 0], "other": [0, 0, 0]}  # homes, cited, any
 for ccn, provider in providers.items():
     state = provider["state"]
@@ -134,6 +135,7 @@ for ccn, provider in providers.items():
             repeat_by_state[state] += 1
         three_days += days >= 3
         two_cycles += cycles >= 2
+        repeat_two_cycles += days >= 2 and cycles >= 2
     if any(not r[3] for r in cited):
         undated_cited_by_state[state] += 1
     if any(not r[3] for r in rows):
@@ -169,7 +171,7 @@ expected = {
     "homes": len(providers),
     "citedHomes": cited_total,
     "citedSharePercent": percent(cited_total, len(providers)),
-    "repeat": {"homes": repeat, "threeOrMoreDays": three_days, "twoOrMoreCycles": two_cycles, "byState": by_count(repeat_by_state)},
+    "repeat": {"homes": repeat, "threeOrMoreDays": three_days, "twoOrMoreCycles": two_cycles, "repeatAndTwoCycles": repeat_two_cycles, "byState": by_count(repeat_by_state)},
     "states": states,
     "statesWithNoCitedHomes": sorted(s["state"] for s in states if s["cited"] == 0),
     "noCorrectionDate": {

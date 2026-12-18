@@ -6,17 +6,17 @@ A citation says a federal inspector wrote it up. It does not say anyone was harm
 
 ## How the words are used
 
-- Cited = CMS lists the home with tag E0041 (emergency and standby power) or E0015 (emergency needs of staff and patients) on a survey from 2023-12-02 through 2026-12-02.
-- Separate inspections = different survey dates. (The count by CMS inspection cycle is in the note under finding 1.)
+- Cited = CMS lists the home with tag E0041 (emergency and standby power) or E0015 (planning for staff and patients in an emergency) on a survey from 2023-12-02 through 2026-12-02.
+- Separate inspections = different survey dates (days an inspector visited). The count by CMS inspection round is in the note under finding 1.
 - No correction date listed = the CMS Correction Date column is blank. It is not the same as still not fixed.
 - Winter county = the storm replay lists 3 or more different alert names for it.
 - All numbers come from the CMS nursing-home files only. No outside numbers.
 
 ## 1. Cited more than once  ⭐ one of the 2 strongest
 
-**240 nursing homes were cited for E0041 or E0015 on two or more different inspection days in the last three years, so the same kind of citation came up again.**
+**240 nursing homes were cited for emergency power or emergency planning (tags E0041 or E0015) on two or more different inspection days in the last three years, so a citation like that came up again.**
 
-Careful: That is 14.7% of the 1,637 cited homes. A citation says an inspector wrote it up; it does not say anyone was hurt. 238 of the 240 also span two or more CMS inspection cycles, and 19 were cited on three or more days. Most repeats are in Indiana (43), California (36), Illinois (32), and Nevada (29).
+Careful: That is 14.7% of the 1,637 cited homes. A citation says an inspector wrote it up; it does not say anyone was hurt. The two tags can be mixed: E0041 on one day and E0015 on another counts. Counting CMS inspection rounds instead of days, 238 cited homes were cited in two or more rounds, and 236 homes are in both counts. 19 homes were cited on three or more days. Most repeats are in Indiana (43), California (36), Illinois (32), and Nevada (29).
 
 Exact query:
 
@@ -26,7 +26,7 @@ SELECT COUNT(*) FROM homes h WHERE (SELECT COUNT(DISTINCT c.survey_date) FROM ci
 
 ## 2. Where the citations are  ⭐ one of the 2 strongest
 
-**In Nevada, 46 of 65 nursing homes (70.8%) were cited for E0041 or E0015, but in Connecticut, Mississippi, and North Carolina not one home was.**
+**In Nevada, 46 of 65 nursing homes (70.8%) were cited for emergency power or emergency planning (tags E0041 or E0015), but in Connecticut, Mississippi, North Carolina, North Dakota, New Hampshire, Oklahoma, Rhode Island, Utah, and West Virginia (9 states with 50+ homes) not one home was.**
 
 Careful: Across the country 11.2% of homes (1,637 of 14,681) were cited. A gap this big may come from how each state's inspectors write up these rules, not only from how ready the homes are. This data cannot tell which. 13 places had zero cited homes (CT, DC, DE, GU, MS, NC, ND, NH, OK, RI, UT, VT, WV). The sentence only names states with 50+ homes. No Census population file was in the project data, so there is no homes-per-10,000-people number.
 
@@ -38,9 +38,9 @@ SELECT h.state, COUNT(*) AS homes, COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM 
 
 ## 3. No correction date listed
 
-**6 nursing homes were cited for E0041 or E0015 and CMS lists no correction date for it; 62 homes have some power or heat citation (including generator tests) with no correction date listed.**
+**6 nursing homes were cited for emergency power or emergency planning (tags E0041 or E0015) and CMS lists no correction date for it; 62 homes have some power or heat citation (including generator tests) with no correction date listed.**
 
-Careful: "No correction date listed" is not the same as "still not fixed". It only means the date column is blank in the CMS file. E0041/E0015 homes are in Hawaii, Minnesota, Missouri, Nebraska, New York, and Texas. The 62-home count (any power or heat citation) is in 20 states; the biggest are New York (8), Minnesota (7), Illinois (6), and North Carolina (6). Counts only, no home names.
+Careful: "No correction date listed" is not the same as "still not fixed". It only means the date column is blank in the CMS file, and a recent inspection may not have a date yet. E0041/E0015 homes are in Hawaii, Minnesota, Missouri, Nebraska, New York, and Texas. The 62-home count (any power or heat citation) is in 20 states; the biggest are New York (8), Minnesota (7), Illinois (6), and North Carolina (6). Counts only, no home names.
 
 Exact query:
 
@@ -48,9 +48,9 @@ Exact query:
 SELECT COUNT(DISTINCT c.ccn) FROM citations c WHERE c.tag IN ('E0041', 'E0015') AND c.correction_date IS NULL AND c.survey_date BETWEEN '2023-12-02' AND '2026-12-02';  (any power or heat citation: drop the tag filter and keep the other two conditions)
 ```
 
-## 4. Homes in the counties with the most winter alerts
+## 4. Homes in counties with 3 or more kinds of winter alerts
 
-**In the Winter Storm Elliott replay, 5,647 nursing homes were in counties with 3 or more kinds of winter alerts, and 12.8% of them were cited for E0041 or E0015, which is higher than the 10.1% of homes everywhere else.**
+**In the Winter Storm Elliott replay, 5,647 nursing homes were in counties with 3 or more kinds of winter alerts, and 12.8% of them were cited for E0041 or E0015, which is a bit higher than the 10.1% of homes everywhere else (different states, so not a cause).**
 
 Careful: 724 of 5,647 homes in 1,460 winter counties, against 913 of 9,034 elsewhere. The alerts do not cause the citations. They are only two lists put side by side, and the two groups are different states. Counting any power or heat citation (including generator tests), it is 48.4% in the winter counties and 46.3% elsewhere. "Kinds of alerts" means different alert names the replay lists for a county (like Wind Chill Warning and Winter Storm Warning).
 

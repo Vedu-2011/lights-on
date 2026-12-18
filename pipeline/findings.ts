@@ -6,6 +6,10 @@ export const CITED_TAGS = ['E0041', 'E0015'] as const;
 export const WINTER_ALERT_TYPES = 3;
 /** States with fewer homes than this are listed but never named in a headline sentence. */
 export const MIN_HOMES_FOR_HEADLINE = 50;
+/** Two shares within this many percentage points are called "about the same". */
+export const SAME_SHARE_POINTS = 1;
+/** A gap bigger than this many percentage points is no longer described as "a bit" higher or lower. */
+export const BIG_GAP_POINTS = 5;
 
 export type FindingHome = { ccn: string; state: string; countyFips: string | null; latitude: number | null; longitude: number | null };
 export type ReplayCounty = { fips: string; events: string[] };
@@ -26,7 +30,7 @@ export type FindingsData = {
   homes: number;
   citedHomes: number;
   citedSharePercent: number;
-  repeat: { homes: number; threeOrMoreDays: number; twoOrMoreCycles: number; byState: Record<string, number> };
+  repeat: { homes: number; threeOrMoreDays: number; twoOrMoreCycles: number; repeatAndTwoCycles: number; byState: Record<string, number> };
   states: StateShare[];
   statesWithNoCitedHomes: string[];
   noCorrectionDate: {
@@ -78,6 +82,7 @@ export function computeFindings(input: FindingsInput): FindingsData {
   let repeatHomes = 0;
   let threeOrMoreDays = 0;
   let twoOrMoreCycles = 0;
+  let repeatAndTwoCycles = 0;
 
   const winterCounties = new Set(
     input.replay.counties.filter((county) => new Set(county.events).size >= WINTER_ALERT_TYPES).map((county) => county.fips),
@@ -105,6 +110,7 @@ export function computeFindings(input: FindingsInput): FindingsData {
       }
       if (days >= 3) threeOrMoreDays += 1;
       if (cycles >= 2) twoOrMoreCycles += 1;
+      if (days >= 2 && cycles >= 2) repeatAndTwoCycles += 1;
     }
     if (cited.some((citation) => citation.correctionDate === null)) {
       undatedCited += 1;
@@ -139,7 +145,7 @@ export function computeFindings(input: FindingsInput): FindingsData {
     homes: homes.length,
     citedHomes,
     citedSharePercent: percent(citedHomes, homes.length),
-    repeat: { homes: repeatHomes, threeOrMoreDays, twoOrMoreCycles, byState: sortedCounts(repeatByState) },
+    repeat: { homes: repeatHomes, threeOrMoreDays, twoOrMoreCycles, repeatAndTwoCycles, byState: sortedCounts(repeatByState) },
     states,
     statesWithNoCitedHomes: states.filter((row) => row.cited === 0).map((row) => row.state).sort(),
     noCorrectionDate: {
