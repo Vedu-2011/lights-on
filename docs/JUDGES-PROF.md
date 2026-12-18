@@ -59,3 +59,72 @@ re-checked it; treat it as a lead.
   `homes.json` length, cited count = `homes.json`), `/research/dataset?format=json` (meta names CMS release 2026-12-02),
   and a made-up format. The skips print in the test list. Once hs2 + hs3 have merged, run with `E2E_RESEARCH_REQUIRED=1` (a 404 then fails instead of skipping) and put that in the merge gate; without it a deleted route would just skip. The column and parameter names
   follow `prompts/d8-hs3-dataset.md`; whoever merges hs2 / hs3 should re-run and adjust the names if they differ.
+
+---
+
+# Round 2 (Dec 18, 2026, hs7)
+
+**Same method as round 1.** Three fresh AI subagents (not real professors; do not quote the scores anywhere public) read the
+local production build of `next` at 60ada0c (`next start -p 3036`), the repo docs and the downloads, and each recomputed at
+least 3 numbers. **What was new in this build:** the dataset downloads (`/research/dataset`, `/research/dataset/citations`,
+csv + json), `docs/DATA-DICTIONARY.md` (version string, SHA-256 hashes, rank tiers), validation numbers with denominators and
+the EAGLE-I county script. **Still missing:** the `/research` page itself (answers 404, hs2 has not merged it), and no outage
+numbers are shown anywhere.
+
+## Scores, round 1 → round 2 (1–10)
+
+| Reviewer | Rigor | Honesty | Usefulness | Would collaborate |
+|---|---|---|---|---|
+| Nursing-home health-services researcher | 6 → **8** | 6 → **8.5** | 5 → **7.5** | 6 → **8** |
+| Climate / power-outage epidemiologist | 5 → **6** | 6 → **7** | 4 → **5** | 5 → **6** |
+| Data journalist | 7 → **7.5** | 6 → **8** | 6 → **7** | 7 → **8** |
+| **Average** | 6.0 → **7.2** | 6.0 → **7.8** | 5.0 → **6.5** | 6.0 → **7.3** |
+
+The biggest jump is the researcher (the dataset, dictionary and hashes were what she asked for). The epidemiologist stays
+lowest because there is still no outage layer and no storm-by-home exposure table.
+
+## Numbers the reviewers recomputed (all from `/research/dataset*` or `/api/v1/*`)
+
+PASS (matched the site, at least two reviewers each): 1,637 of 14,681 homes "cited" (E0041 or E0015); 6,919 with any power or
+heat tag; 11,311 citation rows; WA 93/193, CA 284/1,164, NV 46/65, WV 0/123; tonight 114 counties / 612 homes / 158 cited /
+461 any, and 113 homes (12 cited, 77 any) inside the warned zones; King County 47 homes, 36 cited, 44 any; Uri API totals
+add up over their own county rows; Texas 254 counties / 1,177 homes.
+FAIL (still open): Uri page 12,046 homes / 5,593 any vs API 11,854 / 5,500 (same as round 1 fix #2; cited 1,262 agrees).
+
+## What changed since round 1 (I checked each on the 60ada0c build)
+
+| Round 1 fix | Now |
+|---|---|
+| #1 headline vs inside count | **Better, not done.** Home page now says "114 counties are under winter weather alerts. 612 nursing homes are inside them." (it says counties, and that is true), but 499 of the 612 are county-only. King County: all 47 are county-only (0 inside, checked in `/api/v1/tonight`). Two reviewers still read "inside them" as inside the warned area. |
+| #2 Uri page vs API | **Open** (numbers above). |
+| #3 E0015 "Heat and power plan" | **Open.** `lib/data/tags.ts:18` still has that label; the CSV `tag_label` carries it. The `about` text next to it is accurate (food, water, medicine, plan). |
+| #4 severity | **Half done.** `scope_severity` is now a CSV column; the pages still do not show it. Researcher counts 7,846 of 11,311 rows as severity F, 8 at G or above (reviewer only, not re-run by me). |
+| #5 exposure per storm | **Open.** Storm CSV is county level only. |
+| #7 dataset, dictionary, cite line | **Done** except: no DOI, and the page that explains it (`/research`) is 404. |
+| #8 limits on `/method` | **Mostly done.** "What this cannot tell you" exists. It says nothing about missing outage data. |
+| #11 outage layer | **Open** (script exists, no numbers shown). |
+
+## New findings, ranked (checked = I re-ran it on the build)
+
+| # | Fix | Said by | Checked? | Owner lane |
+|---|---|---|---|---|
+| A | **Citations CSV: 155 rows have a correction date earlier than the survey date**, and 12 correction dates are in 2027. They are marked `listed_as_corrected=true` (the 2027 ones are `false`). The dictionary does not mention either. Add a flag column or one dictionary sentence (CMS carries dates over from an earlier survey). | researcher, journalist | **Yes**: 155 and 12 (python over the downloaded CSV). | hs3 |
+| B | **Outages are not mentioned on `/method` or `/storm/*`.** A visitor cannot tell outage data is missing. Add one line to "What this cannot tell you": "No power-outage data is used yet." | epidemiologist | **Yes**: "outage" appears 0 times on `/method`. | hs2 (copy) |
+| C | **Connecticut keys.** The dataset CSV uses planning-region codes (`09110`–`09190`); the storm files use old counties (`09001`–`09015`). A join silently drops 190 CT homes. Add an `old_county_fips` column or a dictionary note. | epidemiologist | Reviewer only | hs3 |
+| D | **"Tonight" is mostly morning, and the 114 counties mix warnings, watches and advisories.** Show the count by alert type; say "active now" with the time. | researcher, journalist | Reviewer only | hs1 |
+| E | **DEVPOST.md line 57 says "Only 6 cited homes … no correction date";** the dictionary and CSV say 13 (rank tier 1). | journalist | **Yes**: 13 (python over the homes CSV, `rank_tier=1`). Three different numbers are in use: 13 cited, 62 any, 30 cited-and-not-listed-as-corrected (the last is reviewer only). | planner (DEVPOST) |
+| F | **K0918 shows "Generator testing, cited: false"** on `/home/*` and `/api/v1/home`. A reporter may read "not cited" for a home with a generator-test citation. Rename the flag (`counts_in_headline`). | journalist | Reviewer only | hs1 / hs4 |
+| G | **State table rounds Alabama (1 of 224) to "0 %".** Show the fraction or one decimal. | researcher | Reviewer only | hs2 |
+| H | **EAGLE-I script (`bench/eaglei/compute.ts`)**: treats a county with no row as nobody out, assumes UTC and a fixed 15-minute step. Missing is not zero. State this wherever the output is shown. | epidemiologist | Reviewer only | hs4 |
+| I | **Home-page "Start with King" copy invites "King County is worst"** (36 of 47 = 77%). Add the within-state warning next to it. The County list intro on `/county/*` also reads garbled ("Next, the other homes in the headline count…"). | journalist | Reviewer only | hs1 |
+| J | **Add a long exposure table**: one row per home, storm and snapshot (alert level, hours under warning, first and last time). Today only county rows exist. | epidemiologist | Reviewer only | hs4 |
+
+**Reviewer claim I could NOT reproduce:** the journalist said the correction column holds the literal text `none` in 65 rows.
+The file has `none listed` in those 65 rows (62 homes), which is the word the dictionary uses. Not a defect; a parser should
+just treat it as no date.
+**Other lead, not fixed here:** "Uri, 2021" in the top nav (`components/ui/Masthead.tsx:10`) is the label; the journalist read
+a duplicate ("Uri, 2021 Uri") because the full and short labels both show in the markup. Not checked on screen.
+
+## Order I would do them in
+`/research` page (hs2: it is the front door for all three readers) → A, E (one-line honesty fixes) → B → D → C → F → G → the
+rest. Uri page vs API (#2) and the E0015 label (#3) are still the two things a careful reader says "that is wrong" about first.
