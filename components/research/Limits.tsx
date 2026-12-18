@@ -108,8 +108,8 @@ export function LimitsList(p: LimitsProps) {
           {WITHIN_STATE.pooled.other}, mixes states and should not be quoted alone.)
         </li>
         <li>
-          <b>Alerts are not outages.</b> A warning says bad weather is forecast. It does not say the power went out. Real outage
-          counts (EAGLE-I) are not on this site yet, and a county count can&rsquo;t say whether one building lost power.
+          <b>Alerts are not outages.</b> A warning says bad weather is forecast. It does not say the power went out. No power-outage
+          data is used on this site yet (EAGLE-I county counts are planned), and a county count can&rsquo;t say whether one building lost power.
         </li>
         <li>
           <b>A county under an alert may be only partly covered.</b> The Weather Service lists every county an alert touches,

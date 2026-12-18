@@ -51,6 +51,7 @@ for (const path of ["/research", "/method"]) {
     await expect(items).toHaveCount(11);
     await expect(items.nth(3)).toContainText("12.6% vs 5.7%");
     await expect(items.nth(5)).toContainText("November 15, 2017");
+    await expect(page.locator("ol[class*='limits']")).toContainText("No power-outage data is used on this site yet");
     await expect(page.locator("body")).not.toContainText(/unsafe|dangerous/i);
   });
 }
@@ -61,6 +62,8 @@ test("round 9: /method state table is A to Z; home page copy does not claim heat
   const states = names.filter((n) => n !== "Whole country");
   expect(states.length).toBeGreaterThan(40);
   expect([...states].sort((a, b) => a.localeCompare(b))).toEqual(states);
+  const shares = await page.locator("details table tbody td:last-child").allTextContents();
+  for (const share of shares) expect(share).toMatch(/^\d+\.\d%$/);
   await page.goto("/home/505182");
   await expect(page.locator("#cites")).not.toContainText(/power and heat|wiring or heat/);
 });

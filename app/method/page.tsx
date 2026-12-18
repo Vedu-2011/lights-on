@@ -29,6 +29,8 @@ const TAGS: [string, string][] = [
 ];
 
 const pct = (part: number, whole: number) => (whole ? Math.round((100 * part) / whole) : 0);
+/** One decimal for the state table, so 1 of 224 reads 0.4%, not 0%. */
+const pctTenth = (part: number, whole: number) => (whole ? ((100 * part) / whole).toFixed(1) : "0.0");
 
 export default function Page() {
   const n = methodNumbers();
@@ -169,14 +171,14 @@ export default function Page() {
                     <th scope="row">{st.name}</th>
                     <td>{formatCount(st.cited)}</td>
                     <td>{formatCount(st.homes)}</td>
-                    <td>{pct(st.cited, st.homes)}%</td>
+                    <td>{pctTenth(st.cited, st.homes)}%</td>
                   </tr>
                 ))}
                 <tr>
                   <th scope="row">Whole country</th>
                   <td>{formatCount(n.lampCited)}</td>
                   <td>{formatCount(n.homes)}</td>
-                  <td>{pct(n.lampCited, n.homes)}%</td>
+                  <td>{pctTenth(n.lampCited, n.homes)}%</td>
                 </tr>
               </tbody>
             </table>
