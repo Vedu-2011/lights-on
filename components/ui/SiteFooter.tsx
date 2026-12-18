@@ -58,7 +58,7 @@ export async function SiteFooter() {
         </dl>
         <p>
           Made by Vedhanth for Hackstead: Winterfest, 2026. <Link href="/method">How I check the data</Link> ·{" "}
-          <Link href="/developers">For developers</Link>
+          <Link href="/research">For researchers</Link> · <Link href="/developers">For developers</Link>
         </p>
       </div>
     </footer>
