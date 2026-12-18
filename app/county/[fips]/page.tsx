@@ -14,10 +14,9 @@ import {
   formatStamp,
   formatPhone,
   homeName,
-  HEADLINE_IN,
-  HEADLINE_OUT,
   isCitedTag,
   rankHome,
+  TIER_WORDS,
   phoneFor,
   isKnownPlace,
   place,
@@ -27,6 +26,7 @@ import {
   ANY_POWER_HEAT_WORDS,
 } from "@/lib/data";
 import type { Home } from "@/lib/schema";
+import type { Rank, Tier } from "@/lib/data/rank";
 import { countyMap } from "@/lib/ui/map";
 
 const NO_DATE = "no correction date listed";
@@ -42,11 +42,18 @@ export async function generateMetadata({ params }: Props) {
   return { title: `${p.countyFull}, ${p.stateName} — Lights On` };
 }
 
+/** Alt-text sentence for the amber dots (homes inside an alert and cited, anywhere in the map's box). */
+const amberWords = (n: number) =>
+  n === 0
+    ? "No amber dots: no home on this map is both inside an alert and cited for emergency power or heat."
+    : `${n === 1 ? "One amber dot is a home" : `${formatCount(n)} amber dots are homes`} inside an alert and cited for emergency power or heat.`;
+
 /** How many homes the county list shows before "Show all". */
 const FIRST_ROWS = 10;
 
-function HomeRow({ home, rank }: { home: Home; rank: number }) {
-  const r = rankHome(home, citationsFor(home));
+type Row = { home: Home; n: number; r: Rank };
+
+function HomeRow({ home, n: rank, r }: Row) {
   const kind = !r.setBy ? "m" : isCitedTag(r.setBy.tag) ? "a" : "c";
   const noDate = r.reason.endsWith(NO_DATE);
   const main = noDate ? r.reason.slice(0, -NO_DATE.length).replace(/,\s*$/, "") : r.reason;
@@ -72,11 +79,6 @@ function HomeRow({ home, rank }: { home: Home; rank: number }) {
             </>
           ) : null}
         </span>
-        {r.tier < 5 ? (
-          <span className="why">
-            <span className={`hl ${r.inHeadline ? "in" : "out"}`}>{r.inHeadline ? HEADLINE_IN : HEADLINE_OUT}</span>
-          </span>
-        ) : null}
       </Link>
       {tel ? (
         <a className="tel" href={tel}>
@@ -88,23 +90,46 @@ function HomeRow({ home, rank }: { home: Home; rank: number }) {
   );
 }
 
-function HomeList({ homes }: { homes: Home[] }) {
-  const first = homes.slice(0, FIRST_ROWS);
-  const rest = homes.slice(FIRST_ROWS);
+/** Group heading inside the list: the first group says "Call first", the rest "Then" (same words as the call list). */
+const groupHeading = (tier: Tier, first: boolean) => `${first ? "Call first" : "Then"} · ${TIER_WORDS[tier]}`;
+
+/** Rows in runs of the same rank group, each run under its own heading. `after` = the tier shown just before. */
+function Groups({ rows, after }: { rows: Row[]; after: Tier | null }) {
+  const runs: Row[][] = [];
+  for (const row of rows) {
+    const last = runs[runs.length - 1];
+    if (last && last[0].r.tier === row.r.tier) last.push(row);
+    else runs.push([row]);
+  }
   return (
     <>
-      <ol className="homes">
-        {first.map((h, i) => (
-          <HomeRow key={h.ccn} home={h} rank={i + 1} />
-        ))}
-      </ol>
+      {runs.map((run) => {
+        const tier = run[0].r.tier;
+        const continued = run[0] === rows[0] && after === tier;
+        return (
+          <div key={run[0].n}>
+            {continued ? null : <h3 className="grp">{groupHeading(tier, run[0].n === 1)}</h3>}
+            <ol className="homes" start={run[0].n}>
+              {run.map((row) => (
+                <HomeRow key={row.home.ccn} {...row} />
+              ))}
+            </ol>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function HomeList({ rows }: { rows: Row[] }) {
+  const first = rows.slice(0, FIRST_ROWS);
+  const rest = rows.slice(FIRST_ROWS);
+  return (
+    <>
+      <Groups rows={first} after={null} />
       {rest.length ? (
-        <ShowAll summary={`Show all ${formatCount(homes.length)} homes`}>
-          <ol className="homes" start={FIRST_ROWS + 1}>
-            {rest.map((h, i) => (
-              <HomeRow key={h.ccn} home={h} rank={FIRST_ROWS + i + 1} />
-            ))}
-          </ol>
+        <ShowAll summary={`Show all ${formatCount(rows.length)} homes`}>
+          <Groups rows={rest} after={first[first.length - 1]?.r.tier ?? null} />
         </ShowAll>
       ) : null}
     </>
@@ -128,6 +153,9 @@ async function County({ params }: Props) {
   const partial = c.residentsReported < c.homes.length;
   const alertFips = alerts.counties.map((a) => a.fips);
   const map = countyMap(alertFips, fips);
+  const rows: Row[] = c.homes.map((home, i) => ({ home, n: i + 1, r: rankHome(home, citationsFor(home)) }));
+  const noDateCount = rows.filter((row) => row.r.tier <= 2).length;
+  const amber = map?.counts.lamp ?? 0;
 
   return (
     <>
@@ -137,7 +165,7 @@ async function County({ params }: Props) {
             <Link href="/">Tonight</Link> / {c.stateName}
           </p>
           {alert ? (
-            <AlertLine alert={alert} savedAt={saved ? alerts.asOf : null} />
+            <AlertLine alert={alert} prefix="All or part of this county is under a " savedAt={saved ? alerts.asOf : null} />
           ) : (
             <p className="alertline">{noAlert}</p>
           )}
@@ -183,20 +211,28 @@ async function County({ params }: Props) {
       {c.homes.length === 0 ? null : (
         <section className="wrap split home">
           <div id="list">
-            <p className="label">Who to call first</p>
+            <h2 className="label">Who to call first</h2>
             <p className="sorted">
-              Homes with a citation that has <strong>no correction date
-              listed</strong> come first: homes in the headline count (cited for
-              emergency power or heat), then the rest. Next, the other homes in
-              the headline count, then everyone else with a power, generator or
-              heat citation. Repeats and newer citations go higher. Each row
-              shows the one citation that put it there. The order says who to
-              check first, not who is safe.
+              <strong>{formatCount(noDateCount)}</strong> {noDateCount === 1 ? "home here has" : "homes here have"} a
+              power or heat citation with <strong>no correction date listed</strong>.
+              {noDateCount === 0 ? "" : noDateCount === 1 ? " That home comes first." : " Those come first."}
             </p>
+            <details className="how">
+              <summary>How the order works</summary>
+              <ol>
+                {([1, 2, 3, 4, 5] as Tier[]).map((tier) => (
+                  <li key={tier}>{TIER_WORDS[tier]}.</li>
+                ))}
+              </ol>
+              <p>
+                Inside each group, repeats and newer citations go higher. Each row shows the one citation that put it
+                there. The order says who to check first, not who is safe.
+              </p>
+            </details>
             {dataSource() === "sample" ? (
               <p className="sample">Sample data: these homes are made up.</p>
             ) : null}
-            <HomeList homes={c.homes} />
+            <HomeList rows={rows} />
             <p className="more">
               <Link href={`/for-responders?county=${fips}`}>
                 Print a call list
@@ -213,7 +249,7 @@ async function County({ params }: Props) {
                   </div>
                   <StormMap
                     map={map}
-                    label={`Close-up map around ${c.countyFull}, ${c.stateName}. The county is the lighter area. Amber dots are homes cited for emergency power or heat.`}
+                    label={`Close-up map around ${c.countyFull}, ${c.stateName}. The county is the lighter area. ${amberWords(amber)}`}
                     src={`/map/${fips}.svg?v=${encodeURIComponent(alerts.asOf ?? "")}`}
                   />
                 </figure>

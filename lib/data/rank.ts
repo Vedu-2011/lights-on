@@ -30,9 +30,6 @@ export type Rank = {
 /** orderGroup (from the pipeline) is only used when a home's citation file is missing. */
 type Ranked = Pick<Home, "tags" | "citationCount"> & Partial<Pick<Home, "orderGroup">>;
 
-export const HEADLINE_IN = "In the headline count";
-export const HEADLINE_OUT = "Not in the headline count";
-
 /** Plain words for each tier, for the list's own explainer and tests. */
 export const TIER_WORDS: Record<Tier, string> = {
   1: "Cited for emergency power or heat, with a citation that has no correction date listed",
@@ -64,7 +61,8 @@ const label = (tag: string) => tagLabel(tag).toLowerCase();
 
 function fixWords(c: Citation): string {
   if (!c.correctionDate) return "no correction date listed";
-  return c.corrected ? "CMS lists it as corrected" : "not listed as corrected";
+  if (c.corrected) return `CMS lists it as corrected on ${formatDay(c.correctionDate)}`;
+  return `CMS status: ${c.correctionStatus.replace(/^Deficient,\s*/i, "").toLowerCase()}, dated ${formatDay(c.correctionDate)}`;
 }
 
 function reasonFor(tier: Tier, setBy: Citation | null, cycles: number): string {

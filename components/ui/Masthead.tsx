@@ -7,8 +7,8 @@ const links = [
   { href: "/", label: "Tonight", short: "Tonight" },
   { href: "/search", label: "Find a home", short: "Find" },
   { href: "/for-responders", label: "Call list", short: "Call list" },
-  { href: "/storm/uri-2021", label: "Uri, 2021", short: "Uri" },
-  { href: "/method", label: "How this works", short: "How" },
+  { href: "/storm", label: "Storm replays", short: "Storms" },
+  { href: "/method", label: "How this works", short: "Method" },
 ];
 
 function isCurrent(pathname: string, href: string): boolean {
@@ -23,16 +23,15 @@ function Nav({ pathname }: { pathname: string | null }) {
         <Link
           key={l.href}
           href={l.href}
-          aria-label={l.short === l.label ? undefined : l.label}
           aria-current={pathname && isCurrent(pathname, l.href) ? "page" : undefined}
         >
-          {/* Short words on phones keep the nav on one line at 375px; the full name is still what screen readers say. */}
+          {/* Short words on phones keep the nav on one line at 375px. Only the shown word is read (the other is display:none), so the name matches what you see. */}
           {l.short === l.label ? (
             l.label
           ) : (
             <>
               <span className="nav-long">{l.label}</span>
-              <span className="nav-short" aria-hidden="true">{l.short}</span>
+              <span className="nav-short">{l.short}</span>
             </>
           )}
         </Link>

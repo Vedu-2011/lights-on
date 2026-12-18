@@ -119,7 +119,8 @@ export function LimitsList(p: LimitsProps) {
         </li>
         <li>
           <b>Replays put today&rsquo;s citations on old storms.</b> They are not what anyone knew in 2021 or 2022, and they say
-          nothing about what happened to any home.
+          nothing about what happened to any home. The replay maps use older county lines for Connecticut and Alaska, so I place
+          Connecticut homes in their old county by location and Alaska homes by the area their county came from.
         </li>
         <li>
           <b>One release, one snapshot.</b> Every number is from the CMS release of {formatDay(p.release)}, and CMS updates about

@@ -8,7 +8,7 @@ import { MIN_STATE_HOMES, methodNumbers } from "@/components/method/numbers";
 import { LimitsList } from "@/components/research/Limits";
 import { formatCount } from "@/lib/data/format";
 import { loadMeta } from "@/lib/data/meta";
-import { HEADLINE_IN, TIER_WORDS, type Tier } from "@/lib/data";
+import { TIER_WORDS, type Tier } from "@/lib/data";
 import styles from "@/components/method/method.module.css";
 
 const TIERS: Tier[] = [1, 2, 3, 4, 5];
@@ -207,9 +207,9 @@ export default function Page() {
       </ol>
       <p>
         Inside each step, a rule cited in two or more inspection cycles comes first, then the newest citation. After that,
-        homes with more residents per day come first. Each row names the one citation that set its place, and says if the home
-        is &ldquo;{HEADLINE_IN.toLowerCase()}&rdquo; (cited for E0041 or E0015) or not. A home can be near the top without being in
-        the headline count, for example when a generator citation has no correction date listed.
+        homes with more residents per day come first. Each row names the one citation that set its place, and the list shows
+        each step as a heading. A home can be near the top without being one of the amber &ldquo;cited&rdquo; homes (E0041 or
+        E0015), for example when a generator citation has no correction date listed.
       </p>
 
       <h2 className={styles.h2} id="findings">What I found in the CMS data</h2>

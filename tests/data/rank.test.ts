@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HEADLINE_IN, rankHome, rankHomes } from "@/lib/data/rank";
+import { rankHome, rankHomes } from "@/lib/data/rank";
 import type { Citation, Home } from "@/lib/schema";
 
 // Made-up homes only.
@@ -32,14 +32,13 @@ describe("rankHome (planner decision 5)", () => {
     ]);
     expect(r.tier).toBe(3);
     expect(r.setBy?.tag).toBe("E0015");
-    expect(r.reason).toMatch(/^Cited for heat and power plan on Oct 1, 2024, CMS lists it as corrected$/);
+    expect(r.reason).toMatch(/^Cited for heat and power plan on Oct 1, 2024, CMS lists it as corrected on [A-Z][a-z]{2} \d+, \d{4}$/);
   });
   it("d and e", () => {
     expect(rankHome({ tags: ["K0918"], citationCount: 1 }, [cite("K0918")]).tier).toBe(4);
     expect(rankHome({ tags: [], citationCount: 0 }, []).tier).toBe(5);
     expect(rankHome({ tags: ["E0041"], citationCount: 1 }, []).tier).toBe(3);
     expect(rankHome({ tags: ["E0041"], citationCount: 1, orderGroup: 1 }, []).tier).toBe(1);
-    expect(HEADLINE_IN).toMatch(/headline/);
   });
 });
 

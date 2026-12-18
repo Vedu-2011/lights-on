@@ -23,7 +23,7 @@ const ENDPOINTS: Endpoint[] = [
     path: "/api/v1/county/{fips}",
     title: "Every home in one county, in call order",
     about:
-      "Homes in the same rank order the county page uses (group 1 to 4; null = no power or heat citation), each with the one citation that set its rank, whether it is in the headline count, its power and heat tags, and its public business phone when CMS lists one. Includes the county's alert, or null.",
+      "Homes in the same rank order the county page uses (group 1 to 4; null = no power or heat citation), each with the one citation that set its rank, whether it is one of the amber “cited” homes (E0041 or E0015; inHeadlineCount), its power and heat tags, and its public business phone when CMS lists one. Includes the county's alert, or null.",
   },
   {
     path: "/api/v1/home/{ccn}",

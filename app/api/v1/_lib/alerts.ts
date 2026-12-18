@@ -1,7 +1,7 @@
 import { cacheLife } from "next/cache";
-import { fetchNwsAlerts } from "@/lib/alerts";
+import { fetchNwsAlerts, LiveAlertsResponseSchema } from "@/lib/alerts";
 import { AlertAreasSchema, type AlertAreas } from "@/lib/alerts/areas";
-import { readJson, resolveAlerts, type LoadedAlerts } from "@/lib/data";
+import { readJson, resolveAlertsWithPayload, type LoadedAlerts } from "@/lib/data";
 
 export type AlertsWithAreas = LoadedAlerts & { areas: AlertAreas };
 
@@ -26,11 +26,7 @@ export function areasFor(loaded: LoadedAlerts, live: AlertAreas): AlertAreas {
 export async function loadAlertsWithAreas(): Promise<AlertsWithAreas> {
   "use cache";
   cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
-  let live: AlertAreas = {};
-  const loaded = await resolveAlerts(async () => {
-    const response = await fetchNwsAlerts();
-    live = response.areas ?? {};
-    return response;
-  });
-  return { ...loaded, areas: areasFor(loaded, live) };
+  const { loaded, payload } = await resolveAlertsWithPayload(() => fetchNwsAlerts());
+  const live = LiveAlertsResponseSchema.safeParse(payload);
+  return { ...loaded, areas: areasFor(loaded, live.success ? (live.data.areas ?? {}) : {}) };
 }
