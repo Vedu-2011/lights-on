@@ -109,6 +109,10 @@ export function LimitsList(p: LimitsProps) {
           counts (EAGLE-I) are not on this site yet, and a county count can&rsquo;t say whether one building lost power.
         </li>
         <li>
+          <b>A county under an alert may be only partly covered.</b> The Weather Service lists every county an alert touches,
+          even when it covers only part of it (a mountain zone, say). A home in that county may be outside the alert area.
+        </li>
+        <li>
           <b>Replays put today&rsquo;s citations on old storms.</b> They are not what anyone knew in 2021 or 2022, and they say
           nothing about what happened to any home.
         </li>

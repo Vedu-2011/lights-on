@@ -49,7 +49,7 @@ export default function Page() {
       <h1 className={styles.title}>How this works</h1>
       <p className={styles.lede}>
         Two public lists, side by side: counties under a winter alert, and nursing homes that CMS lists as cited for emergency
-        power or heat problems. This page says where each one comes from and what it cannot tell you.
+        power or emergency-plan problems. This page says where each one comes from and what it cannot tell you.
       </p>
       <p>
         Researchers: the <Link href="/research">research page</Link> has the method in short, validation numbers with
@@ -116,7 +116,7 @@ export default function Page() {
       <h2 className={styles.h2} id="cited">What &ldquo;cited&rdquo; means on this site</h2>
       <p>
         The amber number everywhere on this site counts only homes cited for <b>E0041</b> (emergency and standby power) or{" "}
-        <b>E0015</b> (food, water, heat and the power to run them):{" "}
+        <b>E0015</b> (the emergency plan for food, water, medical supplies and backup energy; CMS calls it &ldquo;subsistence needs&rdquo;):{" "}
         <span className={styles.num}>{formatCount(n.lampCited)}</span> of {formatCount(n.homes)} homes ({pct(n.lampCited, n.homes)}%).
       </p>
       <p>

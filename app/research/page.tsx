@@ -60,8 +60,8 @@ export default function Page() {
 
         <h2 className={m.h2} id="question">1. The question</h2>
         <p className={styles.question}>
-          Which US nursing homes under a winter weather alert right now does CMS list as cited for emergency power or heat
-          problems, and what does the public record say about whether each was corrected?
+          Which US nursing homes under a winter weather alert right now does CMS list as cited for emergency power or
+          emergency-plan problems, and what does the public record say about whether each was corrected?
         </p>
         <p>
           It is a description of public records, not a prediction. Data: CMS release of {formatDay(meta.release)},{" "}
@@ -96,7 +96,7 @@ export default function Page() {
         <h3 className={m.h3}>What &ldquo;cited&rdquo; means</h3>
         <p>
           &ldquo;Cited&rdquo; (the amber number) means a citation for <b>E0041</b> (emergency and standby power) or <b>E0015</b>{" "}
-          (food, water, heat and the power to run them) in the window: {formatCount(n.lampCited)} of {formatCount(n.homes)} homes
+          (the emergency plan for food, water, medical supplies and backup energy; CMS calls it &ldquo;subsistence needs&rdquo;) in the window: {formatCount(n.lampCited)} of {formatCount(n.homes)} homes
           ({pct(n.lampCited, n.homes)}%). The broader count, always named in full, is{" "}
           <b>any power or heat citation (including generator tests)</b>: it adds K0918, K0911, K0916 and heat-related F0584,{" "}
           {formatCount(n.anyCited)} homes ({pct(n.anyCited, n.homes)}%). Each home counts once, by its CMS Certification Number.
