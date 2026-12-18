@@ -3,8 +3,10 @@ import { makeDataDir, readSample } from "../data/helpers";
 
 // Route handlers run outside a Next request here: connection() is a no-op and alerts come from the made-up sample.
 vi.mock("next/server", () => ({ connection: async () => undefined }));
-vi.mock("@/lib/data/cached", () => ({
-  loadAlerts: async () => (await import("@/lib/data")).resolveAlerts(null),
+// Alert areas are set per test (default: none → the plain county rule).
+const testAreas = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
+vi.mock("@/app/api/v1/_lib/alerts", () => ({
+  loadAlertsWithAreas: async () => ({ ...(await (await import("@/lib/data")).resolveAlerts(null)), areas: testAreas.value }),
 }));
 
 import { GET as tonight, OPTIONS } from "@/app/api/v1/tonight/route";
@@ -43,6 +45,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  testAreas.value = {};
   delete process.env.LIGHTS_ON_DATA_DIR;
   vi.restoreAllMocks();
 });
@@ -72,6 +75,7 @@ describe("GET /api/v1/tonight", () => {
       cms: { release: "2026-12-02", from: "2023-12-02", through: "2026-12-02" },
       alerts: { source: "sample", asOf: "2026-12-06T21:02:47.000Z" },
       sample: true,
+      zones: { source: expect.stringMatching(/weather\.gov\/gis\/PublicZones/), effective: "2026-04-16" },
     });
     expect(body.words.cited).toMatch(/emergency power or heat/);
     expect(body.words.anyPowerHeat).toMatch(/including generator tests/);
@@ -84,7 +88,15 @@ describe("GET /api/v1/tonight", () => {
       alert: { headline: "Blizzard Warning" },
       links: { api: "/api/v1/county/99001", page: "/county/99001" },
     });
-    expect(body.totals).toEqual({ counties: 2, homes: 4, cited: 2, anyPowerHeat: 3 });
+    // No alert areas → the county rule: every home counts as inside.
+    expect(body.totals).toEqual({
+      counties: 2,
+      homes: 4,
+      cited: 2,
+      anyPowerHeat: 3,
+      inside: { homes: 4, cited: 2, anyPowerHeat: 3 },
+      countyOnly: 0,
+    });
   });
 
   it("answers the CORS preflight", async () => {
@@ -190,7 +202,14 @@ describe("GET /api/v1/storm/[id]", () => {
     const body = await res.json();
     expect(body.storm).toEqual({ id: "test-storm", title: "Made-up Test Storm" });
     expect(body.data.alerts).toEqual({ source: "storm", asOf: "2021-02-15T12:00:00.000Z" });
-    expect(body.totals).toEqual({ counties: 1, homes: 2, cited: 1, anyPowerHeat: 1 });
+    expect(body.totals).toEqual({
+      counties: 1,
+      homes: 2,
+      cited: 1,
+      anyPowerHeat: 1,
+      inside: { homes: 2, cited: 1, anyPowerHeat: 1 },
+      countyOnly: 0,
+    });
   });
 
   it("404s an unknown storm with JSON", async () => {
@@ -199,5 +218,50 @@ describe("GET /api/v1/storm/[id]", () => {
 
   it("400s a storm id with bad characters", async () => {
     await expectError(await storm(req, ctx("id", "../../meta")), 400, "bad_request");
+  });
+});
+
+describe("inside the alert's real area (alert shape / forecast zones)", () => {
+  // A small made-up square around 999001 (45.0, -93.0) that leaves out 999002 (45.1, -93.1), both in county 99001.
+  const square = [[[-93.05, 44.95], [-92.95, 44.95], [-92.95, 45.05], [-93.05, 45.05], [-93.05, 44.95]]];
+  beforeEach(() => {
+    testAreas.value = { "99001": { whole: false, zones: [], polygons: [square] } };
+  });
+
+  it("tonight keeps county counts and adds inside counts + county-only", async () => {
+    const body = await (await tonight()).json();
+    const row = body.counties.find((c: { fips: string }) => c.fips === "99001");
+    expect(row).toMatchObject({ homes: 2, inside: { homes: 1 }, countyOnly: 1 });
+    expect(body.totals).toMatchObject({ homes: 4, inside: { homes: 3 }, countyOnly: 1 });
+  });
+
+  it("county marks each home yes / county-only and says how", async () => {
+    const body = await (await county(req, ctx("fips", "99001"))).json();
+    const byCcn = Object.fromEntries(body.homes.map((h: { ccn: string }) => [h.ccn, h]));
+    expect(byCcn["999001"]).toMatchObject({ inside: "yes", insideBy: "alert-shape" });
+    expect(byCcn["999002"]).toMatchObject({ inside: "county-only", insideBy: "alert-shape" });
+    expect(body.totals).toMatchObject({ homes: 2, inside: { homes: 1 }, countyOnly: 1 });
+  });
+
+  it("a county with no area data keeps the county rule", async () => {
+    const body = await (await county(req, ctx("fips", "99002"))).json();
+    expect(body.homes.every((h: { inside: string; insideBy: string }) => h.inside === "yes" && h.insideBy === "county-rule")).toBe(true);
+  });
+
+  it("home says county-only on its own page too", async () => {
+    const body = await (await home(req, ctx("ccn", "999002"))).json();
+    expect(body.home).toMatchObject({ inside: "county-only", insideBy: "alert-shape" });
+  });
+
+  it("a home whose county has no alert gets inside: null", async () => {
+    testAreas.value = {};
+    makeDataDir({
+      "sample/homes.json": homes,
+      "sample/citations-ZZ.json": readSample("citations-ZZ.json"),
+      "sample/meta.json": readSample("meta.json"),
+      "sample/alerts.json": { ...(readSample("alerts.json") as object), counties: [] },
+    });
+    const body = await (await home(req, ctx("ccn", "999001"))).json();
+    expect(body.home).toMatchObject({ inside: null, insideBy: null });
   });
 });

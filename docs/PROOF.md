@@ -23,11 +23,50 @@ Source [NWS alerts service](https://www.weather.gov/documentation/services-web-a
 
 `GET /api/health` tells the demo and the method page what the site is running on right now: where the alerts came from (`live` or the saved `snapshot`), their time (`asOf`) and age in minutes, how many counties are under a winter alert, and the CMS release date, survey window and home counts. `status` is `ok` only when alerts are live and the CMS files loaded, and `degraded` otherwise. It reads the same alerts the pages show, and it never returns an error code: a missing piece shows up as `null` or `none`. Pinned by `tests/api/health.test.ts`.
 
+## Inside the warning area, not just the same county (round 7, hs4)
+
+Until now a home counted as "inside" when its county had a winter alert. But winter alerts are issued by **forecast zone**,
+and a big county can have several zones: King County, WA has the Seattle lowlands and the Cascades. An alert for the Cascades
+used to put all 47 King County homes "inside". Now each home's CMS lat/lon is placed in an NWS public forecast zone, and a home is
+`inside: "yes"` only if its zone is one the alert names (or the alert's own polygon covers it, or the alert covers the whole county).
+Otherwise it is `"county-only"`: same county, outside the warning area.
+
+**Zone shapes.** [NWS Public Forecast Zones](https://www.weather.gov/gis/PublicZones), `z_16ap26.zip` (effective Apr 16, 2026,
+the same date as the correlation file above; SHA-256 010dc5eab64b…; 4,157 zones). `lib/geo/build-home-zones.ts` reads the
+shapefile with no map library (even-odd point-in-polygon, holes count as outside) and writes `lib/geo/home-zones.json`:
+14,327 of 14,681 real homes placed. Left on the county rule (never guessed): 4 homes outside every zone and 350 whose point
+falls in a zone NWS ties to a different county than the CMS county (CMS point and CMS county disagree). (The build log says 355:
+that count also includes the 5 made-up sample homes, whose made-up counties match no zone.)
+
+| Tonight: 46 winter alerts, NWS feed of Dec 18, 2026 03:03:44 UTC (7:03 PM PST Dec 17) | County rule (before) | Inside the zones (now) | Moved to "county only" |
+| --- | ---: | ---: | ---: |
+| Homes in alerted counties (99 counties) | 525 | 104 | **421** |
+| Cited (E0041 or E0015) | 138 | 10 | **128** |
+| Any power or heat citation (including generator tests) | 386 | 69 | **317** |
+
+How each of the 525 was decided: 524 by forecast zone (421 of them outside), 1 by the county rule (home could not be placed), 0 by alert shape
+(none of tonight's winter alerts carried a polygon), 0 whole-county. 71 of the 99 counties have at least one county-only home.
+Biggest moves: King County, WA 47 of 47 (alert is for the Cascades zones WAZ302/WAZ303), Alameda County, CA 64 of 69 (CAZ510),
+Multnomah County, OR 33 of 33 (ORZ119/ORZ126), Pierce County, WA 21 of 21 (WAZ304).
+
+How I checked it:
+- Re-run: `npx vite-node --script bench/inside-tonight.ts bench/nws-winter-alerts-2026-12-18T03Z.json` (saved copy of tonight's
+  46 winter alerts, trimmed to the fields used) → the numbers above. With no file it fetches live NWS ($0).
+- Independent count straight from the saved feed in Python (alert SAME counties × the UGC zones each alert names, no app code): 421 moved. Same.
+- NWS's own answer: for 30 homes (25 random + 5 in King County) I asked `api.weather.gov/points/{lat},{lon}` for the forecast zone:
+  **30 of 30 match** `home-zones.json`. For 10 random "county-only" homes the NWS zone is also not in their county's alert zones: **10 of 10**.
+- Tests: `tests/api/inside.test.ts` (point-in-polygon with holes, area building from UGC county/zone codes and polygons,
+  every `insideBy` path) and `tests/api/v1.test.ts` (made-up homes: a made-up alert shape puts one home inside and one county-only).
+
+Backward compatible: county counts (`homes`, `cited`, `anyPowerHeat`) are unchanged everywhere. The new numbers sit next to them
+(`inside`, `countyOnly`). Storm replays, the sample, and the saved snapshot carry no zone list, so they keep the county rule
+(`insideBy: "county-rule"`) until `scripts/snapshot-alerts.ts` also saves `areas` (one-line change, not my file — noted on BOARD).
+
 ## Storm replay
 
-Uri covers Feb 13–20, 2021 UTC. Elliott covers Dec 21–26, 2022 UTC. Both use six-hour frames. The archive requests used the full months of February 2021 and December 2022 to include alerts already in effect when a replay begins. The archive supplies valid intervals and historical forecast zone shapes. A zone is linked to a same-state county when it overlaps at least 1% of that county's mapped area. County-coded alerts use their county ID directly.
+Uri covers Feb 13–20, 2021 UTC. Elliott covers Dec 21–26, 2022 UTC. A third replay, the January 2024 cold wave (Jan 12–17, 2024 UTC), is described after the crosswalk. All three use six-hour frames. The archive requests used the full months of February 2021 and December 2022 to include alerts already in effect when a replay begins. The archive supplies valid intervals and historical forecast zone shapes. A zone is linked to a same-state county when it overlaps at least 1% of that county's mapped area. County-coded alerts use their county ID directly.
 
-Both storm JSON files were built from the official IEM shapefiles. Counts use the union of counties with a supported winter alert at any point in each UTC window. Each home is counted once by CCN. The CMS release date is Dec 2, 2026, and its three-year survey window runs Dec 2, 2023 through Dec 2, 2026.
+The Uri and Elliott JSON files were built from the official IEM shapefiles, and so was the January 2024 file. Counts use the union of counties with a supported winter alert at any point in each UTC window. Each home is counted once by CCN. The CMS release date is Dec 2, 2026, and its three-year survey window runs Dec 2, 2023 through Dec 2, 2026.
 
 **Today's 3-year citations placed on Uri's footprint.** Elliott uses the same CMS window. These counts describe the current CMS release over historical alert areas. They cannot establish what happened to a home during either storm.
 
@@ -63,6 +102,22 @@ CMS's own planning-region code and the home's coordinates disagree for 15 of the
 
 The full-month archive join produced 18,671 county/event intervals for Uri's source month and 14,352 for Elliott's. It could not assign eight source rows for Uri (TXZ270, TXZ280) and five for Elliott (CAZ335, CAZ357, TXZ270, TXZ280). Those rows are outside the mapped result. PyShp reported orphaned polygon rings in some records and converted them into exterior rings. The builder repaired invalid geometry before applying the same-state overlap threshold.
 
+### Third replay: January 2024 cold wave
+
+`public-data/storms/jan-2024-cold.json`, id `jan-2024-cold`. Named by its dates only: no named storm covers it, and we do not invent one. It covers Jan 12–17, 2024 UTC in 24 six-hour frames. It was built with the same code as Uri and Elliott: `lib/alerts/iem-archive.py` (official IEM shapefile, county-coded rows used directly, forecast zones linked to counties at 1% overlap) and `lib/alerts/build-replays.ts` (`buildReplay`). The archive request used the full month of January 2024, so alerts already in effect on Jan 12 are included. The shapefile's earliest issue time is Jan 1 and its latest expiry is Feb 4, 2024 UTC.
+
+| Replay footprint | Counties | Homes inside | Cited (E0041 or E0015) | Any power or heat citation (including generator tests) |
+| --- | ---: | ---: | ---: | ---: |
+| January 2024 cold wave, all covered areas | 2,816 | 12,357 | 1,284 | 5,600 |
+| January 2024 cold wave, any kind of Warning | 1,721 | 6,183 | 780 | 2,920 |
+| January 2024 cold wave, Winter Storm Warning in Texas | 47 | 279 | 2 | 95 |
+
+Homes use the replay crosswalk (`replayCounty`) and each home counts once by CCN (14,681 homes, 14,681 distinct CCNs). Counts come from `bench/replay-counts.ts`. Run on Uri and Elliott it gives the numbers above (12,046 / 5,593 and 12,239 / 5,407 on the any-citation column; Uri 1,262 and Elliott 1,188 on the E0041/E0015 column), so the third replay uses the same rule. These are today's CMS citations laid over a past alert area. They do not say what happened to any home in January 2024. The older tables above use the broader any-citation count in their last column; the amber "cited" number everywhere on the site is E0041 or E0015 only.
+
+Checks, all passed: 24 frames, first frame Jan 12 00:00Z and last Jan 17 18:00Z; peak of 2,076 counties in one frame; every frame's county list and the full-window union (2,816) match an independent recount from the 17,297 joined county/event intervals (frames mismatching: 0). The file passes `StormReplaySchema`. Event types in the window: Winter Weather Advisory 1,823 counties, Wind Chill Advisory 2,101, Winter Storm Warning 1,048, Wind Chill Warning 959, Blizzard Warning 218, Freeze Warning 56, Ice Storm Warning 18, Lake Effect Snow Warning 9. There are no Extreme Cold Warnings because NWS did not use that name until late 2024; Jan 2024 cold alerts were Wind Chill Warnings and Advisories.
+
+Fourteen source rows could not be assigned to a county (UGCs AKZ845, AZZ543, CAZ335, CAZ357, TXZ270). CAZ335, CAZ357 and TXZ270 were also unassigned for Elliott or Uri. Those rows are outside the mapped result.
+
 Sources [IEM warning archive](https://mesonet.agron.iastate.edu/request/gis/watchwarn.phtml) and [US Atlas county shapes](https://github.com/topojson/us-atlas).
 
 ### IEM download log
@@ -79,7 +134,9 @@ The initial requests paired only three event/level values because IEM zips the p
 
 - elliott-2022, corrected — https://mesonet.agron.iastate.edu/cgi-bin/request/gis/watchwarn.py?accept=shapefile&sts=2022-12-01T00%3A00Z&ets=2023-01-01T00%3A00Z&limitps=1&phenomena=BZ%2CIS%2CWS%2CLE%2CEC%2CWC%2CFZ%2CWS%2CEC%2CWW%2CCW%2CWC&significance=W%2CW%2CW%2CW%2CW%2CW%2CW%2CA%2CA%2CY%2CY%2CY — curl HTTP 200; bytes 10507690; time 12.673442s. ZIP integrity passed and the archive was used for replay.
 
-Both required shapefiles were usable. No VTEC, COW or JSON fallback requests were needed.
+- jan-2024-cold — https://mesonet.agron.iastate.edu/cgi-bin/request/gis/watchwarn.py?accept=shapefile&sts=2024-01-01T00%3A00Z&ets=2024-02-01T00%3A00Z&limitps=1&phenomena=BZ%2CIS%2CWS%2CLE%2CEC%2CWC%2CFZ%2CWS%2CEC%2CWW%2CCW%2CWC&significance=W%2CW%2CW%2CW%2CW%2CW%2CW%2CA%2CA%2CY%2CY%2CY — curl HTTP 200; bytes 13127199; time 18.88s, Dec 17, 2026. ZIP integrity passed and the archive was used for replay (one level per event code from the start, so no re-request was needed).
+
+All three shapefiles were usable. No VTEC, COW or JSON fallback requests were needed.
 
 ## County data
 

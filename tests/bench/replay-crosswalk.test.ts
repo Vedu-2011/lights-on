@@ -49,16 +49,20 @@ describe("replay county crosswalk on the published CMS homes", () => {
   it("prints direct vs crosswalk counts for both storms", () => {
     const uri = read<Storm>("public-data/storms/uri-2021.json");
     const elliott = read<Storm>("public-data/storms/elliott-2022.json");
+    const jan2024 = read<Storm>("public-data/storms/jan-2024-cold.json");
     const rows = {
       uriAll: tally(uri, () => true),
       uriTexasWarning: tally(uri, (fips, events) => fips.startsWith("48") && events.includes("Winter Storm Warning")),
       elliottAll: tally(elliott, () => true),
+      jan2024All: tally(jan2024, () => true),
     };
     console.log("crosswalk counts", JSON.stringify(rows));
     expect(rows.uriAll.direct).toEqual({ homes: 11854, cited: 5500 });
     expect(rows.uriAll.crosswalk).toEqual({ homes: 12046, cited: 5593 });
     expect(rows.elliottAll.direct).toEqual({ homes: 12226, cited: 5400 });
     expect(rows.elliottAll.crosswalk).toEqual({ homes: 12239, cited: 5407 });
+    expect(rows.jan2024All.counties).toBe(2816);
+    expect(rows.jan2024All.crosswalk).toEqual({ homes: 12357, cited: 5600 });
     expect(rows.uriTexasWarning.crosswalk).toEqual(rows.uriTexasWarning.direct);
   });
 });

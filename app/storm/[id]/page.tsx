@@ -2,12 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { loadHomes } from "@/components/storm/data";
-import { buildReplayMap } from "@/components/storm/map";
 import { ReplayMap } from "@/components/storm/ReplayMap";
-import { peakIndex } from "@/components/storm/peak";
-import { ReplayPlayer, type MapCell, type PlayerFrame } from "@/components/storm/ReplayPlayer";
-import { STORM_IDS, STORM_VIEW, isStormId, loadReplay, loadStormFile, type Replay } from "@/components/storm/replay";
+import { ReplayPlayer } from "@/components/storm/ReplayPlayer";
+import { STORM_IDS, STORM_VIEW, isStormId } from "@/components/storm/replay";
+import { loadStormView } from "@/components/storm/view";
 import styles from "@/components/storm/storm.module.css";
 
 type Props = { params: Promise<{ id: string }> };
@@ -24,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function StormBody({ params }: Props) {
   const { id } = await params;
   if (!isStormId(id)) notFound();
-  const replay = await loadReplay(id);
+  const replay = await loadStormView(id);
   if (!replay) {
     return (
       <div className="wrap"><div className={styles.page}>
@@ -35,13 +33,9 @@ async function StormBody({ params }: Props) {
   }
   const other = STORM_IDS.find((s) => s !== id)!;
   const view = STORM_VIEW[id];
-  const storm = await loadStormFile(id);
-  const { homes } = await loadHomes();
-  const map = buildReplayMap({ state: view.state, stormFips: storm?.counties.map((c) => c.fips) ?? [], homes });
-  const cells = mapCells(replay, map.counties.map((c) => c.fips));
-  const frames: PlayerFrame[] = replay.frames.map((f) => ({ asOf: f.asOf, label: f.label, counties: f.counties, homes: f.homes, citedHomes: f.citedHomes, anyHomes: f.anyHomes, texasWarn: f.texasWarn, texasWarnTypes: f.texasWarnTypes }));
   const fmt = (n: number) => n.toLocaleString("en-US");
   const isUri = id === "uri-2021";
+  const wsw = replay.stormWarningCounties;
   return (
     <div className="wrap"><div className={styles.page}>
       <p className={styles.crumb}><Link href="/">Lights On</Link> / Storm replays</p>
@@ -52,11 +46,11 @@ async function StormBody({ params }: Props) {
       </p>
       {replay.sample && <p className={styles.sub}>Counts use made-up sample homes, not real data.</p>}
       <ReplayPlayer
-        frames={frames}
-        cells={cells}
+        frames={replay.frames}
+        cells={replay.cells}
         texasFocus={isUri}
-        start={peakIndex(frames, isUri)}
-        map={<ReplayMap map={map} label={isUri ? "Map of Texas counties under an alert at this snapshot" : "Map of US counties under an alert at this snapshot"} />}
+        start={replay.start}
+        map={<ReplayMap map={replay.map} label={isUri ? "Map of Texas counties under an alert at this snapshot" : "Map of US counties under an alert at this snapshot"} />}
         mapKey={
           <p className={styles.key}>
             <span><i className={`${styles.sw} ${styles.swAlert}`} />Advisory or watch</span>
@@ -86,7 +80,10 @@ async function StormBody({ params }: Props) {
             <span>
               homes cited for emergency power or heat, out of {fmt(replay.texasTotal.homes)} nursing homes in the{" "}
               {fmt(replay.texasTotal.counties)} Texas counties that got a warning ({fmt(replay.texasTotal.anyHomes)} with any power or
-              heat citation, including generator tests)
+              heat citation, including generator tests).{" "}
+              {wsw === replay.texasTotal.counties
+                ? `Every one of these ${fmt(wsw)} counties had a Winter Storm Warning at some point in the storm.`
+                : `${fmt(wsw)} of them had a Winter Storm Warning at some point in the storm.`}
             </span>
           </div>
         )}
@@ -107,16 +104,6 @@ async function StormBody({ params }: Props) {
       </div>
     </div></div>
   );
-}
-
-/** Per map county, one character per snapshot: 0 none, 1 alert, 2 warning. */
-function mapCells(replay: Replay, mapFips: string[]): MapCell[] {
-  const alert = replay.frames.map((f) => new Set(f.alertFips));
-  const warn = replay.frames.map((f) => new Set(f.warnFips));
-  return mapFips.map((fips) => ({
-    fips,
-    s: replay.frames.map((_, i) => (warn[i]!.has(fips) ? "2" : alert[i]!.has(fips) ? "1" : "0")).join(""),
-  }));
 }
 
 export default function Page(props: Props) {

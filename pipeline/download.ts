@@ -35,7 +35,10 @@ function date(value: string | undefined): string {
   return value;
 }
 
-export async function download() {
+export type CatalogItem = { kind: string; id: string; url: string; file: string; release: string; modified: string; nextUpdateDate: string };
+
+/** Ask the CMS metastore (a few KB, no CSV download) what is currently published. */
+export async function fetchCatalog(): Promise<CatalogItem[]> {
   const catalog = await Promise.all(Object.entries(datasets).map(async ([kind, id]) => {
     const { stdout } = await runCurl('curl', [
       '--fail', '--silent', '--show-error', '--location', '--max-time', '30',
@@ -52,15 +55,20 @@ export async function download() {
     };
   }));
 
-  const release = catalog[0].release;
-  if (catalog.some(entry => entry.release !== release)) throw new Error('CMS datasets have mixed releases');
+  if (catalog.some(entry => entry.release !== catalog[0].release)) throw new Error('CMS datasets have mixed releases');
+  return catalog;
+}
+
+export async function download(catalog?: CatalogItem[]) {
+  const items = catalog ?? await fetchCatalog();
+  const release = items[0].release;
   const output = join(rawRoot, release);
   await mkdir(output, { recursive: true });
   const staging = join(output, `download-${randomUUID()}`);
   await mkdir(staging);
   const files = [];
   // Keep separate immutable batches so a retry cannot replace files cited by the previous manifest.
-  for (const entry of catalog) {
+  for (const entry of items) {
     const staged = join(staging, entry.file);
     await downloadFile(entry.url, staged);
     const hash = createHash('sha256');

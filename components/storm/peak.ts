@@ -25,3 +25,21 @@ export function peakIndex(frames: PeakFrame[], texasFocus: boolean): number {
   }
   return best;
 }
+
+/** Most digits a `?t=` snapshot number can have (replays have well under 1,000 snapshots). */
+const MAX_T_DIGITS = 3;
+
+/**
+ * Pure: the snapshot a "share this frame" link asks for. `?t=` is the 1-based snapshot number shown on the page
+ * ("Snapshot 13 of 40" → ?t=13). Returns the 0-based index, or null when missing, not a whole number, or out of range.
+ */
+export function frameFromParam(raw: string | null | undefined, count: number): number | null {
+  if (!raw || !new RegExp(`^\\d{1,${MAX_T_DIGITS}}$`).test(raw.trim())) return null;
+  const n = Number(raw.trim());
+  return n >= 1 && n <= count ? n - 1 : null;
+}
+
+/** Pure: the `?t=` link for one snapshot (0-based index in, 1-based number out). */
+export function frameHref(pathname: string, index: number): string {
+  return `${pathname}?t=${index + 1}`;
+}

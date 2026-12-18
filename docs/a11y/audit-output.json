@@ -1,0 +1,787 @@
+{
+ "axe": {
+  "/@375": [],
+  "/search@375": [],
+  "/search/seattle@375": [],
+  "/search/zzqq@375": [],
+  "/county/53033@375": [],
+  "/county/06003@375": [],
+  "/county/00000@375": [],
+  "/home/505182@375": [],
+  "/home/ZZZZZZ@375": [],
+  "/storm/uri-2021@375": [],
+  "/method@375": [],
+  "/for-responders@375": [],
+  "/developers@375": [],
+  "/es@375": [],
+  "/@1440": [],
+  "/search@1440": [],
+  "/search/seattle@1440": [],
+  "/search/zzqq@1440": [],
+  "/county/53033@1440": [],
+  "/county/06003@1440": [],
+  "/county/00000@1440": [],
+  "/home/505182@1440": [],
+  "/home/ZZZZZZ@1440": [],
+  "/storm/uri-2021@1440": [],
+  "/method@1440": [],
+  "/for-responders@1440": [],
+  "/developers@1440": [],
+  "/es@1440": []
+ },
+ "structure": {
+  "/": {
+   "lang": "en",
+   "title": "Lights On — nursing homes inside tonight's winter alerts",
+   "landmarks": {
+    "main": 1,
+    "nav": 1,
+    "header": 1,
+    "footer": 1
+   },
+   "h1": 1,
+   "headingJumps": 0,
+   "headings": [
+    "H1:99 counties are under winter weather alerts. 525 n",
+    "H2:Counties under alerts, most cited homes first",
+    "H2:What the data shows",
+    "H2:Why I built this",
+    "H2:What it can't tell you"
+   ],
+   "imgsNoAlt": 0,
+   "imgs": [
+    {
+     "alt": "Map of the western states. 92 counties under alerts are shaded lighter blue. 138 amber dots mark homes inside an alert that were cited for emergency power or heat; the most are in King, Pierce, Alameda, Snohomish, Multnomah.",
+     "src": "/map/region.svg?v=2026-12-18T03%3A25%3A5"
+    },
+    {
+     "alt": "Map of the whole United States, with Alaska and Hawaii in boxes at the lower left. Counties under winter alerts are shaded lighter blue. 138 amber dots mark homes inside an alert that were cited for emergency power or heat.",
+     "src": "/map/us.svg?v=2026-12-18T03%3A25%3A55.00"
+    }
+   ],
+   "svgs": [],
+   "skip": 1,
+   "linksNoName": 0
+  },
+  "/search": {
+   "lang": "en",
+   "title": "Find a home — Lights On",
+   "landmarks": {
+    "main": 1,
+    "nav": 1,
+    "header": 1,
+    "footer": 1
+   },
+   "h1": 1,
+   "headingJumps": 0,
+   "headings": [
+    "H1:Find a nursing home"
+   ],
+   "imgsNoAlt": 0,
+   "imgs": [],
+   "svgs": [],
+   "skip": 1,
+   "linksNoName": 0
+  },
+  "/search/seattle": {
+   "lang": "en",
+   "title": "Search results — Lights On",
+   "landmarks": {
+    "main": 1,
+    "nav": 1,
+    "header": 1,
+    "footer": 1
+   },
+   "h1": 1,
+   "headingJumps": 0,
+   "headings": [
+    "H1:Find a nursing home"
+   ],
+   "imgsNoAlt": 0,
+   "imgs": [],
+   "svgs": [],
+   "skip": 1,
+   "linksNoName": 0
+  },
+  "/search/zzqq": {
+   "lang": "en",
+   "title": "Search results — Lights On",
+   "landmarks": {
+    "main": 1,
+    "nav": 1,
+    "header": 1,
+    "footer": 1
+   },
+   "h1": 1,
+   "headingJumps": 0,
+   "headings": [
+    "H1:Find a nursing home"
+   ],
+   "imgsNoAlt": 0,
+   "imgs": [],
+   "svgs": [],
+   "skip": 1,
+   "linksNoName": 0
+  },
+  "/county/53033": {
+   "lang": "en",
+   "title": "King County, Washington — Lights On",
+   "landmarks": {
+    "main": 1,
+    "nav": 1,
+    "header": 1,
+    "footer": 1
+   },
+   "h1": 1,
+   "headingJumps": 0,
+   "headings": [
+    "H1:King County, Washington"
+   ],
+   "imgsNoAlt": 0,
+   "imgs": [
+    {
+     "alt": "Close-up map around King County, Washington. The county is the lighter area. Amber dots are homes cited for emergency power or heat.",
+     "src": "/map/53033.svg?v=2026-12-18T03%3A25%3A55"
+    }
+   ],
+   "svgs": [],
+   "skip": 1,
+   "linksNoName": 0
+  },
+  "/county/06003": {
+   "lang": "en",
+   "title": "Alpine County, California — Lights On",
+   "landmarks": {
+    "main": 1,
+    "nav": 1,
+    "header": 1,
+    "footer": 1
+   },
+   "h1": 1,
+   "headingJumps": 0,
+   "headings": [
+    "H1:Alpine County, California"
+   ],
+   "imgsNoAlt": 0,
+   "imgs": [],
+   "svgs": [],
+   "skip": 1,
+   "linksNoName": 0
+  },
+  "/county/00000": {
+   "lang": "en",
+   "title": "Page not found — Lights On",
+   "landmarks": {
+    "main": 1,
+    "nav": 1,
+    "header": 1,
+    "footer": 1
+   },
+   "h1": 1,
+   "headingJumps": 0,
+   "headings": [
+    "H1:I could not find that page"
+   ],
+   "imgsNoAlt": 0,
+   "imgs": [],
+   "svgs": [],
+   "skip": 1,
+   "linksNoName": 0
+  },
+  "/home/505182": {
+   "lang": "en",
+   "title": "Providence Mount St Vincent — Lights On",
+   "landmarks": {
+    "main": 1,
+    "nav": 1,
+    "header": 1,
+    "footer": 1
+   },
+   "h1": 1,
+   "headingJumps": 0,
+   "headings": [
+    "H1:Providence Mount St Vincent",
+    "H2:If you're calling before the storm"
+   ],
+   "imgsNoAlt": 0,
+   "imgs": [],
+   "svgs": [],
+   "skip": 1,
+   "linksNoName": 0
+  },
+  "/home/ZZZZZZ": {
+   "lang": "en",
+   "title": "Page not found — Lights On",
+   "landmarks": {
+    "main": 1,
+    "nav": 1,
+    "header": 1,
+    "footer": 1
+   },
+   "h1": 1,
+   "headingJumps": 0,
+   "headings": [
+    "H1:I could not find that page"
+   ],
+   "imgsNoAlt": 0,
+   "imgs": [],
+   "svgs": [],
+   "skip": 1,
+   "linksNoName": 0
+  },
+  "/storm/uri-2021": {
+   "lang": "en",
+   "title": "Winter Storm Uri, February 2021 — Lights On",
+   "landmarks": {
+    "main": 1,
+    "nav": 1,
+    "header": 1,
+    "footer": 1
+   },
+   "h1": 1,
+   "headingJumps": 0,
+   "headings": [
+    "H1:Winter Storm Uri, February 2021",
+    "H2:Texas, under a warning",
+    "H2:The whole storm"
+   ],
+   "imgsNoAlt": 0,
+   "imgs": [],
+   "svgs": [
+    {
+     "role": "img",
+     "label": "Map of Texas counties under an alert at this snapshot",
+     "hidden": null
+    },
+    {
+     "role": "img",
+     "label": "Counties under an alert at each snapshot, taken six hours apart",
+     "hidden": null
+    }
+   ],
+   "skip": 1,
+   "linksNoName": 0
+  },
+  "/method": {
+   "lang": "en",
+   "title": "How this works — Lights On",
+   "landmarks": {
+    "main": 1,
+    "nav": 1,
+    "header": 1,
+    "footer": 1
+   },
+   "h1": 1,
+   "headingJumps": 0,
+   "headings": [
+    "H1:How this works",
+    "H2:Where the data comes from",
+    "H2:The three-year window",
+    "H2:The tags, in plain words",
+    "H2:What “cited” means on this site",
+    "H3:It depends a lot on the state",
+    "H3:Why some counties have such a high share",
+    "H3:How many have no correction date listed",
+    "H2:Which homes come first",
+    "H2:What I found in the CMS data",
+    "H3:Cited more than once",
+    "H3:Where the citations are",
+    "H3:No correction date listed",
+    "H3:Homes in counties with 3 or more kinds of winter a",
+    "H3:How the words are used here",
+    "H2:What this cannot tell you",
+    "H2:How I checked it",
+    "H3:Check one home yourself by hand",
+    "H3:“No correction date listed” does not mean “not fix",
+    "H2:What I built and what AI tools did"
+   ],
+   "imgsNoAlt": 0,
+   "imgs": [],
+   "svgs": [],
+   "skip": 1,
+   "linksNoName": 0
+  },
+  "/for-responders": {
+   "lang": "en",
+   "title": "Call list for responders — Lights On",
+   "landmarks": {
+    "main": 1,
+    "nav": 1,
+    "header": 1,
+    "footer": 1
+   },
+   "h1": 1,
+   "headingJumps": 0,
+   "headings": [
+    "H1:Call list for responders"
+   ],
+   "imgsNoAlt": 0,
+   "imgs": [],
+   "svgs": [],
+   "skip": 1,
+   "linksNoName": 0
+  },
+  "/developers": {
+   "lang": "en",
+   "title": "Open data API — Lights On",
+   "landmarks": {
+    "main": 1,
+    "nav": 1,
+    "header": 1,
+    "footer": 1
+   },
+   "h1": 1,
+   "headingJumps": 0,
+   "headings": [
+    "H1:Open data API",
+    "H2:Try it",
+    "H2:The four endpoints",
+    "H3:GET/api/v1/tonight",
+    "H3:GET/api/v1/county/{fips}",
+    "H3:GET/api/v1/home/{ccn}",
+    "H3:GET/api/v1/storm/{id}",
+    "H2:Two counts, never mixed up",
+    "H2:What a county looks like",
+    "H2:How fresh it is",
+    "H2:Limits",
+    "H2:Where the data comes from"
+   ],
+   "imgsNoAlt": 0,
+   "imgs": [],
+   "svgs": [],
+   "skip": 1,
+   "linksNoName": 0
+  },
+  "/es": {
+   "lang": "en",
+   "title": "Page not found — Lights On",
+   "landmarks": {
+    "main": 1,
+    "nav": 1,
+    "header": 1,
+    "footer": 1
+   },
+   "h1": 1,
+   "headingJumps": 0,
+   "headings": [
+    "H1:I could not find that page"
+   ],
+   "imgsNoAlt": 0,
+   "imgs": [],
+   "svgs": [],
+   "skip": 1,
+   "linksNoName": 0
+  }
+ },
+ "keyboard": {
+  "/": {
+   "stops": 27,
+   "noVisibleFocus": [],
+   "first": [
+    "Skip to the main part",
+    "Lights On",
+    "Tonight"
+   ],
+   "small": [
+    "a:Uri, 2021(20x39)",
+    "a:Pierce, WA(76x17)",
+    "a:Alameda, CA(92x17)",
+    "input:(1x1)",
+    "a:Print a call list(99x17)",
+    "a:Find a home by name(147x17)",
+    "a:All findings and how I counted them(249x17)",
+    "a:How I check the data(155x19)",
+    "a:How I check the data(136x16)",
+    "a:For developers(96x16)"
+   ]
+  },
+  "/search": {
+   "stops": 11,
+   "noVisibleFocus": [],
+   "first": [
+    "Skip to the main part",
+    "Lights On",
+    "Tonight"
+   ],
+   "small": [
+    "a:Uri, 2021(20x39)",
+    "a:How I check the data(136x16)",
+    "a:For developers(96x16)"
+   ]
+  },
+  "/search/seattle": {
+   "stops": 30,
+   "noVisibleFocus": [],
+   "first": [
+    "Skip to the main part",
+    "Lights On",
+    "Tonight"
+   ],
+   "small": [
+    "a:Uri, 2021(20x39)",
+    "a:How I check the data(136x16)",
+    "a:For developers(96x16)"
+   ]
+  },
+  "/search/zzqq": {
+   "stops": 11,
+   "noVisibleFocus": [],
+   "first": [
+    "Skip to the main part",
+    "Lights On",
+    "Tonight"
+   ],
+   "small": [
+    "a:Uri, 2021(20x39)",
+    "a:How I check the data(136x16)",
+    "a:For developers(96x16)"
+   ]
+  },
+  "/county/53033": {
+   "stops": 32,
+   "noVisibleFocus": [],
+   "first": [
+    "Skip to the main part",
+    "Lights On",
+    "Tonight"
+   ],
+   "small": [
+    "a:Uri, 2021(20x39)",
+    "a:Tonight(49x16)",
+    "a:Print a call list(99x17)",
+    "a:How I check the data(136x16)",
+    "a:For developers(96x16)"
+   ]
+  },
+  "/county/06003": {
+   "stops": 11,
+   "noVisibleFocus": [],
+   "first": [
+    "Skip to the main part",
+    "Lights On",
+    "Tonight"
+   ],
+   "small": [
+    "a:Uri, 2021(20x39)",
+    "a:Tonight(49x16)",
+    "a:searching by city or ZIP(211x22)",
+    "a:How I check the data(136x16)",
+    "a:For developers(96x16)"
+   ]
+  },
+  "/county/00000": {
+   "stops": 13,
+   "noVisibleFocus": [],
+   "first": [
+    "Skip to the main part",
+    "Lights On",
+    "Tonight"
+   ],
+   "small": [
+    "a:Uri, 2021(20x39)",
+    "a:Tonight(49x16)",
+    "a:tonight's list(96x20)",
+    "a:How I check the data(136x16)",
+    "a:For developers(96x16)"
+   ]
+  },
+  "/home/505182": {
+   "stops": 15,
+   "noVisibleFocus": [],
+   "first": [
+    "Skip to the main part",
+    "Lights On",
+    "Tonight"
+   ],
+   "small": [
+    "a:Uri, 2021(20x39)",
+    "a:Tonight(49x16)",
+    "a:King County, WA(109x16)",
+    "a:full profile(77x19)",
+    "a:How I check the data(136x16)",
+    "a:For developers(96x16)"
+   ]
+  },
+  "/home/ZZZZZZ": {
+   "stops": 13,
+   "noVisibleFocus": [],
+   "first": [
+    "Skip to the main part",
+    "Lights On",
+    "Tonight"
+   ],
+   "small": [
+    "a:Uri, 2021(20x39)",
+    "a:Tonight(49x16)",
+    "a:tonight's list(96x20)",
+    "a:How I check the data(136x16)",
+    "a:For developers(96x16)"
+   ]
+  },
+  "/storm/uri-2021": {
+   "stops": 14,
+   "noVisibleFocus": [],
+   "first": [
+    "Skip to the main part",
+    "Lights On",
+    "Tonight"
+   ],
+   "small": [
+    "a:Uri, 2021(20x39)",
+    "a:Lights On(62x16)",
+    "a:How I check the data(136x16)",
+    "a:For developers(96x16)"
+   ]
+  },
+  "/method": {
+   "stops": 28,
+   "noVisibleFocus": [],
+   "first": [
+    "Skip to the main part",
+    "Lights On",
+    "Tonight"
+   ],
+   "small": [
+    "a:Uri, 2021(20x39)",
+    "a:4pq5-n9py(91x20)",
+    "a:ifjz-ge4w(74x20)",
+    "a:Medicare Care Compare(190x20)",
+    "a:The first 40 homes, one row each(264x20)",
+    "a:CMS fire safety dataset(186x20)",
+    "a:the home page(117x20)",
+    "a:How I check the data(136x16)",
+    "a:For developers(96x16)"
+   ]
+  },
+  "/for-responders": {
+   "stops": 60,
+   "noVisibleFocus": [],
+   "first": [
+    "Skip to the main part",
+    "Lights On",
+    "Tonight"
+   ],
+   "small": [
+    "a:Uri, 2021(20x39)",
+    "a:(209) 536-3779(124x17)",
+    "a:555209 on Medicare Care Compare(59x16)",
+    "a:(360) 834-5055(124x17)",
+    "a:505273 on Medicare Care Compare(59x16)",
+    "a:(206) 322-5300(124x17)",
+    "a:505476 on Medicare Care Compare(59x16)",
+    "a:(253) 561-8100(124x17)",
+    "a:505195 on Medicare Care Compare(59x16)",
+    "a:(253) 475-4611(124x17)",
+    "a:505093 on Medicare Care Compare(59x16)",
+    "a:(206) 721-3630(124x17)",
+    "a:505453 on Medicare Care Compare(59x16)",
+    "a:(253) 852-7755(124x17)",
+    "a:505519 on Medicare Care Compare(59x16)",
+    "a:(206) 782-0100(124x17)",
+    "a:505042 on Medicare Care Compare(59x16)",
+    "a:(206) 824-3663(124x17)",
+    "a:505475 on Medicare Care Compare(59x16)",
+    "a:(206) 363-7733(124x17)",
+    "a:505417 on Medicare Care Compare(59x16)",
+    "a:(253) 939-0090(124x17)",
+    "a:505344 on Medicare Care Compare(59x16)",
+    "a:(360) 733-2322(124x17)",
+    "a:505092 on Medicare Care Compare(59x16)",
+    "a:(425) 226-4610(124x17)",
+    "a:505280 on Medicare Care Compare(59x16)",
+    "a:(425) 427-5200(124x17)",
+    "a:505518 on Medicare Care Compare(59x16)",
+    "a:(509) 837-2122(124x17)",
+    "a:505226 on Medicare Care Compare(59x16)",
+    "a:(253) 671-7300(124x17)",
+    "a:505529 on Medicare Care Compare(59x16)",
+    "a:(360) 736-0112(124x17)",
+    "a:505429 on Medicare Care Compare(59x16)",
+    "a:(206) 824-4000(124x17)",
+    "a:505455 on Medicare Care Compare(59x16)",
+    "a:(509) 663-1171(124x17)",
+    "a:505413 on Medicare Care Compare(59x16)",
+    "a:(206) 937-9750(124x17)",
+    "a:505270 on Medicare Care Compare(59x16)",
+    "a:(510) 537-4844(124x17)",
+    "a:555905 on Medicare Care Compare(59x16)",
+    "a:(360) 424-1320(124x17)",
+    "a:505315 on Medicare Care Compare(59x16)",
+    "a:(425) 556-8150(124x17)",
+    "a:505478 on Medicare Care Compare(59x16)",
+    "a:(425) 888-2129(124x17)",
+    "a:505339 on Medicare Care Compare(59x16)",
+    "a:(702) 499-9523(124x17)"
+   ]
+  },
+  "/developers": {
+   "stops": 16,
+   "noVisibleFocus": [],
+   "first": [
+    "Skip to the main part",
+    "Lights On",
+    "Tonight"
+   ],
+   "small": [
+    "a:Uri, 2021(20x39)",
+    "a:/api/v1/tonight(119x20)",
+    "a:53033(60x20)",
+    "a:uri-2021(75x20)",
+    "a:elliott-2022(99x20)",
+    "a:How this works(120x20)",
+    "a:How I check the data(136x16)",
+    "a:For developers(96x16)"
+   ]
+  },
+  "/es": {
+   "stops": 13,
+   "noVisibleFocus": [],
+   "first": [
+    "Skip to the main part",
+    "Lights On",
+    "Tonight"
+   ],
+   "small": [
+    "a:Uri, 2021(20x39)",
+    "a:Tonight(49x16)",
+    "a:tonight's list(96x20)",
+    "a:How I check the data(136x16)",
+    "a:For developers(96x16)"
+   ]
+  }
+ },
+ "zoom": {
+  "200%": {
+   "/": {
+    "overflowPx": 0
+   },
+   "/search": {
+    "overflowPx": 0
+   },
+   "/search/seattle": {
+    "overflowPx": 0
+   },
+   "/search/zzqq": {
+    "overflowPx": 0
+   },
+   "/county/53033": {
+    "overflowPx": 0
+   },
+   "/county/06003": {
+    "overflowPx": 0
+   },
+   "/county/00000": {
+    "overflowPx": 0
+   },
+   "/home/505182": {
+    "overflowPx": 0
+   },
+   "/home/ZZZZZZ": {
+    "overflowPx": 0
+   },
+   "/storm/uri-2021": {
+    "overflowPx": 0
+   },
+   "/method": {
+    "overflowPx": 0
+   },
+   "/for-responders": {
+    "overflowPx": 0
+   },
+   "/developers": {
+    "overflowPx": 0
+   },
+   "/es": {
+    "overflowPx": 0
+   }
+  },
+  "400%": {
+   "/": {
+    "overflowPx": 0
+   },
+   "/search": {
+    "overflowPx": 0
+   },
+   "/search/seattle": {
+    "overflowPx": 0
+   },
+   "/search/zzqq": {
+    "overflowPx": 0
+   },
+   "/county/53033": {
+    "overflowPx": 0
+   },
+   "/county/06003": {
+    "overflowPx": 0
+   },
+   "/county/00000": {
+    "overflowPx": 0
+   },
+   "/home/505182": {
+    "overflowPx": 0
+   },
+   "/home/ZZZZZZ": {
+    "overflowPx": 0
+   },
+   "/storm/uri-2021": {
+    "overflowPx": 0
+   },
+   "/method": {
+    "overflowPx": 0
+   },
+   "/for-responders": {
+    "overflowPx": 0
+   },
+   "/developers": {
+    "overflowPx": 0
+   },
+   "/es": {
+    "overflowPx": 0
+   }
+  }
+ },
+ "motion": {
+  "replay": {
+   "autoplay": false,
+   "anims": 0,
+   "controls": [
+    "BUTTON:Play from the start",
+    "INPUT:Storm time, six-hour steps"
+   ]
+  },
+  "home": {
+   "anims": 0
+  }
+ },
+ "print": {
+  "/": {
+   "overflowPx": 0,
+   "hiddenNav": "none",
+   "bg": "rgb(255, 255, 255)",
+   "text": "rgb(26, 26, 26)",
+   "openDetails": 1
+  },
+  "/county/53033": {
+   "overflowPx": 0,
+   "hiddenNav": "none",
+   "bg": "rgb(255, 255, 255)",
+   "text": "rgb(26, 26, 26)",
+   "openDetails": 1
+  },
+  "/home/505182": {
+   "overflowPx": 0,
+   "hiddenNav": "none",
+   "bg": "rgb(255, 255, 255)",
+   "text": "rgb(26, 26, 26)",
+   "openDetails": 0
+  },
+  "/for-responders": {
+   "overflowPx": 0,
+   "hiddenNav": "none",
+   "bg": "rgb(255, 255, 255)",
+   "text": "rgb(26, 26, 26)",
+   "openDetails": 0
+  }
+ },
+ "mapImages": {}
+}
