@@ -25,6 +25,13 @@ LEAD, TAIL = 0.35, 0.8          # quiet before and after each voice clip
 TITLE_S, END_S = 3.0, 5.0
 LIVE_URL = "lights-on-theta.vercel.app"
 FONT = "/System/Library/Fonts/Helvetica.ttc"
+# Screen-clip windows (start s, length s) — hs6's clips have long idle stretches; this keeps the part the voice talks about.
+# Clips not listed play in full. Excluded clips are replaced by the cards made here.
+WINDOWS = {
+    "S02-strip": (0, 5.5), "S08-home": (3, 29), "S09-calllist": (14, 24), "S11-findings": (5, 29), "S12-method": (4, 32),
+    "S13a-mobile": (0, 9), "S13b-developers": (0, 6), "S13c-headline": (0, 5),
+}
+EXCLUDED = {"S13d-endcard"}
 NORMAL = [f"V{n:02d}" for n in range(1, 14)]
 CALM = ["V01-calm", "V02", "V03", "V10-calm", "V05", "V07", "V08", "V09", "V11", "V12", "V13"]
 SEGMENT = re.compile(r"^\*\*(V\d\d(?:-calm)?) — [^*]+\*\*.*?\n> (.+?)$", re.M | re.S)
@@ -121,10 +128,21 @@ def pick_voice(seg):
 
 def pick_clips(seg):
     number = re.match(r"V(\d\d)", seg).group(1)
-    return sorted((BASE / "clips").glob(f"S{number}*.mp4"))
+    return sorted(p for p in (BASE / "clips").glob(f"S{number}*.mp4") if p.stem not in EXCLUDED)
+
+
+def windowed(clip, tmp):
+    if clip.stem not in WINDOWS:
+        return clip
+    start, length = WINDOWS[clip.stem]
+    out = tmp / f"win-{clip.stem}.mp4"
+    run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(start), "-i", clip, "-t", str(length), "-an", "-c:v", "libx264",
+         "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(FPS), out])
+    return out
 
 
 def join(clips, tmp):
+    clips = [windowed(c, tmp) for c in clips]
     if len(clips) == 1:
         return clips[0]
     listing = tmp / "join.txt"
@@ -142,6 +160,7 @@ def build_segment(seg, raw, fill, tmp, index):
     clip = join(clips, tmp)
     v_len, c_len = duration(voice), duration(clip)
     seg_len = LEAD + v_len + TAIL
+    seg_len = max(seg_len, c_len / MAX_SPEED)   # a long clip stretches the part rather than going past 1.25x
     speed = min(MAX_SPEED, max(1.0, c_len / seg_len))
     pieces = chunks(raw, fill)
     words = [max(1, len(p.split())) for p in pieces]
@@ -160,7 +179,7 @@ def build_segment(seg, raw, fill, tmp, index):
     for n, (_, a, b) in enumerate(spans):
         chain += f";[{last}][{n + 2}:v]overlay=enable='between(t,{a:.2f},{b:.2f})'[v{n + 1}]"
         last = f"v{n + 1}"
-    chain += f";[1:a]aresample=44100,aformat=channel_layouts=stereo,adelay={int(LEAD * 1000)}|{int(LEAD * 1000)},apad,atrim=duration={seg_len:.3f}[a]"
+    chain += f";[1:a]aresample=44100,aformat=channel_layouts=stereo,volume=8dB,alimiter=limit=0.9,adelay={int(LEAD * 1000)}|{int(LEAD * 1000)},apad,atrim=duration={seg_len:.3f}[a]"
     out = tmp / f"seg-{index:02d}.mp4"
     cmd += ["-filter_complex", chain, "-map", f"[{last}]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
             "-pix_fmt", "yuv420p", "-r", str(FPS), "-c:a", "aac", "-b:a", "160k", out]
