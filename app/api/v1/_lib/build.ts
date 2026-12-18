@@ -7,7 +7,7 @@ import {
   countySummary,
   dataSource,
   formatPhone,
-  groupReason,
+  rankHome,
   homeName,
   isCited,
   joinAlerts,
@@ -100,6 +100,12 @@ export function stormBody(storm: StormFile): z.input<typeof StormBodySchema> {
   };
 }
 
+/** Rank tier from lib/data/rank.ts (1–4); null = no power or heat citation. */
+function priorityOf(home: Home, cites: Citation[]) {
+  const r = rankHome(home, cites);
+  return { group: r.tier === 5 ? null : r.tier, reason: r.reason, inHeadlineCount: r.inHeadline };
+}
+
 function homeRow(home: Home, rank: number, cites: Citation[]): z.input<typeof HomeRowSchema> {
   const digits = phoneFor(home);
   const display = formatPhone(digits);
@@ -116,7 +122,7 @@ function homeRow(home: Home, rank: number, cites: Citation[]): z.input<typeof Ho
     phone: digits && display ? { digits, display } : null,
     cited: isCited(home),
     anyPowerHeat: anyPowerHeat(home),
-    priority: { group: home.orderGroup, reason: groupReason(home, cites) },
+    priority: priorityOf(home, cites),
     tags: [...new Set(home.tags)].map((tag) => ({ tag, label: tagInfo(tag).label, cited: tagInfo(tag).cited })),
     links: { api: `/api/v1/home/${home.ccn}`, page: `/home/${home.ccn}` },
   };

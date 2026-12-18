@@ -3,12 +3,13 @@ import { HomeSchema, type Home } from "@/lib/schema";
 import { dataSource, readJson } from "./files";
 
 import { CITED_TAGS, isCited } from "./cited";
+import { rankHomes } from "./rank";
 
 /** Old names for the "cited" rule (lib/data/cited.ts). Kept so existing imports keep working. */
 export const LAMP_TAGS = CITED_TAGS;
 export const isLampCited = isCited;
 
-let memo: { key: unknown; homes: Home[]; byCcn: Map<string, Home>; byCounty: Map<string, Home[]> } | null = null;
+let memo: { key: unknown; homes: Home[]; byCcn: Map<string, Home>; byCounty: Map<string, Home[]>; ranked: Map<string, Home[]> } | null = null;
 
 /** Every home (real file, or the made-up sample). Validated once per file version. */
 function index() {
@@ -24,8 +25,7 @@ function index() {
     list.push(h);
     byCounty.set(h.countyFips, list);
   }
-  for (const [k, list] of byCounty) byCounty.set(k, sortByPriority(list));
-  memo = { key: raw, homes, byCcn, byCounty };
+  memo = { key: raw, homes, byCcn, byCounty, ranked: new Map() };
   return memo;
 }
 
@@ -37,27 +37,19 @@ export function homeByCcn(ccn: string): Home | null {
   return index().byCcn.get(ccn.toUpperCase()) ?? null;
 }
 
-/** Homes in one county, already in call order. */
+/** Homes in one county, in call order (ranked on first use, so only that state's citations are read). */
 export function homesInCounty(fips: string): Home[] {
-  return index().byCounty.get(fips) ?? [];
+  const { byCounty, ranked } = index();
+  const hit = ranked.get(fips);
+  if (hit) return hit;
+  const list = sortByPriority(byCounty.get(fips) ?? []);
+  ranked.set(fips, list);
+  return list;
 }
 
-/**
- * Call order from docs/ARCHITECTURE.md (the pipeline puts each home in orderGroup 1–5):
- * 1 E0041/E0015 with no correction date · 2 same tag in 2+ inspection cycles · 3 severity G or worse ·
- * 4 E0041/E0015 corrected · 5 other power/heat tags · then homes with no citations.
- * Same group: more residents first (unknown last), then CCN.
- */
+/** Call order = lib/data/rank.ts (planner decision 5). Kept under this name so older imports keep working. */
 export function sortByPriority(homes: Home[]): Home[] {
-  return [...homes].sort((a, b) => {
-    const ga = a.orderGroup ?? 99;
-    const gb = b.orderGroup ?? 99;
-    if (ga !== gb) return ga - gb;
-    const ra = a.residents ?? -1;
-    const rb = b.residents ?? -1;
-    if (ra !== rb) return rb - ra;
-    return a.ccn.localeCompare(b.ccn);
-  });
+  return rankHomes(homes);
 }
 
 /** Same spelling for common short forms, so "mt st vincent" finds "MOUNT ST. VINCENT" and the other way round. */

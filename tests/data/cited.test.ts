@@ -29,33 +29,26 @@ describe("one label per tag", () => {
   });
 });
 
-describe("groupReason", () => {
-  it("group 1 names the rule and never says still open", () => {
-    const r = groupReason({ orderGroup: 1 }, [cite("E0041"), cite("K0918", { correctionDate: "2025-04-01" })]);
+describe("groupReason (= rank reason, lib/data/rank.ts)", () => {
+  const cited = { tags: ["E0041"], citationCount: 1 };
+  const other = { tags: ["K0918"], citationCount: 1 };
+  it("no-date citation names the rule and never says still open", () => {
+    const r = groupReason(cited, [cite("E0041"), cite("K0918", { correctionDate: "2025-04-01" })]);
     expect(r).toBe("Cited for emergency power, no correction date listed");
     expect(r).not.toMatch(/still|open|unsafe|dangerous/i);
   });
-  it("group 2 names the repeated rule", () => {
-    const r = groupReason({ orderGroup: 2 }, [cite("K0918", { correctionDate: "2024-01-01" }), cite("K0918", { cycle: 2, correctionDate: "2025-01-01" })]);
-    expect(r).toBe("Repeat citation for generator testing, in two or more inspections");
+  it("repeat names the rule and how many inspections", () => {
+    const r = groupReason(other, [cite("K0918", { correctionDate: "2024-01-01" }), cite("K0918", { cycle: 2, correctionDate: "2025-01-01" })]);
+    expect(r).toMatch(/^Repeat: citation for generator testing in 2 inspections/);
   });
-  it("group 3 says actual harm or immediate jeopardy", () => {
-    expect(groupReason({ orderGroup: 3 }, [cite("K0918", { scopeSeverity: "G", correctionDate: "2025-01-01" })])).toMatch(/actual harm \(severity G\)/);
-    expect(groupReason({ orderGroup: 3 }, [cite("E0041", { scopeSeverity: "K", correctionDate: "2025-01-01" })])).toMatch(/immediate jeopardy/);
-  });
-  it("group 4 says CMS lists it as corrected", () => {
-    expect(groupReason({ orderGroup: 4 }, [cite("E0015", { corrected: true, correctionDate: "2025-02-01" })])).toBe(
-      "Cited for heat and power plan, CMS lists it as corrected",
+  it("corrected citation says CMS lists it as corrected", () => {
+    expect(groupReason({ tags: ["E0015"], citationCount: 1 }, [cite("E0015", { corrected: true, correctionDate: "2025-02-01" })])).toBe(
+      "Cited for heat and power plan on Mar 1, 2025, CMS lists it as corrected",
     );
+    expect(groupReason(cited, [cite("E0041", { correctionDate: "2025-01-01" })])).toMatch(/not listed as corrected$/);
   });
-  it("group 5 lists the other rules; no group = no citations", () => {
-    expect(groupReason({ orderGroup: 5 }, [cite("K0918", { correctionDate: "2025-01-01" }), cite("K0911", { correctionDate: "2025-01-01" })])).toBe(
-      "Citation for generator testing and electrical wiring only",
-    );
-    expect(groupReason({ orderGroup: 5 }, [cite("E0041", { correctionDate: "2025-01-01" })])).toBe("Cited for emergency power, not listed as corrected");
-    expect(groupReason({ orderGroup: 4 }, [cite("E0041", { corrected: true, correctionDate: "2025-02-01" }), cite("E0015", { corrected: true, correctionDate: "2025-02-01" })])).toMatch(/lists them as corrected/);
-    expect(groupReason({ orderGroup: null })).toBe("No power or heat citations in the last 3 years");
-    expect(groupReason({ orderGroup: 1 })).toMatch(/no correction date listed/);
+  it("no citations", () => {
+    expect(groupReason({ tags: [], citationCount: 0 })).toBe("No power or heat citations in the last 3 years");
   });
 });
 
