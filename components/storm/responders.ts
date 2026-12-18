@@ -57,6 +57,7 @@ export type ResponderRow = {
   tel: string | null;
   beds: number | null;
   residents: number | null;
+  /** Rank step 1–4 from lib/data/rank.ts (null = step 5, no power/heat citation). */
   group: number | null;
   /** E0041 or E0015: the amber "cited" meaning used on every page (= in the headline count). */
   cited: boolean;
@@ -124,7 +125,7 @@ export function toRow(home: Home, cites: readonly Citation[], alert: CountyAlert
     tel: telHref(rawPhone),
     beds: home.beds,
     residents: wholeResidents(home.residents),
-    group: home.orderGroup,
+    group: rank.tier === 5 ? null : rank.tier,
     cited: rank.inHeadline,
     headline: rank.inHeadline ? HEADLINE_IN : HEADLINE_OUT,
     reason: rank.reason,

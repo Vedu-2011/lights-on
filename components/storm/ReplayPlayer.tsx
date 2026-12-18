@@ -185,7 +185,11 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
         />
       </div>
       {!moved && start > 0 && (
-        <p className={styles.chartNote}>Opening on the worst snapshot ({frame.label}). Press play to watch the storm from its start.</p>
+        <p className={styles.chartNote}>
+          Opening on the worst snapshot ({frame.label}): the one with the most{" "}
+          {texasFocus ? "Texas homes cited for emergency power or heat under a warning" : "homes cited for emergency power or heat under an alert"}.
+          Press play to watch the storm from its start.
+        </p>
       )}
       {shared && <p className={styles.chartNote}>Opened on snapshot {index + 1} from a shared link.</p>}
       <p className={styles.share}>
@@ -202,6 +206,7 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
         {reduced ? " Your device asks for less motion, so the replay moves one snapshot per press." : ""}
       </p>
       {mapKey}
+      {texasFocus && <p className={styles.chartNote}>Nationwide at this snapshot (the map shows Texas only):</p>}
       <div className={styles.facts}>
         <div className={styles.fact}>
           <b>{fmt(frame.counties)}</b>
