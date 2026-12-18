@@ -7,8 +7,8 @@ const links = [
   { href: "/", label: "Tonight", short: "Tonight" },
   { href: "/search", label: "Find a home", short: "Find" },
   { href: "/for-responders", label: "Call list", short: "Call list" },
-  { href: "/storm/uri-2021", label: "Uri, 2021", short: "Uri" },
-  { href: "/method", label: "How this works", short: "How" },
+  { href: "/storm", label: "Storm replays", short: "Storms" },
+  { href: "/method", label: "How this works", short: "Method" },
 ];
 
 function isCurrent(pathname: string, href: string): boolean {

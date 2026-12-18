@@ -68,7 +68,7 @@ main { flex: 1 0 auto; }
 .mark { font: 600 26px/1 var(--serif); letter-spacing: -.015em; color: var(--paper); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
 .mark i { width: 10px; height: 10px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 10px 3px rgba(245,181,68,.55); display: inline-block; transform: translateY(-2px); }
 .nav { display: flex; gap: var(--s5); flex-wrap: wrap; font-size: 15px; font-weight: 500; }
-.nav a { color: var(--muted); text-decoration: none; padding: var(--s2) 0; }
+.nav a { color: var(--muted); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .nav .nav-short { display: none; }
 .lede .for { color: var(--lamp); font-size: 15px; font-weight: 600; margin: 0 0 var(--s3); }
 .go-next { font-size: 15px; color: var(--muted); margin: var(--s3) 0 0; }
@@ -104,7 +104,7 @@ p { margin: 0 0 var(--s4); max-width: 68ch; }
 .map svg, .map .mapimg { display: block; width: 100%; height: auto; }
 .key { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); font-size: 14px; color: var(--muted); padding: var(--s3) var(--s4) var(--s4); background: var(--ink-2); }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; transform: translateY(-1px); }
-.dot.d { background: #5E6E80; } .dot.b { background: #C9D6E2; } .dot.a { background: var(--lamp); box-shadow: 0 0 6px 2px rgba(245,181,68,.5); }
+.dot.d { background: #5E6E80; } .dot.b { background: #C9D6E2; } .dot.a { width: 11px; height: 11px; background: var(--lamp); box-shadow: 0 0 0 2px #0D141C, 0 0 6px 3px rgba(245,181,68,.5); }
 .map-note { font-size: 14px; color: var(--muted); padding: var(--s3) var(--s4) 0; margin: 0; background: var(--ink-2); max-width: none; }
 .map-note + .key { padding-top: var(--s2); }
 /* Map view switch: two radios + CSS only, so it works with JavaScript off. */
@@ -163,9 +163,11 @@ details.all-counties summary { cursor: pointer; color: var(--cold); font-size: 1
 .homes .st.m { color: var(--muted); font-weight: 500; }
 .homes .st .alert { font-weight: 600; }
 .homes .why { grid-column: 2; font-size: 14px; color: var(--muted); margin-top: var(--s2); }
-.homes .hl { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; }
-.homes .hl.in { color: var(--lamp); background: color-mix(in srgb, var(--lamp) 16%, transparent); }
-.homes .hl.out { color: var(--muted); background: color-mix(in srgb, var(--muted) 14%, transparent); }
+.grp { font: 600 15px/1.35 var(--sans); color: var(--paper); margin: var(--s5) 0 var(--s3); padding: var(--s2) var(--s3); background: var(--ink-2); border-radius: 4px; }
+details.how { margin: 0 0 var(--s4); font-size: 15px; color: var(--muted); }
+details.how summary { cursor: pointer; color: var(--cold); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+details.how ol { margin: 0 0 var(--s3); padding-left: 1.4em; }
+details.how li { margin-bottom: var(--s2); }
 .homes .tel { display: inline-block; min-height: 44px; line-height: 44px; margin: 0 0 var(--s4) calc(2 * var(--s3) + 40px); padding: 0 var(--s4); font-weight: 600; font-size: 15px; color: var(--paper); background: var(--ink-3); border-radius: 4px; text-decoration: none; }
 .homes .tel:hover { background: var(--ink-2); }
 details.all-homes summary { cursor: pointer; color: var(--cold); font-weight: 600; font-size: 16px; padding: var(--s3) 0; }
@@ -278,6 +280,8 @@ main:focus { outline: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .nowrap { white-space: nowrap; }
+/* 44px tap area for links inside text (footer, phone and Care Compare links) without changing the line height. */
+.foot a, a[href^="tel:"], a[href*="medicare.gov"] { display: inline-block; padding: 12px 0; margin: -12px 0; }
 .foot a { white-space: nowrap; }
 .share-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s4); }
 .share-tools .tool { font: 600 15px/1 var(--sans); min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: 4px; background: var(--ink-3); color: var(--paper); cursor: pointer; }
@@ -289,7 +293,8 @@ main:focus { outline: none; }
   .share-tools,
   .strip, .mast, .nav, .foot, .skip, .lede .go { display: none !important; }
   .homes .tel { background: none; color: #1A1A1A; padding: 0; }
-  details.all-homes summary { display: none; }
+  details.all-homes summary, details.how { display: none; }
+  .grp { break-after: avoid; background: none; padding: 0; color: #1A1A1A; }
   details.all-homes::details-content { content-visibility: visible; display: contents; }
   body { background: #fff; color: #1A1A1A; }
 }
