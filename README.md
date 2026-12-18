@@ -75,14 +75,18 @@ inspectors for emergency power or heat problems, and does CMS list the citation 
 | Home's forecast zone vs the Weather Service's own answer | 30 of 30 match (25 random, 5 in King County, WA) |
 | "Same county, outside the warning area" homes, 10 random | 10 of 10 also outside the alert's zones |
 | Homes placed in a forecast zone | 14,327 of 14,681 (the other 354 use the county rule) |
-| Home's county code vs an independent source | not checked yet |
+| Home's county vs the Census address lookup, random 100 homes (seed 20261217, Dec 17) | 99 of 100 match (95% range 94.6%–99.8%); Census placed 90 addresses and agreed on 89; the other 10 agree by map pin, 10 of 10. The 1 miss is a CMS county mismatch (no Connecticut home in the sample) |
+| Homes marked "inside the warning area" on 4 real alerts (3 live Dec 17, 1 from Dec 15) vs the alerts' own zone shapes, all 14,681 homes | 115 of 115 right, 0 wrongly marked, 0 missed (a plain county rule would mark 344, and 229 of those are outside every zone) |
+| Weather Service point lookup vs my stored zone, homes in those alerts' counties | 344 of 344 match |
 
 Care Compare is also CMS data, so these checks show my code copies CMS correctly. They can't show that CMS's records are right.
 The 130 homes are 0.9% of the 14,681.
 
 **Limits.** A citation is not a prediction (a 2026 study of Hurricane Michael found emergency-planning citations did not predict
 outcomes). A blank correction date is "no correction date listed", not "not fixed". Replays put today's citations on old alert
-areas. One CMS release (Dec 2, 2026) is used. Counts are not rates. See [docs/FACTS.md](docs/FACTS.md) for every outside fact.
+areas. One CMS release (Dec 2, 2026) is used. Counts are not rates. Homes that closed before the release are not in the CMS files.
+Inspection counts per home differ and are not adjusted for. E tags and K tags are different rules and are not added. None of the 4 checked
+alerts carried a drawn shape, so that path was not tested. Fuller list with sources: [docs/METHOD-LIMITS.md](docs/METHOD-LIMITS.md). See [docs/FACTS.md](docs/FACTS.md) for every outside fact.
 
 **Get the data.** Cleaned files: [`public-data/`](public-data) (homes, citations by state, storm replays, findings). `meta.json`
 there lists the three raw CMS files with URLs, SHA-256 hashes and row counts (Provider Data Catalog IDs `4pq5-n9py`, `ifjz-ge4w`,
