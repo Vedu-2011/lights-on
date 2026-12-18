@@ -9,11 +9,15 @@ import { defineConfig } from "@playwright/test";
  *
  * The NWS-down run builds AND serves with tests/e2e/block-nws.cjs preloaded, so every server-side call to
  * api.weather.gov fails (the app fetches NWS on the server, so a browser-only route block would not reach it).
- * It rebuilds .next, so run it after the normal run, not at the same time.
+ * It rebuilds .next (with the saved NWS copy baked in), so run it after the normal run, never at the same time,
+ * and run `npx next build` again before serving the app normally.
  */
 const nwsDown = process.env.E2E_NWS_DOWN === "1";
 const port = Number(process.env.E2E_PORT ?? (nwsDown ? 3027 : 3026));
 const block = `NODE_OPTIONS="--require ${path.resolve("tests/e2e/block-nws.cjs")}"`;
+// Next keeps old NWS answers in .next/cache/fetch-cache and would reuse them instead of calling NWS.
+// Move that folder out of the way (into a fresh temp folder, nothing is deleted) so the build really sees NWS down.
+const parkFetchCache = `[ -d .next/cache/fetch-cache ] && mv .next/cache/fetch-cache "$(mktemp -d)/" ; true`;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -30,7 +34,7 @@ export default defineConfig({
   ],
   webServer: {
     command: nwsDown
-      ? `${block} npx next build && ${block} npx next start -p ${port}`
+      ? `${parkFetchCache} && ${block} npx next build && ${block} npx next start -p ${port}`
       : `npx next start -p ${port}`,
     url: `http://localhost:${port}/api/health`,
     reuseExistingServer: process.env.E2E_REUSE === "1",

@@ -22,17 +22,35 @@ test.describe.configure({ mode: "parallel" });
 
 const all = homes();
 
-async function callListRows(page: Page, fips?: string): Promise<number> {
+type CallList = { rows: number; cited: number; saidAny: number; saidCited: number };
+
+/** The call list page: rows in the table, plus the "N homes with any … M of them were cited" sentence. */
+async function callList(page: Page, fips?: string): Promise<CallList> {
   await page.goto(fips ? `/for-responders?county=${fips}` : "/for-responders");
   await expect(page.locator("h1")).toBeVisible();
-  return page.locator("section[aria-label='Call list'] tbody tr").count();
+  const sheet = page.locator("section[aria-label='Call list']");
+  const rows = await sheet.locator("tbody tr").count();
+  const cited = await sheet.locator("tbody tr [class*='reasonCited']").count();
+  const sub = ((await page.locator("h1 + p").first().textContent()) ?? "").replace(/\s+/g, " ");
+  return {
+    rows,
+    cited,
+    saidAny: num(sub.match(/([\d,]+) homes? with any power/)?.[1]),
+    saidCited: num(sub.match(/([\d,]+) of them (?:was|were) cited/)?.[1]),
+  };
 }
 
-async function csvRows(page: Page, fips?: string): Promise<number> {
+/** CSV: data rows, and rows marked "Yes" in the cited (E0041/E0015) column. */
+async function csvCounts(page: Page, fips?: string): Promise<{ rows: number; cited: number }> {
   const res = await page.request.get(fips ? `/for-responders/csv?county=${fips}` : "/for-responders/csv");
   expect(res.status()).toBe(200);
-  return parseCsv(await res.text()).length - 1; // minus the header row
+  const [head, ...rows] = parseCsv(await res.text());
+  const col = head!.findIndex((h) => /^Cited for emergency power/i.test(h));
+  expect(col, "CSV has a cited (E0041/E0015) column").toBeGreaterThanOrEqual(0);
+  return { rows: rows.length, cited: rows.filter((r) => r[col] === "Yes").length };
 }
+
+const anyIn = (list: E2eHome[]) => list.filter((h) => h.citationCount > 0).length;
 
 test("/ headline = sum of the county list, and each row = the CMS file", async ({ page }) => {
   const t = await readTonight(page);
@@ -52,16 +70,20 @@ test("/ headline = sum of the county list, and each row = the CMS file", async (
   expect(wrong, "county rows (homes/cited) vs homes.json").toEqual([]);
 });
 
-test("/ headline cited = rows on the all-counties call list = CSV rows", async ({ page }) => {
+test("/ headline cited = cited rows on the all-counties call list = CSV", async ({ page }) => {
   const t = await readTonight(page);
   test.skip(t.rows.length === 0, "no counties under alerts right now");
   const cited = num(t.em[0]);
-  const rows = await callListRows(page);
-  const csv = await csvRows(page);
-  expect({ callList: rows, csv }).toEqual({ callList: cited, csv: cited });
+  const any = t.rows.reduce((s, r) => s + anyIn(homesIn(r.fips)), 0);
+  const list = await callList(page);
+  const csv = await csvCounts(page);
+  expect({ list, csv }).toEqual({
+    list: { rows: any, cited, saidAny: any, saidCited: cited },
+    csv: { rows: any, cited },
+  });
 });
 
-test("county pages: sentence = CMS file = list rows = call list rows = CSV rows = picker count", async ({ page }) => {
+test("county pages: sentence = CMS file = list rows = call list = CSV = picker", async ({ page }) => {
   test.setTimeout(240_000);
   const t = await readTonight(page);
   const picks = new Set(t.rows.filter((r) => r.cited > 0).slice(0, 3).map((r) => r.fips));
@@ -69,37 +91,44 @@ test("county pages: sentence = CMS file = list rows = call list rows = CSV rows 
   const problems: string[] = [];
   for (const fips of picks) {
     const inCounty = homesIn(fips);
-    const want = { homes: inCounty.length, cited: inCounty.filter(isCited).length };
+    const want = { homes: inCounty.length, cited: inCounty.filter(isCited).length, any: anyIn(inCounty) };
     await page.goto(`/county/${fips}`);
     const sentence = page.locator(".count-sentence");
-    const pageHomes = num(await sentence.locator("strong").first().textContent());
-    const pageCited = num(await sentence.locator("em").first().textContent());
-    const listed = await page.locator("#list ol.homes > li").count();
+    const strongs = await sentence.locator("strong").allTextContents();
     const row = t.rows.find((r) => r.fips === fips);
-    const callList = await callListRows(page, fips);
-    const opt = page.locator(`#county option[value='${fips}']`);
-    const option = (await opt.count()) ? await opt.textContent() : null; // only counties under an alert have one
-    const csv = await csvRows(page, fips);
-    const got = {
-      sentenceHomes: pageHomes,
-      listRows: listed,
-      sentenceCited: pageCited,
+    const got: Record<string, number> = {
+      sentenceHomes: num(strongs[0]),
+      sentenceAny: num(strongs[strongs.length - 1]),
+      listRows: await page.locator("#list ol.homes > li").count(),
+      sentenceCited: num(await sentence.locator("em").first().textContent()),
       frontPageCited: row ? row.cited : want.cited,
-      callListRows: callList,
-      csvRows: csv,
-      pickerCited: option ? num(option.match(/\(([\d,]+) cited\)/)?.[1]) : want.cited,
     };
-    const expected = {
+    const list = await callList(page, fips);
+    Object.assign(got, { callRows: list.rows, callCited: list.cited, callSaidAny: list.saidAny, callSaidCited: list.saidCited });
+    const opt = page.locator(`#county option[value='${fips}']`);
+    const option = (await opt.count()) ? ((await opt.textContent()) ?? "") : null; // only counties under an alert have one
+    if (option !== null) {
+      got.pickerCited = num(option.match(/\(([\d,]+) cited/)?.[1]);
+      got.pickerAny = num(option.match(/([\d,]+) with any power/)?.[1]);
+    }
+    const csv = await csvCounts(page, fips);
+    Object.assign(got, { csvRows: csv.rows, csvCited: csv.cited });
+    const expected: Record<string, number> = {
       sentenceHomes: want.homes,
+      sentenceAny: want.any,
       listRows: want.homes,
       sentenceCited: want.cited,
       frontPageCited: want.cited,
-      callListRows: want.cited,
-      csvRows: want.cited,
+      callRows: want.any,
+      callCited: want.cited,
+      callSaidAny: want.any,
+      callSaidCited: want.cited,
       pickerCited: want.cited,
+      pickerAny: want.any,
+      csvRows: want.any,
+      csvCited: want.cited,
     };
-    for (const k of Object.keys(expected) as (keyof typeof expected)[])
-      if (got[k] !== expected[k]) problems.push(`${fips} ${k}: page ${got[k]}, want ${expected[k]}`);
+    for (const k of Object.keys(got)) if (got[k] !== expected[k]) problems.push(`${fips} ${k}: page ${got[k]}, want ${expected[k]}`);
   }
   expect(problems).toEqual([]);
 });
@@ -132,13 +161,14 @@ test("home pages: citations shown = rows in citations/<STATE>.json", async ({ pa
 });
 
 /** Lower and upper bound for a replay frame. CT and AK homes are moved to older county shapes, so they are the slack. */
-function frameBounds(fipsList: string[], cited: boolean) {
+function frameBounds(fipsList: string[], kind: "all" | "cited" | "any") {
   const set = new Set(fipsList);
   const states = new Set(fipsList.map((f) => f.slice(0, 2)));
   let lo = 0;
   let slack = 0;
   for (const h of all) {
-    if (cited && !isCited(h)) continue;
+    if (kind === "cited" && !isCited(h)) continue;
+    if (kind === "any" && h.citationCount === 0) continue;
     const moved = h.countyFips.startsWith("09") || h.countyFips.startsWith("02");
     if (moved) {
       if (states.has(h.countyFips.slice(0, 2))) slack++;
@@ -147,11 +177,17 @@ function frameBounds(fipsList: string[], cited: boolean) {
   return { lo, hi: lo + slack };
 }
 
-async function factAfter(page: Page, label: string): Promise<number> {
-  const text = await page.evaluate((l) => {
-    const span = [...document.querySelectorAll("span")].find((s) => s.textContent?.trim() === l);
-    return span?.previousElementSibling?.textContent ?? null;
-  }, label);
+/** The big number before a label like "nursing homes inside them". which = first (page totals) or last (the player). */
+async function factAfter(page: Page, label: RegExp, which: "first" | "last"): Promise<number> {
+  const text = await page.evaluate(
+    ([src, w]) => {
+      const re = new RegExp(src, "i");
+      const spans = [...document.querySelectorAll("span")].filter((s) => re.test(s.textContent?.trim() ?? ""));
+      const span = w === "first" ? spans[0] : spans[spans.length - 1];
+      return span?.previousElementSibling?.textContent ?? null;
+    },
+    [label.source, which] as const,
+  );
   return num(text);
 }
 
@@ -167,17 +203,19 @@ for (const id of ["uri-2021", "elliott-2022"]) {
       if (got < b.lo || got > b.hi) problems.push(`${where} ${what}: page ${got}, storm file says ${b.lo === b.hi ? b.lo : `${b.lo}–${b.hi}`}`);
     };
     const allFips = storm.counties.map((c) => c.fips);
-    check("total", "homes", await factAfter(page, "nursing homes in counties under a winter alert at some point"), frameBounds(allFips, false));
-    check("total", "cited", await factAfter(page, "of them cited in the last 3 years on a power, generator or heat rule"), frameBounds(allFips, true));
+    check("total", "homes", await factAfter(page, /^nursing homes in counties under a winter alert/, "first"), frameBounds(allFips, "all"));
+    check("total", "cited", await factAfter(page, /^of them cited/, "first"), frameBounds(allFips, "cited"));
+    check("total", "any power/heat", await factAfter(page, /^with any power or heat citation/, "first"), frameBounds(allFips, "any"));
     expect(await slider.getAttribute("max")).toBe(String(storm.steps.length - 1));
     for (let i = 0; i < storm.steps.length; i++) {
       await slider.fill(String(i));
       await expect(page.getByText(`Snapshot ${i + 1} of ${storm.steps.length}`, { exact: false }).first()).toBeVisible();
       const fips = storm.steps[i]!.counties.map((c) => c.fips);
       const where = `snapshot ${i + 1}`;
-      check(where, "counties", await factAfter(page, "counties under a winter alert"), { lo: fips.length, hi: fips.length });
-      check(where, "homes", await factAfter(page, "nursing homes inside them"), frameBounds(fips, false));
-      check(where, "cited", await factAfter(page, "of those cited in the last 3 years"), frameBounds(fips, true));
+      check(where, "counties", await factAfter(page, /^counties under a winter alert$/, "last"), { lo: fips.length, hi: fips.length });
+      check(where, "homes", await factAfter(page, /^nursing homes inside them$/, "last"), frameBounds(fips, "all"));
+      check(where, "cited", await factAfter(page, /^of those cited/, "last"), frameBounds(fips, "cited"));
+      check(where, "any power/heat", await factAfter(page, /^with any power or heat citation/, "last"), frameBounds(fips, "any"));
     }
     expect(problems.slice(0, 12), `${problems.length} problems`).toEqual([]);
   });
@@ -197,7 +235,8 @@ test("/method numbers = stats.json, homes.json groups and the citation files", a
     else if (num(m[1]) !== expected) problems.push(`${label}: /method says ${m[1]}, data says ${expected.toLocaleString("en-US")}`);
   };
   want("homes in the CMS file", /Provider Information \([^,]+, ([\d,]+) homes\)/, stats.homes);
-  want("homes with any power/heat citation", /All together, ([\d,]+) homes/, stats.anyPowerOrHeatCitationHomes);
+  want("homes with any power/heat citation", /([\d,]+) homes \(\d+%\) have at least one/, stats.anyPowerOrHeatCitationHomes);
+  want("cited (E0041 or E0015) homes", /([\d,]+) of [\d,]+ homes \(\d+%\)/, stats.citedForE0041OrE0015);
 
   // Per tag: citations and homes, counted from the citation files.
   const perTag = new Map<string, { cites: number; homes: Set<string> }>();
@@ -212,8 +251,8 @@ test("/method numbers = stats.json, homes.json groups and the citation files", a
   }
   for (const [tag, t] of perTag) {
     if (!text.includes(tag)) continue;
-    want(`${tag} citations`, new RegExp(`${tag}[^(]*\\(([\\d,]+)(?: citations)? ·`), t.cites);
-    want(`${tag} homes`, new RegExp(`${tag}[^(]*\\([\\d,]+(?: citations)? · ([\\d,]+) homes\\)`), t.homes.size);
+    want(`${tag} citations`, new RegExp(`${tag}[^(]*\\(([\\d,]+) citations · [\\d,]+ homes\\)`), t.cites);
+    want(`${tag} homes`, new RegExp(`${tag}[^(]*\\([\\d,]+ citations · ([\\d,]+) homes\\)`), t.homes.size);
   }
 
   // Priority groups.
@@ -222,13 +261,10 @@ test("/method numbers = stats.json, homes.json groups and the citation files", a
   want("group 1", /no correction date listed \(([\d,]+) homes?\)/, groups.get(1) ?? 0);
   want("group 2", /two or more inspection cycles \(([\d,]+)\)/, groups.get(2) ?? 0);
   want("group 3", /G through L \(([\d,]+)\)/, groups.get(3) ?? 0);
-  want("group 4", /with a correction date listed \(([\d,]+)\)/, groups.get(4) ?? 0);
-  want("group 5", /Other qualifying citations \(([\d,]+)/, groups.get(5) ?? 0);
+  want("group 4", /that CMS lists as corrected \(([\d,]+)\)/, groups.get(4) ?? 0);
+  want("group 5", /Other qualifying citations[^(]*\(([\d,]+)\)/, groups.get(5) ?? 0);
   want("no citation", /no qualifying citation \(([\d,]+)\)/, groups.get(null) ?? 0);
 
-  // The cited (E0041 or E0015) home count, if /method states it.
-  if (/E0041 or E0015[^.]*\b[\d,]{3,} homes/.test(text))
-    want("E0041 or E0015 homes", /E0041 or E0015[^.]*?([\d,]{3,}) homes/, stats.citedForE0041OrE0015);
   expect(all.filter(isCited).length, "homes.json cited = stats.json").toBe(stats.citedForE0041OrE0015);
   expect(problems).toEqual([]);
 });
