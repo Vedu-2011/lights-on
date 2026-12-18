@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { isMissingPage } from "@/lib/data/known";
+import { MAX_QUERY, isMissingPage, shortSearchPath } from "@/lib/data/known";
 import { makeDataDir, readSample } from "../data/helpers";
 
 afterEach(() => {
@@ -37,5 +37,35 @@ describe("isMissingPage", () => {
     process.env.LIGHTS_ON_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "lights-on-empty-"));
     expect(isMissingPage("/home/999999")).toBe(false);
     expect(isMissingPage("/county/99999")).toBe(false);
+  });
+});
+
+describe("storm links", () => {
+  it("404s unknown storm ids and keeps the two replays", () => {
+    expect(isMissingPage("/storm/not-a-storm")).toBe(true);
+    expect(isMissingPage("/storm/uri-2021")).toBe(false);
+    expect(isMissingPage("/storm/elliott-2022/")).toBe(false);
+  });
+});
+
+describe("shortSearchPath", () => {
+  it("leaves normal searches and other pages alone", () => {
+    expect(shortSearchPath("/search/seattle")).toBeNull();
+    expect(shortSearchPath(`/search/${"w".repeat(MAX_QUERY)}`)).toBeNull();
+    expect(shortSearchPath("/county/53033")).toBeNull();
+  });
+
+  it("cuts a 300-letter search to MAX_QUERY letters", () => {
+    expect(shortSearchPath(`/search/${"w".repeat(300)}`)).toBe(`/search/${"w".repeat(MAX_QUERY)}`);
+  });
+
+  it("also keeps the encoded link short enough for a cache file name", () => {
+    expect(shortSearchPath(`/search/${encodeURIComponent("é".repeat(20))}`)).toBeNull();
+    const out = shortSearchPath(`/search/${encodeURIComponent("中".repeat(MAX_QUERY))}`)!;
+    expect(out).toMatch(/^\/search\//);
+    const seg = out.slice("/search/".length);
+    expect(seg.length).toBeLessThanOrEqual(200);
+    expect(decodeURIComponent(seg)).toBe("中".repeat(22));
+    expect(shortSearchPath(out)).toBeNull();
   });
 });
