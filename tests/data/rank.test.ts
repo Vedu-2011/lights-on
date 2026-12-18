@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HEADLINE_IN, rankHome, rankHomes } from "@/lib/data/rank";
+import { rankHome, rankHomes } from "@/lib/data/rank";
 import type { Citation, Home } from "@/lib/schema";
 
 // Made-up homes only.
@@ -39,7 +39,6 @@ describe("rankHome (planner decision 5)", () => {
     expect(rankHome({ tags: [], citationCount: 0 }, []).tier).toBe(5);
     expect(rankHome({ tags: ["E0041"], citationCount: 1 }, []).tier).toBe(3);
     expect(rankHome({ tags: ["E0041"], citationCount: 1, orderGroup: 1 }, []).tier).toBe(1);
-    expect(HEADLINE_IN).toMatch(/headline/);
   });
 });
 

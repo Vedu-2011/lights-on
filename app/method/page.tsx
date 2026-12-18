@@ -6,7 +6,7 @@ import { loadFindings } from "@/components/method/findings";
 import { loadProof } from "@/components/method/proof";
 import { MIN_STATE_HOMES, methodNumbers } from "@/components/method/numbers";
 import { formatCount } from "@/lib/data/format";
-import { HEADLINE_IN, TIER_WORDS, type Tier } from "@/lib/data";
+import { TIER_WORDS, type Tier } from "@/lib/data";
 import styles from "@/components/method/method.module.css";
 
 const TIERS: Tier[] = [1, 2, 3, 4, 5];
@@ -195,9 +195,9 @@ export default function Page() {
       </ol>
       <p>
         Inside each step, a rule cited in two or more inspection cycles comes first, then the newest citation. After that,
-        homes with more residents per day come first. Each row names the one citation that set its place, and says if the home
-        is &ldquo;{HEADLINE_IN.toLowerCase()}&rdquo; (cited for E0041 or E0015) or not. A home can be near the top without being in
-        the headline count, for example when a generator citation has no correction date listed.
+        homes with more residents per day come first. Each row names the one citation that set its place, and the list shows
+        each step as a heading. A home can be near the top without being one of the amber &ldquo;cited&rdquo; homes (E0041 or
+        E0015), for example when a generator citation has no correction date listed.
       </p>
 
       <h2 className={styles.h2} id="findings">What I found in the CMS data</h2>
@@ -240,7 +240,8 @@ export default function Page() {
           <li>&ldquo;No correction date listed&rdquo; only means CMS shows no date. It does not say whether the problem was fixed.</li>
           <li>CMS updates about every two months. A home may have changed things since.</li>
           <li>
-            Alerts come by forecast zone and county. I keep only whole-county alerts, so a county can be only partly covered.
+            NWS lists every county an alert touches, even when it covers only part of it (a mountain zone, say). So a county
+            here is under an alert in all or part of it, and a home in it may be outside the alert area.
           </li>
           <li>
             Storm replays put today&rsquo;s citations on old alert areas. They are not what anyone knew in 2021 or 2022. The replay
