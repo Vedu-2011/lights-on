@@ -15,15 +15,14 @@ const base: Home = {
 const mk = (o: Partial<Home>): Home => ({ ...base, ...o });
 
 describe("sortByPriority", () => {
-  it("orders by group, then more residents, then CCN; unknown residents and uncited last", () => {
+  it("uses the rank order; homes with no citation file fall back to their tags", () => {
     const homes = [
-      mk({ ccn: "999105", orderGroup: null, residents: 500 }),
-      mk({ ccn: "999104", orderGroup: 4, residents: 10 }),
-      mk({ ccn: "999103", orderGroup: 2, residents: null }),
-      mk({ ccn: "999102", orderGroup: 2, residents: 90 }),
-      mk({ ccn: "999101", orderGroup: 1, residents: 5 }),
+      mk({ ccn: "999105", residents: 500 }),
+      mk({ ccn: "999104", tags: ["K0918"], citationCount: 1, residents: 10 }),
+      mk({ ccn: "999103", tags: ["E0041"], citationCount: 1, residents: null }),
+      mk({ ccn: "999102", tags: ["E0041"], citationCount: 1, residents: 90 }),
     ];
-    expect(sortByPriority(homes).map((h) => h.ccn)).toEqual(["999101", "999102", "999103", "999104", "999105"]);
+    expect(sortByPriority(homes).map((h) => h.ccn)).toEqual(["999102", "999103", "999104", "999105"]);
   });
 });
 

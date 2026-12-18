@@ -8,6 +8,7 @@ export * from "./homes";
 export * from "./meta";
 export * from "./phones";
 export * from "./places";
+export * from "./rank";
 export * from "./stats";
 export * from "./storms";
 export * from "./tags";

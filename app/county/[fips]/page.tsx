@@ -12,8 +12,11 @@ import {
   formatCount,
   formatStamp,
   formatPhone,
-  groupReason,
   homeName,
+  HEADLINE_IN,
+  HEADLINE_OUT,
+  isCitedTag,
+  rankHome,
   phoneFor,
   isKnownPlace,
   place,
@@ -24,7 +27,8 @@ import {
 } from "@/lib/data";
 import type { Home } from "@/lib/schema";
 import { countyMap } from "@/lib/ui/map";
-import { homeStatus } from "@/lib/ui/status";
+
+const NO_DATE = "no correction date listed";
 
 type Props = { params: Promise<{ fips: string }> };
 
@@ -41,9 +45,10 @@ export async function generateMetadata({ params }: Props) {
 const FIRST_ROWS = 10;
 
 function HomeRow({ home, rank }: { home: Home; rank: number }) {
-  const cites = citationsFor(home);
-  const s = homeStatus(home, cites);
-  const [main, fix] = s.noDate ? [s.text.replace(" · no correction date listed", ""), true] : [s.text, false];
+  const r = rankHome(home, citationsFor(home));
+  const kind = !r.setBy ? "m" : isCitedTag(r.setBy.tag) ? "a" : "c";
+  const noDate = r.reason.endsWith(NO_DATE);
+  const main = noDate ? r.reason.slice(0, -NO_DATE.length).replace(/,\s*$/, "") : r.reason;
   const phone = phoneFor(home);
   const tel = telHref(phone);
   const residents = residentsText(home.residents);
@@ -56,19 +61,21 @@ function HomeRow({ home, rank }: { home: Home; rank: number }) {
           {titleCase(home.city)}
           {residents ? ` · ${residents}` : ""}
         </span>
-        <span className={`st ${s.kind}`}>
+        <span className={`st ${kind}`}>
+          <span className="sr-only">Why it is here: </span>
           {main}
-          {fix ? (
+          {noDate ? (
             <>
               {" · "}
-              <span className="alert">no correction date listed</span>
+              <span className="alert">{NO_DATE}</span>
             </>
           ) : null}
         </span>
-        <span className="why">
-          <span className="sr-only">Why it is here: </span>
-          {groupReason(home, cites)}
-        </span>
+        {r.tier < 5 ? (
+          <span className="why">
+            <span className={`hl ${r.inHeadline ? "in" : "out"}`}>{r.inHeadline ? HEADLINE_IN : HEADLINE_OUT}</span>
+          </span>
+        ) : null}
       </Link>
       {tel ? (
         <a className="tel" href={tel}>
@@ -177,13 +184,13 @@ async function County({ params }: Props) {
           <div id="list">
             <p className="label">Who to call first</p>
             <p className="sorted">
-              The last line of each home says why it is where it is. Sorted by
-              what inspectors found: first, emergency power or heat
-              with no correction date listed. Then the same rule cited at two or
-              more inspection cycles. Then serious findings (CMS severity G to
-              L). Then emergency power or heat that CMS lists as corrected. Then
-              all other power citations. Same group: more residents first. The
-              order says who to check first, not who is safe.
+              Homes with a citation that has <strong>no correction date
+              listed</strong> come first: homes in the headline count (cited for
+              emergency power or heat), then the rest. Next, the other homes in
+              the headline count, then everyone else with a power, generator or
+              heat citation. Repeats and newer citations go higher. Each row
+              shows the one citation that put it there. The order says who to
+              check first, not who is safe.
             </p>
             {dataSource() === "sample" ? (
               <p className="sample">Sample data: these homes are made up.</p>

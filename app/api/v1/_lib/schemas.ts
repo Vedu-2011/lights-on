@@ -82,7 +82,7 @@ export const HomeRowSchema = z.object({
   phone: Phone,
   cited: z.boolean(),
   anyPowerHeat: z.boolean(),
-  priority: z.object({ group: z.number().int().min(1).max(5).nullable(), reason: z.string() }),
+  priority: z.object({ group: z.number().int().min(1).max(4).nullable(), reason: z.string(), inHeadlineCount: z.boolean() }),
   tags: z.array(TagSchema),
   links: Links,
 });

@@ -23,7 +23,7 @@ const ENDPOINTS: Endpoint[] = [
     path: "/api/v1/county/{fips}",
     title: "Every home in one county, in call order",
     about:
-      "Homes sorted by the same priority groups the county page uses, each with a plain reason, its power and heat tags, and its public business phone when CMS lists one. Includes the county's alert, or null.",
+      "Homes in the same rank order the county page uses (group 1 to 4; null = no power or heat citation), each with the one citation that set its rank, whether it is in the headline count, its power and heat tags, and its public business phone when CMS lists one. Includes the county's alert, or null.",
   },
   {
     path: "/api/v1/home/{ccn}",
@@ -60,7 +60,7 @@ const EXAMPLE = `{
       "phone": null,
       "cited": true,
       "anyPowerHeat": true,
-      "priority": { "group": 1, "reason": "Cited for emergency power, no correction date listed" },
+      "priority": { "group": 1, "reason": "Cited for emergency power, no correction date listed", "inHeadlineCount": true },
       "tags": [{ "tag": "E0041", "label": "Emergency power", "cited": true }],
       "links": { "api": "/api/v1/home/999001", "page": "/home/999001" }
     }

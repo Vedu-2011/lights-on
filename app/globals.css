@@ -159,6 +159,9 @@ details.all-counties summary { cursor: pointer; color: var(--cold); font-size: 1
 .homes .st.m { color: var(--muted); font-weight: 500; }
 .homes .st .alert { font-weight: 600; }
 .homes .why { grid-column: 2; font-size: 14px; color: var(--muted); }
+.homes .hl { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.homes .hl.in { color: var(--lamp); background: color-mix(in srgb, var(--lamp) 16%, transparent); }
+.homes .hl.out { color: var(--muted); background: color-mix(in srgb, var(--muted) 14%, transparent); }
 .homes .tel { display: inline-block; margin: 0 0 var(--s4) calc(2 * var(--s3) + 40px); padding: var(--s2) var(--s3); font-weight: 600; font-size: 15px; color: var(--paper); background: var(--ink-3); border-radius: 4px; text-decoration: none; }
 .homes .tel:hover { background: var(--ink-2); }
 details.all-homes summary { cursor: pointer; color: var(--cold); font-weight: 600; font-size: 16px; padding: var(--s3) 0; }
