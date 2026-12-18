@@ -81,7 +81,7 @@ export default function Page() {
             {matches
               ? ` (${formatCount(matches.ssa)}, ${formatCount(matches.name)} and ${formatCount(matches.planningRegion)} homes)`
               : ""}
-            . {formatCount(meta.counts.missingCounty ?? 0)} homes have no county.
+            . {meta.counts.missingCounty ? `${formatCount(meta.counts.missingCounty)} homes have no county.` : "Every home got a county."}
           </li>
           <li>
             Winter alerts are read from the Weather Service by county code (SAME). If an alert has none, its forecast zones are

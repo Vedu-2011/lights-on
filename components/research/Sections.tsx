@@ -19,15 +19,15 @@ export function SourceList({ sources }: { sources: Source[] }) {
           <p className={styles.meta}>
             {s.publisher} · {s.version}
           </p>
-          <p className={styles.small}>{s.use}</p>
           <p className={styles.small}>
+            {s.use}{" "}
             {s.doi ? (
               <>
                 DOI <a href={`https://doi.org/${s.doi}`}>{s.doi}</a>
                 {" · "}
               </>
             ) : null}
-            <a href={s.url}>{s.doi ? "Landing page" : "Source"}</a>
+            <a href={s.url}>{s.doi ? "landing page" : "source"}</a>
           </p>
         </li>
       ))}
