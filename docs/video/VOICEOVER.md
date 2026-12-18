@@ -1,5 +1,8 @@
 # Lights On — voiceover text (for an AI voice, or to read yourself)
 
+> **OLD SCRIPT (v4/v5, 13 clips).** The final video follows docs/SCRIPT.md v6 (9 rows). These 13 clips and docs/video/SHOTLIST.md match the cut
+> draft video only. Only V13 below was corrected (builder wording). Make new clips from SCRIPT.md v6 before re-cutting.
+
 **Can I use an AI voice?** What I read (Hackstead overview, Dec 17, quoted in docs/JUDGES.md): "You can use libraries, APIs, and AI
 tools, but the project has to be yours. In your description, state what tools you used and what you wrote yourself." The overview
 says nothing about voiceovers ("A screen recording is fine."). I could NOT read the Rules tab (Cloudflare check). So an AI voice
@@ -44,7 +47,7 @@ the same either way.
 | | **end 4:21** | | **503** | without V06: 4:07 |
 
 **V01 — 0:00**
-> In 2021, a winter storm knocked out power at 118 nursing homes in Texas. [pause] Right now, 🔄[N] counties are under a winter alert. Inside them are 🔄[M] nursing homes, and 🔄[K] were cited by inspectors for problems with emergency power or heat.
+> In 2021, a winter storm knocked out power at 118 nursing homes in Texas. [pause] Right now, 🔄[N] counties are under a winter alert. Inside them are 🔄[M] nursing homes, and 🔄[K] were cited by inspectors for problems with emergency power or supplies.
 
 **V02 — 0:22**
 > I'm Vedhanth, and this is Lights On.
@@ -68,19 +71,19 @@ the same either way.
 > I'll open one. 🔄[home name] was cited for 🔄[tag in plain words] on 🔄[date], and CMS lists it as 🔄[corrected on date / no correction date listed]. [pause] Below are questions to ask before the storm, like: is your generator tested and fueled, and does it run the heat, or only the lights?
 
 **V09 — 2:17**
-> For responders, every county has a call list: every home with a power or heat citation, with its beds, residents, phone number, and a blank column for notes. [pause] Print it, or download a spreadsheet. When the power's out, paper still works.
+> For responders, every county has a call list: every home with a power or emergency-supply citation, with its beds, residents, phone number, and a blank column for notes. [pause] Print it, or download a spreadsheet. When the power's out, paper still works.
 
 **V10 — 2:38**
-> On a calm night, the demo still works. This is Winter Storm Uri, six hours at a time. All 254 Texas counties had a Winter Storm Warning. Today, 🔄[48] nursing homes in them are cited for emergency power or heat. [pause] That's today's data on Uri's map, not what inspectors knew in 2021.
+> On a calm night, the demo still works. This is Winter Storm Uri, six hours at a time. All 254 Texas counties had a Winter Storm Warning. Today, 🔄[48] nursing homes in them are cited for emergency power or supplies. [pause] That's today's data on Uri's map, not what inspectors knew in 2021.
 
 **V11 — 3:04**
-> I also looked at the whole country. 240 nursing homes were cited for emergency power or heat on two or more different days. [pause] And the state matters. In Nevada, 46 of 65 homes were cited. Nationwide, it's about 1 in 9. That gap may come from how each state's inspectors write things up. The data can't tell which.
+> I also looked at the whole country. 240 nursing homes were cited for emergency power or supplies on two or more different days. [pause] And the state matters. In Nevada, 46 of 65 homes were cited. Nationwide, it's about 1 in 9. That gap may come from how each state's inspectors write things up. The data can't tell which.
 
 **V12 — 3:33**
 > A 2026 study of Hurricane Michael found emergency-planning citations didn't predict how residents did. So Lights On doesn't predict anything. A citation is a reason to call and ask. [pause] To test my data, a script looked up 130 homes on Medicare's Care Compare site. All 203 power citations matched.
 
 **V13 — 3:58**
-> I picked the problem, the data and the rules. AI coding tools, Claude Code and Codex, wrote the code while I directed them. [pause] Other apps can use this data too, through a free API. Lights On: when the storm comes, know who to call first.
+> I picked the problem, the data and the rules. Claude Code wrote nearly all the code, and Codex wrote some of the early pipeline and replay code, while I directed them. [pause] Other apps can use this data too, through a free API. Lights On: when the storm comes, know who to call first.
 
 ## Calm-night version (0 winter alerts that day)
 Open on Uri instead, so the hook still has numbers. Order: V01-calm → V02 → V03 → V10-calm → V05 → V07 → V08 → V09 → V11 → V12 → V13
@@ -90,7 +93,7 @@ Open on Uri instead, so the hook still has numbers. Order: V01-calm → V02 → 
 > In 2021, a winter storm knocked out power at 118 nursing homes in Texas. [pause] Tonight is calm: no winter alerts right now, and the page says so. So I'll show you that storm, with today's inspection data. I'm opening one Texas county from it.
 
 **V10-calm — right after V03 (17 s slot, 32 words)**
-> This is Winter Storm Uri, six hours at a time. All 254 Texas counties had a Winter Storm Warning. Today, 🔄[48] nursing homes in them are cited for emergency power or heat.
+> This is Winter Storm Uri, six hours at a time. All 254 Texas counties had a Winter Storm Warning. Today, 🔄[48] nursing homes in them are cited for emergency power or supplies.
 
 Then V05 says the Texas county's name. Timing: V01-calm 23 s + V02 5 + V03 20 + V10-calm 17 + V05 22 + V07 10 + V08 26 + V09 21 +
 V11 29 + V12 25 + V13 23 = **3:41** of slots; with the click to the county and a 3 s hold on the Uri box it lands at about 3:46, inside 3–5 minutes.
