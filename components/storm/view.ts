@@ -1,4 +1,8 @@
 import { cacheLife } from "next/cache";
+import coverage from "@/lib/data/outages/coverage.json";
+import { loadOutage } from "@/lib/alerts/outage";
+import { bigOutageFinding, type BigOutageFinding } from "@/lib/alerts/outage-finding";
+import { countHomesByReplayCounty as citedPerCounty } from "@/lib/alerts/storm-numbers";
 import { loadHomes } from "./data";
 import { buildReplayMap, type ReplayMapData } from "./map";
 import { peakIndex } from "./peak";
@@ -17,7 +21,45 @@ export type StormView = {
   sample: boolean;
   /** Counties in the focus state with a Winter Storm Warning at some point (0 when there is no focus state). */
   stormWarningCounties: number;
+  /** EAGLE-I power outages laid over the same snapshots; null when this storm has no outage file. */
+  outage: OutageView | null;
 };
+
+export type OutageView = {
+  /** Per map county, one digit per snapshot: 0 no row listed, 1 under 1%, 2 1–10%, 3 10–50%, 4 50% or more of customers out. */
+  cells: MapCell[];
+  /** Homes cited for emergency power or heat per map county (for the "cited homes in a hard-hit county" line). */
+  citedByFips: Record<string, number>;
+  /** The one outage number (see lib/alerts/outage-finding.ts and docs/FINDINGS.md). */
+  finding: BigOutageFinding;
+  coverageWords: string;
+};
+
+const pct = (n: number) => `${Math.round(n * 100)}%`;
+
+/** Plain words on how much of the state's (and the country's) customers EAGLE-I could see that year. */
+export function coverageWords(year: "2021" | "2022", stateCode: string | null): string {
+  const entry = coverage[year];
+  const national = `${pct(entry.national.minPct)} to ${pct(entry.national.maxPct)} of customers nationwide`;
+  const state = stateCode ? (entry.states as Record<string, { minPct: number; maxPct: number }>)[stateCode] : null;
+  return state
+    ? `In ${year} EAGLE-I's utility feeds covered ${pct(state.minPct)} to ${pct(state.maxPct)} of ${stateCode === "TX" ? "Texas" : stateCode} customers (${national}). Customers it could not see are not counted, so real outages were at least as large as shown.`
+    : `In ${year} EAGLE-I's utility feeds covered ${national}; coverage differs by state. Customers it could not see are not counted, so real outages were at least as large as shown.`;
+}
+
+function outageView(storm: StormFile, id: StormId, mapFips: string[], homes: Parameters<typeof citedPerCounty>[0], state: string | null): OutageView | null {
+  const outage = loadOutage(id);
+  if (!outage) return null;
+  const cited = citedPerCounty(homes);
+  const cells = mapFips.flatMap((fips) => (outage.series[fips] ? [{ fips, s: outage.series[fips]! }] : []));
+  const citedByFips = Object.fromEntries(mapFips.flatMap((fips) => ((cited.get(fips)?.cited ?? 0) > 0 ? [[fips, cited.get(fips)!.cited] as const] : [])));
+  return {
+    cells,
+    citedByFips,
+    finding: bigOutageFinding(storm, outage, cited, state),
+    coverageWords: coverageWords(id === "uri-2021" ? "2021" : "2022", state === "48" ? "TX" : null),
+  };
+}
 
 /** Per map county, one character per snapshot: 0 none, 1 alert, 2 warning. */
 export function mapCells(replay: Replay, mapFips: string[]): MapCell[] {
@@ -59,5 +101,6 @@ export async function loadStormView(id: StormId): Promise<StormView | null> {
     boundaryNote: replay.boundaryNote,
     sample: replay.sample,
     stormWarningCounties: stormWarningCounties(storm, view.state),
+    outage: outageView(storm, id, map.counties.map((c) => c.fips), homes, view.state),
   };
 }
