@@ -158,8 +158,9 @@ export default function Page() {
         <ul className={styles.fields}>
           <li>Read-only and free. Any website may call it from the browser (open CORS).</li>
           <li>
-            Tonight, county and home answers may be up to 5 minutes old; storm answers are kept for a day. Please cache on your
-            side too and don&rsquo;t poll faster than once a minute.
+            Tonight, county and home answers are usually a few minutes old and at most about 15;{" "}
+            <span className={styles.mono}>data.alerts.asOf</span> says exactly when the alerts were read. Storm answers are kept
+            for a day. Please cache on your side too and don&rsquo;t poll faster than once a minute.
           </li>
           <li>No paging: every home in the county comes back at once. The biggest county, Los Angeles (06037), has 369 homes.</li>
           <li>

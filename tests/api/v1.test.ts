@@ -16,8 +16,13 @@ const req = new Request("http://localhost/api/v1");
 const ctx = <K extends string>(key: K, value: string) => ({ params: Promise.resolve({ [key]: value } as Record<K, string>) });
 
 // Made-up homes only. One gets a made-up 555-01xx phone so the phone field is tested.
+// 999005 gets a made-up CCN with a letter, like real ones such as 39A4xx.
 const homes = (readSample("homes.json") as Record<string, unknown>[]).map((h) =>
-  h.ccn === "999003" ? { ...h, phone: "5550100123", name: "MADEUP  HILLS NURSING" } : h,
+  h.ccn === "999003"
+    ? { ...h, phone: "5550100123", name: "MADEUP  HILLS NURSING" }
+    : h.ccn === "999005"
+      ? { ...h, ccn: "99A005" }
+      : h,
 );
 
 const STORM = {
@@ -160,6 +165,12 @@ describe("GET /api/v1/home/[ccn]", () => {
       ]),
     );
     expect(JSON.stringify(body)).not.toMatch(/unsafe|dangerous|still open/i);
+  });
+
+  it("finds a home whose CCN has a letter, typed in lower case", async () => {
+    const res = await home(req, ctx("ccn", "99a005"));
+    expect(res.status).toBe(200);
+    expect((await res.json()).home.ccn).toBe("99A005");
   });
 
   it("404s an unknown home with JSON", async () => {

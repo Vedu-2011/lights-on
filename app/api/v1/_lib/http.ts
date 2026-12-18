@@ -9,8 +9,8 @@ export const CORS = {
   "Access-Control-Max-Age": "86400",
 } as const;
 
-/** Tonight's alerts change every few minutes: let the CDN keep a copy 5 minutes, serve it stale 10 more. */
-export const CACHE_LIVE = "public, max-age=60, s-maxage=300, stale-while-revalidate=600";
+/** Tonight's alerts change every few minutes: let the CDN keep a copy 5 minutes, serve it stale 2 more while it refreshes. */
+export const CACHE_LIVE = "public, max-age=60, s-maxage=300, stale-while-revalidate=120";
 /** Past storms never change. */
 export const CACHE_PAST = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
 

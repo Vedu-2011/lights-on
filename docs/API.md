@@ -5,14 +5,14 @@ Code: `app/api/v1/` (routes), `app/api/v1/_lib/` (schemas, builders, HTTP helper
 
 | Endpoint | Returns | Cache-Control |
 |---|---|---|
-| `GET /api/v1/tonight` | Counties under a winter alert now: alert, homes, `cited`, `anyPowerHeat`, residents. Sorted cited → any → homes. | `public, max-age=60, s-maxage=300, stale-while-revalidate=600` |
+| `GET /api/v1/tonight` | Counties under a winter alert now: alert, homes, `cited`, `anyPowerHeat`, residents. Sorted cited → any → homes. | `public, max-age=60, s-maxage=300, stale-while-revalidate=120` |
 | `GET /api/v1/county/{fips}` | Every home in the county in call order (priority groups 1–5, then uncited) with plain reason, tags, public business phone or null; county alert or null. | same |
 | `GET /api/v1/home/{ccn}` | The home, its county + alert, each power/heat citation with CMS status and plain correction words. | same |
 | `GET /api/v1/storm/{id}` | `uri-2021` / `elliott-2022`: counties the saved storm covered, joined to today's CMS file. Same shape as tonight + `storm`. | `public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800` |
 | `OPTIONS` on each | 204 CORS preflight | — |
 
 Every 200 body has:
-- `data.cms` `{ release, from, through }` (from public-data/meta.json; nulls if missing), `data.alerts` `{ source: live|snapshot|sample|none|storm, asOf }`, `data.sample` (true = made-up sample data).
+- `data.cms` `{ release, from, through }` (real mode: public-data/meta.json only, nulls if missing or broken; sample mode: sample/meta.json), `data.alerts` `{ source: live|snapshot|sample|none|storm, asOf }`, `data.sample` (true = made-up sample data).
 - `words.cited` / `words.anyPowerHeat` — the two counts in words (planner decision 1). `cited` = E0041 or E0015 only.
 
 Errors (never cached, CORS open): `{ "error": { "code": "bad_request" | "not_found" | "server_error", "message": "…" } }`
@@ -27,4 +27,5 @@ Rules the API follows:
 - Phones: `phoneFor` (home's own CMS business phone, 10 digits) as `{ digits, display }` or null. No personal data.
 - Each handler calls `connection()` so it runs at request time (cacheComponents is on); tonight's alerts still come from
   the 5-minute `"use cache"` `loadAlerts()`.
+- Freshness: CDN 5 min + 2 min stale, on top of the 5-minute alerts cache → usually a few minutes, at most ~15. `asOf` is exact.
 - No paging. Largest county: Los Angeles (06037), 369 homes.

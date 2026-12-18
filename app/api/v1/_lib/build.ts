@@ -13,6 +13,7 @@ import {
   joinAlerts,
   loadMeta,
   phoneFor,
+  readJson,
   place,
   severityWords,
   tagInfo,
@@ -21,7 +22,7 @@ import {
   type CountySummary,
   type LoadedAlerts,
 } from "@/lib/data";
-import type { Citation, CountyAlert, Home } from "@/lib/schema";
+import { MetaSchema, type Citation, type CountyAlert, type Home } from "@/lib/schema";
 import { correctionLine } from "@/lib/ui/status";
 import { HomeOutSchema } from "./schemas";
 import type {
@@ -40,16 +41,20 @@ type StormFile = { id: string; title: string; asOf: string; counties: CountyAler
 
 export const WORDS = { cited: CITED_WORDS, anyPowerHeat: ANY_POWER_HEAT_WORDS } as const;
 
-/** CMS release + alert time. Meta trouble never breaks a response; the dates just come back null. */
+/**
+ * CMS release + alert time. Meta trouble never breaks a response; the dates just come back null.
+ * With real homes loaded, only the real meta.json counts (never the sample's made-up dates).
+ */
 export function dataDates(alerts: { source: DataDates["alerts"]["source"]; asOf: string | null }): DataDates {
   let cms: DataDates["cms"] = { release: null, from: null, through: null };
+  const sample = dataSource() !== "real";
   try {
-    const meta = loadMeta();
+    const meta = sample ? loadMeta() : MetaSchema.parse(readJson("meta.json"));
     cms = { release: meta.release, from: meta.window.from, through: meta.window.through };
   } catch {
     // keep nulls
   }
-  return { cms, alerts: { source: alerts.source, asOf: alerts.asOf }, sample: dataSource() !== "real" };
+  return { cms, alerts: { source: alerts.source, asOf: alerts.asOf }, sample };
 }
 
 const alertOut = (a: CountyAlert) => ({ headline: a.headline, events: a.events, expires: a.expires });
