@@ -31,76 +31,55 @@ the same either way.
 | V02 | 0:17 | 3 s | 7 | S02 logo + data strip |
 | V03 | 0:20 | 22 s | 54 | S03 OIG page → home page |
 | V04 | 0:42 | 21 s | 44 | S04 strip, map, open county |
-| V05 | 1:03 | 25 s | 41 | S05 county page rows |
+| V05 | 1:03 | 25 s | 43 | S05 county page rows |
 | V06 | 1:28 | 16 s | 31 | S06 forecast line (skip if not on the page) |
 | V07 | 1:44 | 14 s | 18 | S07 status labels |
 | V08 | 1:58 | 30 s | 63 | S08 one home |
 | V09 | 2:28 | 24 s | 60 | S09 call list + print |
-| V10 | 2:52 | 28 s | 70 | S10 Uri replay |
-| V11 | 3:20 | 26 s | 66 | S11 two findings (title cards + FINDINGS.md) |
-| V12 | 3:46 | 20 s | 49 | S12 method page (proof) |
-| V13 | 4:06 | 22 s | 53 | S13 /developers, phone view, URL card |
-| | **end 4:28** | | **598** | |
+| V10 | 2:52 | 28 s | 67 | S10 Uri replay |
+| V11 | 3:20 | 26 s | 63 | S11 two findings (title cards + FINDINGS.md) |
+| V12 | 3:46 | 20 s | 52 | S12 method page (proof) |
+| V13 | 4:06 | 22 s | 50 | S13 phone view, /developers, URL card |
+| | **end 4:28** | | **594** | |
 
 **V01 — 0:00**
-> In 2021, a winter storm knocked out power at 118 nursing homes in Texas. [pause] Right now, 🔄[N] counties are under a winter
-> alert. Inside them are 🔄[M] nursing homes, and 🔄[K] were cited by inspectors for problems with emergency power
-> or heat.
+> In 2021, a winter storm knocked out power at 118 nursing homes in Texas. [pause] Right now, 🔄[N] counties are under a winter alert. Inside them are 🔄[M] nursing homes, and 🔄[K] were cited by inspectors for problems with emergency power or heat.
 
 **V02 — 0:17**
 > I'm Vedhanth, and this is Lights On.
 
 **V03 — 0:20**
-> A federal audit says residents from many of those homes had to be moved out. The same audit
-> estimated about 7 in 10 US nursing homes don't have reliable emergency power. [pause] Inspectors write these problems down, and
-> it's public, but I couldn't find anything that connects it to tonight's weather. So I built one.
+> A federal audit says residents from many of those homes had to be moved out. The same audit estimated about 7 in 10 US nursing homes don't have reliable emergency power. [pause] Inspectors write these problems down, and it's public, but I couldn't find anything that connects it to tonight's weather. So I built one.
 
 **V04 — 0:42**
-> The storm alerts are live from the National Weather Service, as of 🔄[time]. The citations come from CMS, the agency that inspects
-> nursing homes. Their newest data is from December 2nd. [pause] Every county under an alert is on the map. I'll open 🔄[county name].
+> The storm alerts are live from the National Weather Service, as of 🔄[time]. The citations come from CMS, the agency that inspects nursing homes. Their newest data is from December 2nd. [pause] Every county under an alert is on the map. I'll open 🔄[county name].
 
 **V05 — 1:03**
-> Here's every nursing home in 🔄[county name]. The ones to check first are at the top: homes cited for emergency power or heat with no
-> correction date listed, then homes with the same power or heat citation in two or more inspections.
+> Here's every nursing home in 🔄[county name]. The ones to check first are at the top: homes cited for emergency power or heat with no correction date listed, then homes with the same power or heat problem written up in two or more inspections.
 
 **V06 — 1:28** (skip if the forecast line isn't on the county page, or says it's unavailable)
-> And here's tonight's forecast from the Weather Service, near these homes: 🔄[lows of X to Y degrees]. So you see who was cited and
-> how cold it will get tonight, on one screen.
+> And here's tonight's forecast from the Weather Service, near these homes: 🔄[lows of X to Y degrees]. So you see who was cited and how cold it will get tonight, on one screen.
 
 **V07 — 1:44**
 > Notice the words. It says "cited for", not "unsafe". It says "no correction date listed", not "never fixed".
 
 **V08 — 1:58**
-> I'll open one. 🔄[home name] was cited for 🔄[tag in plain words] on 🔄[date]. Here's the rule CMS cited, and CMS lists it as
-> 🔄[corrected on date / no correction date listed]. [pause] And here are questions a family or a county worker can ask before the
-> storm, like: is your generator tested and fueled, and does it run the heat, or only the
-> lights?
+> I'll open one. 🔄[home name] was cited for 🔄[tag in plain words] on 🔄[date]. Here's the rule CMS cited, and CMS lists it as 🔄[corrected on date / no correction date listed]. [pause] And here are questions a family or a county worker can ask before the storm, like: is your generator tested and fueled, and does it run the heat, or only the lights?
 
 **V09 — 2:28**
-> For first responders, every county has a call list. One click, and you get every home with a power or heat citation, in the order to check first, with its beds and
-> residents, what it was cited for, 🔄[its phone number], and a blank column for notes. Print it, or download a spreadsheet. [pause] When the power's out, paper still
-> works.
+> For first responders, every county has a call list. One click, and you get every home with a power or heat citation, in the order to check first, with its beds and residents, what it was cited for, 🔄[its phone number], and a blank column for notes. Print it, or download a spreadsheet. [pause] When the power's out, paper still works.
 
 **V10 — 2:52**
-> And if it's a calm night, the demo still works. This is Winter Storm Uri, replayed six hours at a time. All 254 Texas counties
-> had a Winter Storm Warning. Today those counties hold 1,177 nursing homes: 🔄[48] cited for emergency power or heat, and
-> 🔄[435], counting those 48, with any power or heat citation, including generator tests. [pause] That's today's data on Uri's map, not what
-> inspectors knew in 2021.
+> And if it's a calm night, the demo still works. This is Winter Storm Uri, replayed six hours at a time. All 254 Texas counties had a Winter Storm Warning. Today those counties hold 1,177 nursing homes. 🔄[48] were cited for emergency power or heat. 🔄[435] have any power or heat citation, including generator tests. [pause] That's today's data on Uri's map, not what inspectors knew in 2021.
 
 **V11 — 3:20**
-> I also looked at the whole country. 240 nursing homes were cited for emergency power or heat on two or more different days, so
-> it came up again. [pause] And the state matters: in Nevada, 46 of 65 homes were cited, but only about 1 in 9 nationwide. That may
-> be how each state's inspectors write things up, not just the homes. The data can't tell which.
+> I also looked at the whole country. 240 nursing homes were cited for emergency power or heat on two or more different inspection days. [pause] And the state matters. In Nevada, 46 of 65 homes were cited. Nationwide, it's about 1 in 9. The gap may come from how each state's inspectors write things up, not only the homes. The data can't tell which.
 
 **V12 — 3:46**
-> A 2026 study of Hurricane Michael found emergency-planning citations didn't predict how residents did after the storm. So Lights On
-> doesn't predict anything. A citation is a reason to call and ask. [pause] And a script checked 120 homes against Medicare's
-> Care Compare site: 203 of 203 power citations matched.
+> A 2026 study of Hurricane Michael found emergency-planning citations didn't predict how residents did after the storm. So Lights On doesn't predict anything. A citation is a reason to call and ask. [pause] To test my data, a script compared 120 homes with Medicare's own Care Compare site. All 203 power citations matched.
 
 **V13 — 4:06**
-> Anyone can use the same data: there's a free public API, and the docs are on the developers page. [pause] I picked the problem,
-> the data and the rules. AI coding tools, Claude Code and Codex, wrote the code while I directed them. [pause] Lights On: when the
-> storm comes, know who to call first.
+> I picked the problem, the data and the rules. AI coding tools, Claude Code and Codex, wrote the code while I directed them. [pause] Other apps can use this data too, through a free API explained on the developers page. Lights On: when the storm comes, know who to call first.
 
 ## Calm-night version (0 winter alerts that day)
 Open on Uri instead, so the hook still has numbers. V01 becomes: "In 2021, a winter storm knocked out power at 118 nursing homes in

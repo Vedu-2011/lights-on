@@ -65,7 +65,7 @@ I also looked at the whole country, using only the CMS files (exact queries in d
 - **It comes back.** 240 nursing homes were cited for emergency power or heat (E0041 or E0015) on two or more different inspection
   days in the last 3 years. That's 14.7% of the 1,637 cited homes. A citation means an inspector wrote it up, not that anyone was hurt.
 - **The state matters a lot.** In Nevada, 46 of 65 nursing homes (70.8%) were cited. Across the country it's 1,637 of 14,681
-  (11.2%), and in 9 states with 50 or more homes, not one home was. A gap this big may come from how each state's inspectors write
+  (11.2%), and in 9 states with 50 or more homes, not one home was cited. A gap this big may come from how each state's inspectors write
   up these rules, not only from how ready the homes are. The data can't tell which, so I don't rank states.
 
 ## What I did and what AI did
