@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HomeFindings } from "@/components/ui/HomeFindings";
 import { MapKey, StormMap } from "@/components/ui/StormMap";
 import { loadAlerts } from "@/lib/data/cached";
 import {
@@ -241,6 +242,8 @@ export default async function Home() {
           </div>
         </section>
       ) : null}
+
+      <HomeFindings />
 
       <section className="band">
         <div className="wrap cols">
