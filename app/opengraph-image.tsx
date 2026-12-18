@@ -3,7 +3,7 @@ import { loadAlertsWithAreas } from "@/app/api/v1/_lib/alerts";
 import { OG_SIZE, OG_TYPE, shareImage } from "@/lib/ui/og-card";
 import { tonightShare } from "@/lib/ui/share";
 
-export const alt = "Lights On: nursing homes inside tonight's warned areas, and how many were cited for emergency power or emergency supplies";
+export const alt = "Lights On: nursing homes inside tonight's warned areas, and how many were cited for emergency power or supplies";
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
 

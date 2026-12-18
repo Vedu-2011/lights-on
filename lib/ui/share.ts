@@ -13,7 +13,7 @@ export type ShareText = {
   foot: string;
 };
 
-const CITED = "cited by federal inspectors for emergency power or emergency supplies";
+const CITED = "cited by federal inspectors for emergency power or supplies";
 
 export function cmsFoot(release: string | null): string {
   return release ? `CMS inspection data released ${release}` : "CMS inspection data";

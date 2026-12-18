@@ -1,7 +1,7 @@
 # Lights On
 
 When a winter storm warning goes up, Lights On shows which nursing homes inside it were cited by federal inspectors for problems
-with emergency power or emergency supplies, and whether CMS lists the problem as corrected. Built solo for **Hackstead: Winterfest** (Dec 2026).
+with emergency power or supplies, and whether CMS lists the problem as corrected. Built solo for **Hackstead: Winterfest** (Dec 2026).
 
 **Live site: https://lights-on-theta.vercel.app**
 
@@ -62,7 +62,7 @@ The 5 citation codes it uses: E0041 (emergency and standby power), E0015 (emerge
 ## Research
 
 **The question.** When a winter storm warning covers a county, which nursing homes inside the warning area were cited by federal
-inspectors for emergency power or emergency supplies problems, and does CMS list the citation as corrected?
+inspectors for emergency power or supplies problems, and does CMS list the citation as corrected?
 
 **Validation** (numbers and denominators from [docs/PROOF.md](docs/PROOF.md); the comparison results are in `public-data/proof/`):
 

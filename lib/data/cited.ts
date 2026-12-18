@@ -9,7 +9,7 @@ export const CITED_TAGS = ["E0041", "E0015"] as const;
 const CITED = new Set<string>(CITED_TAGS);
 
 /** Words for the amber number. */
-export const CITED_WORDS = "cited for emergency power or emergency supplies";
+export const CITED_WORDS = "cited for emergency power or supplies";
 /** Words for the broader count. Never call this one "cited" on its own. */
 export const ANY_POWER_HEAT_WORDS = "any power or heat citation (including generator tests)";
 

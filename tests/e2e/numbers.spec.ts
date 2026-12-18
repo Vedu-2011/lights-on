@@ -285,7 +285,7 @@ test("/method numbers = stats.json, homes.json groups and the citation files", a
   }
   want("step 1", /a citation that has no correction date listed \(([\d,]+) homes?\)/, steps.get(1) ?? 0);
   want("step 2", /heat citation with no correction date listed \(([\d,]+) homes?\)/, steps.get(2) ?? 0);
-  want("step 3", /heat, CMS lists a correction date \(([\d,]+) homes?\)/, steps.get(3) ?? 0);
+  want("step 3", /power or supplies, CMS lists a correction date \(([\d,]+) homes?\)/, steps.get(3) ?? 0);
   want("step 4", /heat citation, CMS lists a correction date \(([\d,]+) homes?\)/, steps.get(4) ?? 0);
   want("step 5", /No power or heat citations in the last 3 years \(([\d,]+) homes?\)/, steps.get(5) ?? 0);
 

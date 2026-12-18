@@ -32,9 +32,9 @@ type Ranked = Pick<Home, "tags" | "citationCount"> & Partial<Pick<Home, "orderGr
 
 /** Plain words for each tier, for the list's own explainer and tests. */
 export const TIER_WORDS: Record<Tier, string> = {
-  1: "Cited for emergency power or emergency supplies, with a citation that has no correction date listed",
+  1: "Cited for emergency power or supplies, with a citation that has no correction date listed",
   2: "Other power, generator or heat citation with no correction date listed",
-  3: "Cited for emergency power or emergency supplies, CMS lists a correction date",
+  3: "Cited for emergency power or supplies, CMS lists a correction date",
   4: "Other power, generator or heat citation, CMS lists a correction date",
   5: "No power or heat citations in the last 3 years",
 };
@@ -66,8 +66,8 @@ function fixWords(c: Citation): string {
 }
 
 function reasonFor(tier: Tier, setBy: Citation | null, cycles: number): string {
-  if (!setBy && tier === 1) return "Cited for emergency power or emergency supplies, no correction date listed";
-  if (!setBy) return tier === 3 ? "Cited for emergency power or emergency supplies" : tier === 4 ? "Power or heat citation" : NO_CITATIONS;
+  if (!setBy && tier === 1) return "Cited for emergency power or supplies, no correction date listed";
+  if (!setBy) return tier === 3 ? "Cited for emergency power or supplies" : tier === 4 ? "Power or heat citation" : NO_CITATIONS;
   const lead = isCitedTag(setBy.tag) ? "Cited for" : "Citation for";
   if (cycles >= 2) return `Repeat: ${lead.toLowerCase()} ${label(setBy.tag)} in ${cycles} inspections, newest ${formatDay(setBy.date)}, ${fixWords(setBy)}`;
   if (!setBy.correctionDate) return `${lead} ${label(setBy.tag)}, no correction date listed`;

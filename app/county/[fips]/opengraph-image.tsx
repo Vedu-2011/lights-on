@@ -3,7 +3,7 @@ import { loadAlerts } from "@/lib/data/cached";
 import { OG_SIZE, OG_TYPE, shareImage } from "@/lib/ui/og-card";
 import { countyShare } from "@/lib/ui/share";
 
-export const alt = "Lights On county card: nursing homes in this county and how many were cited for emergency power or emergency supplies";
+export const alt = "Lights On county card: nursing homes in this county and how many were cited for emergency power or supplies";
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
 

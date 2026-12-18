@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://lights-on-theta.vercel.app"),
   title: "Lights On — nursing homes inside tonight's winter alerts",
   description:
-    "Tonight's winter weather alerts, matched to nursing homes federal inspectors cited for emergency power or emergency supplies.",
+    "Tonight's winter weather alerts, matched to nursing homes federal inspectors cited for emergency power or supplies.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

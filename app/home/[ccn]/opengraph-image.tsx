@@ -2,7 +2,7 @@ import { citationsFor, formatDay, homeByCcn, homeName, loadMeta, place, rankHome
 import { OG_SIZE, OG_TYPE, shareImage } from "@/lib/ui/og-card";
 import { homeShare } from "@/lib/ui/share";
 
-export const alt = "Lights On home card: this nursing home's federal citations for emergency power, generators and heat";
+export const alt = "Lights On home card: this nursing home's federal citations for emergency power, generators and emergency supplies";
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
 

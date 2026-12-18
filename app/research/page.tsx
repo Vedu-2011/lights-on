@@ -95,7 +95,7 @@ export default function Page() {
         <h3 className={m.h3}>What &ldquo;cited&rdquo; means</h3>
         <p>
           &ldquo;Cited&rdquo; (the amber number) means a citation for <b>E0041</b> (emergency and standby power) or <b>E0015</b>{" "}
-          (food, water, heat and the power to run them) in the window: {formatCount(n.lampCited)} of {formatCount(n.homes)} homes
+          (emergency supplies plan; CMS: &ldquo;address subsistence needs for staff and patients&rdquo;) in the window: {formatCount(n.lampCited)} of {formatCount(n.homes)} homes
           ({pct(n.lampCited, n.homes)}%). The broader count, always named in full, is{" "}
           <b>any power or heat citation (including generator tests)</b>: it adds K0918, K0911, K0916 and heat-related F0584,{" "}
           {formatCount(n.anyCited)} homes ({pct(n.anyCited, n.homes)}%). Each home counts once, by its CMS Certification Number.
