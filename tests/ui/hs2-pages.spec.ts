@@ -109,6 +109,7 @@ test("method: findings list and all-rounds proof CSV (203 matched)", async ({ pa
 test("round 6: call list CSV answers 400 for a bad county", async ({ request }) => {
   expect((await request.get("/for-responders/csv?county=xyz")).status()).toBe(400);
   expect((await request.get("/for-responders/csv?county=99999")).status()).toBe(400);
+  expect((await request.get("/for-responders/csv?county=")).status()).toBe(200);
   expect((await request.get("/for-responders/csv?county=53033")).status()).toBe(200);
 });
 

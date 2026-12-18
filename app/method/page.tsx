@@ -7,9 +7,9 @@ import { loadProof } from "@/components/method/proof";
 import { MIN_STATE_HOMES, methodNumbers } from "@/components/method/numbers";
 import { formatCount } from "@/lib/data/format";
 import { HEADLINE_IN, TIER_WORDS, type Tier } from "@/lib/data";
+import styles from "@/components/method/method.module.css";
 
 const TIERS: Tier[] = [1, 2, 3, 4, 5];
-import styles from "@/components/method/method.module.css";
 
 export const metadata: Metadata = {
   title: "How this works — Lights On",
@@ -178,8 +178,7 @@ export default function Page() {
       <p>
         <span className={styles.num}>{formatCount(n.noDate.citations)}</span> power or heat citations, at {formatCount(n.noDate.homes)} homes,
         have no correction date in the CMS file. Only {formatCount(n.noDate.citedHomes)} of those homes have it on an E0041 or E0015
-        citation; the rest are generator or electrical (K) tags. No date listed does not mean the problem is still there. It only
-        means CMS shows no date.
+        citation; the rest are generator or electrical (K) tags. It only means CMS shows no correction date.
       </p>
 
       <h2 className={styles.h2} id="order">Which homes come first</h2>

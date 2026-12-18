@@ -2,7 +2,7 @@ import { buildResponderList, isKnownCounty, toCsv } from "@/components/storm/res
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
-  const county = params.get("county");
+  const county = params.get("county") || null;
   if (county !== null && !isKnownCounty(county)) {
     return new Response("That county code is not one I know. Use a 5-digit county code like 53033, or leave county off for every county under a winter alert.\n", {
       status: 400,

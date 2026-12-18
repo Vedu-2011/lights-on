@@ -2,16 +2,31 @@
 
 import { useState } from "react";
 
-type Props = { targetId: string; firstHiddenId: string; href: string; hidden: number; className?: string };
+type Props = {
+  targetId: string;
+  firstHiddenId: string;
+  href: string;
+  hidden: number;
+  shown: number;
+  total: number;
+  className?: string;
+  noteClassName?: string;
+  buttonClassName?: string;
+};
 
 /** Shows the rest of the call list. Without JavaScript the link reloads the page with every row. */
-export function ShowMore({ targetId, firstHiddenId, href, hidden, className }: Props) {
+export function ShowMore({ targetId, firstHiddenId, href, hidden, shown, total, className, noteClassName, buttonClassName }: Props) {
   const [open, setOpen] = useState(false);
   if (open) return null;
+  const fmt = (n: number) => n.toLocaleString("en-US");
   return (
+    <p className={className}>
+      <span className={noteClassName}>
+        Showing the first {fmt(shown)} of {fmt(total)}. Print and the CSV always have every home.
+      </span>{" "}
     <a
       href={href}
-      className={className}
+      className={buttonClassName}
       onClick={(e) => {
         const target = document.getElementById(targetId);
         if (!target) return;
@@ -22,7 +37,8 @@ export function ShowMore({ targetId, firstHiddenId, href, hidden, className }: P
         first?.focus();
       }}
     >
-      Show {hidden.toLocaleString("en-US")} more {hidden === 1 ? "home" : "homes"}
+      Show {fmt(hidden)} more {hidden === 1 ? "home" : "homes"}
     </a>
+    </p>
   );
 }

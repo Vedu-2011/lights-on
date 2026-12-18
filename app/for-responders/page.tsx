@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { buildResponderList } from "@/components/storm/responders";
+import { buildResponderList, isKnownCounty, type ResponderRow, type TagLine } from "@/components/storm/responders";
 import { PrintButton } from "@/components/storm/PrintButton";
 import { ShowMore } from "@/components/storm/ShowMore";
 import { ANY_POWER_HEAT_WORDS, CITED_WORDS, formatCount, formatStamp, plural } from "@/lib/data";
@@ -18,6 +18,10 @@ const FIRST_ROWS = 25;
 const LIST_ID = "call-list";
 const rowId = (n: number) => `row-${n}`;
 
+const sameLine = (a: TagLine, b: TagLine | null) => b !== null && a.tag === b.tag && a.date === b.date && a.fix === b.fix;
+/** Newest citation per rule, minus the one already shown as "Set the order" (a newer one of the same rule stays). */
+const otherLines = (r: ResponderRow) => r.tags.filter((t) => !sameLine(t, r.setBy));
+
 const SAVED = " (saved copy)";
 
 async function ResponderList({ searchParams }: Props) {
@@ -27,7 +31,7 @@ async function ResponderList({ searchParams }: Props) {
   const showAll = [params.show].flat().includes("all");
   const list = await buildResponderList(county);
   const saved = list.source === "snapshot" ? SAVED : "";
-  const countyQuery = county && /^\d{5}$/.test(county) ? `county=${county}` : "";
+  const countyQuery = county && isKnownCounty(county) ? `county=${county}` : "";
   const csvHref = countyQuery ? `/for-responders/csv?${countyQuery}` : "/for-responders/csv";
   const limited = !showAll && list.rows.length > FIRST_ROWS;
   const hidden = list.rows.length - FIRST_ROWS;
@@ -116,11 +120,11 @@ async function ResponderList({ searchParams }: Props) {
                           <span className={styles.note}>{r.setBy.date} · {r.setBy.fix}</span>
                         </p>
                       )}
-                      {r.tags.filter((t) => t.tag !== r.setBy?.tag).length > 0 && (
+                      {otherLines(r).length > 0 && (
                         <>
-                          <span className={styles.note}>{r.setBy ? "Its other citations:" : "Citations:"}</span>
+                          <span className={styles.note}>{r.setBy ? "Newest citation for each rule:" : "Citations:"}</span>
                           <ul className={styles.tags}>
-                            {r.tags.filter((t) => t.tag !== r.setBy?.tag).map((t) => (
+                            {otherLines(r).map((t) => (
                               <li key={t.tag}>
                                 <span className={t.cited ? styles.tag : styles.tagPlain}>{t.label}</span>{" "}
                                 <span className={styles.note}>{t.date} · {t.fix}</span>
@@ -148,10 +152,17 @@ async function ResponderList({ searchParams }: Props) {
           </div>
         )}
         {limited && (
-          <p className={`${styles.moreBar} ${styles.noPrint}`}>
-            <span className={styles.note}>Showing the first {FIRST_ROWS} of {formatCount(list.rows.length)}. Print and the CSV always have every home.</span>{" "}
-            <ShowMore targetId={LIST_ID} firstHiddenId={rowId(FIRST_ROWS + 1)} href={allHref} hidden={hidden} className={styles.btn} />
-          </p>
+          <ShowMore
+            targetId={LIST_ID}
+            firstHiddenId={rowId(FIRST_ROWS + 1)}
+            href={allHref}
+            hidden={hidden}
+            shown={FIRST_ROWS}
+            total={list.rows.length}
+            className={`${styles.moreBar} ${styles.noPrint}`}
+            noteClassName={styles.note}
+            buttonClassName={styles.btn}
+          />
         )}
       </section>
       <p className={`${styles.note} ${styles.noPrint}`}>
