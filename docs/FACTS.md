@@ -128,7 +128,7 @@ Sources, read Dec 17: (A) `public-data/stats.json` on `next` (identical to the h
 | 100% (14,681 of 14,681) | homes matched to a county | B "County join" |
 | 10 of 10 homes, 8 of 8 rows | raw spot check matched the CMS CSVs (seed 20261217) | B "Raw spot check" |
 | 91 counties | under a winter alert in the saved NWS snapshot, **Dec 17, 2026 12:48:53 PM PST** | C "Live alerts" — 🔄 FRESH ON RECORDING DAY |
-| 254 counties / 1,177 homes / 48 cited / 435 any power or heat citation | Uri's Texas Winter Storm Warning footprint with today's citations | C replay table (435); 48 counted from public-data/storms/uri-2021.json + homes.json on next 71a0984 (all 254 TX counties had a warning). 🔄 check the Uri page's Texas line once hs2 switches it to E0041/E0015 |
+| 254 counties / 1,177 homes / 48 cited / 435 any power or heat citation | Uri's Texas Winter Storm Warning footprint with today's citations | C replay table (435); 48 counted from public-data/storms/uri-2021.json + homes.json on next 71a0984 (all 254 TX counties had a warning).  /storm/uri-2021 shows "48 homes cited … in the 254 Texas counties" (read Dec 17 round 6) |
 | 2,768 / 11,854 / 5,500 | Uri, all alert areas: counties / homes / homes with any power or heat citation (not "cited" under decision 1). OLD — the /storm/uri-2021 page now shows 12,046 homes / 1,262 cited / 5,593 any (read Dec 17 round 6) | C replay table; /storm/uri-2021 |
 | 2,184 | most counties under an alert in one Uri snapshot | C; also /storm/uri-2021 bars |
 | 2,950 / 12,226 / 5,400 | Winter Storm Elliott (Dec 2022): counties / homes / any power or heat citation (not "cited" under decision 1) | C replay table |
@@ -159,5 +159,5 @@ Reading rules for these numbers:
 | Automated accessibility check (axe, no serious/critical) on pages | tests/ui/smoke.spec.ts lines 2–12 (AxeBuilder; fails on serious/critical) |
 | Call list: print button + print layout, CSV, beds, residents/day, "Called / notes" column | components/storm/PrintButton.tsx (window.print), app/for-responders/responders.module.css `@media print`, docs/shots/for-responders-1440.png, docs/shots/for-responders-print.pdf |
 | Uri page box "Today's 3-year citations placed on Uri's warning areas — not what inspectors knew in 2021." | docs/shots/storm-uri-1440.png |
-| Home page headline, county list "most cited homes first", county page order, single-home page with "The rule CMS cited", questions to ask, Care Compare link | 🔄 on branch feat/hs1-ui (caad12b), NOT yet on `next` when this was written. Re-check on the live site before recording. |
+| Home page headline, county list "most cited homes first", county page order, single-home page with "The rule CMS cited", questions to ask, Care Compare link | On `next` (checked Dec 17 round 6). The decision-5 rank tag ("in the headline count") is on hs1's round-6 branch, not on `next` yet. |
 | "254 counties" in the Uri replay = all of Texas | Texas has 254 counties; PROOF.md Uri-Texas row 1,177 homes / 435 with any power or heat citation = stats.json byState.TX (1,177 / 435); cited (E0041/E0015) = 48 |

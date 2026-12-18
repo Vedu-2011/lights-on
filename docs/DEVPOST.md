@@ -1,7 +1,7 @@
 # Lights On — Devpost write-up (Hackstead: Winterfest)
 
 Ready to paste as it is. The tagline goes in Devpost's "elevator pitch" box. Everything from "Inspiration" down to the last line
-goes in the "About the project" box. Notes for Vedhanth are in docs/DEVPOST-NOTES.md, not here.
+goes in the "About the project" box, ending at "What's next". The links and tags at the bottom go in their own Devpost boxes. Notes for Vedhanth are in docs/DEVPOST-NOTES.md, not here.
 
 ---
 
@@ -133,8 +133,8 @@ The site uses 5 citation codes. E codes are emergency-planning rules; K codes ar
   1,637 homes were cited for emergency power or heat (E0041 or E0015); 6,919 have any power or heat citation.
 - It's checked. A script looked up 130 homes on Medicare's Care Compare site (100 picked at random, 20 from counties under a winter
   alert on Dec 17, and 10 with no power citations here). 203 of 203 power and generator citations matched, with the same words, the
-  same survey date and the same correction date. They belong to 101 of those homes. The other 10 showed no power citations on Care
-  Compare either. The results are a CSV file anyone can download from the "How this works" page.
+  same survey date and the same correction date. They belong to the 101 picked homes that have any power citation here. For the 10
+  homes with no power citations here, Care Compare shows none either. The results are a CSV file anyone can download from the "How this works" page.
 - The replay works: during Winter Storm Uri, every one of Texas's 254 counties had a Winter Storm Warning at some point. Today, 48
   nursing homes in those counties were cited for emergency power or heat, and 435 have any power or heat citation, including
   generator tests, in the last 3 years.
@@ -162,11 +162,13 @@ The site uses 5 citation codes. E codes are emergency-planning rules; K codes ar
 
 ---
 
-## Links
+**Not for the "About" box — Devpost's own boxes:**
+
+Links ("Try it out" box):
 - Live site: https://lights-on-theta.vercel.app
 - Code: https://github.com/Vedu-2011/lights-on
 
-## Built with (Devpost tags)
+"Built with" box:
 next.js · react · typescript · tailwindcss · zod · vitest · playwright · vercel · national-weather-service-api · cms-data ·
 claude-code · codex
 

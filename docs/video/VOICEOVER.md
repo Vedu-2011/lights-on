@@ -83,10 +83,18 @@ the same either way.
 > I picked the problem, the data and the rules. AI coding tools, Claude Code and Codex, wrote the code while I directed them. [pause] Other apps can use this data too, through a free API. Lights On: when the storm comes, know who to call first.
 
 ## Calm-night version (0 winter alerts that day)
-Open on Uri instead, so the hook still has numbers. V01 becomes: "In 2021, a winter storm knocked out power at 118 nursing homes in
-Texas. During that storm, every one of Texas's 254 counties had a Winter Storm Warning. Today, 🔄[48] nursing homes in them are
-cited for problems with emergency power or heat. Tonight is calm: no winter alerts right now, and the page says so." Drop V04–V06, play V10
-(Uri) next, then do V05/V07/V08/V09 on a Texas county from Uri, then V11–V13. Still inside 3–5 minutes.
+Open on Uri instead, so the hook still has numbers. Order: V01-calm → V02 → V03 → V10-calm → V05 → V07 → V08 → V09 → V11 → V12 → V13
+(V04 and V06 are dropped). Do V05/V07/V08/V09 on a Texas county from the Uri replay (click it on the Uri map or search it).
+
+**V01-calm — 0:00 (23 s slot, 44 words)**
+> In 2021, a winter storm knocked out power at 118 nursing homes in Texas. [pause] Tonight is calm: no winter alerts right now, and the page says so. So I'll show you that storm, with today's inspection data. I'm opening one Texas county from it.
+
+**V10-calm — right after V03 (17 s slot, 32 words)**
+> This is Winter Storm Uri, six hours at a time. All 254 Texas counties had a Winter Storm Warning. Today, 🔄[48] nursing homes in them are cited for emergency power or heat.
+
+Then V05 says the Texas county's name. Timing: V01-calm 23 s + V02 5 + V03 20 + V10-calm 17 + V05 22 + V07 10 + V08 26 + V09 21 +
+V11 29 + V12 25 + V13 23 = **3:41** of slots; with the click to the county and a 3 s hold on the Uri box it lands at about 3:46, inside 3–5 minutes.
+(The 2021-vs-today box on the Uri page is on screen during V10-calm; hold it 3 s.)
 
 ## Every fact here
 Same as docs/SCRIPT.md "Fixed numbers" (sources in docs/FACTS.md). Don't add a fact that isn't there.
