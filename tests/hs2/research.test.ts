@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { CONTACT_URL, DATASET_READY, citationText, datasetDownloads } from "@/components/research/downloads";
 import { OPEN_QUESTIONS } from "@/components/research/questions";
 import { researchSources } from "@/components/research/sources";
-import { loadValidation, lowerBoundAllAgree } from "@/components/research/validation";
+import { loadValidation, lowerBoundAllAgree, wilson95 } from "@/components/research/validation";
 import { CHECKS } from "@/lib/research/validation";
 
 describe("research validation helpers", () => {
@@ -31,6 +31,22 @@ describe("research validation helpers", () => {
       expect(c).toMatchObject({ agreed: src.agreed, total: src.of, unit: src.unit });
     }
     expect(checks.find((x) => x.id === "replay")).toMatchObject({ agreed: 24, total: 24 });
+  });
+
+  test("hs6 VALIDATION-2 numbers are on the page with denominators, seed and date", () => {
+    const checks = loadValidation();
+    expect(checks.find((x) => x.id === "census-county")).toMatchObject({ agreed: 99, total: 100, seed: 20261217, date: "2026-12-17" });
+    const inside = checks.find((x) => x.id === "alert-inside");
+    expect(inside).toMatchObject({ agreed: 115, total: 115, date: "2026-12-17" });
+    expect(inside?.misses).toContain("0 wrongly marked inside, 0 missed");
+    expect(checks.find((x) => x.id === "alert-points")).toMatchObject({ agreed: 344, total: 344 });
+  });
+
+  test("Wilson interval for 99 of 100 matches the 94.6%–99.8% in README and DEVPOST", () => {
+    const [lo, hi] = wilson95(99, 100);
+    expect(Math.round(lo * 1000) / 10).toBe(94.6);
+    expect(Math.round(hi * 1000) / 10).toBe(99.8);
+    expect(wilson95(0, 0)).toEqual([0, 0]);
   });
 });
 

@@ -30,3 +30,4 @@
 
 /* method.module.css sets `.page ul { list-style:disc }` (0,1,1); these beat it (0,1,2). */
 article ul.toc, article ul.cards, article ol.cards, article ul.needs { list-style:none; padding-left:0; }
+.misses { font-size:15px; color:var(--paper); background:rgba(255,255,255,.05); padding:8px 10px; border-radius:4px; }
