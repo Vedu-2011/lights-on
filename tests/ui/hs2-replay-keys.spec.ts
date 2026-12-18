@@ -59,3 +59,24 @@ test("Copy link puts the full ?t= link on the clipboard", async ({ page, context
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(new URL(copied).pathname + new URL(copied).search).toBe(`${URI}?t=3`);
 });
+
+test("arrows still step after clicking Play (focus on the button)", async ({ page }) => {
+  await page.goto(`${URI}?t=5`);
+  const when = page.locator("#main p[aria-live]").first();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await page.getByRole("button", { name: "Pause" }).click();
+  const shown = Number((await when.innerText()).match(/^Snapshot (\d+)/i)?.[1]);
+  await page.keyboard.press("ArrowRight");
+  await expect(when).toHaveText(snapshot(shown + 1));
+});
+
+test("further down the page, Space scrolls instead of playing", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto(URI);
+  await page.locator("h1").click();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(page.locator("#replay-map")).not.toBeInViewport();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Play from the start" })).toBeAttached();
+  await expect(page.getByRole("button", { name: "Pause" })).toHaveCount(0);
+});

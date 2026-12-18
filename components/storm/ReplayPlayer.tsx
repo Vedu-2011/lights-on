@@ -18,8 +18,10 @@ export type MapCell = { fips: string; s: string };
 type Props = { frames: PlayerFrame[]; cells: MapCell[]; map: ReactNode; mapKey: ReactNode; texasFocus: boolean; start: number };
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-/** Focus on these means the key already does something there (the slider has its own arrows, buttons their own space). */
-const OWN_KEYS = "input, select, textarea, button, a, summary, [contenteditable='true']";
+/** Focus on these means Space already does something there (press a button, follow a link, type). */
+const OWN_SPACE = "input, select, textarea, button, a, summary, [contenteditable='true']";
+/** Focus on these means the arrows already do something there (the slider, a picker, typing). */
+const OWN_ARROWS = "input, select, textarea, [contenteditable='true']";
 
 /** Style rule that shades this snapshot's counties and lights the cited homes inside them. */
 function snapshotStyle(cells: MapCell[], index: number): string {
@@ -112,13 +114,23 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
   // Space = play or pause, ← → = one snapshot, anywhere on the page except where the key already does something.
   function onKey(e: KeyboardEvent) {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (e.target instanceof Element && e.target.closest(OWN_KEYS)) return;
+    const target = e.target instanceof Element ? e.target : null;
+    const own = e.key === " " ? OWN_SPACE : OWN_ARROWS;
+    if (target?.closest(own)) return;
+    // Only while the player is on screen: further down the page Space scrolls as usual.
+    const box = stage.current?.getBoundingClientRect();
+    if (!box || box.bottom <= 0 || box.top >= window.innerHeight) return;
+    if (e.key === " " && e.repeat) {
+      e.preventDefault();
+      return;
+    }
     if (e.key === " ") playOrPause();
     else if (e.key === "ArrowRight") step(1);
     else if (e.key === "ArrowLeft") step(-1);
     else return;
     e.preventDefault();
   }
+  const stage = useRef<HTMLDivElement>(null);
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   useEffect(() => {
     keys.current = onKey;
@@ -158,7 +170,7 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
   const w = frames.length * barW;
 
   return (
-    <div className={styles.stage}>
+    <div className={styles.stage} ref={stage}>
       <p className={styles.when} aria-live="polite">
         Snapshot {index + 1} of {frames.length} · alerts in effect at <b>{frame.label}</b>
       </p>

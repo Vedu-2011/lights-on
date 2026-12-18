@@ -33,7 +33,10 @@ export function withTimeout<T>(work: Promise<T>, ms: number): Promise<T | null> 
 export async function tonightFor(fips: string, deps: ForecastDeps = {}, waitMs = FORECAST_WAIT_MS): Promise<ForecastLine | null> {
   const homes = loadHomeIndex().byCounty.get(fips);
   if (!homes?.length) return null;
-  const res = await withTimeout(forecastForCounty(fips, homes, deps), waitMs);
+  // Stop the NWS requests themselves at the cap too, so a hung NWS never keeps the server busy.
+  const base = deps.fetcher ?? fetch;
+  const fetcher: typeof fetch = (input, init) => base(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(waitMs) });
+  const res = await withTimeout(forecastForCounty(fips, homes, { ...deps, fetcher }), waitMs);
   return res ? countyLine(res) : null;
 }
 
