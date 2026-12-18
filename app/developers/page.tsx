@@ -34,7 +34,7 @@ const ENDPOINTS: Endpoint[] = [
   {
     path: "/api/v1/storm/{id}",
     title: "A past storm",
-    about: "The counties a saved storm covered (uri-2021 or elliott-2022), joined to today's CMS file. Same shape as tonight.",
+    about: "The counties a saved storm covered (uri-2021, elliott-2022 or jan-2024-cold), joined to today's CMS file. Same shape as tonight.",
   },
 ];
 
@@ -119,9 +119,11 @@ export default function Page() {
           </li>
           <li>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- JSON route, not a page: a plain link loads it raw */}
-            <span className={styles.mono}>id</span> is <a href="/api/v1/storm/uri-2021">uri-2021</a> or{" "}
+            <span className={styles.mono}>id</span> is <a href="/api/v1/storm/uri-2021">uri-2021</a>,{" "}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- JSON route, not a page: a plain link loads it raw */}
-            <a href="/api/v1/storm/elliott-2022">elliott-2022</a>.
+            <a href="/api/v1/storm/elliott-2022">elliott-2022</a> or{" "}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- JSON route, not a page: a plain link loads it raw */}
+            <a href="/api/v1/storm/jan-2024-cold">jan-2024-cold</a>.
           </li>
         </ul>
 
