@@ -1,9 +1,9 @@
 import type { Citation, Home } from "@/lib/schema";
 import { loadMeta } from "@/lib/data/meta";
 import { loadHomes } from "@/lib/data/homes";
-import { citationsFor } from "@/lib/data/citations";
+import { loadStateCitations } from "@/lib/data/citations";
 import { isCitedTag, isCited } from "@/lib/data/cited";
-import { rankHome } from "@/lib/data/rank";
+import type { Tier } from "@/lib/data/rank";
 import { tagLabel } from "@/lib/data/tags";
 import {
   CITATION_COLUMNS,
@@ -17,9 +17,24 @@ import {
 
 const emptyToNull = (v: number | null | undefined): number | null => (v === undefined ? null : v);
 
+/** Plain code-point order (dates are ISO, tags and CCNs are plain ASCII), so the file is the same on every machine and fast to build. */
+const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 /** Newest survey date first; on a tie E0041/E0015 first, then tag order. */
 function newestFirst(a: Citation, b: Citation): number {
-  return b.date.localeCompare(a.date) || Number(isCitedTag(b.tag)) - Number(isCitedTag(a.tag)) || a.tag.localeCompare(b.tag);
+  return byText(b.date, a.date) || Number(isCitedTag(b.tag)) - Number(isCitedTag(a.tag)) || byText(a.tag, b.tag);
+}
+
+/**
+ * The call-list tier from lib/data/rank.ts, without picking the "one citation that set the rank" (that costs seconds on 14,681 homes
+ * and the file does not need it). tests/research/dataset.test.ts checks this against rankHome for every home.
+ */
+export function tierOf(home: Pick<Home, "tags" | "citationCount" | "orderGroup">, cites: readonly Citation[]): Tier {
+  const cited = isCited(home);
+  if (cites.some((c) => !c.correctionDate)) return cited ? 1 : 2;
+  if (cites.length === 0 && home.citationCount > 0 && cited && home.orderGroup === 1) return 1;
+  if (cited) return 3;
+  return cites.length > 0 || home.citationCount > 0 ? 4 : 5;
 }
 
 export function homeRow(home: Home, cites: readonly Citation[], release: string): HomeRow {
@@ -37,7 +52,7 @@ export function homeRow(home: Home, cites: readonly Citation[], release: string)
     avg_residents_per_day: emptyToNull(home.residents),
     tags: [...home.tags].sort().join("|"),
     cited: isCited(home),
-    rank_tier: rankHome(home, cites).tier,
+    rank_tier: tierOf(home, cites),
     power_heat_citation_count: home.citationCount,
     inspection_days_with_citation: new Set(cites.map((c) => c.date)).size,
     latest_citation_date: latest?.date ?? null,
@@ -70,13 +85,13 @@ export function citationRow(home: Home, c: Citation, release: string): CitationR
 
 /** One row per home, in CMS-number order so the file is the same every time. */
 export function buildHomeRows(homes: readonly Home[], citesOf: (h: Home) => readonly Citation[], release: string): HomeRow[] {
-  return [...homes].sort((a, b) => a.ccn.localeCompare(b.ccn)).map((h) => homeRow(h, citesOf(h), release));
+  return [...homes].sort((a, b) => byText(a.ccn, b.ccn)).map((h) => homeRow(h, citesOf(h), release));
 }
 
 /** One row per citation: by CMS number, then newest first. */
 export function buildCitationRows(homes: readonly Home[], citesOf: (h: Home) => readonly Citation[], release: string): CitationRow[] {
   return [...homes]
-    .sort((a, b) => a.ccn.localeCompare(b.ccn))
+    .sort((a, b) => byText(a.ccn, b.ccn))
     .flatMap((h) => [...citesOf(h)].sort(newestFirst).map((c) => citationRow(h, c, release)));
 }
 
@@ -128,6 +143,9 @@ export function buildMeta(file: "homes" | "citations", rows: number, now: Date =
 }
 
 /** Built rows are kept per homes-file version: the data only changes with a new publish, and building takes seconds. */
+/** One home's citations straight from the state file (unsorted; the builders sort). */
+const citesOfHome = (h: Home): readonly Citation[] => loadStateCitations(h.state)[h.ccn] ?? [];
+
 const built = new WeakMap<readonly Home[], { homes?: HomeRow[]; citations?: CitationRow[] }>();
 
 function slot(homes: readonly Home[]) {
@@ -140,11 +158,11 @@ function slot(homes: readonly Home[]) {
 export function loadHomeRows(): HomeRow[] {
   const homes = loadHomes();
   const s = slot(homes);
-  return (s.homes ??= buildHomeRows(homes, citationsFor, loadMeta().release));
+  return (s.homes ??= buildHomeRows(homes, citesOfHome, loadMeta().release));
 }
 
 export function loadCitationRows(): CitationRow[] {
   const homes = loadHomes();
   const s = slot(homes);
-  return (s.citations ??= buildCitationRows(homes, citationsFor, loadMeta().release));
+  return (s.citations ??= buildCitationRows(homes, citesOfHome, loadMeta().release));
 }

@@ -3,7 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { CITATION_COLUMNS, HOME_COLUMNS, NONE_LISTED } from "@/lib/research/columns";
 import { csvCell, toCsv } from "@/lib/research/csv";
-import { buildCitationRows, buildHomeRows, buildMeta, loadCitationRows, loadHomeRows } from "@/lib/research/dataset";
+import { rankHome } from "@/lib/data/rank";
+import { loadHomes } from "@/lib/data/homes";
+import { citationsFor } from "@/lib/data/citations";
+import { tierOf, buildCitationRows, buildHomeRows, buildMeta, loadCitationRows, loadHomeRows } from "@/lib/research/dataset";
 import { dataSource } from "@/lib/data/files";
 import type { Citation, Home } from "@/lib/schema";
 
@@ -112,6 +115,8 @@ describe("row rules (made-up homes)", () => {
     expect(csvCell('a,"b"')).toBe('"a,""b"""');
     expect(csvCell("=SUM(A1)")).toBe("'=SUM(A1)");
     expect(csvCell(null)).toBe("");
+    expect(csvCell(-87.736)).toBe("-87.736");
+    expect(csvCell(false)).toBe("false");
     const text = toCsv(HOME_COLUMNS, buildHomeRows([h2], citesOf, "2026-12-02"));
     expect(text).toContain('"MADE UP HOME, ""THE"" TEST"');
     expect(text.endsWith("\r\n")).toBe(true);
@@ -135,5 +140,13 @@ describe("rank tiers (real release)", { timeout: 60_000 }, () => {
     const tiers = new Map<number, number>();
     for (const r of loadHomeRows()) tiers.set(r.rank_tier, (tiers.get(r.rank_tier) ?? 0) + 1);
     expect([...tiers.entries()].sort()).toEqual([[1, 13], [2, 49], [3, 1624], [4, 5233], [5, 7762]]);
+  });
+
+  it.skipIf(!real)("the local tier function agrees with lib/data/rank.ts for every home", () => {
+    const bad = loadHomes().filter((h) => {
+      const cites = citationsFor(h);
+      return tierOf(h, cites) !== rankHome(h, cites).tier;
+    });
+    expect(bad.map((h) => h.ccn)).toEqual([]);
   });
 });

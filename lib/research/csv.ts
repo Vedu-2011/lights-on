@@ -8,7 +8,8 @@ type Cell = string | number | boolean | null;
  */
 export function csvCell(value: Cell): string {
   const text = value === null ? "" : String(value);
-  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  // Numbers and booleans are never text a spreadsheet could run: "-87.736" must stay a number.
+  const safe = typeof value === "string" && /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
