@@ -30,6 +30,7 @@ export function countProof(csv: string, windowStart: string): ProofCounts {
   const cols = header.split(",");
   const at = (name: string) => cols.indexOf(name);
   const [iRound, iCcn, iStatus, iDate] = [at("round"), at("ccn"), at("status"), at("our_survey_date")];
+  // Plain comma split: only the last column (note) can hold quoted commas, and it is never read here.
   const rows = lines.map((l) => l.split(","));
   const roundsSeen = [...new Set(rows.map((r) => r[iRound]))];
   const homesWith = (rs: string[][]) => new Set(rs.filter((r) => CHECKED.has(r[iStatus])).map((r) => r[iCcn])).size;

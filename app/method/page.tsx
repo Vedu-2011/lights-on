@@ -213,17 +213,21 @@ export default function Page() {
       ) : (
         <p className={styles.muted}>The check results file is not loaded right now.</p>
       )}
-      <p>I looked up 130 homes in three rounds (the round column in the CSV says r1, r3 or r4):</p>
-      <ul>
-        <li>r1: 40 homes from a random draw (fixed seed, so it can be repeated). {roundText("r1")}</li>
-        <li>r3: 20 homes in counties under a live winter alert. {roundText("r3")}</li>
-        <li>r4: 60 more random homes, none picked before, plus the 10 homes with no citations here. {roundText("r4")}</li>
-      </ul>
-      <p>
-        Care Compare also listed {proof?.olderOnPage ?? 0} older citations for these homes. All were from before Dec 2, 2023, so they are left out
-        here on purpose. Care Compare shows the citation words, not the tag number, so a match means same words and same dates.
-        Heat citations (F0584) were not part of this check, because the data has none in the window.
-      </p>
+      {proof && (
+        <>
+        <p>I looked up 130 homes in three rounds (the round column in the CSV says r1, r3 or r4). Some r1 homes have no power citations here and none on Care Compare in the window, so they have no row in the CSV. The 40-home CSV lists all of them.</p>
+        <ul>
+          <li>r1: 40 homes from a random draw (fixed seed, so it can be repeated). {roundText("r1")}</li>
+          <li>r3: 20 homes in counties under a live winter alert. {roundText("r3")}</li>
+          <li>r4: 60 more random homes, none picked before, plus the 10 homes with no citations here. {roundText("r4")}</li>
+        </ul>
+        <p>
+          Care Compare also listed {proof.olderOnPage} older citations for these homes. All were from before Dec 2, 2023, so they are left out
+          here on purpose. Care Compare shows the citation words, not the tag number, so a match means same words and same dates.
+          Heat citations (F0584) were not part of this check, because the data has none in the window.
+        </p>
+        </>
+      )}
       <ul>
         <li>
           <a href="/method/proof/handcheck-all-citations.csv">Every citation compared, all three rounds</a> (CSV, one row per
