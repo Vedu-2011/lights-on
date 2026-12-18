@@ -63,6 +63,23 @@ describe("resolveAlerts", () => {
     expect(out.payload).toBe(live);
   });
 
+  it("does not call a remembered live answer 'live' once it is over 20 minutes old (saved copy instead)", async () => {
+    makeDataDir({ "homes.json": homes, "alerts-snapshot.json": snapshot });
+    quiet();
+    const live = { ...snapshot, asOf: "2026-12-17T22:00:00.000Z", source: "live" };
+    await resolveAlerts(async () => live, BEFORE_END);
+    const out = await resolveAlerts(async () => { throw new Error("down"); }, () => Date.parse("2026-12-17T22:30:00.000Z"));
+    expect(out.source).toBe("snapshot");
+  });
+
+  it("does not retry a malformed NWS answer", async () => {
+    makeDataDir({ "homes.json": homes, "alerts-snapshot.json": snapshot });
+    quiet();
+    let calls = 0;
+    await resolveAlerts(async () => { calls++; return { nope: true }; }, BEFORE_END);
+    expect(calls).toBe(1);
+  });
+
   it("logs every failed try", async () => {
     makeDataDir({ "homes.json": homes, "alerts-snapshot.json": snapshot });
     const errors = quiet();

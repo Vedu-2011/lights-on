@@ -42,6 +42,12 @@ export type LiveFetcher = () => Promise<unknown>;
 const LIVE_TRIES = 2;
 
 /**
+ * A remembered live answer counts as "live" only while it is this young. Older than this, pages fall back to the
+ * saved copy, which they label "saved copy" with its time, so nobody reads hours-old alerts as current.
+ */
+export const REMEMBERED_MAX_MS = 20 * 60_000;
+
+/**
  * The last good live NWS answer this server instance saw (raw payload, so callers can read extra fields like
  * `areas`). When NWS is slow or down, a live answer from a few minutes ago beats the saved copy from hours ago.
  */
@@ -68,7 +74,9 @@ async function tryLive(live: LiveFetcher): Promise<{ payload: unknown; parsed: A
       const payload = await live();
       const parsed = parse(payload);
       if (parsed) return { payload, parsed };
+      // A malformed answer will be malformed again; don't spend another 8 s asking.
       console.error(`[alerts] NWS answer did not match the schema (try ${attempt} of ${LIVE_TRIES})`);
+      return null;
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       console.error(`[alerts] NWS fetch failed (try ${attempt} of ${LIVE_TRIES}): ${reason}`);
@@ -80,7 +88,8 @@ async function tryLive(live: LiveFetcher): Promise<{ payload: unknown; parsed: A
 export type ResolvedAlerts = { loaded: LoadedAlerts; payload: unknown | null };
 
 /**
- * Live NWS first (when a fetcher is given, tried twice), then the last good live answer this instance saw,
+ * Live NWS first (when a fetcher is given, tried twice), then the last good live answer this instance saw (only if
+ * under REMEMBERED_MAX_MS old),
  * then the saved copy, whichever is newest. Expired alerts are dropped. `payload` is the raw live answer the
  * result came from (null for the saved copy). Sample mode never touches real alerts, and real mode never
  * falls back to made-up ones.
@@ -92,7 +101,9 @@ export async function resolveAlertsWithPayload(
   if (dataSource() !== "real") return { loaded: loadSampleAlerts(), payload: null };
   const fresh = live ? await tryLive(live) : null;
   if (fresh) lastLive = fresh;
-  const remembered = fresh ?? (live ? lastLive : null);
+  const recent =
+    live && lastLive && now() - Date.parse(lastLive.parsed.asOf) <= REMEMBERED_MAX_MS ? lastLive : null;
+  const remembered = fresh ?? recent;
   const snapshot = loadSnapshot();
   const useRemembered =
     remembered !== null &&

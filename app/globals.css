@@ -280,9 +280,12 @@ main:focus { outline: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .nowrap { white-space: nowrap; }
-/* 44px tap area for links inside text (footer, phone and Care Compare links) without changing the line height. */
-.foot a, a[href^="tel:"], a[href*="medicare.gov"] { display: inline-block; padding: 12px 0; margin: -12px 0; }
+/* 44px tap area for links inside text without changing the line height. Footer and phone links are short, so
+   inline-block; Care Compare links stay inline (so long ones still wrap) and get vertical padding only. Buttons
+   (.btn, .homes .tel) already have their own size. */
+.foot a, a[href^="tel:"]:not(.btn):not(.tel) { display: inline-block; padding: 12px 0; margin: -12px 0; }
 .foot a { white-space: nowrap; }
+a[href*="medicare.gov"]:not(.btn) { padding: 12px 0; }
 .share-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s4); }
 .share-tools .tool { font: 600 15px/1 var(--sans); min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: 4px; background: var(--ink-3); color: var(--paper); cursor: pointer; }
 .share-tools .tool:hover { background: #2A3B50; }

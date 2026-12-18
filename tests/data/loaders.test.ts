@@ -89,7 +89,7 @@ describe("format + places", () => {
     expect(titleCase("MAPLE GROVE CENTER FOR REHAB & NURSING L L C")).toBe("Maple Grove Center for Rehab & Nursing L L C");
     expect(titleCase("THE OAKS OF SMITHVILLE, LLC")).toBe("The Oaks of Smithville, LLC");
     // Round 3 judges: small word at the end, D/P SNF, O' names, ordinals.
-    expect(homeName("KIN ON  HEALTH CARE CENTER")).toBe("Kin On Health Care Center");
+    expect(homeName("A PLACE TO LEAN ON")).toBe("A Place to Lean On");
     expect(titleCase("LAKESIDE CARE CENTER D/P SNF")).toBe("Lakeside Care Center D/P SNF");
     expect(titleCase("O'BRIEN HOUSE")).toBe("O'Brien House");
     expect(titleCase("ST. MARY'S HOME")).toBe("St. Mary's Home");

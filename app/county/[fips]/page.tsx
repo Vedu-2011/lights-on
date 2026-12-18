@@ -211,10 +211,11 @@ async function County({ params }: Props) {
       {c.homes.length === 0 ? null : (
         <section className="wrap split home">
           <div id="list">
-            <p className="label">Who to call first</p>
+            <h2 className="label">Who to call first</h2>
             <p className="sorted">
               <strong>{formatCount(noDateCount)}</strong> {noDateCount === 1 ? "home here has" : "homes here have"} a
-              power or heat citation with <strong>no correction date listed</strong>. Those come first.
+              power or heat citation with <strong>no correction date listed</strong>.
+              {noDateCount === 0 ? "" : noDateCount === 1 ? " That home comes first." : " Those come first."}
             </p>
             <details className="how">
               <summary>How the order works</summary>
