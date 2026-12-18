@@ -37,7 +37,10 @@ export function homeByCcn(ccn: string): Home | null {
   return index().byCcn.get(ccn.toUpperCase()) ?? null;
 }
 
-/** Homes in one county, in call order (ranked on first use, so only that state's citations are read). */
+/**
+ * Homes in one county, in call order (ranked on first use, so only that state's citations are read).
+ * The saved order resets when homes.json changes; citation files only change with a new deploy.
+ */
 export function homesInCounty(fips: string): Home[] {
   const { byCounty, ranked } = index();
   const hit = ranked.get(fips);
