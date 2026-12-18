@@ -12,7 +12,8 @@ const TITLES: Record<string, string> = { "uri-2021": "Winter Storm Uri, Feb 2021
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const replay = isStormId(id) ? await loadReplay(id) : null;
+  if (!isStormId(id)) return shareImage({ kicker: "Lights On", sentence: "Storm replay not found.", foot: "" });
+  const replay = await loadReplay(id);
   const title = TITLES[id] ?? "Storm replay";
   const texas = id === "uri-2021";
   const f = replay ? replay.frames[peakIndex(replay.frames, texas)] : undefined;

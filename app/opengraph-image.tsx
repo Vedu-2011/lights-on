@@ -11,5 +11,5 @@ export default async function Image() {
   const alerts = await loadAlerts();
   const t = joinAlerts(alerts.counties).totals;
   const release = loadMeta().release;
-  return shareImage(tonightShare(t, alerts.asOf ? formatStamp(alerts.asOf) : null, release ? formatDay(release) : null));
+  return shareImage(tonightShare(t, alerts.source, alerts.asOf ? formatStamp(alerts.asOf) : null, release ? formatDay(release) : null));
 }

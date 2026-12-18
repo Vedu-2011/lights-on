@@ -21,31 +21,50 @@ export function cmsFoot(release: string | null): string {
 
 export type TonightCounts = { counties: number; homes: number; lampCited: number };
 
-export function tonightShare(t: TonightCounts, alertsAsOf: string | null, release: string | null): ShareText {
-  const foot = [alertsAsOf ? `NWS alerts as of ${alertsAsOf}` : null, cmsFoot(release)].filter(Boolean).join(" · ");
-  if (t.counties === 0) {
-    return {
-      kicker: "Tonight's winter alerts",
-      sentence: "No winter weather alerts are active right now. Look up any nursing home's power and heat citations.",
-      foot,
-    };
+/** Where the alerts came from (same values as LoadedAlerts.source). */
+export type AlertSource = "live" | "snapshot" | "sample" | "none";
+
+const KICKER_TONIGHT = "Tonight's winter alerts";
+const LOOK_UP = "You can still look up any nursing home's power and heat citations.";
+
+/** Same three cases as the / headline: feed down, saved copy, live. */
+export function tonightShare(t: TonightCounts, source: AlertSource, alertsAsOf: string | null, release: string | null): ShareText {
+  const saved = source === "snapshot";
+  const asOf = alertsAsOf ? `NWS alerts as of ${alertsAsOf}${saved ? " (saved copy)" : ""}` : null;
+  const foot = [asOf, cmsFoot(release)].filter(Boolean).join(" · ");
+  if (source === "none") {
+    return { kicker: KICKER_TONIGHT, sentence: `The National Weather Service alert feed is not answering right now. ${LOOK_UP}`, foot };
   }
+  if (t.counties === 0) {
+    const none = saved ? "The last saved NWS copy showed no winter weather alerts." : "No winter weather alerts are active right now.";
+    return { kicker: KICKER_TONIGHT, sentence: `${none} ${LOOK_UP}`, foot };
+  }
+  const [is, homesAre, wasCited] = saved
+    ? [t.counties === 1 ? "was" : "were", t.homes === 1 ? "home was" : "homes were", t.lampCited === 1 ? "was" : "were"]
+    : [t.counties === 1 ? "is" : "are", t.homes === 1 ? "home is" : "homes are", t.lampCited === 1 ? "was" : "were"];
   return {
-    kicker: "Tonight's winter alerts",
-    sentence: `${plural(t.counties, "county", "counties")} under winter alerts. ${formatCount(t.homes)} nursing ${t.homes === 1 ? "home" : "homes"} inside them. ${formatCount(t.lampCited)} ${t.lampCited === 1 ? "was" : "were"} ${CITED}.`,
+    kicker: saved ? "Last saved copy of the winter alerts" : KICKER_TONIGHT,
+    sentence: `${saved ? "In the last saved NWS copy, " : ""}${plural(t.counties, "county", "counties")} ${is} under winter alerts. ${formatCount(t.homes)} nursing ${homesAre} inside them. ${formatCount(t.lampCited)} ${wasCited} ${CITED}.`,
     foot,
   };
 }
 
+/** County card top line when the county has no alert. Matches the county page's wording for each source. */
+export function noAlertKicker(source: AlertSource): string {
+  if (source === "snapshot") return "No winter alert here in the last saved NWS copy";
+  if (source === "none") return "The NWS alert feed is not answering right now";
+  return "No winter alert here right now";
+}
+
 export type CountyCounts = { countyFull: string; stateName: string; homes: number; lampCited: number };
 
-export function countyShare(c: CountyCounts, alertHeadline: string | null, release: string | null): ShareText {
+export function countyShare(c: CountyCounts, alertHeadline: string | null, source: AlertSource, release: string | null): ShareText {
   const where = `${c.countyFull}, ${c.stateName}`;
   const sentence =
     c.homes === 0
       ? `${where}: the CMS file lists no Medicare or Medicaid nursing homes here.`
       : `${where}: ${plural(c.homes, "nursing home")}. ${formatCount(c.lampCited)} ${c.lampCited === 1 ? "was" : "were"} ${CITED}.`;
-  return { kicker: alertHeadline ?? "No winter alert here right now", sentence, foot: cmsFoot(release) };
+  return { kicker: alertHeadline ?? noAlertKicker(source), sentence, foot: cmsFoot(release) };
 }
 
 export type HomeShareInput = { name: string; place: string; citations: number; reason: string };

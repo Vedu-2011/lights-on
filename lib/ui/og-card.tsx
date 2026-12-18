@@ -44,19 +44,22 @@ export function shareImage(t: ShareText): ImageResponse {
             {t.sentence}
           </div>
         </div>
-        <div
-          style={{
-            display: "flex",
-            visibility: t.foot ? "visible" : "hidden",
-            background: INK_2,
-            borderRadius: 14,
-            padding: "16px 24px",
-            fontSize: 22,
-            color: MUTED,
-          }}
-        >
-          {t.foot}
-        </div>
+        {t.foot ? (
+          <div
+            style={{
+              display: "flex",
+              background: INK_2,
+              borderRadius: 14,
+              padding: "16px 24px",
+              fontSize: 22,
+              color: MUTED,
+            }}
+          >
+            {t.foot}
+          </div>
+        ) : (
+          <div style={{ display: "flex", height: 58 }} />
+        )}
       </div>
     ),
     OG_SIZE,

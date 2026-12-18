@@ -20,6 +20,6 @@ export default async function Image({ params }: { params: Promise<{ fips: string
   const c = countySummary(fips, alert);
   if (c.homes.length === 0 && !alert && !isKnownPlace(fips)) return shareImage(NOT_FOUND);
   return shareImage(
-    countyShare({ countyFull: c.countyFull, stateName: c.stateName, homes: c.homes.length, lampCited: c.lampCited }, alert?.headline ?? null, day),
+    countyShare({ countyFull: c.countyFull, stateName: c.stateName, homes: c.homes.length, lampCited: c.lampCited }, alert?.headline ?? null, alerts.source, day),
   );
 }

@@ -67,12 +67,12 @@ function TopCountyButton({ tonight }: { tonight: Tonight }) {
           {rest.map((c, i) => (
             <span key={c.fips}>
               {i ? " · " : ""}
-              <span className="nowrap">
               <Link href={`/county/${c.fips}`}>
                 {c.county}, {c.stateCode}
-              </Link>{" "}
-              ({why(c)})
-              </span>
+              </Link>
+              {/* no-break space: "(9 cited homes)" never sits alone on a line; long county names can still wrap */}
+              {"\u00a0"}
+              <span className="nowrap">({why(c)})</span>
             </span>
           ))}
         </p>

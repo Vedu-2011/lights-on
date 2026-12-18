@@ -51,19 +51,23 @@ const RESET_MS = 4000;
 
 /** Copy link + Print for a county page. Hidden on paper. */
 export function ShareTools() {
-  const [state, setState] = useState<CopyState>("idle");
+  // `tries` makes every click a new message, so the timer restarts and screen readers hear it again.
+  const [result, setResult] = useState<{ state: CopyState; tries: number }>({ state: "idle", tries: 0 });
   useEffect(() => {
-    if (state === "idle") return;
-    const t = window.setTimeout(() => setState("idle"), RESET_MS);
+    if (result.state === "idle") return;
+    const t = window.setTimeout(() => setResult((r) => ({ ...r, state: "idle" })), RESET_MS);
     return () => window.clearTimeout(t);
-  }, [state]);
+  }, [result]);
   const copy = async () => {
+    setResult((r) => ({ state: "idle", tries: r.tries }));
+    let next: CopyState = "failed";
     try {
       await navigator.clipboard.writeText(window.location.href);
-      setState("copied");
+      next = "copied";
     } catch {
-      setState("failed");
+      next = "failed";
     }
+    setResult((r) => ({ state: next, tries: r.tries + 1 }));
   };
   return (
     <div className="share-tools">
@@ -74,7 +78,7 @@ export function ShareTools() {
         Print this page
       </button>
       <span className="tool-note" role="status" aria-live="polite">
-        {COPY_WORDS[state]}
+        {COPY_WORDS[result.state]}
       </span>
     </div>
   );

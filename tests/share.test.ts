@@ -1,23 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { countyShare, homeShare, stormShare, tonightShare } from "@/lib/ui/share";
+import { countyShare, homeShare, noAlertKicker, stormShare, tonightShare } from "@/lib/ui/share";
 
 describe("share card words", () => {
   it("tonight: counts in one sentence with the data dates", () => {
-    const t = tonightShare({ counties: 12, homes: 340, lampCited: 1 }, "Thu Dec 17, 6:00 PM PT", "Dec 1, 2026");
-    expect(t.sentence).toBe("12 counties under winter alerts. 340 nursing homes inside them. 1 was cited by federal inspectors for emergency power or heat.");
+    const t = tonightShare({ counties: 12, homes: 340, lampCited: 1 }, "live", "Thu Dec 17, 6:00 PM PT", "Dec 1, 2026");
+    expect(t.sentence).toBe("12 counties are under winter alerts. 340 nursing homes are inside them. 1 was cited by federal inspectors for emergency power or heat.");
     expect(t.foot).toBe("NWS alerts as of Thu Dec 17, 6:00 PM PT · CMS inspection data released Dec 1, 2026");
   });
 
   it("tonight: no alerts says so", () => {
-    expect(tonightShare({ counties: 0, homes: 0, lampCited: 0 }, null, null).sentence).toMatch(/^No winter weather alerts/);
+    expect(tonightShare({ counties: 0, homes: 0, lampCited: 0 }, "live", null, null).sentence).toMatch(/^No winter weather alerts/);
+  });
+
+  it("tonight: a dead feed is never shown as an all clear", () => {
+    const t = tonightShare({ counties: 0, homes: 0, lampCited: 0 }, "none", null, null);
+    expect(t.sentence).toMatch(/^The National Weather Service alert feed is not answering/);
+    expect(t.sentence).not.toMatch(/No winter weather alerts/);
+  });
+
+  it("tonight: a saved copy says so, in the past tense", () => {
+    const t = tonightShare({ counties: 2, homes: 5, lampCited: 1 }, "snapshot", "Thu Dec 17, 6:00 PM PT", null);
+    expect(t.sentence).toBe("In the last saved NWS copy, 2 counties were under winter alerts. 5 nursing homes were inside them. 1 was cited by federal inspectors for emergency power or heat.");
+    expect(t.foot).toContain("(saved copy)");
+    expect(tonightShare({ counties: 0, homes: 0, lampCited: 0 }, "snapshot", null, null).sentence).toMatch(/^The last saved NWS copy showed no/);
   });
 
   it("county: uses the alert as the kicker, or says there is none", () => {
     const c = { countyFull: "Maple County", stateName: "Oregon", homes: 9, lampCited: 2 };
-    expect(countyShare(c, "Winter Storm Warning", null).kicker).toBe("Winter Storm Warning");
-    expect(countyShare(c, null, null).kicker).toBe("No winter alert here right now");
-    expect(countyShare(c, null, null).sentence).toBe("Maple County, Oregon: 9 nursing homes. 2 were cited by federal inspectors for emergency power or heat.");
-    expect(countyShare({ ...c, homes: 0 }, null, null).sentence).toMatch(/lists no Medicare or Medicaid nursing homes/);
+    expect(countyShare(c, "Winter Storm Warning", "live", null).kicker).toBe("Winter Storm Warning");
+    expect(countyShare(c, null, "live", null).kicker).toBe("No winter alert here right now");
+    expect(countyShare(c, null, "none", null).kicker).toBe(noAlertKicker("none"));
+    expect(noAlertKicker("none")).toMatch(/not answering/);
+    expect(noAlertKicker("snapshot")).toMatch(/last saved NWS copy/);
+    expect(countyShare(c, null, "live", null).sentence).toBe("Maple County, Oregon: 9 nursing homes. 2 were cited by federal inspectors for emergency power or heat.");
+    expect(countyShare({ ...c, homes: 0 }, null, "live", null).sentence).toMatch(/lists no Medicare or Medicaid nursing homes/);
   });
 
   it("home: count + the citation that ranks it, never scary words", () => {
