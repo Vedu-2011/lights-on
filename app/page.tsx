@@ -42,10 +42,10 @@ function CountyRow({ c }: { c: CountySummary }) {
   );
 }
 
-/** Above the fold on a phone: the 3 counties with the most cited homes, the first as the big button. */
 /** One line saying who the site is for (judges round 2). */
 const FOR_WHO = "For emergency managers, first responders and families with someone in a nursing home.";
 
+/** Above the fold on a phone: the 3 counties with the most cited homes, the first as the big button. */
 function TopCountyButton({ tonight }: { tonight: Tonight }) {
   const top = tonight.counties.filter((c) => c.homes > 0).slice(0, 3);
   if (top.length === 0) return null;

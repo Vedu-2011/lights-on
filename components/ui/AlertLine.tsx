@@ -13,7 +13,7 @@ export function AlertLine({ alert, prefix = "", savedAt = null, note }: Props) {
   return (
     <p className="alertline">
       <span>
-        {prefix}
+        {prefix && /^[AEIOU]/i.test(alert.headline) ? prefix.replace(/ a $/, " an ") : prefix}
         {alert.headline}
       </span>{" "}
       {others.length ? `· also ${others.join(", ")} · the last one ends ` : "until "}
