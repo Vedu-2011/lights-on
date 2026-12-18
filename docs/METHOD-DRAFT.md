@@ -1,3 +1,8 @@
+> **ARCHIVED Dec 18, 2026 (hs5, round 9). Do not quote from this file.** The live `/method` page (`app/method/page.tsx`) is the source,
+> and the new limits text is in `docs/METHOD-LIMITS.md`. This draft is stale: its citation-order counts (1,060 / 4,129) are older than
+> `docs/DATA-NOTES.md` (1,046 / 4,143), and its "91 counties" is the Dec 17, 2026 12:48 PM PST alert feed, not a current number
+> (see the dated alert-count ledger in `docs/METHOD-LIMITS.md`, section 5). Kept only as history.
+
 # /method — draft content (hs2, Dec 17, 2026)
 Every number and link below is copied from hs3's docs/DATA-NOTES.md and hs4's docs/PROOF.md (work copies dated Dec 17, 2026). Nothing invented.
 
