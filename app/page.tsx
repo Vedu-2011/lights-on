@@ -69,8 +69,10 @@ function TopCountyButton({ tonight }: { tonight: Tonight }) {
               {i ? " · " : ""}
               <Link href={`/county/${c.fips}`}>
                 {c.county}, {c.stateCode}
-              </Link>{" "}
-              ({why(c)})
+              </Link>
+              {/* no-break space: "(9 cited homes)" never sits alone on a line; long county names can still wrap */}
+              {"\u00a0"}
+              <span className="nowrap">({why(c)})</span>
             </span>
           ))}
         </p>
