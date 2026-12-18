@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { HomeFindings } from "@/components/ui/HomeFindings";
 import { MapKey, StormMap } from "@/components/ui/StormMap";
-import { loadAlerts } from "@/lib/data/cached";
+import { loadAlertsWithAreas } from "@/app/api/v1/_lib/alerts";
 import {
   dataSource,
   formatCount,
@@ -16,10 +16,18 @@ import {
   type Tonight,
   tagLabel,
   ANY_POWER_HEAT_WORDS,
+  CITED_WORDS,
 } from "@/lib/data";
 import { describeOffMap, hasShape, homeMaps } from "@/lib/ui/map";
 
 const TOP_ROWS = 8;
+
+/** "12 of 47 homes inside the warned area" (or "47 homes" when the alert covers the whole county). */
+function insideWords(c: CountySummary): string {
+  if (c.inside.homes === c.homes) return plural(c.homes, "home");
+  const cited = c.lampCited > c.inside.lampCited ? `; ${formatCount(c.lampCited)} cited in the whole county` : "";
+  return `${formatCount(c.inside.homes)} of ${plural(c.homes, "home")} inside the warned area${cited}`;
+}
 
 function CountyRow({ c }: { c: CountySummary }) {
   return (
@@ -31,11 +39,11 @@ function CountyRow({ c }: { c: CountySummary }) {
         <span className="ev">
           {c.alert.headline}
           {c.alert.events.length > 1 ? " and more · last ends " : " until "}
-          {formatShortStamp(c.alert.expires)} PT · {plural(c.homes, "home")}
+          {formatShortStamp(c.alert.expires)} PT · {insideWords(c)}
         </span>
         <span className="num">
-          <b className={c.lampCited === 0 ? "zero" : undefined}>{formatCount(c.lampCited)}</b>
-          <span>cited</span>
+          <b className={c.inside.lampCited === 0 ? "zero" : undefined}>{formatCount(c.inside.lampCited)}</b>
+          <span>cited inside</span>
         </span>
       </Link>
     </li>
@@ -45,11 +53,12 @@ function CountyRow({ c }: { c: CountySummary }) {
 /** One line saying who the site is for (judges round 2). */
 const FOR_WHO = "For emergency managers, first responders and families with someone in a nursing home.";
 
-/** Above the fold on a phone: the 3 counties with the most cited homes, the first as the big button. */
+/** Above the fold on a phone: the 3 counties with the most cited homes inside the warned area, the first as the big button. */
 function TopCountyButton({ tonight }: { tonight: Tonight }) {
-  const top = tonight.counties.filter((c) => c.homes > 0).slice(0, 3);
+  const top = tonight.counties.filter((c) => c.inside.homes > 0).slice(0, 3);
   if (top.length === 0) return null;
-  const why = (c: CountySummary) => (c.lampCited > 0 ? plural(c.lampCited, "cited home") : plural(c.homes, "home"));
+  const why = (c: CountySummary) =>
+    c.inside.lampCited > 0 ? `${plural(c.inside.lampCited, "cited home")} inside` : `${plural(c.inside.homes, "home")} inside`;
   const [first, ...rest] = top;
   return (
     <>
@@ -78,6 +87,20 @@ function TopCountyButton({ tonight }: { tonight: Tonight }) {
         </p>
       ) : null}
     </>
+  );
+}
+
+/**
+ * The bigger, county-wide count, with its own name (JUDGES-PROF fix #1). An alert often covers only part of a county,
+ * so "in an alerted county" is never the headline.
+ */
+function CountyWide({ t }: { t: Tonight["totals"] }) {
+  if (t.homes === t.inside.homes) return null;
+  return (
+    <p className="after county-wide" data-testid="hero-county-wide">
+      Counting every home in an alerted county, even outside the warned area: {plural(t.homes, "home")},{" "}
+      {formatCount(t.lampCited)} cited.
+    </p>
   );
 }
 
@@ -131,10 +154,12 @@ function Headline({ alerts, tonight, release }: { alerts: LoadedAlerts; tonight:
           {saved ? <>In the last saved NWS copy, </> : null}
           <strong>{plural(t.counties, "county", "counties")}</strong>{" "}
           {saved ? (t.counties === 1 ? "was" : "were") : t.counties === 1 ? "is" : "are"} under winter weather alerts.{" "}
-          <strong>{formatCount(t.homes)}</strong> nursing{" "}
-          {saved ? (t.homes === 1 ? "home was" : "homes were") : t.homes === 1 ? "home is" : "homes are"} inside them. <em>{formatCount(t.lampCited)}</em> {t.lampCited === 1 ? "was" : "were"} cited by federal
-          inspectors for problems with emergency power or heat.
+          <strong data-testid="hero-inside">{formatCount(t.inside.homes)}</strong> nursing{" "}
+          {saved ? (t.inside.homes === 1 ? "home was" : "homes were") : t.inside.homes === 1 ? "home is" : "homes are"} inside
+          the warned areas. <em data-testid="hero-inside-cited">{formatCount(t.inside.lampCited)}</em>{" "}
+          {t.inside.lampCited === 1 ? "was" : "were"} {CITED_WORDS} by federal inspectors.
         </h1>
+        <CountyWide t={t} />
         <TopCountyButton tonight={tonight} />
         <p className="after">
           Cited means an inspector wrote it up in the last three years. It doesn&apos;t mean a home will lose heat
@@ -157,7 +182,7 @@ function OffMapNote({ fips, tonight }: { fips: string[]; tonight: Tonight }) {
   return (
     <p className="map-note">
       Not on this map: {describeOffMap(fips)} ({plural(homes, "home")}
-      {homes ? `, ${lamp === 0 ? "none" : formatCount(lamp)} cited for emergency power or heat` : ""}). They are in the
+      {homes ? `, ${lamp === 0 ? "none" : formatCount(lamp)} ${CITED_WORDS}` : ""}). They are in the
       list.
     </p>
   );
@@ -172,9 +197,9 @@ function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight 
   if (!map) return null;
   const v = encodeURIComponent(alerts.asOf ?? "");
   const top = labelFips.map((f) => tonight.counties.find((c) => c.fips === f)?.county).filter(Boolean);
-  const label = `Map of the ${region.toLowerCase()}. ${plural(focus.length, "county", "counties")} under alerts are shaded lighter blue. ${plural(map.counts.lamp, "amber dot")} mark homes inside an alert that were cited for emergency power or heat${top.length ? `; the most are in ${top.join(", ")}` : ""}.`;
+  const label = `Map of the ${region.toLowerCase()}. ${plural(focus.length, "county", "counties")} under alerts are shaded lighter blue. ${plural(map.counts.lamp, "amber dot")} mark homes in an alerted county that were ${CITED_WORDS}${top.length ? `; the most are in ${top.join(", ")}` : ""}.`;
   const usLabel = us
-    ? `Map of the whole United States, with Alaska and Hawaii in boxes at the lower left. Counties under winter alerts are shaded lighter blue. ${plural(us.counts.lamp, "amber dot")} mark homes inside an alert that were cited for emergency power or heat.`
+    ? `Map of the whole United States, with Alaska and Hawaii in boxes at the lower left. Counties under winter alerts are shaded lighter blue. ${plural(us.counts.lamp, "amber dot")} mark homes in an alerted county that were ${CITED_WORDS}.`
     : "";
   const stamp = (
     <>
@@ -222,9 +247,10 @@ function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight 
 }
 
 export default async function Home() {
-  const alerts = await loadAlerts();
+  // Same alerts AND areas as /api/v1/tonight, so the hero number equals its totals.inside.homes.
+  const alerts = await loadAlertsWithAreas();
   const meta = loadMeta();
-  const tonight = joinAlerts(alerts.counties);
+  const tonight = joinAlerts(alerts.counties, undefined, alerts.areas);
   const rows = tonight.counties;
   return (
     <>
@@ -237,7 +263,7 @@ export default async function Home() {
             {dataSource() === "sample" ? (
               <p className="sample">Sample data: these counties and homes are made up.</p>
             ) : null}
-            <h2 className="label">Counties under alerts, most cited homes first</h2>
+            <h2 className="label">Counties under alerts, most cited homes inside the warned area first</h2>
             <ul className="counties">
               {rows.slice(0, TOP_ROWS).map((c) => (
                 <CountyRow key={c.fips} c={c} />
@@ -258,9 +284,9 @@ export default async function Home() {
             </p>
             <p className="sevkey">
               &ldquo;Cited&rdquo; here = {tagLabel("E0041").toLowerCase()} (tag E0041) or {tagLabel("E0015").toLowerCase()} (tag
-              E0015). {formatCount(tonight.totals.anyCited)} of the {formatCount(tonight.totals.homes)} homes have{" "}
-              {ANY_POWER_HEAT_WORDS}.
-              Each county page shows them all.
+              E0015). {formatCount(tonight.totals.inside.anyCited)} of the {formatCount(tonight.totals.inside.homes)} homes inside the
+              warned areas have {ANY_POWER_HEAT_WORDS}. &ldquo;Inside&rdquo; means the home&apos;s map point is in a forecast zone
+              or shape the alert names (or the alert covers the whole county), not just somewhere in the same county. Each county page shows them all.
             </p>
           </div>
         </section>
@@ -279,7 +305,7 @@ export default async function Home() {
             </p>
             <p>
               Lights On puts the two together: tonight&apos;s National Weather Service alerts, and three years of
-              inspection records about power and heat, for every nursing home in the country.
+              inspection records about emergency power, generators and emergency supplies, for every nursing home in the country.
             </p>
           </div>
           <div>

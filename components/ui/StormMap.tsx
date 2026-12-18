@@ -1,3 +1,4 @@
+import { CITED_WORDS } from "@/lib/data/cited";
 import type { MapData } from "@/lib/ui/map";
 
 /**
@@ -20,7 +21,7 @@ export function StormMap({ map, label, src, lazy = false }: { map: MapData; labe
   );
 }
 
-export function MapKey({ dim = true, label = "Inside an alert and cited for emergency power or heat" }: { dim?: boolean; label?: string }) {
+export function MapKey({ dim = true, label = `In an alerted county and ${CITED_WORDS}` }: { dim?: boolean; label?: string }) {
   return (
     <div className="key">
       {dim ? (

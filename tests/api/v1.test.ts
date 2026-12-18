@@ -77,7 +77,7 @@ describe("GET /api/v1/tonight", () => {
       sample: true,
       zones: { source: expect.stringMatching(/weather\.gov\/gis\/PublicZones/), effective: "2026-04-16" },
     });
-    expect(body.words.cited).toMatch(/emergency power or heat/);
+    expect(body.words.cited).toMatch(/emergency power or emergency supplies/);
     expect(body.words.anyPowerHeat).toMatch(/including generator tests/);
     // Both counties have 1 cited home; 99001 wins on "any power or heat" (2 vs 1).
     expect(body.counties.map((c: { fips: string }) => c.fips)).toEqual(["99001", "99002"]);

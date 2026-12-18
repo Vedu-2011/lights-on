@@ -24,6 +24,7 @@ import {
   telHref,
   titleCase,
   ANY_POWER_HEAT_WORDS,
+  CITED_WORDS,
 } from "@/lib/data";
 import type { Home } from "@/lib/schema";
 import type { Rank, Tier } from "@/lib/data/rank";
@@ -42,11 +43,11 @@ export async function generateMetadata({ params }: Props) {
   return { title: `${p.countyFull}, ${p.stateName} — Lights On` };
 }
 
-/** Alt-text sentence for the amber dots (homes inside an alert and cited, anywhere in the map's box). */
+/** Alt-text sentence for the amber dots (homes in an alerted county and cited, anywhere in the map's box). */
 const amberWords = (n: number) =>
   n === 0
-    ? "No amber dots: no home on this map is both inside an alert and cited for emergency power or heat."
-    : `${n === 1 ? "One amber dot is a home" : `${formatCount(n)} amber dots are homes`} inside an alert and cited for emergency power or heat.`;
+    ? `No amber dots: no home on this map is both in an alerted county and ${CITED_WORDS}.`
+    : `${n === 1 ? "One amber dot is a home" : `${formatCount(n)} amber dots are homes`} in an alerted county and ${CITED_WORDS}.`;
 
 /** How many homes the county list shows before "Show all". */
 const FIRST_ROWS = 10;
@@ -193,8 +194,8 @@ async function County({ params }: Props) {
                   on an average day
                 </>
               ) : null}
-              . Inspectors cited <em>{formatCount(c.lampCited)}</em> of them for
-              emergency power or heat. <strong>{formatCount(c.anyCited)}</strong>{" "}
+              . <em>{formatCount(c.lampCited)}</em> of them {c.lampCited === 1 ? "was" : "were"} {CITED_WORDS}.{" "}
+              <strong>{formatCount(c.anyCited)}</strong>{" "}
               {c.anyCited === 1 ? "has" : "have"} {ANY_POWER_HEAT_WORDS}.
             </p>
           )}
@@ -214,7 +215,7 @@ async function County({ params }: Props) {
             <h2 className="label">Who to call first</h2>
             <p className="sorted">
               <strong>{formatCount(noDateCount)}</strong> {noDateCount === 1 ? "home here has" : "homes here have"} a
-              power or heat citation with <strong>no correction date listed</strong>.
+              power, generator or supplies citation with <strong>no correction date listed</strong>.
               {noDateCount === 0 ? "" : noDateCount === 1 ? " That home comes first." : " Those come first."}
             </p>
             <details className="how">

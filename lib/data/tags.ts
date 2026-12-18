@@ -15,8 +15,10 @@ export const TAGS: Record<string, TagInfo> = {
     cited: true,
   },
   E0015: {
-    label: "Heat and power plan",
-    about: "a plan for food, water, medicine, and keeping the building warm or cool enough, including the power to run it.",
+    // CMS's own words for E0015: "Address subsistence needs for staff and patients" (docs/FACTS.md F5). Not a heat rule:
+    // no heat-specific tag (F0584 heat) has any rows in the CMS file, so no label or headline says "heat" (JUDGES-PROF #3).
+    label: "Emergency supplies plan",
+    about: "a plan for the basic needs of staff and residents in an emergency, like food, water and supplies. CMS calls it \"Address subsistence needs for staff and patients.\"",
     cited: true,
   },
   K0918: {
