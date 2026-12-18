@@ -3,7 +3,7 @@ import Link from "next/link";
 import { methodNumbers } from "@/components/method/numbers";
 import { CONTACT_URL, PROOF_DOWNLOADS, REPO_URL, citationText, datasetDownloads } from "@/components/research/downloads";
 import { OPEN_QUESTIONS } from "@/components/research/questions";
-import { CheckList, DownloadList, QuestionList, SourceList } from "@/components/research/Sections";
+import { CheckList, CheckTable, DownloadList, QuestionList, SourceList } from "@/components/research/Sections";
 import { EAGLE_I_CREDIT, researchSources } from "@/components/research/sources";
 import { LimitsList, PreStatedQuestion } from "@/components/research/Limits";
 import { loadValidation } from "@/components/research/validation";
@@ -39,23 +39,51 @@ export default function Page() {
   const checks = loadValidation();
   const matches = meta.countyMatches;
   const dataset = datasetDownloads();
+  const sources = researchSources();
   return (
     <div className="wrap">
-      <article className={m.page}>
+      <div className={styles.layout}>
+      <aside className={styles.rail}>
+        <nav aria-label="On this page">
+          <p className={styles.railHead}>On this page</p>
+          <Toc numbered />
+        </nav>
+        <p className={styles.railNote}>
+          Data: CMS release of {formatDay(meta.release)}.{" "}
+          <a href={REPO_URL}>Code and data on GitHub</a>.
+        </p>
+      </aside>
+      <article className={`${m.page} ${styles.paper}`}>
+        <p className={styles.kicker}>Lights On · research notes</p>
         <h1 className={m.title}>For researchers</h1>
+        <p className={styles.byline}>
+          Vedhanth, high school student · written December 2026 · CMS data release of {formatDay(meta.release)}
+        </p>
         <p className={m.lede}>
           A short, honest write-up of how Lights On works: what it measures, how I checked it, what it cannot show, and what a
           real study could test next. Every number here is counted from files in the{" "}
           <a href={REPO_URL}>public code repository</a> or quoted from a cited source.
         </p>
-        <nav aria-label="On this page">
-          <ul className={styles.toc}>
-            {SECTIONS.map(([id, label]) => (
-              <li key={id}>
-                <a href={`#${id}`}>{label}</a>
-              </li>
-            ))}
-          </ul>
+        <dl className={styles.glance} aria-label="At a glance">
+          <div>
+            <dt>Nursing homes in the CMS file</dt>
+            <dd>{formatCount(n.homes)}</dd>
+          </div>
+          <div>
+            <dt>Cited for E0041 or E0015 in 3 years</dt>
+            <dd>{formatCount(n.lampCited)}</dd>
+          </div>
+          <div>
+            <dt>Checks, each with its denominator</dt>
+            <dd>{formatCount(checks.length)}</dd>
+          </div>
+          <div>
+            <dt>Public data sources used</dt>
+            <dd>{formatCount(sources.filter((s) => s.status !== "proposed").length)}</dd>
+          </div>
+        </dl>
+        <nav aria-label="On this page" className={styles.tocInline}>
+          <Toc />
         </nav>
 
         <h2 className={m.h2} id="question">1. The question</h2>
@@ -70,7 +98,7 @@ export default function Page() {
 
         <h2 className={m.h2} id="data">2. Data</h2>
         <p>Each source, the copy I used, and a link. The CMS dates and row counts are read from the data file itself.</p>
-        <SourceList sources={researchSources()} />
+        <SourceList sources={sources} />
         <p className={m.muted}>{EAGLE_I_CREDIT}</p>
 
         <h2 className={m.h2} id="method">3. Method</h2>
@@ -126,6 +154,7 @@ export default function Page() {
           Each check names what was compared and how many. A check only covers what it compared: it shows the site copies the
           public record faithfully, not that the record is right.
         </p>
+        <CheckTable checks={checks} />
         <CheckList checks={checks} />
         <p className={styles.small}>
           Not checked: heat citations (F0584) on Care Compare, because the window has none that name heat. Citations from the same
@@ -171,6 +200,22 @@ export default function Page() {
           — Vedhanth, a high school student. Not affiliated with CMS, the National Weather Service or any university.
         </p>
       </article>
+      </div>
     </div>
+  );
+}
+
+function Toc({ numbered = false }: { numbered?: boolean }) {
+  return (
+    <ol className={numbered ? styles.railToc : styles.toc}>
+      {SECTIONS.map(([id, label], i) => (
+        <li key={id}>
+          <a href={`#${id}`}>
+            {numbered && <span className={styles.railNum}>{String(i + 1).padStart(2, "0")}</span>}
+            {label}
+          </a>
+        </li>
+      ))}
+    </ol>
   );
 }

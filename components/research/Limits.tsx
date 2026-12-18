@@ -28,6 +28,8 @@ export const WITHIN_STATE = {
 } as const;
 
 export const FIRST_E_TAG_SURVEY = "2018-01-04";
+/** E0041 + E0015 rows in the CMS fire-safety file by survey year (hs2 recount, Dec 18; same as hs6 VALIDATION-3). */
+export const E_ROWS_BY_YEAR = { 2018: 21, 2024: 938 } as const;
 
 const FESTA_DOI = "10.1136/bmjph-2025-003148";
 const RULE_URL =
@@ -86,11 +88,12 @@ export function LimitsList(p: LimitsProps) {
           citation&rdquo; count ({formatCount(p.anyCited)} homes) has its own name. Don&rsquo;t add them.
         </li>
         <li>
-          <b>The E tags are fairly new.</b> The rule had to be in place by November 15, 2017 (
+          <b>The E tags started in 2017.</b> The rule had to be in place by November 15, 2017 (
           <a href={RULE_URL}>81 FR 63860</a>), and CMS sent inspectors the guide that defines both tags in June 2017 (
           <a href={MEMO_URL}>memo S&amp;C 17-29-ALL</a>). The first E0041 or E0015 row in CMS&rsquo;s file is from an inspection
-          on {formatDay(FIRST_E_TAG_SURVEY)}. Inspectors&rsquo; habits with them may still be settling, so this site does not
-          compare with years before its window.
+          on {formatDay(FIRST_E_TAG_SURVEY)}. The file has {E_ROWS_BY_YEAR[2018]} such rows from 2018 and{" "}
+          {formatCount(E_ROWS_BY_YEAR[2024])} from 2024, but it mostly keeps recent inspections, so that rise can&rsquo;t be read as
+          a trend. This site uses only its three-year window and does not compare with earlier years.
         </li>
         <li>
           <b>States write these up differently.</b>{" "}

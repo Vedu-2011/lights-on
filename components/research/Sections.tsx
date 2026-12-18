@@ -3,7 +3,23 @@ import type { OpenQuestion } from "./questions";
 import type { Source } from "./sources";
 import { lowerBoundAllAgree, wilson95, type Check } from "./validation";
 import type { Download } from "./downloads";
+import m from "@/components/method/method.module.css";
 import styles from "./research.module.css";
+
+/** Short row names for the summary table. A check without one falls back to its full sentence. */
+const SHORT: Record<string, string> = {
+  "care-compare-citations": "Citations vs Medicare Care Compare",
+  "care-compare-zero": "No-citation homes vs Care Compare",
+  "app-vs-raw-40": "Site vs the raw CMS files",
+  "raw-spot-check": "Raw CSV spot check",
+  "county-join": "Homes given a county code",
+  "nws-zone-points": "Forecast zone vs Weather Service",
+  "nws-county-only": "“County only” homes vs Weather Service",
+  "census-county": "Home’s county vs Census address lookup",
+  "alert-inside": "“Inside the warning area”, 4 real alerts",
+  "alert-points": "Stored zone vs Weather Service point lookup",
+  replay: "Storm replay recount (Jan 2024)",
+};
 
 /** Floors, so an "at least" bound never claims more than it showed. */
 const pct1 = (x: number) => `${(Math.floor(x * 1000) / 10).toFixed(1)}%`;
@@ -12,7 +28,7 @@ const pctRound = (x: number) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
 
 export function SourceList({ sources }: { sources: Source[] }) {
   return (
-    <ul className={styles.cards}>
+    <ul className={`${styles.cards} ${styles.grid2}`}>
       {sources.map((s) => (
         <li key={s.id} className={styles.card}>
           <h3>
@@ -38,14 +54,46 @@ export function SourceList({ sources }: { sources: Source[] }) {
   );
 }
 
+export function CheckTable({ checks }: { checks: Check[] }) {
+  return (
+    <div className={m.tableWrap} role="region" aria-label="Every check at a glance" tabIndex={0}>
+      <table className={`${m.table} ${styles.checkTable}`}>
+        <caption className={m.muted}>Every check at a glance. Each row links to its details below.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Agreed</th>
+            <th scope="col">Out of</th>
+            <th scope="col">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {checks.map((c) => (
+            <tr key={c.id}>
+              <th scope="row">
+                <a href={`#check-${c.id}`}>{SHORT[c.id] ?? c.what}</a>
+              </th>
+              <td>{formatCount(c.agreed)}</td>
+              <td>
+                {formatCount(c.total)} {c.unit}
+              </td>
+              <td>{formatDay(c.date)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function CheckList({ checks }: { checks: Check[] }) {
   return (
-    <ul className={styles.cards}>
+    <ul className={`${styles.cards} ${styles.grid2}`}>
       {checks.map((c) => {
         const all = c.agreed === c.total && c.total > 0;
         const [lo, hi] = wilson95(c.agreed, c.total);
         return (
-          <li key={c.id} className={styles.card}>
+          <li key={c.id} id={`check-${c.id}`} className={styles.card}>
             <p className={styles.checkHead}>
               <span className={styles.big}>
                 {formatCount(c.agreed)} of {formatCount(c.total)}
