@@ -26,9 +26,18 @@ const DATASET_ROUTES = [
   { url: "/research/dataset/citations?format=csv", kind: "citations" as const },
 ];
 
+/**
+ * True when the route answers (anything but 404). With E2E_RESEARCH_REQUIRED=1 a 404 is a failure instead of a skip,
+ * so once hs2 + hs3 have merged, run with that flag (and use it in the merge gate) so a deleted route cannot hide.
+ */
 async function exists(request: APIRequestContext, url: string): Promise<boolean> {
-  return (await request.get(url)).status() !== 404;
+  const there = (await request.get(url)).status() !== 404;
+  if (!there && process.env.E2E_RESEARCH_REQUIRED === "1") throw new Error(`${url} answered 404 but E2E_RESEARCH_REQUIRED=1`);
+  return there;
 }
+
+/** The CMS release date the site is built on, read from the same meta file the app reads (not typed here). */
+const CMS_RELEASE = (JSON.parse(fs.readFileSync(path.resolve("public-data/meta.json"), "utf8")) as { release: string }).release;
 
 /** Header = first CSV row that is not a "#" comment row (hs3 may put version info above the header). */
 function splitCsv(text: string): { header: string[]; rows: string[][] } {
@@ -71,8 +80,9 @@ test.describe("downloads that exist today", () => {
   });
 
   test("an unknown proof file answers a real 404, not a crash", async ({ request }) => {
-    const res = await request.get("/method/proof/../../package.json");
-    expect([400, 404]).toContain(res.status());
+    for (const sneaky of ["..%2F..%2Fpackage.json", "%2e%2e%2fpackage.json", "handcheck-40.csv%00.txt"]) {
+      expect((await request.get(`/method/proof/${sneaky}`)).status(), sneaky).toBe(404);
+    }
     expect((await request.get("/method/proof/not-a-file.csv")).status()).toBe(404);
   });
 
@@ -146,10 +156,9 @@ test.describe("dataset downloads (run once hs3 merges them)", () => {
         expect(rows, "one row per home in homes.json").toHaveLength(homes().length);
         expect(new Set(rows.map((r) => r[ccnIdx])).size, "distinct homes").toBe(rows.length);
         const citedIdx = header.findIndex((h) => /^cited/i.test(h));
-        if (citedIdx >= 0) {
-          const cited = rows.filter((r) => /^(1|true|yes)$/i.test(r[citedIdx] ?? "")).length;
-          expect(cited, "cited homes match homes.json").toBe(homes().filter(isCited).length);
-        }
+        expect(citedIdx, 'a column whose name starts with "cited" (E0041/E0015 flag)').toBeGreaterThanOrEqual(0);
+        const cited = rows.filter((r) => /^(1|true|yes|y)$/i.test(r[citedIdx] ?? "")).length;
+        expect(cited, "cited homes match homes.json").toBe(homes().filter(isCited).length);
       } else {
         expect(rows.length, "citation rows").toBeGreaterThan(0);
       }
@@ -162,13 +171,13 @@ test.describe("dataset downloads (run once hs3 merges them)", () => {
     expect(res.status()).toBe(200);
     expect(res.headers()["content-type"]).toMatch(/json/);
     const body = await res.json();
-    expect(JSON.stringify(body.meta ?? body.data?.meta ?? {}), "meta names the CMS release").toContain("2026-12-02");
+    expect(JSON.stringify(body.meta ?? body.data?.meta ?? {}), "meta names the CMS release").toContain(CMS_RELEASE);
   });
 
-  test("dataset with a made-up format answers 400/404, not a crash", async ({ request }) => {
+  test("dataset with a made-up format is refused (400/406), not a crash", async ({ request }) => {
     test.skip(!(await exists(request, "/research/dataset?format=csv")), "/research/dataset is not on this build yet (hs3 has not merged it)");
     const res = await request.get("/research/dataset?format=xlsx");
-    expect([200, 400, 404, 406]).toContain(res.status());
+    expect([400, 406], "unknown format is refused").toContain(res.status());
     expect((await res.text()).toLowerCase()).not.toMatch(/stack|at object\.|typeerror/);
   });
 });
