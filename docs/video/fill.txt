@@ -1,13 +1,13 @@
 # Live numbers for make-voice.py. One line per slot: [slot] = words to say. Lines starting with # are skipped.
 # Fill the rest on recording day from the live site (same numbers as docs/SCRIPT.md), then rerun make-voice.py --fill.
 [48] = 48
-# [N] = (counties under a winter alert)
-# [M] = (nursing homes inside them)
-# [K] = (of those, cited for emergency power or heat)
-# [time] = (alert time, e.g. 7:40 PM Pacific)
-# [county name] = (the county you open)
-# [lows of X to Y degrees] = (e.g. lows of 4 to 12 degrees)
-# [home name] = (the home you open)
-# [tag in plain words] = (e.g. not testing its generator)
-# [date] = (citation date)
-# [corrected on date / no correction date listed] = (e.g. corrected on March 3rd, 2025  OR  no correction date listed)
+[N] = 99
+[M] = 525
+[K] = 138
+[time] = 7:03 PM Pacific
+[county name] = King County, Washington
+[lows of X to Y degrees] = lows of 41 to 47 degrees
+[home name] = Bailey-Boushay House
+[tag in plain words] = a problem with its heat and power plan
+[date] = August 3rd, 2026
+[corrected on date / no correction date listed] = corrected on September 3rd, 2026
