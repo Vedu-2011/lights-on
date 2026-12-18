@@ -1,0 +1,522 @@
+{
+  "release": "2026-12-02",
+  "definitions": [
+    "Cited = CMS lists the home with tag E0041 (emergency and standby power) or E0015 (emergency needs of staff and patients) on a survey from 2023-12-02 through 2026-12-02.",
+    "Separate inspections = different survey dates. (The count by CMS inspection cycle is in the note under finding 1.)",
+    "No correction date listed = the CMS Correction Date column is blank. It is not the same as still not fixed.",
+    "Winter county = the storm replay lists 3 or more different alert names for it.",
+    "All numbers come from the CMS nursing-home files only. No outside numbers."
+  ],
+  "findings": [
+    {
+      "id": "repeat",
+      "title": "Cited more than once",
+      "sentence": "240 nursing homes were cited for E0041 or E0015 on two or more different inspection days in the last three years, so the same kind of citation came up again.",
+      "caution": "That is 14.7% of the 1,637 cited homes. A citation says an inspector wrote it up; it does not say anyone was hurt. 238 of the 240 also span two or more CMS inspection cycles, and 19 were cited on three or more days. Most repeats are in Indiana (43), California (36), Illinois (32), and Nevada (29).",
+      "query": "SELECT COUNT(*) FROM homes h WHERE (SELECT COUNT(DISTINCT c.survey_date) FROM citations c WHERE c.ccn = h.ccn AND c.tag IN ('E0041', 'E0015') AND c.survey_date BETWEEN '2023-12-02' AND '2026-12-02') >= 2;",
+      "strongest": true
+    },
+    {
+      "id": "state-gap",
+      "title": "Where the citations are",
+      "sentence": "In Nevada, 46 of 65 nursing homes (70.8%) were cited for E0041 or E0015, but in Connecticut, Mississippi, and North Carolina not one home was.",
+      "caution": "Across the country 11.2% of homes (1,637 of 14,681) were cited. A gap this big may come from how each state's inspectors write up these rules, not only from how ready the homes are. This data cannot tell which. 13 places had zero cited homes (CT, DC, DE, GU, MS, NC, ND, NH, OK, RI, UT, VT, WV). The sentence only names states with 50+ homes. No Census population file was in the project data, so there is no homes-per-10,000-people number.",
+      "query": "SELECT h.state, COUNT(*) AS homes, COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM citations c WHERE c.ccn = h.ccn AND c.tag IN ('E0041', 'E0015') AND c.survey_date BETWEEN '2023-12-02' AND '2026-12-02')) AS cited FROM homes h GROUP BY h.state ORDER BY cited * 1.0 / COUNT(*) DESC;",
+      "strongest": true
+    },
+    {
+      "id": "no-correction-date",
+      "title": "No correction date listed",
+      "sentence": "6 nursing homes were cited for E0041 or E0015 and CMS lists no correction date for it; 62 homes have some power or heat citation (including generator tests) with no correction date listed.",
+      "caution": "\"No correction date listed\" is not the same as \"still not fixed\". It only means the date column is blank in the CMS file. E0041/E0015 homes are in Hawaii, Minnesota, Missouri, Nebraska, New York, and Texas. The 62-home count (any power or heat citation) is in 20 states; the biggest are New York (8), Minnesota (7), Illinois (6), and North Carolina (6). Counts only, no home names.",
+      "query": "SELECT COUNT(DISTINCT c.ccn) FROM citations c WHERE c.tag IN ('E0041', 'E0015') AND c.correction_date IS NULL AND c.survey_date BETWEEN '2023-12-02' AND '2026-12-02';  (any power or heat citation: drop the tag filter and keep the other two conditions)",
+      "strongest": false
+    },
+    {
+      "id": "winter-counties",
+      "title": "Homes in the counties with the most winter alerts",
+      "sentence": "In the Winter Storm Elliott replay, 5,647 nursing homes were in counties with 3 or more kinds of winter alerts, and 12.8% of them were cited for E0041 or E0015, which is higher than the 10.1% of homes everywhere else.",
+      "caution": "724 of 5,647 homes in 1,460 winter counties, against 913 of 9,034 elsewhere. The alerts do not cause the citations. They are only two lists put side by side, and the two groups are different states. Counting any power or heat citation (including generator tests), it is 48.4% in the winter counties and 46.3% elsewhere. \"Kinds of alerts\" means different alert names the replay lists for a county (like Wind Chill Warning and Winter Storm Warning).",
+      "query": "SELECT COUNT(*) AS homes, COUNT(*) FILTER (WHERE cited) AS cited FROM homes h JOIN replay_counties r ON r.fips = replay_county(h) WHERE r.replay = 'elliott-2022' AND CARDINALITY(r.events) >= 3;  (events = public-data/storms/elliott-2022.json counties[].events)",
+      "strongest": false
+    }
+  ],
+  "data": {
+    "release": "2026-12-02",
+    "window": {
+      "from": "2023-12-02",
+      "through": "2026-12-02"
+    },
+    "homes": 14681,
+    "citedHomes": 1637,
+    "citedSharePercent": 11.2,
+    "repeat": {
+      "homes": 240,
+      "threeOrMoreDays": 19,
+      "twoOrMoreCycles": 238,
+      "byState": {
+        "IN": 43,
+        "CA": 36,
+        "IL": 32,
+        "NV": 29,
+        "WA": 22,
+        "NE": 16,
+        "MO": 15,
+        "MA": 10,
+        "TX": 7,
+        "MI": 6,
+        "NY": 6,
+        "AR": 2,
+        "NJ": 2,
+        "OH": 2,
+        "PA": 2,
+        "SC": 2,
+        "AK": 1,
+        "FL": 1,
+        "ID": 1,
+        "KS": 1,
+        "ME": 1,
+        "MN": 1,
+        "PR": 1,
+        "WY": 1
+      }
+    },
+    "states": [
+      {
+        "state": "NV",
+        "homes": 65,
+        "cited": 46,
+        "sharePercent": 70.8,
+        "rank": 1
+      },
+      {
+        "state": "WA",
+        "homes": 193,
+        "cited": 93,
+        "sharePercent": 48.2,
+        "rank": 2
+      },
+      {
+        "state": "NE",
+        "homes": 180,
+        "cited": 70,
+        "sharePercent": 38.9,
+        "rank": 3
+      },
+      {
+        "state": "IN",
+        "homes": 507,
+        "cited": 177,
+        "sharePercent": 34.9,
+        "rank": 4
+      },
+      {
+        "state": "MA",
+        "homes": 341,
+        "cited": 101,
+        "sharePercent": 29.6,
+        "rank": 5
+      },
+      {
+        "state": "IL",
+        "homes": 663,
+        "cited": 166,
+        "sharePercent": 25,
+        "rank": 6
+      },
+      {
+        "state": "CA",
+        "homes": 1164,
+        "cited": 284,
+        "sharePercent": 24.4,
+        "rank": 7
+      },
+      {
+        "state": "ME",
+        "homes": 78,
+        "cited": 19,
+        "sharePercent": 24.4,
+        "rank": 8
+      },
+      {
+        "state": "PR",
+        "homes": 9,
+        "cited": 2,
+        "sharePercent": 22.2,
+        "rank": 9
+      },
+      {
+        "state": "AK",
+        "homes": 20,
+        "cited": 4,
+        "sharePercent": 20,
+        "rank": 10
+      },
+      {
+        "state": "WY",
+        "homes": 36,
+        "cited": 7,
+        "sharePercent": 19.4,
+        "rank": 11
+      },
+      {
+        "state": "MI",
+        "homes": 422,
+        "cited": 77,
+        "sharePercent": 18.2,
+        "rank": 12
+      },
+      {
+        "state": "OR",
+        "homes": 128,
+        "cited": 20,
+        "sharePercent": 15.6,
+        "rank": 13
+      },
+      {
+        "state": "MT",
+        "homes": 62,
+        "cited": 9,
+        "sharePercent": 14.5,
+        "rank": 14
+      },
+      {
+        "state": "MO",
+        "homes": 486,
+        "cited": 68,
+        "sharePercent": 14,
+        "rank": 15
+      },
+      {
+        "state": "SC",
+        "homes": 187,
+        "cited": 20,
+        "sharePercent": 10.7,
+        "rank": 16
+      },
+      {
+        "state": "NY",
+        "homes": 592,
+        "cited": 62,
+        "sharePercent": 10.5,
+        "rank": 17
+      },
+      {
+        "state": "AR",
+        "homes": 221,
+        "cited": 23,
+        "sharePercent": 10.4,
+        "rank": 18
+      },
+      {
+        "state": "TN",
+        "homes": 303,
+        "cited": 30,
+        "sharePercent": 9.9,
+        "rank": 19
+      },
+      {
+        "state": "MN",
+        "homes": 336,
+        "cited": 30,
+        "sharePercent": 8.9,
+        "rank": 20
+      },
+      {
+        "state": "NJ",
+        "homes": 348,
+        "cited": 30,
+        "sharePercent": 8.6,
+        "rank": 21
+      },
+      {
+        "state": "WI",
+        "homes": 323,
+        "cited": 27,
+        "sharePercent": 8.4,
+        "rank": 22
+      },
+      {
+        "state": "KS",
+        "homes": 297,
+        "cited": 23,
+        "sharePercent": 7.7,
+        "rank": 23
+      },
+      {
+        "state": "ID",
+        "homes": 80,
+        "cited": 6,
+        "sharePercent": 7.5,
+        "rank": 24
+      },
+      {
+        "state": "NM",
+        "homes": 68,
+        "cited": 5,
+        "sharePercent": 7.4,
+        "rank": 25
+      },
+      {
+        "state": "IA",
+        "homes": 387,
+        "cited": 26,
+        "sharePercent": 6.7,
+        "rank": 26
+      },
+      {
+        "state": "OH",
+        "homes": 924,
+        "cited": 60,
+        "sharePercent": 6.5,
+        "rank": 27
+      },
+      {
+        "state": "PA",
+        "homes": 656,
+        "cited": 37,
+        "sharePercent": 5.6,
+        "rank": 28
+      },
+      {
+        "state": "AZ",
+        "homes": 140,
+        "cited": 7,
+        "sharePercent": 5,
+        "rank": 29
+      },
+      {
+        "state": "FL",
+        "homes": 694,
+        "cited": 34,
+        "sharePercent": 4.9,
+        "rank": 30
+      },
+      {
+        "state": "HI",
+        "homes": 43,
+        "cited": 2,
+        "sharePercent": 4.7,
+        "rank": 31
+      },
+      {
+        "state": "TX",
+        "homes": 1177,
+        "cited": 48,
+        "sharePercent": 4.1,
+        "rank": 32
+      },
+      {
+        "state": "CO",
+        "homes": 210,
+        "cited": 7,
+        "sharePercent": 3.3,
+        "rank": 33
+      },
+      {
+        "state": "MD",
+        "homes": 221,
+        "cited": 5,
+        "sharePercent": 2.3,
+        "rank": 34
+      },
+      {
+        "state": "SD",
+        "homes": 96,
+        "cited": 2,
+        "sharePercent": 2.1,
+        "rank": 35
+      },
+      {
+        "state": "VA",
+        "homes": 289,
+        "cited": 5,
+        "sharePercent": 1.7,
+        "rank": 36
+      },
+      {
+        "state": "GA",
+        "homes": 355,
+        "cited": 2,
+        "sharePercent": 0.6,
+        "rank": 37
+      },
+      {
+        "state": "AL",
+        "homes": 224,
+        "cited": 1,
+        "sharePercent": 0.4,
+        "rank": 38
+      },
+      {
+        "state": "LA",
+        "homes": 265,
+        "cited": 1,
+        "sharePercent": 0.4,
+        "rank": 39
+      },
+      {
+        "state": "KY",
+        "homes": 266,
+        "cited": 1,
+        "sharePercent": 0.4,
+        "rank": 40
+      },
+      {
+        "state": "CT",
+        "homes": 190,
+        "cited": 0,
+        "sharePercent": 0,
+        "rank": 41
+      },
+      {
+        "state": "DC",
+        "homes": 16,
+        "cited": 0,
+        "sharePercent": 0,
+        "rank": 41
+      },
+      {
+        "state": "DE",
+        "homes": 44,
+        "cited": 0,
+        "sharePercent": 0,
+        "rank": 41
+      },
+      {
+        "state": "GU",
+        "homes": 1,
+        "cited": 0,
+        "sharePercent": 0,
+        "rank": 41
+      },
+      {
+        "state": "MS",
+        "homes": 202,
+        "cited": 0,
+        "sharePercent": 0,
+        "rank": 41
+      },
+      {
+        "state": "NC",
+        "homes": 418,
+        "cited": 0,
+        "sharePercent": 0,
+        "rank": 41
+      },
+      {
+        "state": "ND",
+        "homes": 72,
+        "cited": 0,
+        "sharePercent": 0,
+        "rank": 41
+      },
+      {
+        "state": "NH",
+        "homes": 73,
+        "cited": 0,
+        "sharePercent": 0,
+        "rank": 41
+      },
+      {
+        "state": "OK",
+        "homes": 285,
+        "cited": 0,
+        "sharePercent": 0,
+        "rank": 41
+      },
+      {
+        "state": "RI",
+        "homes": 71,
+        "cited": 0,
+        "sharePercent": 0,
+        "rank": 41
+      },
+      {
+        "state": "UT",
+        "homes": 97,
+        "cited": 0,
+        "sharePercent": 0,
+        "rank": 41
+      },
+      {
+        "state": "VT",
+        "homes": 33,
+        "cited": 0,
+        "sharePercent": 0,
+        "rank": 41
+      },
+      {
+        "state": "WV",
+        "homes": 123,
+        "cited": 0,
+        "sharePercent": 0,
+        "rank": 41
+      }
+    ],
+    "statesWithNoCitedHomes": [
+      "CT",
+      "DC",
+      "DE",
+      "GU",
+      "MS",
+      "NC",
+      "ND",
+      "NH",
+      "OK",
+      "RI",
+      "UT",
+      "VT",
+      "WV"
+    ],
+    "noCorrectionDate": {
+      "citedHomes": 6,
+      "citedByState": {
+        "HI": 1,
+        "MN": 1,
+        "MO": 1,
+        "NE": 1,
+        "NY": 1,
+        "TX": 1
+      },
+      "anyPowerOrHeatHomes": 62,
+      "anyPowerOrHeatByState": {
+        "NY": 8,
+        "MN": 7,
+        "IL": 6,
+        "NC": 6,
+        "CA": 5,
+        "TX": 4,
+        "WI": 4,
+        "HI": 3,
+        "KS": 3,
+        "MO": 3,
+        "CO": 2,
+        "FL": 2,
+        "IN": 2,
+        "AL": 1,
+        "CT": 1,
+        "MD": 1,
+        "MI": 1,
+        "NE": 1,
+        "OH": 1,
+        "PA": 1
+      }
+    },
+    "winter": {
+      "replayId": "elliott-2022",
+      "alertTypesNeeded": 3,
+      "winterCounties": 1460,
+      "winterHomes": 5647,
+      "winterCited": 724,
+      "winterSharePercent": 12.8,
+      "otherHomes": 9034,
+      "otherCited": 913,
+      "otherSharePercent": 10.1,
+      "winterAnyPowerOrHeat": 2733,
+      "otherAnyPowerOrHeat": 4186,
+      "winterAnyPowerOrHeatSharePercent": 48.4,
+      "otherAnyPowerOrHeatSharePercent": 46.3
+    }
+  }
+}

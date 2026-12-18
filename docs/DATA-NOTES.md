@@ -237,3 +237,22 @@ one. It is a separate file because `homes.json` is 3,982,044 bytes against a
 or heat one), so pages name the broader count in words and never recompute it.
 "Cited" in the amber headline still means only E0041 or E0015 (1,637 homes).
 `verify-raw.py` checks every phone against the raw CMS column.
+
+## Findings (December 17, 2026)
+
+`docs/FINDINGS.md` and `public-data/findings.json` hold four findings that use only
+the CMS files. Two scripts compute them separately and must agree exactly:
+
+- `npx vite-node --script scripts/findings.ts` reads the published snapshot
+  (`homes.json`, `citations/*.json`, `storms/elliott-2022.json`) and writes both files.
+- `python3 -I scripts/verify-findings.py` ignores the snapshot, rebuilds every number
+  from the raw CMS CSVs (SHA-256 checked) with its own code, and compares to `findings.json`.
+
+Choices: "cited" is E0041 or E0015 only. "Separate inspections" means different survey
+dates (distinct CMS inspection cycles give 238 instead of 240). "No correction date
+listed" means a blank Correction Date column. A "winter county" is one the Elliott
+replay lists with 3 or more different alert names (1,460 of 2,950 counties). Homes
+reach a replay county through `replayCounty` (script 1) and through the SSA crosswalk,
+with a Census name match for the few leftovers (script 2); no Connecticut replay county
+has 3 alert names, so Connecticut homes are "other" in both. No Census population file
+is in the project data, so there is no homes-per-10,000-people number.
