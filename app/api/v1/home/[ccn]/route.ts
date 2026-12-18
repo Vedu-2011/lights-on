@@ -1,5 +1,5 @@
 import { homeByCcn } from "@/lib/data";
-import { loadAlerts } from "@/lib/data/cached";
+import { loadAlertsWithAreas } from "../../_lib/alerts";
 import { homeBody } from "../../_lib/build";
 import { apiError, apiJson, apiOptions, CACHE_LIVE, serve } from "../../_lib/http";
 import { CcnParam, HomeBodySchema } from "../../_lib/schemas";
@@ -13,7 +13,7 @@ export async function GET(_req: Request, { params }: Ctx): Promise<Response> {
     if (!parsed.success) return apiError(400, "bad_request", parsed.error.issues[0].message);
     const home = homeByCcn(parsed.data);
     if (!home) return apiError(404, "not_found", `No nursing home with id ${parsed.data} in the CMS file.`);
-    return apiJson(HomeBodySchema, homeBody(home, await loadAlerts()), CACHE_LIVE);
+    return apiJson(HomeBodySchema, homeBody(home, await loadAlertsWithAreas()), CACHE_LIVE);
   });
 }
 

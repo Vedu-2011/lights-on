@@ -19,6 +19,8 @@ export const DataDatesSchema = z.object({
     asOf: z.string().nullable(),
   }),
   sample: z.boolean(),
+  /** NWS forecast-zone shapes used to place each home (lib/geo/home-zones.json). */
+  zones: z.object({ source: z.string(), effective: isoDay }),
 });
 export type DataDates = z.infer<typeof DataDatesSchema>;
 
@@ -33,6 +35,20 @@ export const AlertSchema = z.object({
 
 const Links = z.object({ api: z.string(), page: z.string() });
 
+/**
+ * Inside the alert's real area, not just the same county. "yes" also covers whole-county alerts and homes we
+ * can't place (insideBy says which). null = the county has no alert right now.
+ */
+export const InsideSchema = z.enum(["yes", "county-only"]);
+export const InsideBySchema = z.enum(["alert-shape", "forecast-zone", "whole-county", "county-rule"]);
+
+/** The same three counts, only for homes inside the alert's real area. */
+const InsideCounts = z.object({
+  homes: z.number().int(),
+  cited: z.number().int(),
+  anyPowerHeat: z.number().int(),
+});
+
 export const CountyRowSchema = z.object({
   fips: z.string(),
   county: z.string(),
@@ -44,6 +60,8 @@ export const CountyRowSchema = z.object({
   anyPowerHeat: z.number().int(),
   residents: z.number().int(),
   residentsReported: z.number().int(),
+  inside: InsideCounts,
+  countyOnly: z.number().int(),
   links: Links,
 });
 
@@ -52,6 +70,8 @@ const Totals = z.object({
   homes: z.number().int(),
   cited: z.number().int(),
   anyPowerHeat: z.number().int(),
+  inside: InsideCounts,
+  countyOnly: z.number().int(),
 });
 
 export const TonightSchema = z.object({
@@ -84,6 +104,8 @@ export const HomeRowSchema = z.object({
   anyPowerHeat: z.boolean(),
   priority: z.object({ group: z.number().int().min(1).max(4).nullable(), reason: z.string(), inHeadlineCount: z.boolean() }),
   tags: z.array(TagSchema),
+  inside: InsideSchema.nullable(),
+  insideBy: InsideBySchema.nullable(),
   links: Links,
 });
 
@@ -98,6 +120,8 @@ export const CountyBodySchema = z.object({
     anyPowerHeat: z.number().int(),
     residents: z.number().int(),
     residentsReported: z.number().int(),
+    inside: InsideCounts,
+    countyOnly: z.number().int(),
   }),
   homes: z.array(HomeRowSchema),
 });
