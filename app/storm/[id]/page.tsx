@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { loadHomes } from "@/components/storm/data";
 import { buildReplayMap } from "@/components/storm/map";
 import { ReplayMap } from "@/components/storm/ReplayMap";
+import { peakIndex } from "@/components/storm/peak";
 import { ReplayPlayer, type MapCell, type PlayerFrame } from "@/components/storm/ReplayPlayer";
 import { STORM_IDS, STORM_VIEW, isStormId, loadReplay, loadStormFile, type Replay } from "@/components/storm/replay";
 import styles from "@/components/storm/storm.module.css";
@@ -50,6 +51,22 @@ async function StormBody({ params }: Props) {
         {id === "uri-2021" ? "2021" : "2022"}.
       </p>
       {replay.sample && <p className={styles.sub}>Counts use made-up sample homes, not real data.</p>}
+      <ReplayPlayer
+        frames={frames}
+        cells={cells}
+        texasFocus={isUri}
+        start={peakIndex(frames, isUri)}
+        map={<ReplayMap map={map} label={isUri ? "Map of Texas counties under an alert at this snapshot" : "Map of US counties under an alert at this snapshot"} />}
+        mapKey={
+          <p className={styles.key}>
+            <span><i className={`${styles.sw} ${styles.swAlert}`} />Advisory or watch</span>
+            <span><i className={`${styles.sw} ${styles.swWarn}`} />Warning</span>
+            <span><i className={`${styles.sw} ${styles.swDot}`} />Home cited for emergency power or heat, inside an alert</span>
+            <span><i className={`${styles.sw} ${styles.swDim}`} />Same, no alert now</span>
+          </p>
+        }
+      />
+      <h2 className={styles.h2}>The whole storm</h2>
       <div className={styles.facts}>
         <div className={styles.fact}>
           <b>{fmt(replay.total.homes)}</b>
@@ -67,14 +84,15 @@ async function StormBody({ params }: Props) {
           <div className={styles.fact}>
             <b>{fmt(replay.texasTotal.citedHomes)}</b>
             <span>
-              homes cited for emergency power or heat in the {fmt(replay.texasTotal.counties)} Texas counties that got a warning
-              ({fmt(replay.texasTotal.anyHomes)} with any power or heat citation, including generator tests)
+              homes cited for emergency power or heat, out of {fmt(replay.texasTotal.homes)} nursing homes in the{" "}
+              {fmt(replay.texasTotal.counties)} Texas counties that got a warning ({fmt(replay.texasTotal.anyHomes)} with any power or
+              heat citation, including generator tests)
             </span>
           </div>
         )}
       </div>
       <p className={styles.sub}>
-        Press play or drag the slider. Each step is a snapshot of the alerts in effect, six hours apart. Times are {view.zoneName}
+        Each step is a snapshot of the alerts in effect, six hours apart. Times are {view.zoneName}
         {isUri ? " (most of Texas; El Paso is one hour earlier)" : " (the East Coast)"}. Homes are counted from the CMS file released Dec 2, 2026 (survey dates Dec 2, 2023
         to Dec 2, 2026). <Link href="/method">How this works</Link>.
       </p>
@@ -84,20 +102,6 @@ async function StormBody({ params }: Props) {
           homes in their old county by their map location, and Alaska homes in the old area their new county came from.
         </p>
       )}
-      <ReplayPlayer
-        frames={frames}
-        cells={cells}
-        texasFocus={isUri}
-        map={<ReplayMap map={map} label={isUri ? "Map of Texas counties under an alert at this snapshot" : "Map of US counties under an alert at this snapshot"} />}
-        mapKey={
-          <p className={styles.key}>
-            <span><i className={`${styles.sw} ${styles.swAlert}`} />Advisory or watch</span>
-            <span><i className={`${styles.sw} ${styles.swWarn}`} />Warning</span>
-            <span><i className={`${styles.sw} ${styles.swDot}`} />Home cited for emergency power or heat, inside an alert</span>
-            <span><i className={`${styles.sw} ${styles.swDim}`} />Same, no alert now</span>
-          </p>
-        }
-      />
       <div className={styles.others}>
         <Link href={`/storm/${other}`}>See {NAMES[other]}</Link>
       </div>

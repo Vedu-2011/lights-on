@@ -125,8 +125,60 @@ export default function Page() {
             inspectors there may write these problems under other tags. This site cannot tell which, so compare homes inside one
             state, not states with each other.
           </p>
+          <h3 className={styles.h3} id="county-share">Why some counties have such a high share</h3>
+          <p>
+            Across the whole country, {formatCount(n.lampCited)} of {formatCount(n.homes)} homes are cited ({pct(n.lampCited, n.homes)}%). A county&rsquo;s share
+            mostly follows its own state, so compare a county with its state first:
+          </p>
+          <ul>
+            {n.counties.map((c) => (
+              <li key={c.fips}>
+                <b>{c.label}:</b> {formatCount(c.cited)} of {formatCount(c.homes)} homes cited ({pct(c.cited, c.homes)}%).
+                {c.state ? ` ${c.state.name} as a whole: ${formatCount(c.state.cited)} of ${formatCount(c.state.homes)} (${pct(c.state.cited, c.state.homes)}%).` : ""}{" "}
+                The whole country: {pct(n.lampCited, n.homes)}%.
+              </li>
+            ))}
+          </ul>
+          <p>
+            A high county share is a reason to look closer, not proof that homes there are worse. It can also come from how often
+            that state&rsquo;s inspectors use these two tags.
+          </p>
+          <details className={styles.query}>
+            <summary>Every state&rsquo;s share, highest first</summary>
+            <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <caption className={styles.muted}>Homes cited for E0041 or E0015 out of all homes in the CMS file, by state</caption>
+              <thead>
+                <tr><th scope="col">State</th><th scope="col">Cited</th><th scope="col">Homes</th><th scope="col">Share</th></tr>
+              </thead>
+              <tbody>
+                {n.allStates.map((st) => (
+                  <tr key={st.code}>
+                    <th scope="row">{st.name}</th>
+                    <td>{formatCount(st.cited)}</td>
+                    <td>{formatCount(st.homes)}</td>
+                    <td>{pct(st.cited, st.homes)}%</td>
+                  </tr>
+                ))}
+                <tr>
+                  <th scope="row">Whole country</th>
+                  <td>{formatCount(n.lampCited)}</td>
+                  <td>{formatCount(n.homes)}</td>
+                  <td>{pct(n.lampCited, n.homes)}%</td>
+                </tr>
+              </tbody>
+            </table>
+            </div>
+          </details>
         </>
       )}
+      <h3 className={styles.h3} id="no-date">How many have no correction date listed</h3>
+      <p>
+        <span className={styles.num}>{formatCount(n.noDate.citations)}</span> power or heat citations, at {formatCount(n.noDate.homes)} homes,
+        have no correction date in the CMS file. Only {formatCount(n.noDate.citedHomes)} of those homes have it on an E0041 or E0015
+        citation; the rest are generator or electrical (K) tags. No date listed does not mean the problem is still there. It only
+        means CMS shows no date.
+      </p>
 
       <h2 className={styles.h2}>Which homes come first</h2>
       <p>Each home goes in the first group it fits. The order is a reading order, not a score.</p>

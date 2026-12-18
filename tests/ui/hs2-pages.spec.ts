@@ -105,3 +105,30 @@ test("method: findings list and all-rounds proof CSV (203 matched)", async ({ pa
   const rows = (await res.text()).trim().split("\n").slice(1);
   expect(rows.filter((r) => r.split(",")[3] === "MATCH")).toHaveLength(203);
 });
+
+test("round 6: call list CSV answers 400 for a bad county", async ({ request }) => {
+  expect((await request.get("/for-responders/csv?county=xyz")).status()).toBe(400);
+  expect((await request.get("/for-responders/csv?county=99999")).status()).toBe(400);
+  expect((await request.get("/for-responders/csv?county=53033")).status()).toBe(200);
+});
+
+test("round 6: Uri opens on its peak, Play sits right under the map", async ({ page }) => {
+  await page.goto("/storm/uri-2021");
+  await expect(page.getByText(/Opening on the worst snapshot/)).toBeVisible();
+  await expect(page.getByText(/^Texas, under a warning$/)).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("0 counties · 0 homes · 0 cited");
+  const map = await page.locator("#replay-map").boundingBox();
+  const play = await page.getByRole("button", { name: /play/i }).boundingBox();
+  const totals = await page.getByRole("heading", { name: "The whole storm" }).boundingBox();
+  expect(play!.y).toBeGreaterThan(map!.y);
+  expect(play!.y).toBeLessThan(totals!.y);
+  await page.getByRole("button", { name: "Play from the start" }).click();
+  await expect(page.getByText(/^Snapshot [12] of /)).toBeVisible();
+});
+
+test("round 6: /method compares county, state and national shares", async ({ page }) => {
+  await page.goto("/method#county-share");
+  await expect(page.locator("#county-share")).toBeVisible();
+  await expect(page.getByText(/whole country: 11%/i).first()).toBeVisible();
+  await expect(page.locator("#no-date")).toBeVisible();
+});

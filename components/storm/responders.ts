@@ -11,6 +11,7 @@ import {
   homeName,
   isCited,
   isCitedTag,
+  isKnownPlace,
   loadHomes,
   phoneFor,
   place,
@@ -117,6 +118,12 @@ export function toRow(home: Home, cites: readonly Citation[], alert: CountyAlert
     alert: alert ? alertWords(alert) : null,
     careCompare: careCompareUrl(home),
   };
+}
+
+/** A county code the call list can filter by: 5 digits, and a county I have a name for or a home in. */
+export function isKnownCounty(code: string): boolean {
+  if (!/^\d{5}$/.test(code)) return false;
+  return isKnownPlace(code) || loadHomes().some((h) => h.countyFips === code);
 }
 
 export async function buildResponderList(countyParam: string | undefined): Promise<ResponderList> {
