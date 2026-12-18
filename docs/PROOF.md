@@ -44,7 +44,7 @@ that count also includes the 5 made-up sample homes, whose made-up counties matc
 | Cited (E0041 or E0015) | 138 | 10 | **128** |
 | Any power or heat citation (including generator tests) | 386 | 69 | **317** |
 
-How each of the 525 was decided: 524 by forecast zone, 1 by the county rule (home could not be placed), 0 by alert shape
+How each of the 525 was decided: 524 by forecast zone (421 of them outside), 1 by the county rule (home could not be placed), 0 by alert shape
 (none of tonight's winter alerts carried a polygon), 0 whole-county. 71 of the 99 counties have at least one county-only home.
 Biggest moves: King County, WA 47 of 47 (alert is for the Cascades zones WAZ302/WAZ303), Alameda County, CA 64 of 69 (CAZ510),
 Multnomah County, OR 33 of 33 (ORZ119/ORZ126), Pierce County, WA 21 of 21 (WAZ304).

@@ -32,6 +32,8 @@ function readDbf(path: string): Record<string, string>[] {
   const rows: Record<string, string>[] = [];
   for (let i = 0; i < count; i++) {
     const start = headerLen + i * recordLen;
+    // Deleted rows would shift every code onto the wrong shape; refuse instead of guessing.
+    if (buf[start] === 0x2a) throw new Error(`dbf row ${i} is marked deleted; rebuild the shapefile first`);
     rows.push(
       Object.fromEntries(fields.map((f) => [f.name, buf.toString("latin1", start + f.offset, start + f.offset + f.length).trim()])),
     );
@@ -61,8 +63,10 @@ function readShp(path: string): Ring[][] {
         });
       });
       shapes.push(rings);
-    } else {
+    } else if (type === 0) {
       shapes.push([]);
+    } else {
+      throw new Error(`Shape type ${type} at byte ${at}: only 2D polygons (type 5) are supported`);
     }
     at = content + contentBytes;
   }

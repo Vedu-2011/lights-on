@@ -36,5 +36,6 @@ export function insideFor(home: HomePoint, area: CountyArea | undefined, zoneOf 
     if (area.zones.includes(zone)) return { inside: "yes", by: "forecast-zone" };
   }
   if (!hasPoint) return { inside: "yes", by: "county-rule" };
-  return { inside: "county-only", by: area.polygons.length > 0 ? "alert-shape" : "forecast-zone" };
+  // Zones were the finer test whenever the alert named any; otherwise it was the alert's own shape.
+  return { inside: "county-only", by: area.zones.length > 0 ? "forecast-zone" : "alert-shape" };
 }

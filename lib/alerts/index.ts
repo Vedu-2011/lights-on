@@ -6,8 +6,8 @@ import { AlertsResponseSchema, winterEvents, type AlertsResponse, type CountyAle
 export { winterEvents };
 export type { AlertsResponse, CountyAlert };
 
-/** The live response also says how many winter alerts were dropped because they were malformed. */
 /**
+ * The live response also says how many winter alerts were dropped because they were malformed (`skipped`).
  * `areas` (optional, county FIPS → zones / shapes) says which part of each county is really under an alert;
  * lib/geo/inside.ts turns it into inside: "yes" | "county-only" per home. Old clients can ignore it.
  */

@@ -27,7 +27,9 @@ Inside the warning area vs same county (round 7, hs4). Most winter alerts cover 
 - County rows and totals (`tonight`, `storm`, `county`): `inside` `{ homes, cited, anyPowerHeat }` for homes inside, and
   `countyOnly` = homes in the county but outside the alert's zones/shape. `homes`/`cited`/`anyPowerHeat` keep counting the whole county.
 - `/api/alerts` (the raw county feed) now also returns `areas`: county FIPS → `{ whole, zones, polygons }` for pages to use with
-  `insideFor()` in lib/geo/inside.ts.
+  `insideFor()` in lib/geo/inside.ts — server-side only (it loads the 258 KB home-zones.json; never import it in a client component).
+- Known gap: `/api/v1` keeps its own 5-minute alerts cache (`loadAlertsWithAreas`), separate from the pages' `loadAlerts()`, so
+  for a few minutes the two can show different `asOf` times. Fix later by having lib/data/cached use the same loader (hs1 file).
 
 Errors (never cached, CORS open): `{ "error": { "code": "bad_request" | "not_found" | "server_error", "message": "…" } }`
 - 400: id fails its Zod pattern (fips 5 digits; ccn 6 letters/digits, upper-cased; storm `[a-z0-9-]{1,40}`).
