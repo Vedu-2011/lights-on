@@ -277,7 +277,14 @@ main:focus { outline: none; }
   .homes .tel { margin-left: calc(2 * var(--s3) + 56px); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.share-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s4); }
+.share-tools .tool { font: 600 15px/1 var(--sans); min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: 4px; background: var(--ink-3); color: var(--paper); cursor: pointer; }
+.share-tools .tool:hover { background: #2A3B50; }
+.share-tools .tool:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+.share-tools .tool-note { font-size: 14px; color: var(--soft); }
+
 @media print {
+  .share-tools,
   .strip, .mast, .nav, .foot, .skip, .lede .go { display: none !important; }
   .homes .tel { background: none; color: #1A1A1A; padding: 0; }
   details.all-homes summary { display: none; }
