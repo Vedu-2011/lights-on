@@ -108,7 +108,8 @@ async function StormBody({ params }: Props) {
       <p className={styles.sub}>
         Each step is a snapshot of the alerts in effect, six hours apart. Times are {view.zoneName}
         {isUri ? " (most of Texas; El Paso is one hour earlier)" : " (the East Coast)"}. Homes are counted from the CMS file released Dec 2, 2026 (survey dates Dec 2, 2023
-        to Dec 2, 2026). <Link href="/method">How this works</Link>.
+        to Dec 2, 2026). Each home is counted once, in the county it sits in, and the{" "}
+        <Link href="/developers">storm API</Link> gives these same totals. <Link href="/method">How this works</Link>.
       </p>
       {replay.outage && (
         <>
