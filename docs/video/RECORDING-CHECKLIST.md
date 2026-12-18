@@ -10,7 +10,7 @@ Do these in order on recording day. Script: docs/SCRIPT.md. Facts: docs/FACTS.md
 5. Screen 1920×1080, browser zoom 125%, bookmarks bar hidden, notifications off, only the needed tabs open.
 6. Do one silent run-through of every click (2 minutes). Then record the clips in docs/video/SHOTLIST.md. Voice: your own, or an AI voice reading
    docs/video/VOICEOVER.md (your choice; if AI, keep the 🔄 Voiceover line in DEVPOST.md).
-7. Check the length: must be 3:00–5:00 (event rule). Aim for 3:30–4:00.
+7. Check the length: must be 3:00–5:00 (event rule). Aim for 3:30–4:30.
 8. Watch it once full screen: every number on screen matches what you say; no "unsafe"/"dangerous"; you say "I", never "we".
 9. Upload to YouTube as Unlisted. Put the link in docs/DEVPOST.md "Links" and on Devpost.
 10. Backup: keep the MP4 file in the Hackstead folder (not in git).

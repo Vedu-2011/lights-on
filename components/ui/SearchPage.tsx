@@ -2,7 +2,9 @@ import Link from "next/link";
 import { citationsFor, dataSource, formatCount, homeName, plural, searchHomes, titleCase } from "@/lib/data";
 import { homeStatus } from "@/lib/ui/status";
 
-export const MAX_QUERY = 80;
+import { MAX_QUERY } from "@/lib/data/known";
+
+export { MAX_QUERY };
 
 export function SearchForm({ q }: { q: string }) {
   return (

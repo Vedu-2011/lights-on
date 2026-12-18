@@ -127,6 +127,11 @@ p { margin: 0 0 var(--s4); max-width: 68ch; }
 details.all-counties summary { cursor: pointer; color: var(--cold); font-size: 15px; padding: var(--s2) 0; }
 
 /* Plain-words band */
+.findings { margin-top: var(--s7); }
+.findings ul, .findings .more { max-width: 72ch; }
+.findings ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s5); }
+.findings li p { margin: 0; font-size: 18px; line-height: 1.5; }
+.findings li .caution { margin-top: var(--s2); font-size: 15px; color: var(--muted); }
 .band { background: var(--ink-2); padding: var(--s7) 0; margin-top: var(--s8); }
 .band .cols { display: grid; gap: var(--s6); }
 .band h2 { margin-bottom: var(--s3); }
