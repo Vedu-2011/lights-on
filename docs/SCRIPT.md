@@ -68,7 +68,7 @@ the site shows its last saved copy, with the time." That's a feature, keep it in
 - CMS data released Dec 2, 2026 (FACTS Part 2).
 
 ## Word count
-Spoken words ("Say" column, counted by script Dec 17 round 5, after the teen-judge fixes): **594 words ≈ 3:58 at 150 words/min**.
+Spoken words ("Say" column, counted by script Dec 17 round 5, after the teen-judge fixes): **594 words ≈ 3:58 at 150 words/min** (598 if the 🔄 slots are counted the VOICEOVER way).
 Every row fits its slot at about 150 words/min. The time column adds clicks and pauses → **4:28**. Without the FORECAST row:
 563 words, ~4:12. If a take runs long, cut the FORECAST row first, then the "Notice the words" row; never the honesty, findings
 caveat or proof lines. Hard limit: the finished video must stay under 5:00 (event rule 3–5 minutes).

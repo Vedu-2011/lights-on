@@ -129,7 +129,7 @@ The site uses 5 citation codes. E codes are emergency-planning rules; K codes ar
 
 - It works on real data for the whole country: 14,681 nursing homes and 11,311 power or heat citations of any kind (all five codes, including generator tests) from the last 3 years.
   1,637 homes were cited for emergency power or heat (E0041 or E0015); 6,919 have any power or heat citation.
-- It's checked. A script checked 120 homes against Medicare's Care Compare site: 203 of 203 power citations matched, with the same
+- It's checked. A script checked 120 homes against Medicare's Care Compare site: 203 of 203 power and generator citations matched, with the same
   survey date and the same correction date (100 homes picked at random, 20 from counties under a winter alert on Dec 17). A second test
   script compared 40 random homes with the raw government files: every citation code and date matched, 40 out of 40.
 - The replay works: during Winter Storm Uri, every one of Texas's 254 counties had a Winter Storm Warning at some point. Those
