@@ -1,0 +1,133 @@
+import { z } from "zod";
+import { winterEvents } from "@/lib/schema";
+
+/** Path ids. Checked before any file is read. */
+export const FipsParam = z.string().regex(/^\d{5}$/, "A county id is 5 digits, like 53033.");
+export const CcnParam = z
+  .string()
+  .transform((s) => s.toUpperCase())
+  .pipe(z.string().regex(/^[0-9A-Z]{6}$/, "A home id (CMS CCN) is 6 letters or digits, like 505001."));
+export const StormParam = z.string().regex(/^[a-z0-9-]{1,40}$/, "A storm id is lower-case letters, digits and dashes, like uri-2021.");
+
+const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/** Where every number came from and how fresh it is. In every response. */
+export const DataDatesSchema = z.object({
+  cms: z.object({ release: isoDay.nullable(), from: isoDay.nullable(), through: isoDay.nullable() }),
+  alerts: z.object({
+    source: z.enum(["live", "snapshot", "sample", "none", "storm"]),
+    asOf: z.string().nullable(),
+  }),
+  sample: z.boolean(),
+});
+export type DataDates = z.infer<typeof DataDatesSchema>;
+
+/** The two counts, always named in words so nobody mixes them up (planner decision 1). */
+export const WordsSchema = z.object({ cited: z.string(), anyPowerHeat: z.string() });
+
+export const AlertSchema = z.object({
+  headline: z.enum(winterEvents),
+  events: z.array(z.enum(winterEvents)),
+  expires: z.string(),
+});
+
+const Links = z.object({ api: z.string(), page: z.string() });
+
+export const CountyRowSchema = z.object({
+  fips: z.string(),
+  county: z.string(),
+  state: z.string(),
+  stateName: z.string(),
+  alert: AlertSchema,
+  homes: z.number().int(),
+  cited: z.number().int(),
+  anyPowerHeat: z.number().int(),
+  residents: z.number().int(),
+  residentsReported: z.number().int(),
+  links: Links,
+});
+
+const Totals = z.object({
+  counties: z.number().int(),
+  homes: z.number().int(),
+  cited: z.number().int(),
+  anyPowerHeat: z.number().int(),
+});
+
+export const TonightSchema = z.object({
+  data: DataDatesSchema,
+  words: WordsSchema,
+  totals: Totals,
+  counties: z.array(CountyRowSchema),
+});
+
+export const StormBodySchema = TonightSchema.extend({
+  storm: z.object({ id: z.string(), title: z.string() }),
+});
+
+export const TagSchema = z.object({ tag: z.string(), label: z.string(), cited: z.boolean() });
+
+const Phone = z.object({ digits: z.string().regex(/^\d{10}$/), display: z.string() }).nullable();
+
+export const HomeRowSchema = z.object({
+  rank: z.number().int(),
+  ccn: z.string(),
+  name: z.string(),
+  address: z.string(),
+  city: z.string(),
+  state: z.string(),
+  zip: z.string(),
+  residents: z.number().int().nullable(),
+  beds: z.number().nullable(),
+  phone: Phone,
+  cited: z.boolean(),
+  anyPowerHeat: z.boolean(),
+  priority: z.object({ group: z.number().int().min(1).max(5).nullable(), reason: z.string() }),
+  tags: z.array(TagSchema),
+  links: Links,
+});
+
+export const CountyBodySchema = z.object({
+  data: DataDatesSchema,
+  words: WordsSchema,
+  county: z.object({ fips: z.string(), county: z.string(), state: z.string(), stateName: z.string() }),
+  alert: AlertSchema.nullable(),
+  totals: z.object({
+    homes: z.number().int(),
+    cited: z.number().int(),
+    anyPowerHeat: z.number().int(),
+    residents: z.number().int(),
+    residentsReported: z.number().int(),
+  }),
+  homes: z.array(HomeRowSchema),
+});
+
+/** A home on its own (no call-list rank). Zod drops unknown keys, so parsing a row strips `rank`. */
+export const HomeOutSchema = HomeRowSchema.omit({ rank: true });
+
+export const CitationRowSchema = z.object({
+  tag: z.string(),
+  label: z.string(),
+  cited: z.boolean(),
+  inspected: isoDay,
+  severity: z.string(),
+  severityWords: z.string(),
+  description: z.string(),
+  correction: z.object({
+    corrected: z.boolean(),
+    date: isoDay.nullable(),
+    cmsStatus: z.string(),
+    words: z.string(),
+  }),
+  complaint: z.boolean(),
+});
+
+export const HomeBodySchema = z.object({
+  data: DataDatesSchema,
+  words: WordsSchema,
+  home: HomeOutSchema.extend({
+    county: z.object({ fips: z.string(), county: z.string(), state: z.string(), stateName: z.string() }),
+  }),
+  alert: AlertSchema.nullable(),
+  citations: z.array(CitationRowSchema),
+});
