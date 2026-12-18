@@ -52,7 +52,7 @@ Both responses also send `X-Lights-On-Dataset-Version` and `X-Lights-On-CMS-Rele
 | `longitude` | number | Provider Info `Longitude`, degrees. Empty if CMS gives none. |
 | `certified_beds` | number | Provider Info `Number of Certified Beds`. |
 | `avg_residents_per_day` | number | Provider Info `Average Number of Residents per Day`. Can have a decimal. |
-| `ownership_type` | text | Provider Info `Ownership Type`, unchanged. 13 values in the 2026-12-02 release (5 for profit, 5 non profit, 5 government kinds, for example `For profit - Corporation`). |
+| `ownership_type` | text | Provider Info `Ownership Type`, unchanged. 13 values in the 2026-12-02 release (4 for profit, 3 non profit, 6 government kinds, for example `For profit - Corporation`). |
 | `ownership_group` | text | The first word group of `ownership_type`: `for-profit`, `non-profit` or `government`. Empty if CMS writes something else. |
 | `in_chain` | `true`/`false` | `true` when Provider Info `Chain ID` is filled in. 10,277 homes are in a chain (613 chains); 4,404 are not. |
 | `chain_id` | text | Provider Info `Chain ID`, unchanged. Empty when the home is not in a chain. Keep as text. |

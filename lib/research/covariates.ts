@@ -12,13 +12,14 @@ export function ownershipGroup(ownership: string): "for-profit" | "non-profit" |
 
 let memo: { key: unknown; value: Record<string, Covariates> } | null = null;
 
-/** public-data/covariates.json: CCN -> ownership, chain, urban (CMS Provider Info). Empty when the file is missing or bad. */
+/** public-data/covariates.json: CCN -> ownership, chain, urban (CMS Provider Info). Real data only; a missing or bad file throws, so the dataset never ships six silent blanks. */
 export function loadCovariates(): Record<string, Covariates> {
   if (dataSource() !== "real") return {};
   const raw = readJson("covariates.json");
-  if (raw === null) return {};
+  if (raw === null) throw new Error("public-data/covariates.json is missing or unreadable (run scripts/covariates.ts or a refresh)");
   if (memo && memo.key === raw) return memo.value;
   const parsed = CovariatesFileSchema.safeParse(raw);
-  memo = { key: raw, value: parsed.success ? parsed.data : {} };
+  if (!parsed.success) throw new Error(`public-data/covariates.json does not match its schema: ${parsed.error.issues[0]?.message ?? "unknown"}`);
+  memo = { key: raw, value: parsed.data };
   return memo.value;
 }
