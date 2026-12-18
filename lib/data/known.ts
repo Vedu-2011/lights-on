@@ -1,6 +1,12 @@
 import { dataSource } from "./files";
 import { homeByCcn } from "./homes";
 import { isKnownPlace } from "./places";
+import { isStormId } from "@/components/storm/replay";
+
+/** Longest search the site renders; longer /search/<q> links are cut to this before the page (and its cache file) is made. */
+export const MAX_QUERY = 80;
+const SEARCH_PATH = /^\/search\/([^/]+)\/?$/;
+const STORM_PATH = /^\/storm\/([^/]+)\/?$/;
 
 const HOME_PATH = /^\/home\/([^/]+)\/?$/;
 const COUNTY_PATH = /^\/county\/([^/]+)\/?$/;
@@ -13,6 +19,8 @@ const FIPS = /^\d{5}$/;
  * file missing on the server) it returns false and the page shows its own not-found message, so a real home never 404s.
  */
 export function isMissingPage(pathname: string): boolean {
+  const storm = STORM_PATH.exec(pathname);
+  if (storm) return !isStormId(storm[1]);
   const home = HOME_PATH.exec(pathname);
   const county = COUNTY_PATH.exec(pathname);
   if (!home && !county) return false;
@@ -30,4 +38,22 @@ export function isMissingPage(pathname: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * For a /search/<q> link longer than MAX_QUERY letters, the shorter link to send the visitor to; otherwise null.
+ * A 300-letter query used to make Next write a cache file whose name is too long for the disk (ENAMETOOLONG).
+ */
+export function shortSearchPath(pathname: string): string | null {
+  const m = SEARCH_PATH.exec(pathname);
+  if (!m) return null;
+  let q: string;
+  try {
+    q = decodeURIComponent(m[1]);
+  } catch {
+    q = m[1];
+  }
+  const letters = Array.from(q);
+  if (letters.length <= MAX_QUERY) return null;
+  return `/search/${encodeURIComponent(letters.slice(0, MAX_QUERY).join("").trim() || "search")}`;
 }

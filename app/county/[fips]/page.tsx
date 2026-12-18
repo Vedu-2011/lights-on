@@ -10,6 +10,7 @@ import {
   dataSource,
   loadHomes,
   formatCount,
+  formatStamp,
   formatPhone,
   groupReason,
   homeName,
@@ -115,7 +116,7 @@ async function County({ params }: Props) {
     alerts.source === "live" || alerts.source === "sample"
       ? "No winter alert here right now."
       : saved
-        ? "No winter alert here in the last saved NWS copy. The live feed did not answer, so this may have changed."
+        ? `No winter alert here in the last saved NWS copy${alerts.asOf ? ` (${formatStamp(alerts.asOf)})` : ""}. The live feed did not answer, so this may have changed.`
         : "The NWS alert feed is not answering right now, so I can't say if there is an alert here.";
   const partial = c.residentsReported < c.homes.length;
   const alertFips = alerts.counties.map((a) => a.fips);
@@ -129,7 +130,7 @@ async function County({ params }: Props) {
             <Link href="/">Tonight</Link> / {c.stateName}
           </p>
           {alert ? (
-            <AlertLine alert={alert} saved={saved} />
+            <AlertLine alert={alert} savedAt={saved ? alerts.asOf : null} />
           ) : (
             <p className="alertline">{noAlert}</p>
           )}

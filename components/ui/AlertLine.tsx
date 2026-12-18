@@ -5,9 +5,10 @@ import { formatStamp } from "@/lib/data";
  * One county's alerts. `expires` is the latest end time across all listed events, so with more than one
  * event it is labelled as when the last one ends, not as the headline's end.
  */
-type Props = { alert: CountyAlert; prefix?: string; saved?: boolean; note?: string };
+/** `savedAt` = the saved NWS copy's time, set only when the page shows the saved copy (live feed down). */
+type Props = { alert: CountyAlert; prefix?: string; savedAt?: string | null; note?: string };
 
-export function AlertLine({ alert, prefix = "", saved = false, note }: Props) {
+export function AlertLine({ alert, prefix = "", savedAt = null, note }: Props) {
   const others = alert.events.filter((e) => e !== alert.headline);
   return (
     <p className="alertline">
@@ -17,7 +18,7 @@ export function AlertLine({ alert, prefix = "", saved = false, note }: Props) {
       </span>{" "}
       {others.length ? `· also ${others.join(", ")} · the last one ends ` : "until "}
       {formatStamp(alert.expires)}
-      {saved ? " · from the last saved NWS copy, may have ended" : ""}
+      {savedAt ? ` · from the last saved NWS copy (${formatStamp(savedAt)}), may have ended` : ""}
       {note ? ` · ${note}` : ""}
     </p>
   );
