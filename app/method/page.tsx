@@ -206,7 +206,7 @@ export default function Page() {
             the <span className={styles.num}>{formatCount(proof.homesWithCitations)}</span> picked homes that have any power citation here.
           </p>
           <p>
-            I also picked <span className={styles.num}>{formatCount(proof.zeroConfirmed)}</span> homes that show no power citations on
+            It also looked up <span className={styles.num}>{formatCount(proof.zeroConfirmed)}</span> homes that show no power citations on
             this site. Care Compare shows none for them in the same three years either.
           </p>
         </div>
@@ -215,7 +215,7 @@ export default function Page() {
       )}
       {proof && (
         <>
-        <p>I looked up 130 homes in three rounds (the round column in the CSV says r1, r3 or r4). Some r1 homes have no power citations here and none on Care Compare in the window, so they have no row in the CSV. The 40-home CSV lists all of them.</p>
+        <p>The script looked up 130 homes in three rounds (the round column in the CSV says r1, r3 or r4). Some r1 homes have no power citations here and none on Care Compare in the window, so they have no row in the CSV. The 40-home CSV lists all of them.</p>
         <ul>
           <li>r1: 40 homes from a random draw (fixed seed, so it can be repeated). {roundText("r1")}</li>
           <li>r3: 20 homes in counties under a live winter alert. {roundText("r3")}</li>
