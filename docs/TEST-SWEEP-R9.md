@@ -19,8 +19,14 @@ The 10 skips are by design (status and print checks run at 1440 only; "no counti
 
 | # | Failure | Cause | Owner lane | Status |
 |---|---|---|---|---|
-| 1 | `research.spec.ts` "/research loads clean, names its sources, links the data download" and "/research does not promise more than the data says" (desktop-1440) | `/research` answers **404** on `next`. `app/research/` has only `dataset/` (hs3 routes). The page itself (hs2 job `800-hackstead-research-page`) has not merged. | **hs2** | OPEN. Rerun with `E2E_RESEARCH_REQUIRED=1 npx playwright test -c playwright.e2e.config.ts research.spec.ts` after hs2 merges. Text and axe checks have not run yet. |
+| 1 | `research.spec.ts` "/research loads clean, names its sources, links the data download" and "/research does not promise more than the data says" (desktop-1440) | `/research` answers **404** on `next`. `app/research/` has only `dataset/` (hs3 routes). The page itself (hs2 job `800-hackstead-research-page`) has not merged. | **hs2** | OPEN at 60ada0c. Rerun with `E2E_RESEARCH_REQUIRED=1 npx playwright test -c playwright.e2e.config.ts research.spec.ts` after hs2 merges. Text and axe checks have not run yet. |
 | 2 | `tests/ui/smoke.spec.ts:19` "without JavaScript, search form submits and shows results": timed out at 30 s waiting for "Who to call first" on the county page | Flake under load: the whole suite hit one server at once. Alone it passes 3 of 3 in about 3 s. | tests (hs7) | FIXED: test timeout raised to 60 s. Not an app bug. |
+
+## Update, same day: hs2 merged `/research` into `next` (d5af1ae), re-tested on c4978bc
+
+- `E2E_RESEARCH_REQUIRED=1 research.spec.ts`: **14 of 14 pass** (the two `/research` tests, axe included, and all dataset checks). Failure row 1 is **closed**.
+- I added `/research` to the page list in `pages.spec.ts`: loads clean at **375 and 1440** (200, no console errors, no side scroll, axe 0 serious/critical).
+- The rest of the suite was not re-run after this merge (it changed docs, `/research` and `/method` text only). Run `npm run e2e:full` once more before the planner's production deploy.
 
 ## Passing, for the record
 
