@@ -21,3 +21,11 @@
 .page a { text-decoration:underline; text-underline-offset:3px; }
 .h3 { font-family: var(--font-serif, Georgia, serif); font-weight:600; font-size:19px; margin:40px 0 8px; }
 .mono { font-family: ui-monospace, Menlo, monospace; font-size:.9em; overflow-wrap:anywhere; }
+
+.findings { list-style:none; padding:0; margin:0 0 16px; }
+.finding { background:var(--ink-2); padding:16px; margin:0 -16px 16px; }
+.finding .h3 { margin:0 0 8px; }
+.findingLead { font-size:18px; color:var(--paper); }
+.query summary { cursor:pointer; color:var(--cold); padding:8px 0; }
+.query pre { white-space:pre-wrap; margin:8px 0 0; color:var(--soft); }
+@media (min-width:760px) { .finding { margin:0 0 16px; padding:24px; } }

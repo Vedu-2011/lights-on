@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AlertCheck } from "@/components/method/AlertCheck";
+import { loadFindings } from "@/components/method/findings";
 import { MIN_STATE_HOMES, methodNumbers } from "@/components/method/numbers";
 import { formatCount } from "@/lib/data/format";
 import styles from "@/components/method/method.module.css";
@@ -25,6 +26,7 @@ const pct = (part: number, whole: number) => (whole ? Math.round((100 * part) / 
 
 export default function Page() {
   const n = methodNumbers();
+  const found = loadFindings();
   const low = n.states[0];
   const high = n.states.at(-1);
   const zeroStates = n.states.filter((st) => st.cited === 0).length;
@@ -131,6 +133,39 @@ export default function Page() {
       <p>
         Homes with no qualifying citation ({formatCount(n.ungrouped)}) come last. Inside a group, homes with more residents per day come first.
       </p>
+
+      <h2 className={styles.h2} id="findings">What I found in the CMS data</h2>
+      {found ? (
+        <>
+          <p>
+            These come only from the CMS nursing home files (release {found.release}). A script counts them, and a second,
+            separate script counts them again from the raw files. Each one has a &ldquo;Careful&rdquo; note that says what it does not show.
+          </p>
+          <ol className={styles.findings}>
+            {found.findings.map((f) => (
+              <li key={f.id} id={`finding-${f.id}`} className={styles.finding}>
+                <h3 className={styles.h3}>{f.title}</h3>
+                <p className={styles.findingLead}>{f.sentence}</p>
+                <p>
+                  <b>Careful:</b> {f.caution}
+                </p>
+                <details className={styles.query}>
+                  <summary>The exact count, as a database query</summary>
+                  <pre className={styles.mono}>{f.query}</pre>
+                </details>
+              </li>
+            ))}
+          </ol>
+          <h3 className={styles.h3}>How the words are used here</h3>
+          <ul>
+            {found.definitions.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className={styles.muted}>The findings file is not loaded right now, so this list is empty. The rest of the site still works.</p>
+      )}
 
       <h2 className={styles.h2}>What this cannot tell you</h2>
       <div className={styles.band}>
