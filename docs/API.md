@@ -1,0 +1,30 @@
+# Lights On — public API v1 (hs4, Dec 17, 2026)
+
+Free, read-only JSON. No key. Open CORS (`Access-Control-Allow-Origin: *`). Human docs page: `/developers`.
+Code: `app/api/v1/` (routes), `app/api/v1/_lib/` (schemas, builders, HTTP helpers). Tests: `tests/api/v1.test.ts`.
+
+| Endpoint | Returns | Cache-Control |
+|---|---|---|
+| `GET /api/v1/tonight` | Counties under a winter alert now: alert, homes, `cited`, `anyPowerHeat`, residents. Sorted cited → any → homes. | `public, max-age=60, s-maxage=300, stale-while-revalidate=600` |
+| `GET /api/v1/county/{fips}` | Every home in the county in call order (priority groups 1–5, then uncited) with plain reason, tags, public business phone or null; county alert or null. | same |
+| `GET /api/v1/home/{ccn}` | The home, its county + alert, each power/heat citation with CMS status and plain correction words. | same |
+| `GET /api/v1/storm/{id}` | `uri-2021` / `elliott-2022`: counties the saved storm covered, joined to today's CMS file. Same shape as tonight + `storm`. | `public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800` |
+| `OPTIONS` on each | 204 CORS preflight | — |
+
+Every 200 body has:
+- `data.cms` `{ release, from, through }` (from public-data/meta.json; nulls if missing), `data.alerts` `{ source: live|snapshot|sample|none|storm, asOf }`, `data.sample` (true = made-up sample data).
+- `words.cited` / `words.anyPowerHeat` — the two counts in words (planner decision 1). `cited` = E0041 or E0015 only.
+
+Errors (never cached, CORS open): `{ "error": { "code": "bad_request" | "not_found" | "server_error", "message": "…" } }`
+- 400: id fails its Zod pattern (fips 5 digits; ccn 6 letters/digits, upper-cased; storm `[a-z0-9-]{1,40}`).
+- 404: county not a known place and no homes; CCN not in the CMS file; no saved storm file.
+- 500: anything else; the real error is logged on the server only.
+
+Rules the API follows:
+- Every 200 body is parsed by its Zod schema (`_lib/schemas.ts`) before it is sent, so the docs and the wire can't drift.
+- Labels from `lib/data/tags.ts`, reasons from `lib/data/cited.ts` `groupReason`, correction words from `lib/ui/status.ts`
+  `correctionLine` — the same words the pages use. Names via `homeName` (title case).
+- Phones: `phoneFor` (home's own CMS business phone, 10 digits) as `{ digits, display }` or null. No personal data.
+- Each handler calls `connection()` so it runs at request time (cacheComponents is on); tonight's alerts still come from
+  the 5-minute `"use cache"` `loadAlerts()`.
+- No paging. Largest county: Los Angeles (06037), 369 homes.
