@@ -137,6 +137,8 @@ const outageOut = (row: CountyOutage | null) =>
     ? {
         peakCustomersOut: row.peakCustomersOut,
         customerHoursOut: row.customerHoursOut,
+        rowsListed: row.rowsListed,
+        rowsExpected: row.rowsExpected,
         peakShare: row.peakShare,
         hoursAtLeast10Pct: row.hoursAtLeast10Pct,
         peakOverModeledTotal: row.peakShare !== null && row.peakShare > 1,
@@ -181,7 +183,7 @@ export function stormBody(storm: StormWithSteps): z.input<typeof StormBodySchema
 export const EXPOSURE_NOTE =
   "Exposure comes from 6-hour snapshots of the alerts, so hours are counts of snapshots x 6 and can be off by up to 6 hours. Citations are today's (CMS, Dec 2026) laid over a past storm, not what inspectors knew then. Rules: docs/EXPOSURE.md.";
 export const OUTAGE_NOTE =
-  "Power outages are EAGLE-I county counts (Brelsford et al. 2024) divided by that dataset's modeled customers per county. A missing 15-minute row means zero out OR a gap in collection. In some counties the model total is smaller than the number listed out (peakOverModeledTotal).";
+  "Power outages are EAGLE-I county counts (Brelsford et al. 2024) divided by that dataset's modeled customers per county. A missing 15-minute row means zero out OR a gap in collection, so outage is null (no data) for a county with no row, and customerHoursOut sums only the rows listed (rowsListed of rowsExpected). Times are UTC. In some counties the model total is smaller than the number listed out (peakOverModeledTotal).";
 
 /** Rank tier from lib/data/rank.ts (1–4); null = no power or heat citation. */
 function priorityOf(home: Home, cites: Citation[]) {

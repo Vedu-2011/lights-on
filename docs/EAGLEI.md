@@ -29,3 +29,9 @@ Takes 3 to 4 minutes (about 25 million rows a year, streamed).
 - Jan 2024 cold wave has no outage file (2024 files are not in this figshare release; they are on the ORNL Globus site).
 - DQI (data quality index) is downloaded but not shown; only the coverage history is used.
 - "Days with a big outage" winter note: not built.
+
+## Round 10 checks (Dec 18, hs4): missing is not zero, UTC, 15-minute step
+- **Missing is not zero.** A county with no row in the replay window is left out of `lib/data/outages/<storm>.json` and the API returns `outage: null` for it (page: "No data (no row listed)"). A county with some rows reports `rowsListed` out of `rowsExpected`, and `customerHoursOut` sums only the listed rows (a floor, not a total). The exposure table leaves these cells empty, never 0.
+- **UTC.** File timestamps are UTC (Brelsford et al. 2024). The script refuses a storm step without a trailing `Z` and does not read file times with another offset (counted as unreadable). Output has `timeZone: "UTC"`.
+- **Fixed 15-minute step.** `checkInterval()` checks every snapshot sits on the 15-minute grid (customer-hours = customers x 0.25 h per row needs it) and the script stops if one does not. Real result: Uri 744 of 745 slots have rows, 0 off-grid, one empty slot (15 minutes); Elliott 553 of 553, 0 off-grid. Stored in each output file as `intervalCheck`.
+- **Re-run (Dec 18 ~12:00 PT) on the real figshare files:** county peaks, series and counts are byte-for-byte the same as before; only the new fields were added. So the finding stays **23 of 26** (docs/FINDINGS.md finding 5).
