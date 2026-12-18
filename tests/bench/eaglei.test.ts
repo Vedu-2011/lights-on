@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countOverShare, findColumns, padFips, parseOutageRow, splitCsvLine, stormWindow, summarize } from "../../bench/eaglei/compute";
+import { countOverShare, findColumns, padFips, parseOutageRow, parseTime, splitCsvLine, stormWindow, summarize } from "../../bench/eaglei/compute";
 
 // Made-up 3-county fixture: A=01001 (1,000 customers), B=01003 (2,000), C=01005 (no customer count).
 const header = ["fips_code", "county", "state", "customers_out", "run_start_time"];
@@ -42,5 +42,21 @@ describe("EAGLE-I county summary", () => {
   });
   it("uses first and last snapshot as the window", () => {
     expect(stormWindow({ steps: [{ asOf: "2021-02-13T00:00:00Z" }, { asOf: "2021-02-20T18:00:00Z" }] })).toEqual({ startIso: "2021-02-13T00:00:00Z", endIso: "2021-02-20T18:00:00Z" });
+  });
+  it("does not round a 9.96% peak up to 10%", () => {
+    const near = [{ fips: "01001", customersOut: 996, time: "2021-02-15T00:00:00Z" }];
+    const result = summarize(near, win, new Map([["01001", 10000]]));
+    expect(result[0]!.hoursAtLeast10Pct).toBe(0);
+    expect(countOverShare(result, ["01001"], 0.1).over).toBe(0);
+  });
+  it("counts a repeated snapshot once (overlapping files)", () => {
+    const twice = [...rows, ...rows];
+    expect(summarize(twice, win, customers).find((row) => row.fips === "01001")?.customerHoursOut).toBe(113);
+  });
+  it("rejects empty counts and unknown time formats instead of guessing", () => {
+    expect(parseOutageRow(splitCsvLine("1001,A,T,,2021-02-15 00:00:00"), cols)).toBeNull();
+    expect(parseTime("2021-02-15T00:00:00+00:00")).toBeNull();
+    expect(parseTime("2021-02-15")).toBeNull();
+    expect(parseTime("2021-02-15 06:30")).toBe("2021-02-15T06:30:00Z");
   });
 });

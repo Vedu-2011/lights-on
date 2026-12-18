@@ -18,7 +18,7 @@ No mirror was used and no outage number in this repo comes from EAGLE-I yet. Lin
 
 ## What is built (works on a made-up fixture only)
 `bench/eaglei/compute.ts`, tests in `tests/bench/eaglei.test.ts`. For one replay (window = first to last snapshot in `public-data/storms/<id>.json`) it gives, per county FIPS:
-peak customers out · customer-hours out (sum of customers out × 0.25 h) · peak share and hours with 10% or more of customers out (only when a customer-count file is given; otherwise raw counts only and those two are null).
+peak customers out · customer-hours out (sum of customers out × 0.25 h; a repeated county+time row is counted once) · peak share and hours with 10% or more of customers out (only when a customer-count file is given; otherwise raw counts only and those two are null).
 
 ```
 npx vite-node --script bench/eaglei/compute.ts -- --storm uri-2021 --files <eaglei csv>[,more.csv] [--customers <county customers csv>] [--doi <doi>]
@@ -27,7 +27,7 @@ Writes `lib/data/outages/<storm>.json` (small; commit it, never the raw files). 
 
 ## Not verified (check on the real files before trusting any number)
 - Column names are matched by name from this list: fips_code/fips, customers_out, run_start_time/timestamp; customers file: county_fips/fips + customers/total_customers/max_customer_count. A different header stops the script with a plain message — it never guesses.
-- Time zone of `run_start_time` is assumed UTC (see the metadata DOI). A county with nobody out has no row (assumed) — so customer-hours is a lower bound if rows were dropped.
+- Time zone of `run_start_time` is assumed UTC (see the metadata DOI). A county with nobody out has no row (assumed).
 - The customer-count file is from Fall 2025; using it for 2021–2022 is an approximation, and Connecticut (planning regions since 2022) and Alaska county codes may not match the replay's old boundaries.
 
 ## Left to do once the files exist (job d8-hs4-eaglei steps 1, 3, 4, 5)
