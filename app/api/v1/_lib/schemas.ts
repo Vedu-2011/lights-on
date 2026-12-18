@@ -81,8 +81,34 @@ export const TonightSchema = z.object({
   counties: z.array(CountyRowSchema),
 });
 
+const Exposure = z.object({
+  level: z.enum(["warning", "watch", "advisory"]),
+  highestEvent: z.string(),
+  warningHours: z.number(),
+  alertHours: z.number(),
+  firstAlert: z.string(),
+  lastAlert: z.string(),
+});
+
+const Outage = z.object({
+  peakCustomersOut: z.number().int(),
+  customerHoursOut: z.number().int(),
+  /** Fraction of the county's modeled customers (0.12 = 12%); null when the model has no total. Can be above 1. */
+  peakShare: z.number().nullable(),
+  hoursAtLeast10Pct: z.number().nullable(),
+  peakOverModeledTotal: z.boolean(),
+});
+
 export const StormBodySchema = TonightSchema.extend({
   storm: z.object({ id: z.string(), title: z.string() }),
+  /** Uri only: the Texas counties that had any warning at some snapshot (same counts as the /storm page). */
+  texasWarning: z.object({ counties: z.number().int(), homes: z.number().int(), cited: z.number().int(), anyPowerHeat: z.number().int() }).nullable(),
+  counties: z.array(CountyRowSchema.extend({ exposure: Exposure.nullable(), outage: Outage.nullable() })),
+  notes: z.object({
+    exposure: z.string(),
+    outage: z.string().nullable(),
+    source: z.object({ paper: z.string(), data: z.string(), name: z.string() }).nullable(),
+  }),
 });
 
 export const TagSchema = z.object({ tag: z.string(), label: z.string(), cited: z.boolean() });

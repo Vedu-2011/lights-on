@@ -29,12 +29,12 @@ function summarize(alert: CountyAlert, homes: Home[]): CountySummary {
   };
 }
 
-/** Join alert counties to homes. Counties sorted by E0041/E0015-cited homes, then any cited, then homes. */
-export function joinAlerts(alerts: CountyAlert[]): Tonight {
+/** Join alert counties to homes (`homesFor` = which homes belong to a county; storm replays pass the old-county crosswalk). Counties sorted by E0041/E0015-cited homes, then any cited, then homes. */
+export function joinAlerts(alerts: CountyAlert[], homesFor: (fips: string) => Home[] = homesInCounty): Tonight {
   const seen = new Set<string>();
   const counties = alerts
     .filter((a) => (seen.has(a.fips) ? false : (seen.add(a.fips), true)))
-    .map((a) => summarize(a, homesInCounty(a.fips)))
+    .map((a) => summarize(a, homesFor(a.fips)))
     .sort(
       (a, b) =>
         b.lampCited - a.lampCited ||
