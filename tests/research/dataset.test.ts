@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { CITATION_COLUMNS, HOME_COLUMNS, NONE_LISTED } from "@/lib/research/columns";
 import { csvCell, toCsv } from "@/lib/research/csv";
+import { jsonChunks } from "@/lib/research/respond";
 import { rankHome } from "@/lib/data/rank";
 import { loadHomes } from "@/lib/data/homes";
 import { citationsFor } from "@/lib/data/citations";
@@ -148,5 +149,34 @@ describe("rank tiers (real release)", { timeout: 60_000 }, () => {
       return tierOf(h, cites) !== rankHome(h, cites).tier;
     });
     expect(bad.map((h) => h.ccn)).toEqual([]);
+  });
+});
+
+describe("json stream and csv round trip", () => {
+  it("jsonChunks joins into valid JSON with every row, across chunk edges", () => {
+    const rows = Array.from({ length: 1203 }, (_, i) => ({ i, t: `a,"b"${i}` }));
+    const parsed = JSON.parse([...jsonChunks({ v: 1 }, rows)].join(""));
+    expect(parsed.meta).toEqual({ v: 1 });
+    expect(parsed.rows).toEqual(rows);
+    expect(JSON.parse([...jsonChunks({}, [])].join("")).rows).toEqual([]);
+  });
+
+  it("csv text parses back to the same cells (quotes, commas, newlines)", () => {
+    const rows = [{ a: 'x,"y"', b: "line1\nline2", c: -1.5, d: null, e: true }];
+    const cols = ["a", "b", "c", "d", "e"].map((name) => ({ name, type: "string" as const, description: "" }));
+    const text = toCsv(cols, rows);
+    const out: string[][] = [[]];
+    let cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ",") { out[out.length - 1].push(cell); cell = ""; }
+      else if (ch === "\r") continue;
+      else if (ch === "\n") { out[out.length - 1].push(cell); cell = ""; out.push([]); }
+      else cell += ch;
+    }
+    expect(out[0]).toEqual(["a", "b", "c", "d", "e"]);
+    expect(out[1]).toEqual(['x,"y"', "line1\nline2", "-1.5", "", "true"]);
   });
 });

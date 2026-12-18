@@ -26,11 +26,37 @@ function versionHeaders(release: string): Record<string, string> {
   return { "x-lights-on-dataset-version": datasetVersion(release), "x-lights-on-cms-release": release };
 }
 
+const ROWS_PER_CHUNK = 500;
+
+/** `{"meta":…,"rows":[…]}` in pieces. The JSON files are 5 to 7 MB, over the ~4.5 MB a serverless reply may hold in one piece, so they stream. */
+export function* jsonChunks(meta: unknown, rows: readonly unknown[]): Generator<string> {
+  yield `{"meta":${JSON.stringify(meta)},"rows":[`;
+  for (let i = 0; i < rows.length; i += ROWS_PER_CHUNK) {
+    const part = rows.slice(i, i + ROWS_PER_CHUNK).map((r) => JSON.stringify(r)).join(",");
+    yield (i === 0 ? "" : ",") + part;
+  }
+  yield "]}";
+}
+
+function jsonStream(meta: unknown, rows: readonly unknown[]): ReadableStream<Uint8Array> {
+  const chunks = jsonChunks(meta, rows);
+  const encoder = new TextEncoder();
+  return new ReadableStream<Uint8Array>({
+    pull(controller) {
+      const next = chunks.next();
+      if (next.done) controller.close();
+      else controller.enqueue(encoder.encode(next.value));
+    },
+  });
+}
+
 function respond(file: DatasetFile, columns: readonly Column[], rows: (HomeRow | CitationRow)[], format: DatasetFormat): Response {
   const release = loadMeta().release;
   const base = { "cache-control": CACHE, ...CORS, ...versionHeaders(release) };
   if (format === "json") {
-    return Response.json({ meta: buildMeta(file, rows.length), rows }, { headers: base });
+    return new Response(jsonStream(buildMeta(file, rows.length), rows), {
+      headers: { ...base, "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="lights-on-${file}-${release}.json"` },
+    });
   }
   const filename = `lights-on-${file}-${release}.csv`;
   return new Response(toCsv(columns, rows as Record<string, string | number | boolean | null>[]), {

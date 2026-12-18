@@ -112,8 +112,9 @@ export type DatasetMeta = {
 
 const DICTIONARY_URL = "https://github.com/Vedu-2011/lights-on/blob/main/docs/DATA-DICTIONARY.md";
 
-export const CITE_AS =
-  "Mellamputi, V. (2026). Lights On dataset: nursing-home emergency power and heat citations, CMS release 2026-12-02 [Data set]. https://lights-on-theta.vercel.app/research/dataset";
+export function citeAs(release: string): string {
+  return `Mellamputi, V. (2026). Lights On dataset: nursing-home emergency power and heat citations, CMS release ${release} (version ${datasetVersion(release)}) [Data set]. https://lights-on-theta.vercel.app/research/dataset`;
+}
 
 /** "2026-12-02.1" = CMS release date + column-layout version. */
 export function datasetVersion(release: string): string {
@@ -138,14 +139,14 @@ export function buildMeta(file: "homes" | "citations", rows: number, now: Date =
       noCorrectionDate: "CMS lists no correction date. This does not mean the problem is still there.",
     },
     dictionary: DICTIONARY_URL,
-    citeAs: CITE_AS,
+    citeAs: citeAs(meta.release),
   };
 }
 
-/** Built rows are kept per homes-file version: the data only changes with a new publish, and building takes seconds. */
 /** One home's citations straight from the state file (unsorted; the builders sort). */
 const citesOfHome = (h: Home): readonly Citation[] => loadStateCitations(h.state)[h.ccn] ?? [];
 
+/** Built rows are kept per homes-file version: the data only changes with a new publish. */
 const built = new WeakMap<readonly Home[], { homes?: HomeRow[]; citations?: CitationRow[] }>();
 
 function slot(homes: readonly Home[]) {

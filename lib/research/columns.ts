@@ -10,7 +10,7 @@ export type Column = { name: string; type: ColumnType; description: string };
 /** Bump when a column is added, removed, renamed or changes meaning. */
 export const DATASET_SCHEMA_VERSION = 1;
 
-/** The text written where CMS lists no correction date. Not a date, not "still open". */
+/** The text written where CMS lists no correction date. It is not a date and says nothing about whether the work was done. */
 export const NONE_LISTED = "none listed";
 
 export const HOME_COLUMNS = [
@@ -24,7 +24,7 @@ export const HOME_COLUMNS = [
   { name: "longitude", type: "number", description: "Longitude in degrees, from CMS. Empty if CMS gives none." },
   { name: "certified_beds", type: "number", description: "Number of certified beds. Empty if CMS gives none." },
   { name: "avg_residents_per_day", type: "number", description: "Average residents per day (can be fractional). Empty if CMS gives none." },
-  { name: "tags", type: "string", description: "Distinct power/heat tags the home was cited for in the window, sorted, joined with |. Empty if none." },
+  { name: "tags", type: "string", description: "Distinct power/heat tags among the home's citations in the window, sorted, joined with |. Empty if none." },
   { name: "cited", type: "boolean", description: "true if cited for E0041 (emergency power) or E0015 (heat and power plan) in the window. This is the headline 'cited' number." },
   { name: "rank_tier", type: "integer", description: "Call-list tier 1 to 5 (1 = cited, with a citation that has no correction date listed; 5 = no power or heat citation)." },
   { name: "power_heat_citation_count", type: "integer", description: "Number of power or heat citation rows for the home in the window (any of the six tags)." },
@@ -45,7 +45,7 @@ export const CITATION_COLUMNS = [
   { name: "survey_date", type: "date", description: "Date of the inspection (survey) that wrote the citation." },
   { name: "inspection_cycle", type: "integer", description: "CMS inspection cycle number. 1 is the newest standard survey cycle." },
   { name: "scope_severity", type: "string", description: "CMS scope and severity letter, A to L." },
-  { name: "correction_date", type: "date-or-text", description: "Correction date CMS lists, or the text 'none listed'. Not the same as 'still not fixed'." },
+  { name: "correction_date", type: "date-or-text", description: "Correction date CMS lists, or the text 'none listed'. Not a statement about whether the work was done." },
   { name: "cms_correction_status", type: "string", description: "CMS 'Deficiency Corrected' text, unchanged." },
   { name: "listed_as_corrected", type: "boolean", description: "true if CMS status is 'Deficient, Provider has date of correction' and the date is on or before the release date." },
   { name: "standard_survey", type: "boolean", description: "true if CMS marks it a standard deficiency." },

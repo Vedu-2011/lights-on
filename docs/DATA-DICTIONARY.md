@@ -9,8 +9,9 @@ Two files, both free to download, no sign-up:
 | Homes | nursing home | 14,681 | `/research/dataset` | `/research/dataset?format=json` |
 | Citations | power or heat citation | 11,311 | `/research/dataset/citations` | `/research/dataset/citations?format=json` |
 
-CSV is the default. It has one header row, no comment lines, CRLF line ends, UTF-8, RFC 4180 quoting. Empty cell = no value.
-JSON is `{ "meta": {...}, "rows": [...] }`; `meta` repeats the version, CMS release, window, sources (with SHA-256), column list and how to cite.
+CSV is the default. It has one header row, no comment lines, CRLF line ends, UTF-8, RFC 4180 quoting, no byte-order mark (in Excel use Data > From Text/CSV and pick UTF-8; pandas and R read it as is). Empty cell = no value.
+One safety rule: a text cell that starts with `=`, `+`, `-` or `@` gets a leading `'` so a spreadsheet cannot run it as a formula. Numbers are never touched, and no cell in release 2026-12-02 starts that way (a test checks), so every `name` and `description` is exactly CMS's text.
+JSON (about 6.6 MB homes, 5.4 MB citations, sent in pieces) is `{ "meta": {...}, "rows": [...] }`; `meta` repeats the version, CMS release, window, sources (with SHA-256), column list and how to cite.
 Both responses also send `X-Lights-On-Dataset-Version` and `X-Lights-On-CMS-Release` headers. Join the two files on `ccn`.
 
 ## What is in the data
