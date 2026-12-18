@@ -26,11 +26,11 @@ type CallList = { rows: number; cited: number; saidAny: number; saidCited: numbe
 
 /** The call list page: rows in the table, plus the "N homes with any … M of them were cited" sentence. */
 async function callList(page: Page, fips?: string): Promise<CallList> {
-  await page.goto(fips ? `/for-responders?county=${fips}` : "/for-responders");
+  await page.goto(fips ? `/for-responders?county=${fips}&show=all` : "/for-responders?show=all");
   await expect(page.locator("h1")).toBeVisible();
   const sheet = page.locator("section[aria-label='Call list']");
-  const rows = await sheet.locator("tbody tr").count();
-  const cited = await sheet.locator("tbody tr [class*='reasonCited']").count();
+  const rows = await sheet.locator("tbody tr[id^='row-']").count();
+  const cited = await sheet.locator("tbody tr[id^='row-'] [class*='reasonCited']").count();
   const sub = ((await page.locator("h1 + p").first().textContent()) ?? "").replace(/\s+/g, " ");
   return {
     rows,

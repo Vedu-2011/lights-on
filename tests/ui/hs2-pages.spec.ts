@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+/** Home rows only (each rank group also has a heading row). */
+const HOME_ROWS = "tbody tr[id^='row-']";
 const PAGES = ["/for-responders", "/storm/uri-2021", "/storm/elliott-2022", "/method"];
 
 for (const path of PAGES) {
@@ -57,12 +59,12 @@ test("responders CSV downloads", async ({ request }) => {
 
 test("call list rows: order, plain reason, Care Compare link, no raw ALL CAPS or decimals", async ({ page }) => {
   await page.goto("/for-responders");
-  const rows = page.locator("tbody tr");
+  const rows = page.locator(HOME_ROWS);
   if ((await rows.count()) === 0) test.skip(true, "no alerted homes right now");
   const first = rows.first();
   await expect(first.locator("td").first()).toHaveText("1");
   await expect(first.locator('a[href*="medicare.gov/care-compare/inspections/nursing-home/"]')).toHaveCount(1);
-  const text = await page.locator("tbody").innerText();
+  const text = await page.locator("section[aria-label='Call list'] table").innerText();
   expect(text).not.toMatch(/\b\d+\.\d+ residents/);
   expect(text).not.toMatch(/\bK09\d\d\b|\bE00\d\d\b/);
   expect(text).not.toMatch(/still open|not fixed/i);
@@ -134,21 +136,41 @@ test("round 6: /method compares county, state and national shares", async ({ pag
   await expect(page.locator("#no-date")).toBeVisible();
 });
 
-test("round 6: phone call list = cards, first 25, Show more opens the rest", async ({ page }) => {
+test("round 8: phone call list = cards, only the first 25 sent, Show all opens every home and focuses #26", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/for-responders");
-  const rows = page.locator("tbody tr");
-  const total = await rows.count();
-  test.skip(total <= 25, "25 or fewer alerted homes right now");
-  await expect(rows.nth(24)).toBeVisible();
-  await expect(rows.nth(25)).toBeHidden();
+  const rows = page.locator(HOME_ROWS);
+  const more = page.getByRole("link", { name: /^Show all [\d,]+ homes$/ });
+  test.skip((await more.count()) === 0, "25 or fewer alerted homes right now");
+  await expect(rows).toHaveCount(25);
+  const total = Number(((await more.textContent()) ?? "").replace(/\D/g, ""));
   const width = await rows.first().evaluate((el) => el.getBoundingClientRect().width);
   expect(width).toBeLessThanOrEqual(375);
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   expect(height).toBeLessThan(25_000);
-  await page.getByRole("link", { name: /^Show [\d,]+ more homes?$/ }).click();
-  await expect(rows.nth(25)).toBeVisible();
-  await expect(rows.nth(25)).toBeFocused();
+  await more.click();
+  await expect(page).toHaveURL(/show=all#row-26$/);
+  await expect(rows).toHaveCount(total);
+  await expect(page.locator("#row-26")).toBeFocused();
+});
+
+test("round 8: rank groups are headings inside the list; no 'headline count' wording", async ({ page }) => {
+  await page.goto("/for-responders");
+  test.skip((await page.locator(HOME_ROWS).count()) === 0, "no alerted homes right now");
+  const headings = page.locator("tbody th[scope=rowgroup]");
+  await expect(headings.first()).toContainText(/^Call first · /);
+  expect(await page.locator("main").innerText()).not.toMatch(/headline count/i);
+});
+
+test("round 8: Print on the short list opens the full list with print=1", async ({ page }) => {
+  await page.goto("/for-responders");
+  test.skip((await page.getByRole("link", { name: /^Show all/ }).count()) === 0, "25 or fewer alerted homes right now");
+  await page.evaluate(() => { window.print = () => { (window as unknown as { printed: boolean }).printed = true; }; });
+  await page.getByRole("button", { name: "Print" }).click();
+  await page.waitForURL(/show=all/);
+  await page.evaluate(() => { window.print = () => { (window as unknown as { printed: boolean }).printed = true; }; });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { printed?: boolean }).printed === true)).toBe(true);
+  await expect(page).not.toHaveURL(/print=1/);
 });
 
 test("round 6: ?show=all link sends every home un-hidden (fallback when the button script has not loaded)", async ({ request }) => {
@@ -157,14 +179,14 @@ test("round 6: ?show=all link sends every home un-hidden (fallback when the butt
   expect(html).not.toContain('data-limited="true"');
 });
 
-test("round 6: call list follows the rank order — headline tag and the citation that set it", async ({ page }) => {
+test("round 6: call list follows the rank order — chip and the citation that set it", async ({ page }) => {
   await page.goto("/for-responders");
-  const rows = page.locator("tbody tr");
+  const rows = page.locator(HOME_ROWS);
   test.skip((await rows.count()) === 0, "no alerted homes right now");
-  await expect(rows.first()).toContainText(/(In|Not in) the headline count/);
+  await expect(rows.first()).toContainText(/Cited for emergency power or heat|Other power or heat citation/);
   await expect(rows.first()).toContainText("Set the order:");
   // Any undated power/heat citation outranks every dated one, so if one exists it is row 1.
-  const undated = await page.locator("tbody tr", { hasText: "Set the order:" }).filter({ hasText: /No correction date listed/ }).count();
+  const undated = await page.locator(HOME_ROWS, { hasText: "Set the order:" }).filter({ hasText: /No correction date listed/ }).count();
   if (undated > 0) await expect(rows.first()).toContainText(/no correction date listed/i);
   const csv = (await (await page.request.get("/for-responders/csv")).text()).split("\r\n")[0];
   expect(csv).toContain("Citation that set the order");
