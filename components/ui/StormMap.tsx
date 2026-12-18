@@ -32,7 +32,7 @@ export function MapKey({ dim = true, label = `In an alerted county and ${CITED_W
       ) : null}
       <span>
         <i className="dot b" />
-        Inside an alert
+        In an alerted county
       </span>
       <span>
         <i className="dot a" />
