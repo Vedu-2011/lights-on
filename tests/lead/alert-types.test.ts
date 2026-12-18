@@ -15,7 +15,8 @@ vi.mock("@/app/api/v1/_lib/alerts", () => ({
 
 import { GET as tonightRoute } from "@/app/api/v1/tonight/route";
 import Home from "@/app/page";
-import { countyLevel, joinAlerts, type CountyAlert } from "@/lib/data";
+import { countyLevel, joinAlerts } from "@/lib/data";
+import type { CountyAlert } from "@/lib/schema";
 import { levelsInUse } from "@/components/ui/AlertTypes";
 import { localStamp } from "@/components/ui/LocalStamp";
 
