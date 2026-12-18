@@ -132,3 +132,26 @@ test("round 6: /method compares county, state and national shares", async ({ pag
   await expect(page.locator("#county-share + p")).toContainText("(11%)");
   await expect(page.locator("#no-date")).toBeVisible();
 });
+
+test("round 6: phone call list = cards, first 25, Show more opens the rest", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/for-responders");
+  const rows = page.locator("tbody tr");
+  const total = await rows.count();
+  test.skip(total <= 25, "25 or fewer alerted homes right now");
+  await expect(rows.nth(24)).toBeVisible();
+  await expect(rows.nth(25)).toBeHidden();
+  const width = await rows.first().evaluate((el) => el.getBoundingClientRect().width);
+  expect(width).toBeLessThanOrEqual(375);
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  expect(height).toBeLessThan(25_000);
+  await page.getByRole("link", { name: /^Show [\d,]+ more homes?$/ }).click();
+  await expect(rows.nth(25)).toBeVisible();
+  await expect(rows.nth(25)).toBeFocused();
+});
+
+test("round 6: ?show=all link sends every home un-hidden (fallback when the button script has not loaded)", async ({ request }) => {
+  const html = await (await request.get("/for-responders?show=all")).text();
+  expect(html).toContain('data-limited="false"');
+  expect(html).not.toContain('data-limited="true"');
+});

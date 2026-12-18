@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { buildResponderList } from "@/components/storm/responders";
 import { PrintButton } from "@/components/storm/PrintButton";
+import { ShowMore } from "@/components/storm/ShowMore";
 import { ANY_POWER_HEAT_WORDS, CITED_WORDS, formatCount, formatStamp, plural } from "@/lib/data";
 import styles from "./responders.module.css";
 
@@ -10,16 +11,27 @@ export const metadata: Metadata = {
   description: "A printable call list, in the order to call first, of nursing homes with emergency power or heat citations in counties under a winter alert.",
 };
 
-type Props = { searchParams: Promise<{ county?: string | string[] }> };
+type Props = { searchParams: Promise<{ county?: string | string[]; show?: string | string[] }> };
+
+/** Rows shown before "Show more" (all rows always print and go in the CSV). */
+const FIRST_ROWS = 25;
+const LIST_ID = "call-list";
+const rowId = (n: number) => `row-${n}`;
 
 const SAVED = " (saved copy)";
 
 async function ResponderList({ searchParams }: Props) {
-  const raw = (await searchParams).county;
+  const params = await searchParams;
+  const raw = params.county;
   const county = Array.isArray(raw) ? raw[0] : raw;
+  const showAll = [params.show].flat().includes("all");
   const list = await buildResponderList(county);
   const saved = list.source === "snapshot" ? SAVED : "";
-  const csvHref = county && /^\d{5}$/.test(county) ? `/for-responders/csv?county=${county}` : "/for-responders/csv";
+  const countyQuery = county && /^\d{5}$/.test(county) ? `county=${county}` : "";
+  const csvHref = countyQuery ? `/for-responders/csv?${countyQuery}` : "/for-responders/csv";
+  const limited = !showAll && list.rows.length > FIRST_ROWS;
+  const hidden = list.rows.length - FIRST_ROWS;
+  const allHref = `/for-responders?${countyQuery ? `${countyQuery}&` : ""}show=all#${rowId(FIRST_ROWS + 1)}`;
 
   return (
     <div className="wrap">
@@ -41,7 +53,7 @@ async function ResponderList({ searchParams }: Props) {
           <option value="">All counties under an alert</option>
           {list.alertedCounties.map((c) => (
             <option key={c.fips} value={c.fips}>
-              {c.label} ({c.cited} cited, {c.any} with any power or heat citation, including generator tests)
+              {c.label} ({c.cited} cited · {c.any} with any power or heat citation)
             </option>
           ))}
         </select>
@@ -49,7 +61,7 @@ async function ResponderList({ searchParams }: Props) {
         <a className={`${styles.btn} ${styles.ghost}`} href={csvHref}>Download CSV</a>
       </form>
 
-      <section className={styles.sheet} aria-label="Call list">
+      <section id={LIST_ID} className={styles.sheet} aria-label="Call list" data-limited={limited ? "true" : "false"}>
         <p className={styles.printOnly}>
           Lights On · {list.scope}{list.asOf ? ` · NWS alerts as of ${formatStamp(list.asOf)}${saved}` : ""} · CMS data Dec 2, 2026
         </p>
@@ -70,7 +82,7 @@ async function ResponderList({ searchParams }: Props) {
               </thead>
               <tbody>
                 {list.rows.map((r, i) => (
-                  <tr key={r.ccn}>
+                  <tr key={r.ccn} id={rowId(i + 1)} tabIndex={-1} className={i >= FIRST_ROWS ? styles.more : undefined}>
                     <td className={styles.order}>{i + 1}</td>
                     <td>
                       <div className={styles.name}>{r.name}</div>
@@ -114,12 +126,18 @@ async function ResponderList({ searchParams }: Props) {
                         <span className={styles.note}>No alert now</span>
                       )}
                     </td>
-                    <td className={styles.fill}>&nbsp;</td>
+                    <td className={styles.fill} aria-hidden="true">&nbsp;</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        )}
+        {limited && (
+          <p className={`${styles.moreBar} ${styles.noPrint}`}>
+            <span className={styles.note}>Showing the first {FIRST_ROWS} of {formatCount(list.rows.length)}. Print and the CSV always have every home.</span>{" "}
+            <ShowMore targetId={LIST_ID} firstHiddenId={rowId(FIRST_ROWS + 1)} href={allHref} hidden={hidden} className={styles.btn} />
+          </p>
         )}
       </section>
       <p className={`${styles.note} ${styles.noPrint}`}>
