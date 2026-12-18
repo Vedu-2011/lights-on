@@ -129,3 +129,11 @@ describe("meta", () => {
     expect(m.columns).toHaveLength(HOME_COLUMNS.length);
   });
 });
+
+describe("rank tiers (real release)", { timeout: 60_000 }, () => {
+  it.skipIf(!real)("tier counts match the dictionary and add up to every home", () => {
+    const tiers = new Map<number, number>();
+    for (const r of loadHomeRows()) tiers.set(r.rank_tier, (tiers.get(r.rank_tier) ?? 0) + 1);
+    expect([...tiers.entries()].sort()).toEqual([[1, 13], [2, 49], [3, 1624], [4, 5233], [5, 7762]]);
+  });
+});
