@@ -6,6 +6,8 @@
 - **CMS — Nursing Home Health Citations** (id r5ix-sfxw): heat and temperature citations (F0584).
 - **National Weather Service API (api.weather.gov)**: live winter alerts by county, and the /points, gridpoint forecast and hourly
   forecast for tonight's low and wind chill at each home.
+- **NWS Public Forecast Zones shapefile** (z_16ap26, effective Apr 16, 2026, https://www.weather.gov/gis/PublicZones): which forecast
+  zone each home sits in, so a zone-based alert counts only the homes really inside it.
 - **Iowa Environmental Mesonet (IEM), Iowa State University**: archived past alerts for the replay.
 - **NBER SSA–FIPS county crosswalk**: turns CMS county codes into standard county codes.
 - **US Census Bureau county codes (FIPS)**: county names and codes.

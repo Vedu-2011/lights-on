@@ -1,5 +1,5 @@
 import { homesInCounty, isKnownPlace } from "@/lib/data";
-import { loadAlerts } from "@/lib/data/cached";
+import { loadAlertsWithAreas } from "../../_lib/alerts";
 import { countyBody } from "../../_lib/build";
 import { apiError, apiJson, apiOptions, CACHE_LIVE, serve } from "../../_lib/http";
 import { CountyBodySchema, FipsParam } from "../../_lib/schemas";
@@ -15,7 +15,7 @@ export async function GET(_req: Request, { params }: Ctx): Promise<Response> {
     if (!isKnownPlace(fips) && homesInCounty(fips).length === 0) {
       return apiError(404, "not_found", `No county with id ${fips}.`);
     }
-    return apiJson(CountyBodySchema, countyBody(fips, await loadAlerts()), CACHE_LIVE);
+    return apiJson(CountyBodySchema, countyBody(fips, await loadAlertsWithAreas()), CACHE_LIVE);
   });
 }
 

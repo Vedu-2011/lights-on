@@ -32,6 +32,7 @@ describe("GET /api/alerts", () => {
       source: "live",
       counties: [],
       skipped: 0,
+      areas: {},
     });
     expect(cacheLife).toHaveBeenCalledWith({ stale: 300, revalidate: 300, expire: 600 });
   });
@@ -58,6 +59,8 @@ describe("GET /api/alerts", () => {
         expires: "2026-12-06T18:00:00.000Z",
       }],
       skipped: 0,
+      // SAME county with no finer code: the whole county counts.
+      areas: { "08063": { whole: true, zones: [], polygons: [] } },
     });
   });
 

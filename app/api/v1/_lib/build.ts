@@ -7,6 +7,7 @@ import {
   countySummary,
   dataSource,
   formatPhone,
+  homesInCounty,
   rankHome,
   homeName,
   isCited,
@@ -24,6 +25,8 @@ import {
 } from "@/lib/data";
 import { MetaSchema, type Citation, type CountyAlert, type Home } from "@/lib/schema";
 import { correctionLine } from "@/lib/ui/status";
+import type { AlertAreas } from "@/lib/alerts/areas";
+import { HOME_ZONES, insideFor, type InsideResult } from "@/lib/geo/inside";
 import { HomeOutSchema } from "./schemas";
 import type {
   CitationRowSchema,
@@ -36,7 +39,8 @@ import type {
   TonightSchema,
 } from "./schemas";
 
-type Alerts = Pick<LoadedAlerts, "source" | "asOf" | "counties">;
+/** `areas` = which part of each county is really under an alert (missing → the plain county rule). */
+type Alerts = Pick<LoadedAlerts, "source" | "asOf" | "counties"> & { areas?: AlertAreas };
 type StormFile = { id: string; title: string; asOf: string; counties: CountyAlert[] };
 
 export const WORDS = { cited: CITED_WORDS, anyPowerHeat: ANY_POWER_HEAT_WORDS } as const;
@@ -54,7 +58,20 @@ export function dataDates(alerts: { source: DataDates["alerts"]["source"]; asOf:
   } catch {
     // keep nulls
   }
-  return { cms, alerts: { source: alerts.source, asOf: alerts.asOf }, sample };
+  return { cms, alerts: { source: alerts.source, asOf: alerts.asOf }, sample, zones: HOME_ZONES };
+}
+
+type InsideCounts = { homes: number; cited: number; anyPowerHeat: number };
+
+/** Home counts inside the alert's real area, and how many are only in the same county. */
+function insideCounts(homes: Home[], areas: AlertAreas | undefined, fips: string) {
+  const inside = homes.filter((h) => insideFor(h, areas?.[fips]).inside === "yes");
+  const counts: InsideCounts = {
+    homes: inside.length,
+    cited: inside.filter(isCited).length,
+    anyPowerHeat: inside.filter(anyPowerHeat).length,
+  };
+  return { inside: counts, countyOnly: homes.length - inside.length };
 }
 
 const alertOut = (a: CountyAlert) => ({ headline: a.headline, events: a.events, expires: a.expires });
@@ -64,8 +81,9 @@ const placeOut = (fips: string) => {
   return { fips, county: p.countyFull, state: p.stateCode, stateName: p.stateName };
 };
 
-function countyRow(c: CountySummary): z.input<typeof CountyRowSchema> {
+function countyRow(c: CountySummary, areas: AlertAreas | undefined): z.input<typeof CountyRowSchema> {
   return {
+    ...insideCounts(homesInCounty(c.fips), areas, c.fips),
     ...placeOut(c.fips),
     alert: alertOut(c.alert),
     homes: c.homes,
@@ -77,17 +95,26 @@ function countyRow(c: CountySummary): z.input<typeof CountyRowSchema> {
   };
 }
 
-function countyList(alerts: CountyAlert[]) {
+function countyList(alerts: CountyAlert[], areas?: AlertAreas) {
   const { counties, totals } = joinAlerts(alerts);
+  const rows = counties.map((c) => countyRow(c, areas));
+  const sum = (pick: (r: (typeof rows)[number]) => number) => rows.reduce((n, r) => n + pick(r), 0);
   return {
-    totals: { counties: totals.counties, homes: totals.homes, cited: totals.lampCited, anyPowerHeat: totals.anyCited },
-    counties: counties.map(countyRow),
+    totals: {
+      counties: totals.counties,
+      homes: totals.homes,
+      cited: totals.lampCited,
+      anyPowerHeat: totals.anyCited,
+      inside: { homes: sum((r) => r.inside.homes), cited: sum((r) => r.inside.cited), anyPowerHeat: sum((r) => r.inside.anyPowerHeat) },
+      countyOnly: sum((r) => r.countyOnly),
+    },
+    counties: rows,
   };
 }
 
 /** GET /api/v1/tonight */
 export function tonightBody(alerts: Alerts): z.input<typeof TonightSchema> {
-  return { data: dataDates(alerts), words: WORDS, ...countyList(alerts.counties) };
+  return { data: dataDates(alerts), words: WORDS, ...countyList(alerts.counties, alerts.areas) };
 }
 
 /** GET /api/v1/storm/[id]: the same county list, for a saved past storm. */
@@ -106,7 +133,13 @@ function priorityOf(home: Home, cites: Citation[]) {
   return { group: r.tier === 5 ? null : r.tier, reason: r.reason, inHeadlineCount: r.inHeadline };
 }
 
-function homeRow(home: Home, rank: number, cites: Citation[]): z.input<typeof HomeRowSchema> {
+/** null = the home's county has no alert right now. */
+function insideOut(home: Home, alerts: Alerts, alert: CountyAlert | null) {
+  const r: InsideResult | null = alert ? insideFor(home, alerts.areas?.[alert.fips]) : null;
+  return { inside: r?.inside ?? null, insideBy: r?.by ?? null };
+}
+
+function homeRow(home: Home, rank: number, cites: Citation[], inside: ReturnType<typeof insideOut>): z.input<typeof HomeRowSchema> {
   const digits = phoneFor(home);
   const display = formatPhone(digits);
   return {
@@ -124,6 +157,7 @@ function homeRow(home: Home, rank: number, cites: Citation[]): z.input<typeof Ho
     anyPowerHeat: anyPowerHeat(home),
     priority: priorityOf(home, cites),
     tags: [...new Set(home.tags)].map((tag) => ({ tag, label: tagInfo(tag).label, cited: tagInfo(tag).cited })),
+    ...inside,
     links: { api: `/api/v1/home/${home.ccn}`, page: `/home/${home.ccn}` },
   };
 }
@@ -145,8 +179,10 @@ export function countyBody(fips: string, alerts: Alerts): z.input<typeof CountyB
       anyPowerHeat: s.anyCited,
       residents: s.residents,
       residentsReported: s.residentsReported,
+      // No alert on this county: nothing is inside an alert area.
+      ...(alert ? insideCounts(s.homes, alerts.areas, fips) : { inside: { homes: 0, cited: 0, anyPowerHeat: 0 }, countyOnly: 0 }),
     },
-    homes: s.homes.map((h, i) => homeRow(h, i + 1, citationsFor(h))),
+    homes: s.homes.map((h, i) => homeRow(h, i + 1, citationsFor(h), insideOut(h, alerts, alert))),
   };
 }
 
@@ -173,8 +209,8 @@ function citationRow(c: Citation): z.input<typeof CitationRowSchema> {
 /** GET /api/v1/home/[ccn] */
 export function homeBody(home: Home, alerts: Alerts): z.input<typeof HomeBodySchema> {
   const cites = citationsFor(home);
-  const row = HomeOutSchema.parse(homeRow(home, 0, cites));
   const alert = findAlert(alerts, home.countyFips);
+  const row = HomeOutSchema.parse(homeRow(home, 0, cites, insideOut(home, alerts, alert)));
   return {
     data: dataDates(alerts),
     words: WORDS,
