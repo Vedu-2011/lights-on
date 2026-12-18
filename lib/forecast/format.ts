@@ -41,6 +41,7 @@ export interface ForecastLine {
 
 const PRECISION_NOTE: Record<Precision, string | null> = {
   home: null,
+  area: "Forecast for this part of the county, the same one the county page shows.",
   county: "Forecast for the county, not the exact building.",
 };
 

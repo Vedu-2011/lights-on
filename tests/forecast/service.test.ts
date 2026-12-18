@@ -29,6 +29,17 @@ describe("one home", () => {
     expect(nws.calls).toHaveLength(3); // points + forecast + hourly
   });
 
+  it("uses the same spot as the county page's area, so /home and /county agree", async () => {
+    const county = [madeUpHome(1, 44.97, -93.26), madeUpHome(2, 44.98, -93.25)];
+    const nws = fakeNws();
+    const c = await forecastForCounty("99001", county, { fetcher: nws.fetcher, now });
+    const h = await forecastForHome(county[1], county, { fetcher: nws.fetcher, now });
+    expect(h.precision).toBe("area");
+    const area = c.areas.find((a) => a.homes.includes(county[1].ccn));
+    expect(h.forecast?.grid).toBe(area?.forecast.grid);
+    expect(h.forecast?.low).toBe(area?.forecast.low);
+  });
+
   it("falls back to the middle of the county when the home has no coordinates", async () => {
     const nws = fakeNws();
     const county = [madeUpHome(1, 44.0, -103.0), madeUpHome(2, 44.2, -103.4), madeUpHome(3, null, null)];

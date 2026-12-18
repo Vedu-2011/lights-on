@@ -32,7 +32,7 @@ describe("/api/forecast", () => {
 
   it("answers a home (lowercase id is fine)", async () => {
     const body = ForecastResponseSchema.parse(await (await get("ccn=990001")).json());
-    expect(body).toMatchObject({ kind: "home", ccn: "990001", status: "ok", precision: "home" });
+    expect(body).toMatchObject({ kind: "home", ccn: "990001", status: "ok", precision: "area" });
   });
 
   it("returns 200 + unavailable (short cache) when NWS has nothing", async () => {

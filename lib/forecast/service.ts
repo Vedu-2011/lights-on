@@ -126,14 +126,20 @@ export async function forecastForHome(
   const fetchedAt = now.toISOString();
   const base = { kind: "home" as const, ccn: home.ccn, fetchedAt };
 
+  // One forecast source: ask NWS at the same spot the county page uses for this home's area,
+  // so /home and /county always show the same number (judges round 2).
+  const area = planAreas(countyHomes).find((a) => a.homes.includes(home.ccn)) ?? null;
   let spot: { lat: number; lon: number } | null = null;
   let precision: Precision | null = null;
-  if (hasCoords(home)) {
+  if (!hasCoords(home)) {
+    spot = area ?? countyMiddle(countyHomes);
+    precision = spot ? "county" : null;
+  } else if (area && area.homes.length > 1) {
+    spot = area;
+    precision = "area";
+  } else {
     spot = { lat: home.latitude, lon: home.longitude };
     precision = "home";
-  } else {
-    spot = countyMiddle(countyHomes);
-    precision = spot ? "county" : null;
   }
   if (!spot) return { ...base, status: "unavailable", precision: null, forecast: null };
 

@@ -134,7 +134,7 @@ async function HomePage({ params }: Props) {
           <p className="crumb">
             <Link href="/">Tonight</Link> / <Link href={`/county/${home.countyFips}`}>{p.countyFull}, {p.stateCode}</Link>
           </p>
-          {alert ? <AlertLine alert={alert} prefix="County under a " savedAt={alerts.source === "snapshot" ? alerts.asOf : null} note="the alert may not cover every part of the county" /> : null}
+          {alert ? <AlertLine alert={alert} prefix="All or part of this county is under a " savedAt={alerts.source === "snapshot" ? alerts.asOf : null} note="it may not cover this home's part of the county" /> : null}
           <h1>{homeName(home.name)}</h1>
           <p className="sub">{facts.join(" · ")}</p>
           <p className="why-line">

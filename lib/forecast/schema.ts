@@ -59,7 +59,7 @@ export type Tonight = z.infer<typeof TonightSchema>;
 
 /** "home" = forecast at the building's own location.
  *  "county" = the home had no coordinates, so the middle of the county's other homes was used. */
-export const PrecisionSchema = z.enum(["home", "county"]);
+export const PrecisionSchema = z.enum(["home", "area", "county"]);
 export type Precision = z.infer<typeof PrecisionSchema>;
 
 export const HomeForecastResponseSchema = z.object({
