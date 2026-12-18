@@ -148,7 +148,7 @@ export function buildMeta(file: "homes" | "citations", rows: number, now: Date =
     sources: meta.files.map((f) => ({ id: f.id, release: f.release, url: f.url, sha256: f.sha256, rows: f.rows })),
     definitions: {
       cited: "Cited for E0041 (emergency power) or E0015 (emergency supplies plan) in the window.",
-      anyPowerHeat: "Any power or heat citation, including generator tests (E0041, E0015, K0918, K0911, K0916, and F0584 when its text is about heat).",
+      anyPowerHeat: "Any power or emergency-supply citation, including generator tests (E0041, E0015, K0918, K0911, K0916, and F0584 when its text is about heat).",
       noCorrectionDate: "CMS lists no correction date. This does not mean the problem is still there.",
     },
     dictionary: DICTIONARY_URL,

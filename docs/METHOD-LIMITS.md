@@ -40,11 +40,11 @@ line 236). Keep the five items already there; they are repeated here in the same
    2023–24; the site's window (Dec 2, 2023 to Dec 2, 2026) is all in the later period and is not compared with earlier years.
 7. **States write these up differently.** The share of homes cited runs from 0 in some states to 70.8% in Nevada (46 of 65). A low
    number can mean fewer problems or a different habit of writing them up. This site cannot tell which, so compare homes inside one state.
-   (Already on the page.) *Filled (hs6 VALIDATION-3 part 1; planner decision Dec 18 noon — this replaces the pooled "12.8% vs 10.1%"
+   (Already on the page.) Source: `docs/DEVPOST.md`, "What the data shows"; `components/method/numbers.ts`. *Filled (hs6 VALIDATION-3 part 1; planner decision Dec 18 noon — this replaces the pooled "12.8% vs 10.1%"
    everywhere):* "Inside the same state, homes in counties with 3+ kinds of winter alerts were cited about 1.4 times as often as other
    homes in that state (19 states compared). The direction was not the same everywhere: higher in 9 states, lower in 6." 95% range
    1.22–1.69 (county-cluster bootstrap 1.12–1.81); 4 states had 0 cited in both groups. "This does not show that cold weather causes
-   citations." Source: `docs/DEVPOST.md`, "What the data shows"; `components/method/numbers.ts`.
+   citations." Source: hs6 VALIDATION-3.md (scratch folder `_data/lightson/work/hs6`, not in the repo); shown in `components/research/within-state.ts`.
 8. **Alerts are not outages.** A warning says bad weather is forecast. It does not say the power went out. *Updated Dec 18:* real outage
    counts (EAGLE-I, by county) are now on the Uri 2021 and Elliott 2022 replays only (hs4), not for tonight's alerts.
 9. **Replays put today's citations on old storms.** They are not what anyone knew in 2021 or 2022. (Already on the page.)

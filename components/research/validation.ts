@@ -23,6 +23,8 @@ export type Check = {
   seed?: number;
   /** Things that went wrong, in plain words ("0 wrongly marked, 0 missed"). */
   misses?: string;
+  /** True when every item was counted (not a sample), so no sampling interval applies. */
+  complete?: boolean;
 };
 
 /** Third replay recount (docs/PROOF.md, "Third replay"). Not in hs3's list because it checks the replays, not the dataset. */
@@ -72,6 +74,7 @@ function fromSource(c: SourceCheck): Check {
     file: c.source,
     ...(c.seed === undefined ? {} : { seed: c.seed }),
     ...(c.misses === undefined ? {} : { misses: c.misses }),
+    ...(c.complete ? { complete: true } : {}),
   };
 }
 

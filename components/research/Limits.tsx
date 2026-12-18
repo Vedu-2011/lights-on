@@ -50,6 +50,8 @@ export type LimitsProps = {
 };
 
 const pct = (part: number, whole: number) => (whole ? Math.round((1000 * part) / whole) / 10 : 0);
+/** Same as pct but always one decimal ("21.0"), for figures quoted from a source that writes them that way. */
+const pct1 = (part: number, whole: number) => pct(part, whole).toFixed(1);
 const share = (s: StateEnd) => `${pct(s.cited, s.homes)}% in ${s.name} (${formatCount(s.cited)} of ${formatCount(s.homes)})`;
 
 export function LimitsList(p: LimitsProps) {
@@ -76,8 +78,8 @@ export function LimitsList(p: LimitsProps) {
           {formatCount(twoOrMore.homes)} homes had two standard inspections, {formatCount(one.homes)} had one and{" "}
           {formatCount(none.homes)} had none. Homes inspected twice were cited about twice as often ({pct(twoOrMore.cited, twoOrMore.homes)}% vs{" "}
           {pct(one.cited, one.homes)}%). Fire-safety inspection days, where these tags are written, work the same way:{" "}
-          {pct(FIRE_DAYS.one.cited, FIRE_DAYS.one.homes)}% cited with 1 day, {pct(FIRE_DAYS.two.cited, FIRE_DAYS.two.homes)}% with 2 and{" "}
-          {pct(FIRE_DAYS.threePlus.cited, FIRE_DAYS.threePlus.homes)}% with 3 or more. Counts here do not adjust for that. (CMS lists
+          {pct1(FIRE_DAYS.one.cited, FIRE_DAYS.one.homes)}% cited with 1 day, {pct1(FIRE_DAYS.two.cited, FIRE_DAYS.two.homes)}% with 2 and{" "}
+          {pct1(FIRE_DAYS.threePlus.cited, FIRE_DAYS.threePlus.homes)}% with 3 or more. Counts here do not adjust for that. (CMS lists
           only the two latest standard inspections, so &ldquo;two&rdquo; means two or more.)
         </li>
         <li>
@@ -101,7 +103,8 @@ export function LimitsList(p: LimitsProps) {
             ? `Among states with 50 or more homes, the share cited runs from ${share(p.low)} to ${share(p.high)}. `
             : ""}
           A low number can mean fewer problems or a different habit of writing them up, so compare homes inside one state.{" "}
-          {WITHIN_STATE_SENTENCE} That is about {WITHIN_STATE.morePer100} more cited homes per 100. The 95% range for the{" "}
+          {WITHIN_STATE_SENTENCE} (A &quot;winter county&quot; is one the Winter Storm Elliott replay, Dec 2022, lists 3 or more
+          different alert names for.) That is about {WITHIN_STATE.morePer100} more cited homes per 100. The 95% range for the{" "}
           {WITHIN_STATE.ratio} is {WITHIN_STATE.interval[0]} to {WITHIN_STATE.interval[1]} ({WITHIN_STATE.clusterInterval[0]} to{" "}
           {WITHIN_STATE.clusterInterval[1]} when whole counties are resampled); {WITHIN_STATE.zeroBoth} states had no cited home in either group. It stayed about{" "}
           {WITHIN_STATE.ratio} after also matching homes on ownership, size, chain and city vs rural. This does not show that cold

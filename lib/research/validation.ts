@@ -23,6 +23,8 @@ export type Check = {
   seed?: number;
   /** What went wrong, in plain words ("0 wrongly marked, 0 missed"). */
   misses?: string;
+  /** True when every item was counted (not a sample), so no sampling interval applies. */
+  complete?: boolean;
 };
 
 /** Medicare Care Compare, read by a script (not by hand), against our citations. Care Compare said "Data last updated: December 2, 2026". */
@@ -101,6 +103,7 @@ const VALIDATION_3_FILE = "docs/METHOD-LIMITS.md (items 3, 4, 6, 7); docs/DATA-N
 const VALIDATION_3: Check[] = [
   {
     id: "winter-split-rebuild",
+    complete: true,
     what: "The winter-county split rebuilt from the raw CMS files by a separate script: homes and cited homes in winter counties and elsewhere (724 of 5,647 and 913 of 9,034)",
     agreed: 4,
     of: 4,
@@ -112,6 +115,7 @@ const VALIDATION_3: Check[] = [
   },
   {
     id: "health-ccns-in-provider",
+    complete: true,
     what: "Different CMS numbers (CCNs) in the health citation file that are also in the provider file",
     agreed: 14620,
     of: 14620,
@@ -123,6 +127,7 @@ const VALIDATION_3: Check[] = [
   },
   {
     id: "fire-ccns-in-provider",
+    complete: true,
     what: "Different CMS numbers (CCNs) in the fire-safety citation file, where E0041 and E0015 are written, that are also in the provider file",
     agreed: 13904,
     of: 13904,
