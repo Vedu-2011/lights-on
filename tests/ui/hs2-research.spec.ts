@@ -51,7 +51,7 @@ for (const path of ["/research", "/method"]) {
     await expect(items).toHaveCount(11);
     await expect(items.nth(3)).toContainText("12.6% vs 5.7%");
     await expect(items.nth(5)).toContainText("November 15, 2017");
-    await expect(page.locator("ol[class*='limits']")).toContainText("No power-outage data is used on this site yet");
+    await expect(page.locator("ol[class*='limits']")).toContainText("shown only on the Uri 2021 and Elliott 2022 replays");
     await expect(page.locator("body")).not.toContainText(/unsafe|dangerous/i);
   });
 }

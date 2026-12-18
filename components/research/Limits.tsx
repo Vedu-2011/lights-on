@@ -108,8 +108,10 @@ export function LimitsList(p: LimitsProps) {
           {WITHIN_STATE.pooled.other}, mixes states and should not be quoted alone.)
         </li>
         <li>
-          <b>Alerts are not outages.</b> A warning says bad weather is forecast. It does not say the power went out. No power-outage
-          data is used on this site yet (EAGLE-I county counts are planned), and a county count can&rsquo;t say whether one building lost power.
+          <b>Alerts are not outages.</b> A warning says bad weather is forecast. It does not say the power went out. Real outage counts
+          (EAGLE-I, by county) are shown only on the Uri 2021 and Elliott 2022 replays, not for tonight&rsquo;s alerts. A county
+          count can&rsquo;t say whether one building lost power, and a county with no outage row may mean nobody was out or a gap in
+          the record.
         </li>
         <li>
           <b>A county under an alert may be only partly covered.</b> The Weather Service lists every county an alert touches,
@@ -138,7 +140,7 @@ export function PreStatedQuestion() {
         have more customers without power in the same winter storm?
       </p>
       <p>
-        <b>My guess, written Dec 18, 2026, before any outage data is joined:</b> no clear link. A citation does not predict how a
+        <b>My guess, written Dec 18, 2026 (5:43 AM PT), before any outage data was joined to this site:</b> no clear link. A citation does not predict how a
         home does in a storm (the Michael study), and an outage is the grid&rsquo;s trouble, not the home&rsquo;s.
       </p>
       <p>
@@ -146,7 +148,8 @@ export function PreStatedQuestion() {
         range around the estimate staying above zero.
       </p>
       <p>
-        <span className={styles.pill}>Not run</span> It needs the EAGLE-I county outage counts. It can say nothing about one home,
+        <span className={styles.pill}>Not run</span> The replays now carry EAGLE-I county counts for two storms, but this comparison has
+        not been run. It can say nothing about one home,
         and nothing about residents, because no resident outcomes are in these files.
       </p>
     </section>
