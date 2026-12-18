@@ -35,11 +35,12 @@ test.describe("at 375px", () => {
 
 test("county list shows 10 homes, a Show all, a reason per home, and passes axe", async ({ page }) => {
   await page.goto("/county/53033");
-  const first = page.locator("#list > ol.homes > li");
-  const total = await page.locator("#list li").count();
+  // Round 8: rows sit in one <ol class="homes"> per rank group; rows past the first 10 are inside "Show all".
+  const first = page.locator("#list > div > ol.homes > li");
+  const total = await page.locator("#list ol.homes > li").count();
   expect(await first.count()).toBe(Math.min(10, total));
   if (total > 10) await expect(page.locator("details.all-homes summary")).toHaveText(`Show all ${total} homes`);
-  await expect(first.first().locator(".why")).not.toBeEmpty();
+  await expect(first.first().locator(".st")).not.toBeEmpty();
   await expect(page.locator("#list")).not.toContainText(/still open|unsafe|dangerous/i);
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
