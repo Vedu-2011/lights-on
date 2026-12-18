@@ -94,3 +94,14 @@ test("responders CSV has the new columns", async ({ request }) => {
   const head = (await (await request.get("/for-responders/csv")).text()).split("\r\n")[0];
   for (const col of ["Order", "Why this order", "Phone", "Address", "Alert ends", "CMS number", "Medicare Care Compare"]) expect(head).toContain(col);
 });
+
+test("method: findings list and all-rounds proof CSV (203 matched)", async ({ page, request }) => {
+  await page.goto("/method#findings");
+  await expect(page.locator("#findings")).toBeVisible();
+  expect(await page.locator("li[id^='finding-']").count()).toBeGreaterThanOrEqual(4);
+  await expect(page.getByText("203 of 203", { exact: true })).toBeVisible();
+  const res = await request.get("/method/proof/handcheck-all-citations.csv");
+  expect(res.ok()).toBe(true);
+  const rows = (await res.text()).trim().split("\n").slice(1);
+  expect(rows.filter((r) => r.split(",")[3] === "MATCH")).toHaveLength(203);
+});

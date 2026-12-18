@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AlertCheck } from "@/components/method/AlertCheck";
 import { loadFindings } from "@/components/method/findings";
+import { loadProof } from "@/components/method/proof";
 import { MIN_STATE_HOMES, methodNumbers } from "@/components/method/numbers";
 import { formatCount } from "@/lib/data/format";
 import styles from "@/components/method/method.module.css";
@@ -27,6 +28,12 @@ const pct = (part: number, whole: number) => (whole ? Math.round((100 * part) / 
 export default function Page() {
   const n = methodNumbers();
   const found = loadFindings();
+  const proof = loadProof();
+  const round = (id: string) => proof?.rounds.find((r) => r.round === id);
+  const roundText = (id: string) => {
+    const r = round(id);
+    return r ? `${r.matched} of ${r.citations} matched.` : "";
+  };
   const low = n.states[0];
   const high = n.states.at(-1);
   const zeroStates = n.states.filter((st) => st.cited === 0).length;
@@ -185,38 +192,52 @@ export default function Page() {
 
       <h2 className={styles.h2} id="checked">How I checked it</h2>
       <p>
-        I wanted to know if the citations on this site match what Medicare shows the public. A random draw (fixed seed, so it
-        can be repeated) picked <span className={styles.num}>40</span> homes from the CMS list. A script opened each home&rsquo;s fire
-        safety page on <a href="https://www.medicare.gov/care-compare/">Medicare Care Compare</a>, one page every 5 seconds, and compared it
-        with the data here: the same citation text, the same survey date, and the same correction date.
+        I wanted to know if the citations on this site match what Medicare shows the public. A script opened each picked
+        home&rsquo;s fire safety page on <a href="https://www.medicare.gov/care-compare/">Medicare Care Compare</a>, one page every
+        5 seconds, and compared it with the data here: the same citation words, the same survey date, and the same correction date.
       </p>
-      <div className={styles.band}>
-        <p>
-          <span className={styles.num}>44 of 44</span> power and generator citations for those 40 homes matched Care Compare. None were
-          missing and none had a different correction date.
-        </p>
-        <p>
-          A second check the same day used 20 homes in counties under a live winter alert: <span className={styles.num}>55 of 55</span>{" "}
-          matched.
-        </p>
-      </div>
+      {proof ? (
+        <div className={styles.band}>
+          <p>
+            <span className={styles.num}>
+              {formatCount(proof.matched)} of {formatCount(proof.checked)}
+            </span>{" "}
+            power and generator citations matched Care Compare. None were missing and none had a different date. They belong to
+            the <span className={styles.num}>{formatCount(proof.homesWithCitations)}</span> picked homes that have any power citation here.
+          </p>
+          <p>
+            I also picked <span className={styles.num}>{formatCount(proof.zeroConfirmed)}</span> homes that show no power citations on
+            this site. Care Compare shows none for them in the same three years either.
+          </p>
+        </div>
+      ) : (
+        <p className={styles.muted}>The check results file is not loaded right now.</p>
+      )}
+      <p>I looked up 130 homes in three rounds (the round column in the CSV says r1, r3 or r4):</p>
+      <ul>
+        <li>r1: 40 homes from a random draw (fixed seed, so it can be repeated). {roundText("r1")}</li>
+        <li>r3: 20 homes in counties under a live winter alert. {roundText("r3")}</li>
+        <li>r4: 60 more random homes, none picked before, plus the 10 homes with no citations here. {roundText("r4")}</li>
+      </ul>
       <p>
-        Care Compare also listed 17 older citations for those 40 homes. All were from before Dec 2, 2023, so they are left out
+        Care Compare also listed {proof?.olderOnPage ?? 0} older citations for these homes. All were from before Dec 2, 2023, so they are left out
         here on purpose. Care Compare shows the citation words, not the tag number, so a match means same words and same dates.
         Heat citations (F0584) were not part of this check, because the data has none in the window.
       </p>
       <ul>
-        <li><a href="/method/proof/handcheck-40.csv">The 40 homes, one row each</a> (CSV, CMS numbers and links)</li>
-        <li><a href="/method/proof/handcheck-40-citations.csv">Every citation compared for the 40 homes</a> (CSV)</li>
-        <li><a href="/method/proof/handcheck-tonight-20-citations.csv">Every citation compared for the 20 alert homes</a> (CSV)</li>
+        <li>
+          <a href="/method/proof/handcheck-all-citations.csv">Every citation compared, all three rounds</a> (CSV, one row per
+          citation: CMS number, tag, dates, and what Care Compare showed)
+        </li>
+        <li><a href="/method/proof/handcheck-40.csv">The first 40 homes, one row each</a> (CSV, with a Care Compare link for each)</li>
       </ul>
 
       <h3 className={styles.h3}>Check one home yourself by hand</h3>
       <ol className={styles.steps}>
-        <li>Open the 40-home CSV and pick a row with citations. Note its CMS number.</li>
+        <li>Open the all-rounds CSV and pick a row that says MATCH. Note its CMS number.</li>
         <li>
           Go to <span className={styles.mono}>medicare.gov/care-compare/inspections/nursing-home/</span>
-          <i>CMS number</i><span className={styles.mono}>/fire</span> (the link is in the CSV too).
+          <i>CMS number</i><span className={styles.mono}>/fire</span> (the first 40 homes have this link in their CSV).
         </li>
         <li>Find the emergency power or generator citations and their survey dates.</li>
         <li>Search the same CMS number on this site and open the home. The words, survey date and correction date should match.</li>
