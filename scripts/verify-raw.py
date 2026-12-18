@@ -105,7 +105,8 @@ for ccn, state in providers.items():
     undated = undated_by_provider[ccn]
     by_state[state].update({
         "homes": 1,
-        "citedHomes": bool(tags),
+        "homesAnyPowerHeatCitation": bool(tags),
+        "citedHomesE0041E0015": "E0041" in tags or "E0015" in tags,
         "citations": sum(tags.values()),
         "anyPowerOrHeatCitationHomes": bool(tags),
         "citedForE0041": "E0041" in tags,

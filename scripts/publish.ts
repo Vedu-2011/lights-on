@@ -34,7 +34,8 @@ export function normalizePhone(raw: string): string | null {
 function emptyHeadlineCounts() {
   return {
     homes: 0,
-    citedHomes: 0,
+    homesAnyPowerHeatCitation: 0,
+    citedHomesE0041E0015: 0,
     citations: 0,
     anyPowerOrHeatCitationHomes: 0,
     citedForE0041: 0,
@@ -60,7 +61,8 @@ export function buildStats(
     const e0015 = home.tags.includes('E0015');
     for (const counts of [national, state]) {
       counts.homes++;
-      counts.citedHomes += Number(citations.length > 0);
+      counts.homesAnyPowerHeatCitation += Number(citations.length > 0);
+      counts.citedHomesE0041E0015 += Number(e0041 || e0015);
       counts.citations += citations.length;
       // Every kept citation is a power or heat one, so this is the broader count the pages name in words.
       counts.anyPowerOrHeatCitationHomes += Number(citations.length > 0);
@@ -153,7 +155,8 @@ export async function buildSnapshot(releaseDir: string, censusPath: string, nber
   }
 
   const counts = {
-    homes: homes.length, citedHomes: byProvider.size,
+    homes: homes.length, homesAnyPowerHeatCitation: byProvider.size,
+    citedHomesE0041E0015: homes.filter(home => home.tags.includes('E0041') || home.tags.includes('E0015')).length,
     citations: homes.reduce((total, home) => total + home.citationCount, 0),
     missingCounty: unmatched.length,
     byGroup: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, none: 0 },

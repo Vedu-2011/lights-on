@@ -58,7 +58,8 @@ for (const home of homes) {
 assert.equal(Object.keys(byState).length, states.size);
 assert.equal(homeById.size, homes.length);
 assert.equal(meta.counts.homes, homes.length);
-assert.equal(meta.counts.citedHomes, visited.size);
+assert.equal(meta.counts.homesAnyPowerHeatCitation, visited.size);
+assert.equal(meta.counts.citedHomesE0041E0015, stats.citedHomesE0041E0015);
 assert.equal(meta.counts.citations, total);
 assert.equal(meta.counts.missingCounty, 0);
 assert.deepEqual(meta.counts.byGroup, byGroup);

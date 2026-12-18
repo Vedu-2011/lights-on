@@ -7,7 +7,10 @@ export const PhonesFileSchema = z.record(z.string().regex(/^[0-9A-Z]{6}$/), z.st
 const count = z.number().int().nonnegative();
 const headlineCounts = z.strictObject({
   homes: count,
-  citedHomes: count,
+  /** Homes with at least one power or heat citation (any of the six tags). NOT the headline "cited" number. */
+  homesAnyPowerHeatCitation: count,
+  /** Homes cited for E0041 or E0015: the headline "cited" number. */
+  citedHomesE0041E0015: count,
   citations: count,
   anyPowerOrHeatCitationHomes: count,
   citedForE0041: count,

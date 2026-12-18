@@ -233,7 +233,7 @@ taken from the "Telephone Number" column of the CMS Provider Info file (10 digit
 no punctuation; blank or malformed numbers are left out). All 14,681 homes have
 one. It is a separate file because `homes.json` is 3,982,044 bytes against a
 4,000,000-byte cap. `stats.json` now also has `anyPowerOrHeatCitationHomes`
-(6,919 nationally, same as `citedHomes`, because every kept citation is a power
+(6,919 nationally, same as `homesAnyPowerHeatCitation` (called `citedHomes` until Dec 18), because every kept citation is a power
 or heat one), so pages name the broader count in words and never recompute it.
 "Cited" in the amber headline still means only E0041 or E0015 (1,637 homes).
 `verify-raw.py` checks every phone against the raw CMS column.

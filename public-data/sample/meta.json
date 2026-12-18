@@ -4,5 +4,5 @@
   "files": [
     {"id":"4pq5-n9py","release":"2026-12-02","modified":"2026-11-01","nextUpdateDate":"2027-01-27","url":"https://data.cms.gov/provider-data/sites/default/files/resources/sample.csv","sha256":"00","rows":5}
   ],
-  "counts": {"homes":5,"citedHomes":4,"citations":3,"missingCounty":0,"byGroup":{"1":1,"2":1,"4":1,"5":1,"none":1}}
+  "counts": {"homes":5,"homesAnyPowerHeatCitation":4,"citedHomesE0041E0015":1,"citations":3,"missingCounty":0,"byGroup":{"1":1,"2":1,"4":1,"5":1,"none":1}}
 }

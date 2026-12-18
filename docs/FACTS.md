@@ -133,7 +133,7 @@ Sources, read Dec 17: (A) `public-data/stats.json` on `next` (identical to the h
 | Number | What it means | Where it comes from |
 |---:|---|---|
 | 14,681 | US nursing homes in the CMS file | A `homes`; B source table |
-| 6,919 | homes with **any power or heat citation** (E0041, E0015, K0918, K0911, K0916) in 3 years — say it in these words, never just "cited" | A `citedHomes`; B |
+| 6,919 | homes with **any power or heat citation** (E0041, E0015, K0918, K0911, K0916) in 3 years — say it in these words, never just "cited" | A `stats.json` `homesAnyPowerHeatCitation` (renamed from `citedHomes` Dec 18; the headline "cited" number is `citedHomesE0041E0015`); B |
 | 11,311 | those citations (rows) | A `citations`; B |
 | 961 | homes cited for E0041 (emergency/standby power) | A `citedForE0041`; B table |
 | 833 | homes cited for E0015 (subsistence needs) | A `citedForE0015`; B table |
