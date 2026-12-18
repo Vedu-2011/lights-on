@@ -64,9 +64,9 @@ Backward compatible: county counts (`homes`, `cited`, `anyPowerHeat`) are unchan
 
 ## Storm replay
 
-Uri covers Feb 13–20, 2021 UTC. Elliott covers Dec 21–26, 2022 UTC. Both use six-hour frames. The archive requests used the full months of February 2021 and December 2022 to include alerts already in effect when a replay begins. The archive supplies valid intervals and historical forecast zone shapes. A zone is linked to a same-state county when it overlaps at least 1% of that county's mapped area. County-coded alerts use their county ID directly.
+Uri covers Feb 13–20, 2021 UTC. Elliott covers Dec 21–26, 2022 UTC. A third replay, the January 2024 cold wave (Jan 12–17, 2024 UTC), is described after the crosswalk. All three use six-hour frames. The archive requests used the full months of February 2021 and December 2022 to include alerts already in effect when a replay begins. The archive supplies valid intervals and historical forecast zone shapes. A zone is linked to a same-state county when it overlaps at least 1% of that county's mapped area. County-coded alerts use their county ID directly.
 
-Both storm JSON files were built from the official IEM shapefiles. Counts use the union of counties with a supported winter alert at any point in each UTC window. Each home is counted once by CCN. The CMS release date is Dec 2, 2026, and its three-year survey window runs Dec 2, 2023 through Dec 2, 2026.
+The Uri and Elliott JSON files were built from the official IEM shapefiles, and so was the January 2024 file. Counts use the union of counties with a supported winter alert at any point in each UTC window. Each home is counted once by CCN. The CMS release date is Dec 2, 2026, and its three-year survey window runs Dec 2, 2023 through Dec 2, 2026.
 
 **Today's 3-year citations placed on Uri's footprint.** Elliott uses the same CMS window. These counts describe the current CMS release over historical alert areas. They cannot establish what happened to a home during either storm.
 
@@ -102,6 +102,22 @@ CMS's own planning-region code and the home's coordinates disagree for 15 of the
 
 The full-month archive join produced 18,671 county/event intervals for Uri's source month and 14,352 for Elliott's. It could not assign eight source rows for Uri (TXZ270, TXZ280) and five for Elliott (CAZ335, CAZ357, TXZ270, TXZ280). Those rows are outside the mapped result. PyShp reported orphaned polygon rings in some records and converted them into exterior rings. The builder repaired invalid geometry before applying the same-state overlap threshold.
 
+### Third replay: January 2024 cold wave
+
+`public-data/storms/jan-2024-cold.json`, id `jan-2024-cold`. Named by its dates only: no named storm covers it, and we do not invent one. It covers Jan 12–17, 2024 UTC in 24 six-hour frames. It was built with the same code as Uri and Elliott: `lib/alerts/iem-archive.py` (official IEM shapefile, county-coded rows used directly, forecast zones linked to counties at 1% overlap) and `lib/alerts/build-replays.ts` (`buildReplay`). The archive request used the full month of January 2024, so alerts already in effect on Jan 12 are included. The shapefile's earliest issue time is Jan 1 and its latest expiry is Feb 4, 2024 UTC.
+
+| Replay footprint | Counties | Homes inside | Cited (E0041 or E0015) | Any power or heat citation (including generator tests) |
+| --- | ---: | ---: | ---: | ---: |
+| January 2024 cold wave, all covered areas | 2,816 | 12,357 | 1,284 | 5,600 |
+| January 2024 cold wave, any kind of Warning | 1,721 | 6,183 | 780 | 2,920 |
+| January 2024 cold wave, Winter Storm Warning in Texas | 47 | 279 | 2 | 95 |
+
+Homes use the replay crosswalk (`replayCounty`) and each home counts once by CCN (14,681 homes, 14,681 distinct CCNs). Counts come from `bench/replay-counts.ts`. Run on Uri and Elliott it gives the numbers above (12,046 / 5,593 and 12,239 / 5,407 on the any-citation column; Uri 1,262 and Elliott 1,188 on the E0041/E0015 column), so the third replay uses the same rule. These are today's CMS citations laid over a past alert area. They do not say what happened to any home in January 2024. The older tables above use the broader any-citation count in their last column; the amber "cited" number everywhere on the site is E0041 or E0015 only.
+
+Checks, all passed: 24 frames, first frame Jan 12 00:00Z and last Jan 17 18:00Z; peak of 2,076 counties in one frame; every frame's county list and the full-window union (2,816) match an independent recount from the 17,297 joined county/event intervals (frames mismatching: 0). The file passes `StormReplaySchema`. Event types in the window: Winter Weather Advisory 1,823 counties, Wind Chill Advisory 2,101, Winter Storm Warning 1,048, Wind Chill Warning 959, Blizzard Warning 218, Freeze Warning 56, Ice Storm Warning 18, Lake Effect Snow Warning 9. There are no Extreme Cold Warnings because NWS did not use that name until late 2024; Jan 2024 cold alerts were Wind Chill Warnings and Advisories.
+
+Fourteen source rows could not be assigned to a county (UGCs AKZ845, AZZ543, CAZ335, CAZ357, TXZ270). CAZ335, CAZ357 and TXZ270 were also unassigned for Elliott or Uri. Those rows are outside the mapped result.
+
 Sources [IEM warning archive](https://mesonet.agron.iastate.edu/request/gis/watchwarn.phtml) and [US Atlas county shapes](https://github.com/topojson/us-atlas).
 
 ### IEM download log
@@ -118,7 +134,9 @@ The initial requests paired only three event/level values because IEM zips the p
 
 - elliott-2022, corrected — https://mesonet.agron.iastate.edu/cgi-bin/request/gis/watchwarn.py?accept=shapefile&sts=2022-12-01T00%3A00Z&ets=2023-01-01T00%3A00Z&limitps=1&phenomena=BZ%2CIS%2CWS%2CLE%2CEC%2CWC%2CFZ%2CWS%2CEC%2CWW%2CCW%2CWC&significance=W%2CW%2CW%2CW%2CW%2CW%2CW%2CA%2CA%2CY%2CY%2CY — curl HTTP 200; bytes 10507690; time 12.673442s. ZIP integrity passed and the archive was used for replay.
 
-Both required shapefiles were usable. No VTEC, COW or JSON fallback requests were needed.
+- jan-2024-cold — https://mesonet.agron.iastate.edu/cgi-bin/request/gis/watchwarn.py?accept=shapefile&sts=2024-01-01T00%3A00Z&ets=2024-02-01T00%3A00Z&limitps=1&phenomena=BZ%2CIS%2CWS%2CLE%2CEC%2CWC%2CFZ%2CWS%2CEC%2CWW%2CCW%2CWC&significance=W%2CW%2CW%2CW%2CW%2CW%2CW%2CA%2CA%2CY%2CY%2CY — curl HTTP 200; bytes 13127199; time 18.88s, Dec 17, 2026. ZIP integrity passed and the archive was used for replay (one level per event code from the start, so no re-request was needed).
+
+All three shapefiles were usable. No VTEC, COW or JSON fallback requests were needed.
 
 ## County data
 

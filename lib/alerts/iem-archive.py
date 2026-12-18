@@ -1,7 +1,8 @@
 """Download IEM winter warning geometry and join its historical zones to counties.
 
 Requires Python 3.10+, pyshp 3, and Shapely 2. Run from the repo root.
-Usage: python lib/alerts/iem-archive.py INPUT_DIRECTORY COUNTY_TOPOJSON
+Usage: python lib/alerts/iem-archive.py INPUT_DIRECTORY COUNTY_TOPOJSON [STORM_ID ...]
+With no storm ids it builds every storm below. Storm ids limit the run to those storms.
 """
 from collections import Counter
 from datetime import datetime, timezone
@@ -23,6 +24,8 @@ IEM = "https://mesonet.agron.iastate.edu/cgi-bin/request/gis/watchwarn.py"
 STORMS = {
     "uri-2021": ("2021-02-06", "2021-02-21"),
     "elliott-2022": ("2022-12-14", "2022-12-27"),
+    # Full month, like the other two archives, so alerts already in effect on Jan 12 are included.
+    "jan-2024-cold": ("2024-01-01", "2024-02-01"),
 }
 VTEC_EVENTS = {
     "BZ.W": "Blizzard Warning",
@@ -156,14 +159,19 @@ def attach_counties(archive_path, state_codes, counties, tree):
 
 
 def main():
-    inputs, county_topology = map(Path, sys.argv[1:])
+    inputs, county_topology = map(Path, sys.argv[1:3])
+    wanted = sys.argv[3:] or list(STORMS)
+    unknown = [storm for storm in wanted if storm not in STORMS]
+    if unknown:
+        raise SystemExit(f"Unknown storm ids: {', '.join(unknown)}")
     counties = list(county_shapes(json.loads(county_topology.read_text())))
     tree = STRtree([geometry for _, geometry in counties])
     fips_lookup = json.loads(Path("lib/geo/counties.json").read_text())
     state_codes = {fips[:2]: county["state"] for fips, county in fips_lookup.items()}
     state_codes = {state: fips for fips, state in state_codes.items()}
     inputs.mkdir(parents=True, exist_ok=True)
-    for storm, (start, end) in STORMS.items():
+    for storm in wanted:
+        start, end = STORMS[storm]
         archive = inputs / f"{storm}.zip"
         if not archive.exists():
             result = download(start, end)

@@ -52,7 +52,7 @@ export default function Page() {
       <h2 className={styles.h2}>Where the data comes from</h2>
       <ul>
         <li>
-          <b>Winter alerts:</b> the <a href="https://www.weather.gov/documentation/services-web-alerts">National Weather Service alerts service</a>.
+          <b>Winter alerts:</b> the <a href="https://www.weather.gov/documentation/services-web-alerts">National Weather Service alerts service</a>.{" "}
           <Suspense fallback="Checking the alerts now…">
             <AlertCheck />
           </Suspense>{" "}

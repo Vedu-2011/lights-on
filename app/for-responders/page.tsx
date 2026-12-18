@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { buildResponderList, isKnownCounty, type ResponderRow, type TagLine } from "@/components/storm/responders";
+import { buildResponderList, groupRows, isKnownCounty, type ResponderRow, type TagLine } from "@/components/storm/responders";
+import { FocusFromHash } from "@/components/storm/FocusFromHash";
+import { PrintOnLoad } from "@/components/storm/PrintOnLoad";
 import { PrintButton } from "@/components/storm/PrintButton";
-import { ShowMore } from "@/components/storm/ShowMore";
 import { ANY_POWER_HEAT_WORDS, CITED_WORDS, formatCount, formatStamp, plural } from "@/lib/data";
 import styles from "./responders.module.css";
 
@@ -11,9 +12,9 @@ export const metadata: Metadata = {
   description: "A printable call list, in the order to call first, of nursing homes with emergency power or heat citations in counties under a winter alert.",
 };
 
-type Props = { searchParams: Promise<{ county?: string | string[]; show?: string | string[] }> };
+type Props = { searchParams: Promise<{ county?: string | string[]; show?: string | string[]; print?: string | string[] }> };
 
-/** Rows shown before "Show more" (all rows always print and go in the CSV). */
+/** Rows sent to the page before "Show all" (the full list is ?show=all; the CSV always has every row). */
 const FIRST_ROWS = 25;
 const LIST_ID = "call-list";
 const rowId = (n: number) => `row-${n}`;
@@ -29,13 +30,19 @@ async function ResponderList({ searchParams }: Props) {
   const raw = params.county;
   const county = Array.isArray(raw) ? raw[0] : raw;
   const showAll = [params.show].flat().includes("all");
+  const printNow = [params.print].flat().includes("1");
   const list = await buildResponderList(county);
   const saved = list.source === "snapshot" ? SAVED : "";
   const countyQuery = county && isKnownCounty(county) ? `county=${county}` : "";
   const csvHref = countyQuery ? `/for-responders/csv?${countyQuery}` : "/for-responders/csv";
   const limited = !showAll && list.rows.length > FIRST_ROWS;
   const hidden = list.rows.length - FIRST_ROWS;
-  const allHref = `/for-responders?${countyQuery ? `${countyQuery}&` : ""}show=all#${rowId(FIRST_ROWS + 1)}`;
+  const allBase = `/for-responders?${countyQuery ? `${countyQuery}&` : ""}show=all`;
+  const allHref = `${allBase}#${rowId(FIRST_ROWS + 1)}`;
+  // Only the first rows travel to the browser until someone asks for all of them (the full list was 2.4 MB of HTML).
+  const groups = groupRows(list.rows)
+    .map((g) => ({ ...g, total: g.rows.length, rows: limited ? g.rows.filter((x) => x.n <= FIRST_ROWS) : g.rows }))
+    .filter((g) => g.rows.length > 0);
 
   return (
     <div className="wrap">
@@ -44,8 +51,8 @@ async function ResponderList({ searchParams }: Props) {
       <p className={styles.sub}>
         {list.scope}. {plural(list.counts.any, "home")} with {ANY_POWER_HEAT_WORDS} in the last three years.{" "}
         <b className={styles.lampText}>{formatCount(list.counts.cited)}</b> of them were {CITED_WORDS} (E0041 or E0015).
-        Homes are in the order to call first. Each row names the one citation that set its place and says if the home is in the
-        headline count of {formatCount(list.counts.cited)}.
+        Homes are in the order to call first, in groups. Each row names the one citation that set its place; amber rows are the{" "}
+        {formatCount(list.counts.cited)} cited for emergency power or heat.
         {list.asOf ? ` NWS alerts as of ${formatStamp(list.asOf)}${saved}.` : " NWS alerts are not available right now."} CMS data
         released Dec 2, 2026. A citation is a place to start asking, not a prediction.
       </p>
@@ -64,6 +71,9 @@ async function ResponderList({ searchParams }: Props) {
         </select>
         <button type="submit" className={styles.btn}>Show list</button>
         <a className={`${styles.btn} ${styles.ghost}`} href={csvHref}>Download CSV</a>
+        <a className={`${styles.btn} ${styles.ghost}`} href={countyQuery ? `/for-responders/brief?${countyQuery}` : "/for-responders/brief"}>
+          One-page brief
+        </a>
       </form>
 
       <section id={LIST_ID} className={styles.sheet} aria-label="Call list" data-limited={limited ? "true" : "false"}>
@@ -85,10 +95,16 @@ async function ResponderList({ searchParams }: Props) {
                   <th scope="col">Called / notes</th>
                 </tr>
               </thead>
-              <tbody>
-                {list.rows.map((r, i) => (
-                  <tr key={r.ccn} id={rowId(i + 1)} tabIndex={-1} className={i >= FIRST_ROWS ? styles.more : undefined}>
-                    <td className={styles.order}>{i + 1}</td>
+              {groups.map((g) => (
+              <tbody key={g.heading} className={styles.group}>
+                <tr className={styles.groupRow}>
+                  <th scope="rowgroup" colSpan={6}>
+                    {g.heading} <span className={styles.groupCount}>· {plural(g.total, "home")}</span>
+                  </th>
+                </tr>
+                {g.rows.map(({ row: r, n }) => (
+                  <tr key={r.ccn} id={rowId(n)} tabIndex={-1}>
+                    <td className={styles.order}>{n}</td>
                     <td>
                       <div className={styles.name}>{r.name}</div>
                       {r.phone && r.tel ? (
@@ -111,7 +127,7 @@ async function ResponderList({ searchParams }: Props) {
                       {r.beds === null ? "—" : formatCount(r.beds)} <span className={styles.note}>beds</span>
                     </td>
                     <td>
-                      <span className={r.cited ? styles.chipIn : styles.chipOut}>{r.headline}</span>
+                      <span className={r.cited ? styles.chipIn : styles.chipOut}>{r.chip}</span>
                       <div className={r.cited ? styles.reasonCited : styles.reason}>{r.reason}</div>
                       {r.setBy && (
                         <p className={styles.setBy}>
@@ -148,21 +164,24 @@ async function ResponderList({ searchParams }: Props) {
                   </tr>
                 ))}
               </tbody>
+              ))}
             </table>
           </div>
         )}
         {limited && (
-          <ShowMore
-            targetId={LIST_ID}
-            firstHiddenId={rowId(FIRST_ROWS + 1)}
-            href={allHref}
-            hidden={hidden}
-            shown={FIRST_ROWS}
-            total={list.rows.length}
-            className={`${styles.moreBar} ${styles.noPrint}`}
-            noteClassName={styles.note}
-            buttonClassName={styles.btn}
-          />
+          <p className={`${styles.moreBar} ${styles.noPrint}`}>
+            <span className={styles.note}>
+              Showing the first {formatCount(FIRST_ROWS)} of {formatCount(list.rows.length)}. The Print button and the CSV have every home.
+            </span>{" "}
+            <a href={allHref} className={styles.btn}>
+              Show all {formatCount(list.rows.length)} homes
+            </a>
+          </p>
+        )}
+        {limited && (
+          <p className={styles.printOnly}>
+            This printout has the first {formatCount(FIRST_ROWS)} of {formatCount(list.rows.length)} homes. Use the page&rsquo;s Print button for every home.
+          </p>
         )}
       </section>
       <p className={`${styles.note} ${styles.noPrint}`}>
@@ -171,7 +190,9 @@ async function ResponderList({ searchParams }: Props) {
           : "Names and addresses come only from the CMS file. Phone numbers are not in this copy of the data yet: use your own contact list."}{" "}
         In an emergency, call 911.
         {" "}
-        <PrintButton className={`${styles.btn} ${styles.ghost}`} />
+        <PrintButton className={`${styles.btn} ${styles.ghost}`} fullHref={limited ? `${allBase}&print=1` : undefined} />
+        {printNow && !limited && <PrintOnLoad />}
+        {showAll && <FocusFromHash />}
       </p>
     </div>
     </div>

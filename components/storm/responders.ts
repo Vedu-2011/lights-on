@@ -7,8 +7,8 @@ import {
   formatDay,
   formatPhone,
   formatStamp,
-  HEADLINE_IN,
-  HEADLINE_OUT,
+  TIER_WORDS,
+  type Tier,
   rankHome,
   homeName,
   isCited,
@@ -42,6 +42,28 @@ const countyLabel = (fips: string) => {
 /** Title case turns "35TH" into "35Th"; put ordinals back to "35th". (Shared titleCase is lead-owned; noted for hs1.) */
 export const fixOrdinals = (s: string): string => s.replace(/\b(\d+)(St|Nd|Rd|Th)\b/g, (_m, n: string, suf: string) => n + suf.toLowerCase());
 
+export const CHIP_CITED = "Cited for emergency power or heat";
+export const CHIP_OTHER = "Other power or heat citation";
+
+/** Group headings inside the call list: the first group shown says "Call first", the rest "Then". */
+export const groupHeading = (group: number | null, first: boolean): string =>
+  `${first ? "Call first" : "Then"} · ${TIER_WORDS[(group ?? 5) as Tier]}`;
+
+/** Rows split into their rank groups, in order, keeping each row's place number. */
+export function groupRows(rows: ResponderRow[]): { group: number | null; heading: string; rows: { row: ResponderRow; n: number }[] }[] {
+  const out: { group: number | null; heading: string; rows: { row: ResponderRow; n: number }[] }[] = [];
+  rows.forEach((row, i) => {
+    const last = out[out.length - 1];
+    if (last && last.group === row.group) {
+      last.rows.push({ row, n: i + 1 });
+      return;
+    }
+    const heading = groupHeading(row.group, out.length === 0);
+    out.push({ group: row.group, heading, rows: [{ row, n: i + 1 }] });
+  });
+  return out;
+}
+
 /** One tag on one home: its plain label, newest citation date and what CMS lists about fixing that one. */
 export type TagLine = { tag: string; label: string; cited: boolean; date: string; fix: string };
 
@@ -57,11 +79,12 @@ export type ResponderRow = {
   tel: string | null;
   beds: number | null;
   residents: number | null;
+  /** Rank step 1–4 from lib/data/rank.ts (null = step 5, no power/heat citation). */
   group: number | null;
-  /** E0041 or E0015: the amber "cited" meaning used on every page (= in the headline count). */
+  /** E0041 or E0015: the amber "cited" meaning used on every page. */
   cited: boolean;
-  /** "In the headline count" / "Not in the headline count". */
-  headline: string;
+  /** Short tag for the row: "Cited for emergency power or heat" (E0041/E0015) or "Other power or heat citation". */
+  chip: string;
   /** Plain line from lib/data/rank.ts naming the one citation that set this row's place. */
   reason: string;
   /** That citation, in the same words as the tag list. Null when the home's citation file is missing. */
@@ -124,9 +147,9 @@ export function toRow(home: Home, cites: readonly Citation[], alert: CountyAlert
     tel: telHref(rawPhone),
     beds: home.beds,
     residents: wholeResidents(home.residents),
-    group: home.orderGroup,
+    group: rank.tier === 5 ? null : rank.tier,
     cited: rank.inHeadline,
-    headline: rank.inHeadline ? HEADLINE_IN : HEADLINE_OUT,
+    chip: rank.inHeadline ? CHIP_CITED : CHIP_OTHER,
     reason: rank.reason,
     setBy: rank.setBy ? tagLine(rank.setBy) : null,
     tags: tagLines(cites),
@@ -192,7 +215,7 @@ export const CSV_HEAD = [
   "County",
   "Beds",
   "Residents per day",
-  "Cited for emergency power or heat (E0041/E0015) = in the headline count",
+  "Cited for emergency power or heat (E0041/E0015)",
   "Citations (newest per rule)",
   "Alert",
   "Alert ends",

@@ -6,9 +6,15 @@ import { stormBoundaryNote } from "./storm-meta";
 const storms = [
   { id: "uri-2021", title: "Winter Storm Uri", start: "2021-02-13T00:00:00.000Z", end: "2021-02-21T00:00:00.000Z" },
   { id: "elliott-2022", title: "Winter Storm Elliott", start: "2022-12-21T00:00:00.000Z", end: "2022-12-27T00:00:00.000Z" },
+  // Dates only: no named storm covers this cold wave. Jan 12–17, 2024 UTC.
+  { id: "jan-2024-cold", title: "January 2024 cold wave", start: "2024-01-12T00:00:00.000Z", end: "2024-01-18T00:00:00.000Z" },
 ];
 
-for (const { id, title, start, end } of storms) {
+// Optional extra arguments limit the run to those storm ids (the saved files of the others stay untouched).
+const only = process.argv.slice(3);
+const unknown = only.filter((id) => !storms.some((storm) => storm.id === id));
+if (unknown.length > 0) throw new Error(`Unknown storm ids: ${unknown.join(", ")}`);
+for (const { id, title, start, end } of storms.filter(({ id }) => only.length === 0 || only.includes(id))) {
   const source: HistoricalAlert[] = JSON.parse(readFileSync(`${process.argv[2]}/${id}.json`, "utf8"));
   if (source.length === 0 || source.some(({ event }) => !isWinterEvent(event))) {
     throw new Error(`Missing or invalid events for ${id}`);
