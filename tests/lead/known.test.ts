@@ -59,9 +59,13 @@ describe("shortSearchPath", () => {
     expect(shortSearchPath(`/search/${"w".repeat(300)}`)).toBe(`/search/${"w".repeat(MAX_QUERY)}`);
   });
 
-  it("counts encoded letters, not bytes", () => {
-    const q = encodeURIComponent("é".repeat(MAX_QUERY));
-    expect(shortSearchPath(`/search/${q}`)).toBeNull();
-    expect(shortSearchPath(`/search/${encodeURIComponent("é".repeat(MAX_QUERY + 1))}`)).toBe(`/search/${q}`);
+  it("also keeps the encoded link short enough for a cache file name", () => {
+    expect(shortSearchPath(`/search/${encodeURIComponent("é".repeat(20))}`)).toBeNull();
+    const out = shortSearchPath(`/search/${encodeURIComponent("中".repeat(MAX_QUERY))}`)!;
+    expect(out).toMatch(/^\/search\//);
+    const seg = out.slice("/search/".length);
+    expect(seg.length).toBeLessThanOrEqual(200);
+    expect(decodeURIComponent(seg)).toBe("中".repeat(22));
+    expect(shortSearchPath(out)).toBeNull();
   });
 });
