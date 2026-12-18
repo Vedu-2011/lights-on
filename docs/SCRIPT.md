@@ -71,4 +71,6 @@ the site shows its last saved copy, with the time." That's a feature, keep it in
 Spoken words ("Say" column, counted by script Dec 17 round 5, after the teen-judge fixes): **594 words ≈ 3:58 at 150 words/min** (598 if the 🔄 slots are counted the VOICEOVER way).
 Every row fits its slot at about 150 words/min. The time column adds clicks and pauses → **4:28**. Without the FORECAST row:
 563 words, ~4:12. If a take runs long, cut the FORECAST row first, then the "Notice the words" row; never the honesty, findings
-caveat or proof lines. Hard limit: the finished video must stay under 5:00 (event rule 3–5 minutes).
+caveat or proof lines. **If you read it yourself** (people often read slower, about 130 words/min, as hs7's judges round 2 warned):
+594 words = ~4:34 spoken, too long. Then always drop the FORECAST and "Notice the words" rows (545 words ≈ 4:12 at 130), and time
+one practice take before recording. Hard limit: the finished video must stay under 5:00 (event rule 3–5 minutes).
