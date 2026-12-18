@@ -292,8 +292,8 @@ the CMS data says what the right value is. Counts are citation rows on the publi
 (power or heat, December 2, 2023 through December 2, 2026), with all-rows counts in brackets.
 
 1. **Correction date after the release date: 16 rows (58).** These are dates CMS lists in
-   the future (up to September 30, 2027), nearly all for fire-safety tags with the status "plan
-   of correction". The publisher already treats them as not listed as corrected, and the site
+   the future (up to September 30, 2027). All 16 are fire-safety tags (K0916, K0918), 9 of them with
+   the status "plan of correction". The publisher already treats them as not listed as corrected, and the site
    says "Not listed as corrected. CMS status: …, dated <date>", never "corrected on". Homes:
    055310 055350 055756 055764 056084 056174 056244 125011 366334 555398 555799 655000.
 2. **CMS status "date of correction" but the date is blank: 8 rows, 7 homes (83 rows).** The site
@@ -307,8 +307,8 @@ the CMS data says what the right value is. Counts are citation rows on the publi
    Their pins and their join to storm counties can be a little off. The county itself comes from
    the SSA county code, not from the pin.
 5. **58 homes list no average resident count and 13 list zero or no certified beds.** They sort
-   last within their priority group (the sort treats a missing count as smallest) and the site
-   shows no resident number for them.
+   last within their priority group (the sort treats a missing count as smallest). The site leaves
+   the resident number out, or shows a dash on the call list.
 
 ## One command to refresh (December 17, 2026)
 
