@@ -18,27 +18,35 @@ line 236). Keep the five items already there; they are repeated here in the same
 3. **Homes that closed are not here.** CMS's Provider Information file lists only homes that are open now (14,681 homes, release
    Dec 2, 2026), and every one of the 618,333 citation rows belongs to a home in that file. So a home that closed or lost its CMS
    certification in the last three years, and any citation it had, dropped out before this site saw the data. This site cannot say how many homes that is.
-   Source: `docs/DATA-NOTES.md` ("Closed or terminated homes", line 277). *Pending:* hs6 asked to count the homes in the health file that
-   are missing from the provider file; DATA-NOTES says 0 rows are left over, so the count may be 0 because CMS already removes them.
+   Source: `docs/DATA-NOTES.md` ("Closed or terminated homes", line 277). *Filled (hs6 VALIDATION-3 2c, Dec 18):* 0 of 14,620 distinct
+   CCNs in the health file and 0 of 13,904 in the fire-safety file are missing from the provider file, and 0 rows disagree on state. So
+   CMS has already dropped closed homes and homes that changed CCN; how many it dropped is unknown from these files (it needs an older
+   release). The cited counts are a floor.
 4. **Inspection timing is uneven.** The window is 3 years (Dec 2, 2023 to Dec 2, 2026). A home inspected twice in that window had two
-   chances to be cited. A home inspected once had one. Counts here do not adjust for that. *Pending:* how many homes had 1 vs 2 or more
-   standard surveys in the window (hs6 VALIDATION-3, item 2b). Until it lands, do not write a number.
+   chances to be cited. A home inspected once had one. Counts here do not adjust for that. *Filled (hs6 VALIDATION-3 2b; hs2 recount
+   from the raw provider file, Dec 18):* 2,574 homes (17.5%) had 1 standard health survey in the window, 11,821 (80.5%) had 2 (CMS lists
+   only two dates, so "2" means 2 or more) and 286 (1.9%) had none. Cited: 5.7% with 1 vs 12.6% with 2. Fire-safety survey days (where
+   E0041/E0015 are written; lower bounds): 5.8% cited with 1 day, 12.3% with 2, 21.0% with 3 or more.
    What is already counted: 1,719 homes had the same power or heat tag in two or more CMS inspection cycles (`docs/DATA-NOTES.md`, line 72).
 5. **E tags and K tags are different kinds of rules.** E0041 and E0015 come from the federal emergency-preparedness rule (42 CFR
    483.73). The K tags (K0911, K0916, K0918) come from the Life Safety Code, the fire and building code. The emergency rule itself sends
    generator testing to the Life Safety Code (483.73(e)(2)), so one generator problem can be written up under either kind. The site
    counts "cited" as E0041 or E0015 only (1,637 homes) and gives the bigger any-tag number its own name (6,919 homes). Do not add
    them. Source: `docs/FACTS.md` F4, F5; `docs/DATA-NOTES.md`, lines 17–19 and 238.
-6. **When the E tags started is not confirmed.** E0041 and E0015 come from the emergency-preparedness rule. *Pending:* the start date.
-   FACTS.md says it is NOT CONFIRMED (the eCFR page was blocked), and the reviewer's "2016–17" was not checked against a page I opened.
-   hs6 round 9 item 2a is finding it. Until that source is in `docs/FACTS.md`, make no claim about how long inspectors have used these
-   tags, which rule is older, or how much practice they have. If the source confirms they are recent, add: "These tags are recent, so
-   inspectors' habits with them may still be settling."
+6. **When the E tags started.** *Filled (hs6 VALIDATION-3 2a, sources opened by hs6 and by hs2 on Dec 18):* the rule (81 FR 63860,
+   Sept 16, 2016) "must be implemented by November 15, 2017"; CMS memo S&C 17-29-ALL (June 2, 2017) sent the advance copy of SOM
+   Appendix Z with both tags and says surveying "does not begin before November 15, 2017". The first E0041/E0015 row in the CMS
+   fire-safety file is a survey on 2018-01-04. Guidance was reworded in 2019 (Rev. 186) and 2021 (Rev. 204). Rows per year rise a lot in
+   2023–24; the site's window (Dec 2, 2023 to Dec 2, 2026) is all in the later period and is not compared with earlier years.
 7. **States write these up differently.** The share of homes cited runs from 0 in some states to 70.8% in Nevada (46 of 65). A low
    number can mean fewer problems or a different habit of writing them up. This site cannot tell which, so compare homes inside one state.
-   (Already on the page.) Source: `docs/DEVPOST.md`, "What the data shows"; `components/method/numbers.ts`.
-8. **Alerts are not outages.** A warning says bad weather is forecast. It does not say the power went out. Real outage counts (EAGLE-I) are
-   planned for the replays and are not in this site yet.
+   (Already on the page.) *Filled (hs6 VALIDATION-3 part 1; planner decision Dec 18 noon — this replaces the pooled "12.8% vs 10.1%"
+   everywhere):* "Inside the same state, homes in counties with 3+ kinds of winter alerts were cited about 1.4 times as often as other
+   homes in that state (19 states compared). The direction was not the same everywhere: higher in 9 states, lower in 6." 95% range
+   1.22–1.69 (county-cluster bootstrap 1.12–1.81); 4 states had 0 cited in both groups. "This does not show that cold weather causes
+   citations." Source: `docs/DEVPOST.md`, "What the data shows"; `components/method/numbers.ts`.
+8. **Alerts are not outages.** A warning says bad weather is forecast. It does not say the power went out. *Updated Dec 18:* real outage
+   counts (EAGLE-I, by county) are now on the Uri 2021 and Elliott 2022 replays only (hs4), not for tonight's alerts.
 9. **Replays put today's citations on old storms.** They are not what anyone knew in 2021 or 2022. (Already on the page.)
 10. **One release, one snapshot.** All numbers are from the CMS release of Dec 2, 2026, and CMS updates about every two months. A home may
     have fixed things since. (Already on the page.)
@@ -112,8 +120,8 @@ Not in this ledger: the numbers on the live site. They are read from the live fe
 
 ## 6. Check list for hs2 when placing this
 
-- [ ] /method list replaced by section 1 (items 1–10). Items 3, 4, 6 show "pending" wording until VALIDATION-3 lands, in plain words:
-      "I have not counted this yet."
+- [x] /method list replaced by section 1 (items 1–10); items 3, 4, 6 and the within-state line filled from VALIDATION-3 (hs2, Dec 18,
+      `components/research/Limits.tsx` + `components/research/within-state.ts`).
 - [ ] Section 2 box on /research under the limits.
 - [ ] State table: section 3.
 - [ ] No "unsafe" or "dangerous". Words used: "cited for", "CMS lists", "no correction date listed".
