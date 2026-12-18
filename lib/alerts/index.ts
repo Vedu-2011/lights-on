@@ -1,12 +1,20 @@
 import { z } from "zod";
 import { ugcToFips } from "../geo/zones";
+import { addAlertArea, AlertAreasSchema, tidyAreas, type AlertAreas } from "./areas";
 import { AlertsResponseSchema, winterEvents, type AlertsResponse, type CountyAlert } from "../schema";
 
 export { winterEvents };
 export type { AlertsResponse, CountyAlert };
 
 /** The live response also says how many winter alerts were dropped because they were malformed. */
-export const LiveAlertsResponseSchema = AlertsResponseSchema.extend({ skipped: z.number().int().nonnegative().optional() });
+/**
+ * `areas` (optional, county FIPS → zones / shapes) says which part of each county is really under an alert;
+ * lib/geo/inside.ts turns it into inside: "yes" | "county-only" per home. Old clients can ignore it.
+ */
+export const LiveAlertsResponseSchema = AlertsResponseSchema.extend({
+  skipped: z.number().int().nonnegative().optional(),
+  areas: AlertAreasSchema.optional(),
+});
 export type LiveAlertsResponse = z.infer<typeof LiveAlertsResponseSchema>;
 
 export type WinterEvent = (typeof winterEvents)[number];
@@ -71,6 +79,7 @@ export function parseNwsAlerts(payload: unknown, receivedAt = new Date()): LiveA
   }
   const asOf = isoDate(collection.updated) ?? receivedAt.toISOString();
   const occurrences: AlertOccurrence[] = [];
+  const areas: AlertAreas = {};
   let skipped = 0;
   for (const entry of collection.features) {
     const properties = object(object(entry)?.properties);
@@ -88,8 +97,9 @@ export function parseNwsAlerts(payload: unknown, receivedAt = new Date()): LiveA
     }
     if (expires <= asOf) continue;
     for (const fips of fipsCodes) occurrences.push({ fips, event, expires });
+    addAlertArea(areas, fipsCodes, object(properties?.geocode)?.UGC, object(entry)?.geometry);
   }
-  return { asOf, source: "live", counties: groupByCounty(occurrences), skipped };
+  return { asOf, source: "live", counties: groupByCounty(occurrences), skipped, areas: tidyAreas(areas) };
 }
 
 export async function fetchNwsAlerts(
