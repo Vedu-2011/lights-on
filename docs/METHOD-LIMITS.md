@@ -17,8 +17,7 @@ line 236). Keep the five items already there; they are repeated here in the same
 2. **"No correction date listed" is not "not fixed."** It only means CMS shows no date. (Already on the page.)
 3. **Homes that closed are not here.** CMS's Provider Information file lists only homes that are open now (14,681 homes, release
    Dec 2, 2026), and every one of the 618,333 citation rows belongs to a home in that file. So a home that closed or lost its CMS
-   certification in the last three years, and any citation it had, dropped out before this site saw the data. A home that changed
-   owners may show up under a new CMS number. This site cannot say how many homes that is.
+   certification in the last three years, and any citation it had, dropped out before this site saw the data. This site cannot say how many homes that is.
    Source: `docs/DATA-NOTES.md` ("Closed or terminated homes", line 277). *Pending:* hs6 asked to count the homes in the health file that
    are missing from the provider file; DATA-NOTES says 0 rows are left over, so the count may be 0 because CMS already removes them.
 4. **Inspection timing is uneven.** The window is 3 years (Dec 2, 2023 to Dec 2, 2026). A home inspected twice in that window had two
@@ -27,13 +26,14 @@ line 236). Keep the five items already there; they are repeated here in the same
    What is already counted: 1,719 homes had the same power or heat tag in two or more CMS inspection cycles (`docs/DATA-NOTES.md`, line 72).
 5. **E tags and K tags are different kinds of rules.** E0041 and E0015 come from the federal emergency-preparedness rule (42 CFR
    483.73). The K tags (K0911, K0916, K0918) come from the Life Safety Code, the fire and building code. The emergency rule itself sends
-   generator testing to the Life Safety Code (483.73(e)(2)), so one generator problem can be written up under either kind. That is why
-   "cited" on this site means only E0041 or E0015 (1,637 homes) and the bigger any-tag number has its own name (6,919 homes). Do not add
+   generator testing to the Life Safety Code (483.73(e)(2)), so one generator problem can be written up under either kind. The site
+   counts "cited" as E0041 or E0015 only (1,637 homes) and gives the bigger any-tag number its own name (6,919 homes). Do not add
    them. Source: `docs/FACTS.md` F4, F5; `docs/DATA-NOTES.md`, lines 17–19 and 238.
-6. **The E tags are newer.** E0041 and E0015 exist because of the emergency-preparedness rule, which is newer than the fire code behind the
-   K tags, so inspectors have had less practice with it. *Pending:* the exact start date. FACTS.md says it is NOT CONFIRMED (the eCFR page
-   was blocked), and the reviewer's "2016–17" was not checked against a page I opened. hs6 round 9 item 2a is finding it. Say "newer" and
-   no year until that source is in `docs/FACTS.md`.
+6. **When the E tags started is not confirmed.** E0041 and E0015 come from the emergency-preparedness rule. *Pending:* the start date.
+   FACTS.md says it is NOT CONFIRMED (the eCFR page was blocked), and the reviewer's "2016–17" was not checked against a page I opened.
+   hs6 round 9 item 2a is finding it. Until that source is in `docs/FACTS.md`, make no claim about how long inspectors have used these
+   tags, which rule is older, or how much practice they have. If the source confirms they are recent, add: "These tags are recent, so
+   inspectors' habits with them may still be settling."
 7. **States write these up differently.** The share of homes cited runs from 0 in some states to 70.8% in Nevada (46 of 65). A low
    number can mean fewer problems or a different habit of writing them up. This site cannot tell which, so compare homes inside one state.
    (Already on the page.) Source: `docs/DEVPOST.md`, "What the data shows"; `components/method/numbers.ts`.
@@ -79,9 +79,9 @@ What hs2 changes (all in hs2's folders):
 1. `components/method/numbers.ts:65–67`: `allStates` sort by `a.name.localeCompare(b.name)` (the "Whole country" row stays last). `states` (the
    50-or-more-home list that feeds `low` and `high`) must keep sorting by share, so build it from a share-sorted copy:
    `const byShare = [...allStates].sort((a, b) => b.pct - a.pct || a.name.localeCompare(b.name)); const states = byShare.filter(...).reverse();`
-2. `app/method/page.tsx:149`: summary → "Every state's share, A to Z". Caption → "Homes cited for E0041 or E0015 out of all homes
+2. `app/method/page.tsx:149` (summary) and `:152` (caption): summary → "Every state's share, A to Z". Caption → "Homes cited for E0041 or E0015 out of all homes
    in the CMS file, by state. This shows how inspectors in each state write these tags, not which state is worse."
-3. `tests/hs2/method-numbers.test.ts:27–28`: the test "highest first" must become "A to Z": assert
+3. `tests/hs2/method-numbers.test.ts:27–28` (the test title says "highest first") and the doc comment at `components/method/numbers.ts:27` ("highest share first"): the test must become "A to Z": assert
    `allStates[i].name.localeCompare(allStates[i-1].name) >= 0`. (Keep the sum-of-homes check.)
 
 Leftover risk, not changed here: the sentence above the table still names the lowest and highest state ("from 0% in X to 70.8% in
