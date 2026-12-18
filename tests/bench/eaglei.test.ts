@@ -60,3 +60,28 @@ describe("EAGLE-I county summary", () => {
     expect(parseTime("2021-02-15 06:30")).toBe("2021-02-15T06:30:00Z");
   });
 });
+
+import { bucketOf, stepSeries } from "../../bench/eaglei/compute";
+
+describe("EAGLE-I step series", () => {
+  const steps = ["2021-02-15T00:00:00.000Z", "2021-02-15T06:00:00.000Z", "2021-02-15T12:00:00.000Z"];
+  const at = (fips: string, out: number, time: string) => ({ fips, customersOut: out, time });
+  it("puts shares in the four buckets", () => {
+    expect(bucketOf(0.0099)).toBe("1");
+    expect(bucketOf(0.01)).toBe("2");
+    expect(bucketOf(0.1)).toBe("3");
+    expect(bucketOf(0.5)).toBe("4");
+    expect(bucketOf(3)).toBe("4");
+  });
+  it("uses the peak in the 6 hours ending at each step, and 0 for a step with no row", () => {
+    const series = stepSeries(
+      [at("01001", 10, "2021-02-15T00:00:00Z"), at("01001", 120, "2021-02-15T03:00:00Z"), at("01001", 900, "2021-02-15T06:00:00Z"), at("01001", 5, "2021-02-15T06:15:00Z")],
+      steps,
+      new Map([["01001", 1000]]),
+    );
+    expect(series["01001"]).toBe("241");
+  });
+  it("leaves out counties with no customer count", () => {
+    expect(stepSeries([at("01005", 40, "2021-02-15T00:00:00Z")], steps, new Map())).toEqual({});
+  });
+});
