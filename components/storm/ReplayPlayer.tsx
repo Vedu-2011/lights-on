@@ -175,7 +175,7 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
   const css = useMemo(() => snapshotStyle(cells, index), [cells, index]);
   const maxCounties = Math.max(1, ...frames.map((f) => f.counties));
   const maxCited = Math.max(0, ...frames.map((f) => f.citedHomes));
-  const status = playing ? "Playing" : moved ? `Paused at snapshot ${index + 1}, ${frame.label}` : "";
+  const status = reduced ? "" : playing ? "Playing" : moved ? "Paused" : "";
   const barW = 10;
   const w = frames.length * barW;
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CSV_HEAD, GROUP_HEADINGS, groupRows, type ResponderRow } from "@/components/storm/responders";
+import { CSV_HEAD, groupHeading, groupRows, type ResponderRow } from "@/components/storm/responders";
 import { chartLabel } from "@/components/storm/ReplayPlayer";
 import { mapCells, stormWarningCounties } from "@/components/storm/view";
 import type { Replay, StormFile } from "@/components/storm/replay";
@@ -15,11 +15,11 @@ describe("call list groups (round 8)", () => {
       [2, ["c3"]],
       [4, ["d4"]],
     ]);
-    expect(groups[0]!.heading).toBe(GROUP_HEADINGS[1]);
-    expect(groups[0]!.heading).toMatch(/^Call first/);
+    expect(groups.map((g) => g.heading.split(" · ")[0])).toEqual(["Call first", "Then", "Then"]);
+    expect(groups[1]!.heading).toBe(groupHeading(2, false));
   });
   test("no 'headline count' words in group headings or CSV header", () => {
-    const words = [...Object.values(GROUP_HEADINGS), ...CSV_HEAD].join(" ");
+    const words = [1, 2, 3, 4].map((g) => groupHeading(g, g === 1)).concat(CSV_HEAD).join(" ");
     expect(words).not.toMatch(/headline count/i);
     expect(CSV_HEAD).toContain("Cited for emergency power or heat (E0041/E0015)");
   });

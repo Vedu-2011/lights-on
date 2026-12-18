@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { buildResponderList, groupRows, isKnownCounty, type ResponderRow, type TagLine } from "@/components/storm/responders";
+import { FocusFromHash } from "@/components/storm/FocusFromHash";
 import { PrintOnLoad } from "@/components/storm/PrintOnLoad";
 import { PrintButton } from "@/components/storm/PrintButton";
 import { ANY_POWER_HEAT_WORDS, CITED_WORDS, formatCount, formatStamp, plural } from "@/lib/data";
@@ -191,6 +192,7 @@ async function ResponderList({ searchParams }: Props) {
         {" "}
         <PrintButton className={`${styles.btn} ${styles.ghost}`} fullHref={limited ? `${allBase}&print=1` : undefined} />
         {printNow && !limited && <PrintOnLoad />}
+        {showAll && <FocusFromHash />}
       </p>
     </div>
     </div>

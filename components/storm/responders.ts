@@ -8,6 +8,7 @@ import {
   formatPhone,
   formatStamp,
   TIER_WORDS,
+  type Tier,
   rankHome,
   homeName,
   isCited,
@@ -41,16 +42,12 @@ const countyLabel = (fips: string) => {
 /** Title case turns "35TH" into "35Th"; put ordinals back to "35th". (Shared titleCase is lead-owned; noted for hs1.) */
 export const fixOrdinals = (s: string): string => s.replace(/\b(\d+)(St|Nd|Rd|Th)\b/g, (_m, n: string, suf: string) => n + suf.toLowerCase());
 
-export const CHIP_CITED = "Cited (E0041/E0015)";
+export const CHIP_CITED = "Cited for emergency power or heat";
 export const CHIP_OTHER = "Other power or heat citation";
 
-/** Heading for each rank group inside the call list (group 5 never shows: every row has a power or heat citation). */
-export const GROUP_HEADINGS: Record<1 | 2 | 3 | 4, string> = {
-  1: `Call first · ${TIER_WORDS[1]}`,
-  2: `Next · ${TIER_WORDS[2]}`,
-  3: `Then · ${TIER_WORDS[3]}`,
-  4: `Then · ${TIER_WORDS[4]}`,
-};
+/** Group headings inside the call list: the first group shown says "Call first", the rest "Then". */
+export const groupHeading = (group: number | null, first: boolean): string =>
+  `${first ? "Call first" : "Then"} · ${TIER_WORDS[(group ?? 5) as Tier]}`;
 
 /** Rows split into their rank groups, in order, keeping each row's place number. */
 export function groupRows(rows: ResponderRow[]): { group: number | null; heading: string; rows: { row: ResponderRow; n: number }[] }[] {
@@ -61,7 +58,7 @@ export function groupRows(rows: ResponderRow[]): { group: number | null; heading
       last.rows.push({ row, n: i + 1 });
       return;
     }
-    const heading = row.group ? GROUP_HEADINGS[row.group as 1 | 2 | 3 | 4] : TIER_WORDS[5];
+    const heading = groupHeading(row.group, out.length === 0);
     out.push({ group: row.group, heading, rows: [{ row, n: i + 1 }] });
   });
   return out;

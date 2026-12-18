@@ -73,7 +73,7 @@ describe("toRow", () => {
     expect(toRow(home({ tags: ["K0918"], orderGroup: 5 }), CITES.slice(1), null).cited).toBe(false);
   });
   test("rank: chip and the one citation that set the order", () => {
-    expect(r.chip).toBe("Cited (E0041/E0015)");
+    expect(r.chip).toBe("Cited for emergency power or heat");
     expect(r.setBy).toMatchObject({ tag: "E0041", date: "Jun 10, 2025", fix: "No correction date listed" });
     const repeat = toRow(home({ tags: ["K0918"], orderGroup: 2 }), [CITES[1]!, { ...CITES[2]!, cycle: 2 }], null);
     expect(repeat.chip).toBe("Other power or heat citation");
