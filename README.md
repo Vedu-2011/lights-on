@@ -64,7 +64,7 @@ The 5 citation codes it uses: E0041 (emergency and standby power), E0015 (food, 
 **The question.** When a winter storm warning covers a county, which nursing homes inside the warning area were cited by federal
 inspectors for emergency power or heat problems, and does CMS list the citation as corrected?
 
-**Validation** (numbers and denominators from [docs/PROOF.md](docs/PROOF.md); the Care Compare files are in `public-data/proof/`):
+**Validation** (numbers and denominators from [docs/PROOF.md](docs/PROOF.md); the comparison results are in `public-data/proof/`):
 
 | Check | Result |
 |---|---|

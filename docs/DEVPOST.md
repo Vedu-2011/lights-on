@@ -115,7 +115,7 @@ on the "How this works" page. Each finding on that page shows the exact database
 **Data suggestion:** EAGLE-I Power Outage Data (Oak Ridge National Laboratory, for the Department of Energy's Office of
 Cybersecurity, Energy Security, and Emergency Response). It has the number of customers without power in each county every 15
 minutes (2025 file: DOI 10.13139/ORNLNCCS/3012826). Suggested by Dr. Joan Casey, University of Washington. That is credit for the
-data suggestion only, not an endorsement of this project. I'm adding it to the Uri and Elliott replays.
+data suggestion only, not an endorsement of this project. I plan to add it to the Uri and Elliott replays.
 
 ## What I did and what AI did
 

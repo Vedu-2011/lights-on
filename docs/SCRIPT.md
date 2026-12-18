@@ -30,7 +30,7 @@
 | **3:58–4:08 CHECK IT YOURSELF** | You don't have to trust me. The data is public, so anyone can download it and check my work. | On /method, hover the download link for the Care Compare results CSV. Then the repo's public-data folder on GitHub for 2 s. |
 | **4:08–4:31 HOW + CLOSE** | I picked the problem, the data and the rules. AI coding tools, Claude Code and Codex, wrote the code while I directed them. Other apps can use this data too, through a free API. Lights On: when the storm comes, know who to call first. | Phone view (375px) of "/" for 3 s on the AI line. Then /developers, hover the first endpoint, on the API line. End on the home page headline, then a card with lights-on-theta.vercel.app. |
 
-Word count and times were made by a script from the VOICEOVER text (spoken words only; 🔄 slots count as written). The v5 row and totals were added by hand: 19 words at 130 per minute = 8.8 s + 1.5 s clicks, rounded to 10 s.
+Word count and times were made by a script from the VOICEOVER text (spoken words only; 🔄 slots count as written). The v5 row and totals were added by hand: 19 words at 130 per minute = 8.8 s + 1.5 s clicks = about 10 s.
 Each row's time = its words at 130 per minute + 0.5 s per [pause] + 1.5 s for clicks, rounded up.
 
 ## Lines that need fresh numbers on recording day (🔄)

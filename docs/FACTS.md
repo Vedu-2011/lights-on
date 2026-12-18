@@ -98,7 +98,7 @@ https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/ifjz-ge
 
 ### F7. EAGLE-I Power Outage Data (ORNL, for the DOE's CESER) — outage data for the research questions
 Opened: https://www.osti.gov/biblio/3012826 (HTTP 200, read Dec 17, 2026 by hs5; the page text and its citation meta tags)
-- Title: "EAGLE-I Power Outage Data 2025" (a Dataset record on OSTI.GOV). Authors listed: Tansakul, Varisara; Myers, Aaron; Tennille, Sarah; Denman, Matthew.
+- Title: "EAGLE-I Power Outage Data 2025" (a Dataset record on OSTI.GOV). First four of the 11 authors the page lists: Tansakul, Varisara; Myers, Aaron; Tennille, Sarah; Denman, Matthew.
 - DOI: 10.13139/ORNLNCCS/3012826 · OSTI ID 3012826. Research organization: "Oak Ridge National Laboratory (ORNL), Oak Ridge, TN (United States)".
   Sponsoring organization: "Office of Cybersecurity, Energy Security, and Emergency Response (CESER)".
 - What it measures: "The provided EAGLE-I historic dataset includes power outage information at the county level for 2025 at 15-minute
