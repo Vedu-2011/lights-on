@@ -303,8 +303,9 @@ the CMS data says what the right value is. Counts are citation rows on the publi
    153 rows (3,242).** Odd, but possible (a home fixed a problem the surveyor found later in the
    same cycle). Shown as CMS lists it. "Past Non-Compliance" rows are fixed before the survey by
    definition and are not counted here.
-4. **804 homes carry CMS geocoding footnote 22**, which CMS uses to flag a less exact location.
-   Their pins and their join to storm counties can be a little off. The county itself comes from
+4. **804 homes carry CMS geocoding footnote 22** in Provider Info. The file does not say what 22
+   means; it is the only footnote value used. We assume it is CMS's flag for a less exact location
+   (not confirmed against the CMS data dictionary), so their pins and their join to storm counties can be a little off. The county itself comes from
    the SSA county code, not from the pin.
 5. **58 homes list no average resident count and 13 list zero or no certified beds.** They sort
    last within their priority group (the sort treats a missing count as smallest). The site leaves
@@ -331,13 +332,15 @@ What it does, in order (`scripts/refresh.ts`, helpers in `pipeline/refresh.ts`):
 4. Runs the audit above on the raw files and the staged homes. These stop the run (exit 1) unless
    `--accept-audit`: duplicate or bad CCNs, bad coordinates, bad or future survey dates, bad severity
    codes, bad correction dates, a citation state that differs from the home, a county from another
-   state, a pin more than 25 km outside its state. The known CMS quirks above never block.
+   state, a pin more than 25 km outside its state, a state with no outline on the map, or more than
+   1% of homes with no coordinates. It also refuses to go back to an older CMS release, even with `--force`. The known CMS quirks above never block.
 5. Prints the diff of headline numbers (homes, cited homes and rows, E0041, E0015, the 1,637-type
    headline, no-correction-date counts, the five priority groups, states added or removed, and the
    five biggest state changes in the headline).
 6. Unless `--dry-run`: copies the old `homes.json`, `meta.json`, `stats.json`, `phones.json`,
-   `findings.json`, `docs/FINDINGS.md` and the old `citations/` folder to `previous/` next to the
-   staging folder (nothing is deleted), promotes the new files, rebuilds `findings.json` and
+   `findings.json`, `docs/FINDINGS.md` and the whole `citations/` folder to `previous/` next to the
+   staging folder (copies; nothing is deleted), promotes the new files (the old `citations/` is moved to
+   `citations-replaced/` in the same work folder, in two back-to-back renames), rebuilds `findings.json` and
    `docs/FINDINGS.md`, and runs `verify-snapshot.ts`, `verify-raw.py` and `verify-findings.py` on the result.
    If any of those fail it puts the old files back.
 

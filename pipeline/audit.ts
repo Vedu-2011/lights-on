@@ -57,7 +57,7 @@ export const providerChecks = {
   badCcn: ['bad-ccn', 'CCN is not six letters or digits'],
   noResidentCount: ['no-resident-count', 'Provider Info has no average resident count (CMS footnote; new, reopened or unreported)'],
   noBeds: ['no-certified-beds', 'Provider Info lists zero or no certified beds'],
-  approximateLocation: ['geocoding-footnote', 'Provider Info carries CMS geocoding footnote 22 (CMS flags the location as less exact)'],
+  approximateLocation: ['geocoding-footnote', 'Provider Info carries CMS geocoding footnote 22 (meaning not documented in the file; likely a less exact location)'],
 } as const;
 
 export const citationChecks = {
@@ -262,9 +262,17 @@ export function loadStateShapes(topology: Topology) {
  */
 export const blockingCheckIds = new Set([
   'duplicate-ccn', 'bad-ccn', 'bad-coordinates', 'bad-survey-date', 'future-survey-date', 'bad-severity-code',
-  'bad-correction-date', 'state-mismatch', 'county-state-mismatch', 'outside-state',
+  'bad-correction-date', 'state-mismatch', 'county-state-mismatch', 'outside-state', 'no-state-outline',
 ]);
 
+/** More than this share of homes with no coordinates is treated as a broken file, not a few unlocated homes. */
+export const maxMissingCoordinateShare = 0.01;
+
 export function blockingFindings(report: AuditReport): AuditCheck[] {
-  return report.checks.filter(check => check.count > 0 && blockingCheckIds.has(check.id.replace(/^published-/, '')));
+  const homes = report.facts.publishedHomes ?? 0;
+  return report.checks.filter(check => {
+    if (check.count === 0) return false;
+    if (check.id === 'no-coordinates') return check.count > homes * maxMissingCoordinateShare;
+    return blockingCheckIds.has(check.id.replace(/^published-/, ''));
+  });
 }

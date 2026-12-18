@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { copyFile, mkdir, readFile, rename, stat } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile, rename, stat } from 'node:fs/promises';
 import { dirname, join, resolve as resolvePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -51,6 +51,8 @@ async function copyInto(sourceDir: string, targetDir: string, names: readonly st
   }
 }
 
+const isOlder = (listed: string, committedRelease: string) => listed < committedRelease;
+
 async function main() {
   const dryRun = flags.has('--dry-run');
   const force = flags.has('--force');
@@ -64,6 +66,9 @@ async function main() {
   if (!reason && !force) {
     log(`Up to date: CMS still lists release ${catalog[0].release}, modified ${catalog[0].modified}. Nothing downloaded. Use --force to rebuild anyway.`);
     return;
+  }
+  if (isOlder(catalog[0].release, committed.release)) {
+    throw new Error(`CMS lists release ${catalog[0].release}, older than the committed ${committed.release}. Refusing to go backwards, even with --force.`);
   }
   log(reason ? `Newer data: ${reason}` : 'Rebuilding because of --force');
 
@@ -111,20 +116,22 @@ async function main() {
     return;
   }
 
-  // Back up what we are about to replace; nothing is deleted.
+  // Back up what we are about to replace; nothing is deleted. The live citations folder stays in place
+  // (we copy it) until the two quick renames that swap it.
   const previous = join(work, 'previous');
   await copyInto(publicData, previous, [...publishedFiles]);
   await copyInto('.', previous, [...derivedFiles]);
-  await rename(join(publicData, 'citations'), join(previous, 'citations'));
+  await cp(join(publicData, 'citations'), join(previous, 'citations'), { recursive: true, errorOnExist: true });
   const restore = async () => {
     await copyInto(previous, publicData, [...publishedFiles]);
     await copyInto(previous, '.', [...derivedFiles]);
-    await rename(join(publicData, 'citations'), join(work, 'citations-failed'));
-    await rename(join(previous, 'citations'), join(publicData, 'citations'));
+    if (await exists(join(publicData, 'citations'))) await rename(join(publicData, 'citations'), join(work, 'citations-failed'));
+    await cp(join(previous, 'citations'), join(publicData, 'citations'), { recursive: true });
   };
 
   try {
     await copyInto(staged, publicData, [...publishedFiles]);
+    await rename(join(publicData, 'citations'), join(work, 'citations-replaced'));
     await rename(join(staged, 'citations'), join(publicData, 'citations'));
     log('Promoted homes, meta, stats, phones and citations into public-data. Rebuilding findings.');
     await tool(viteNode, ['--script', 'scripts/findings.ts'], 'rebuild public-data/findings.json and docs/FINDINGS.md');
@@ -138,7 +145,7 @@ async function main() {
     throw error;
   }
 
-  log(`Done. Review with: git diff --stat. Backup of the old files: ${previous}`);
+  log(`Done. Review with: git diff --stat. Backup of the old files (a copy; the old citations folder is also in ${work}/citations-replaced): ${previous}`);
   log('Next: re-read any page or doc that quotes a number (docs/DEVPOST.md, docs/PROOF.md, README); the pages read the JSON, text docs do not.');
 }
 

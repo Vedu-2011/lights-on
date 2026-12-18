@@ -68,6 +68,7 @@ export async function audit(release: string, homesDir: string, countiesFile = 'p
   ];
   checks.push(
     { id: 'county-state-mismatch', title: 'County code belongs to a different state than the home', count: coordinates.countyStateMismatch.length, examples: examples(coordinates.countyStateMismatch) },
+    { id: 'no-state-outline', title: 'Home in a state with no outline on the county map, so its pin could not be checked', count: coordinates.skippedNoShape.length, examples: examples(coordinates.skippedNoShape) },
     { id: 'outside-state', title: `Coordinates fall outside the home's state, more than ${nearEdgeKm} km from its edge`, count: coordinates.farOutside.length, examples: examples(coordinates.farOutside) },
     { id: 'near-state-edge', title: `Coordinates just outside the drawn state edge (within ${nearEdgeKm} km; coarse map)`, count: coordinates.nearEdge.length, examples: examples(coordinates.nearEdge) },
   );

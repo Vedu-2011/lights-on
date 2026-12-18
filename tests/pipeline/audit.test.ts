@@ -140,4 +140,13 @@ describe('blockingFindings', () => {
     const bad = { release: 'r', facts: {}, checks: [{ id: 'published-bad-severity-code', title: 't', count: 1, examples: ['A00001'] }] };
     expect(blockingFindings(bad)).toHaveLength(1);
   });
+
+  it('blocks when many homes have no coordinates or a state has no map outline, but not for a few', () => {
+    const few = { release: 'r', facts: { publishedHomes: 1000 }, checks: [{ id: 'no-coordinates', title: 't', count: 10, examples: [] }] };
+    expect(blockingFindings(few)).toEqual([]);
+    const many = { release: 'r', facts: { publishedHomes: 1000 }, checks: [{ id: 'no-coordinates', title: 't', count: 11, examples: [] }] };
+    expect(blockingFindings(many)).toHaveLength(1);
+    const noOutline = { release: 'r', facts: {}, checks: [{ id: 'no-state-outline', title: 't', count: 1, examples: ['A00001'] }] };
+    expect(blockingFindings(noOutline)).toHaveLength(1);
+  });
 });
