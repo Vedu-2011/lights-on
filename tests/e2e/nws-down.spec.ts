@@ -8,6 +8,7 @@ import { data, expectNoSideScroll, homesIn, watchErrors } from "./helpers";
  */
 type Snapshot = { asOf: string; counties: { fips: string }[] };
 const snap = data<Snapshot>("alerts-snapshot.json");
+// same words lib/data/format.ts formatStamp writes: "Thu Dec 17, 2:03 PM PT"
 const clock = new Date(snap.asOf).toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
 const day = new Date(snap.asOf).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric" });
 const county = snap.counties.map((c) => c.fips).find((f) => homesIn(f).length > 0) ?? snap.counties[0]!.fips;
@@ -36,8 +37,7 @@ for (const p of PAGES) {
     const body = (await page.locator(p.scope).textContent())?.replace(/\s+/g, " ") ?? "";
     expect(body).not.toMatch(/Application error|TypeError|fetch failed/);
     expect(body, "says it is the saved copy").toMatch(p.savedWords);
-    expect(body, `shows the saved copy's time (${day}, ${clock})`).toContain(clock);
-    expect(body).toContain(day);
+    expect(body, `shows the saved copy's time (${day}, ${clock} PT)`).toMatch(new RegExp(`${day}, ${clock} PT`));
     await expectNoSideScroll(page);
     expect(errors(), "console errors").toEqual([]);
   });
@@ -47,7 +47,7 @@ test("NWS down: the county forecast box says it can't load, no endless spinner",
   test.skip(!home, "no homes in the saved alert counties");
   await page.goto(`/county/${county}`);
   const box = page.locator("[data-forecast]").first();
-  await expect(box).toHaveAttribute("data-forecast", /unavailable|ok/, { timeout: 30_000 });
+  await expect(box).toHaveAttribute("data-forecast", "unavailable", { timeout: 30_000 });
 });
 
 test("NWS down: /api/alerts answers the saved copy", async ({ request }) => {

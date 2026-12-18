@@ -101,7 +101,7 @@ test("county pages: sentence = CMS file = list rows = call list = CSV = picker",
       sentenceAny: num(strongs[strongs.length - 1]),
       listRows: await page.locator("#list ol.homes > li").count(),
       sentenceCited: num(await sentence.locator("em").first().textContent()),
-      frontPageCited: row ? row.cited : want.cited,
+      ...(row ? { frontPageCited: row.cited } : {}),
     };
     const list = await callList(page, fips);
     Object.assign(got, { callRows: list.rows, callCited: list.cited, callSaidAny: list.saidAny, callSaidCited: list.saidCited });

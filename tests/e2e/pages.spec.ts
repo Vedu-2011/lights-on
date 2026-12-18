@@ -4,7 +4,8 @@ import { expectAxeClean, expectNoSideScroll, homes, watchErrors } from "./helper
 // Pages are picked from the data at run time (no real names typed into tests).
 const all = homes();
 const groupOne = all.find((h) => h.orderGroup === 1) ?? all[0]!;
-const noCites = all.find((h) => h.citationCount === 0) ?? all[1]!;
+const noCites = all.find((h) => h.citationCount === 0);
+if (!noCites) throw new Error("e2e: no home without citations in homes.json");
 const byCounty = new Map<string, number>();
 for (const h of all) byCounty.set(h.countyFips, (byCounty.get(h.countyFips) ?? 0) + 1);
 const biggest = [...byCounty].sort((a, b) => b[1] - a[1])[0]![0];
@@ -74,7 +75,8 @@ test("print view of the call list: table only, no nav or picker, fits the paper"
   await expect(sheet).toContainText("Lights On");
   const rows = sheet.locator("tbody tr");
   if (await rows.count()) {
-    const overflow = await sheet.evaluate((el) => el.scrollWidth - el.clientWidth);
+    // the table sits in a scroll box, so compare the table itself with the paper (the section), not the box
+    const overflow = await sheet.evaluate((el) => (el.querySelector("table")?.scrollWidth ?? 0) - el.clientWidth);
     expect(overflow, "table wider than the paper").toBeLessThanOrEqual(0);
   }
   const pdf = await page.pdf({ format: "Letter" });
