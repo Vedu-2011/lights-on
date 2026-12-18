@@ -3,7 +3,7 @@
  * list and the test that checks docs/DATA-DICTIONARY.md names every column. Change a column = change this table,
  * the dictionary and DATASET_SCHEMA_VERSION together.
  */
-export type ColumnType = "string" | "integer" | "number" | "boolean" | "date" | "date-or-text";
+export type ColumnType = "string" | "integer" | "number" | "boolean" | "date" | "datetime" | "date-or-text";
 
 export type Column = { name: string; type: ColumnType; description: string };
 
@@ -59,6 +59,71 @@ export const CITATION_COLUMNS = [
   { name: "description", type: "string", description: "CMS deficiency description text, unchanged." },
   { name: "cms_release", type: "date", description: "CMS data release the row comes from." },
 ] as const satisfies readonly Column[];
+
+/** Past storms that have a row set in the exposure file (the replays with saved snapshots). */
+export const EXPOSURE_STORMS = ["uri-2021", "elliott-2022"] as const;
+export type ExposureStorm = (typeof EXPOSURE_STORMS)[number];
+
+/** Written where a home has a row but the number is not known. Blank cells are used for unknown numbers; this text is for the status column. */
+export const OUTAGE_STATUS = {
+  listed: "rows listed",
+  noRow: "no row listed (zero out or a gap)",
+  noFile: "no outage file for this storm",
+  unplaced: "home not placed in a replay county",
+} as const;
+
+/** The exposure file: one row per home per storm. Layout 1 (Dec 18, 2026). Rules: docs/EXPOSURE.md. */
+export const EXPOSURE_COLUMNS = [
+  { name: "storm", type: "string", description: "Saved past storm: uri-2021 (Feb 13 to 20, 2021) or elliott-2022 (Dec 21 to 26, 2022)." },
+  { name: "ccn", type: "string", description: "CMS Certification Number of the home. Joins to the homes file." },
+  { name: "state", type: "string", description: "Two-letter state or territory code." },
+  { name: "county_fips", type: "string", description: "5-digit county code CMS gives the home (today's code)." },
+  { name: "replay_county_fips", type: "string", description: "County code of the replay map the home was placed in (Connecticut old counties, Alaska 02261). Empty if the home could not be placed honestly." },
+  { name: "nws_zone", type: "string", description: "NWS public forecast zone the home's CMS point sits in today (for example TXZ123). Empty if it could not be placed. The saved storm alerts are county-level, so the zone does not change exposure." },
+  { name: "alert_level", type: "string", description: "Highest NWS alert level the home's county was under at any snapshot: warning, watch or advisory; 'none' if it never had one. A county that had an alert only between two 6-hour snapshots still gets its level (read from the storm's whole-storm list). Empty if the home could not be placed." },
+  { name: "highest_alert", type: "string", description: "The alert name at that level that lasted the most snapshots, for example 'Winter Storm Warning'. Empty if none." },
+  { name: "hours_under_warning", type: "integer", description: "Snapshots under any warning x 6. A count of 6-hour snapshots, so it can be off by up to 6 hours. Empty if the home could not be placed, or if its county had an alert only between two snapshots (27 counties in Uri): then the level is known but the hours are not." },
+  { name: "hours_under_any_alert", type: "integer", description: "Same, for any alert (advisory, watch or warning). Empty in the same two cases." },
+  { name: "first_alert_utc", type: "datetime", description: "First snapshot (UTC) with any alert in the county. Empty if none." },
+  { name: "last_alert_utc", type: "datetime", description: "Last snapshot (UTC) with any alert in the county. The alert may have ended up to 6 hours later. Empty if none." },
+  { name: "outage_status", type: "string", description: "'rows listed' = EAGLE-I has 15-minute rows for the county in the storm window. 'no row listed (zero out or a gap)' = it has none, and the file cannot tell which. 'no outage file for this storm' or 'home not placed in a replay county' otherwise. The outage columns are empty unless this says 'rows listed'." },
+  { name: "county_peak_outage_pct", type: "number", description: "Worst 15-minute customers-out count in the county divided by the customers EAGLE-I models for it, in percent, cut (not rounded) to 1 decimal. Can be above 100: in some counties more customers were listed out than the model says exist. Empty if there is no row or no customer total." },
+  { name: "county_peak_customers_out", type: "integer", description: "Worst 15-minute customers-out count in the county in the storm window." },
+  { name: "county_customer_hours_out", type: "integer", description: "Sum of customers out x 0.25 hours over the county's listed rows. A floor: missing rows are not counted as zero or filled in (see outage_rows_listed)." },
+  { name: "outage_rows_listed", type: "integer", description: "How many 15-minute rows the county has in the storm window." },
+  { name: "outage_rows_expected", type: "integer", description: "How many 15-minute rows the window has room for. Fewer listed than expected = some missing." },
+  { name: "cited", type: "boolean", description: "true if the home is cited for E0041 or E0015 in the CMS window (today's citations, not what inspectors knew then)." },
+  { name: "cited_e0041", type: "boolean", description: "true if cited for E0041 (emergency power)." },
+  { name: "cited_e0015", type: "boolean", description: "true if cited for E0015 (heat and power plan)." },
+  { name: "any_power_heat_citation", type: "boolean", description: "true if the home has any power or heat citation in the window, including generator tests." },
+  { name: "cms_release", type: "date", description: "CMS data release the citation columns come from." },
+] as const satisfies readonly Column[];
+
+export type ExposureRow = {
+  storm: string;
+  ccn: string;
+  state: string;
+  county_fips: string;
+  replay_county_fips: string;
+  nws_zone: string;
+  alert_level: string;
+  highest_alert: string;
+  hours_under_warning: number | null;
+  hours_under_any_alert: number | null;
+  first_alert_utc: string | null;
+  last_alert_utc: string | null;
+  outage_status: string;
+  county_peak_outage_pct: number | null;
+  county_peak_customers_out: number | null;
+  county_customer_hours_out: number | null;
+  outage_rows_listed: number | null;
+  outage_rows_expected: number | null;
+  cited: boolean;
+  cited_e0041: boolean;
+  cited_e0015: boolean;
+  any_power_heat_citation: boolean;
+  cms_release: string;
+};
 
 export type HomeRow = {
   ccn: string;
