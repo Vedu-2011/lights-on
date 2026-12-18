@@ -4,11 +4,11 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
 const links = [
-  { href: "/", label: "Tonight" },
-  { href: "/search", label: "Find a home" },
-  { href: "/for-responders", label: "Call list" },
-  { href: "/storm/uri-2021", label: "Uri, 2021" },
-  { href: "/method", label: "How this works" },
+  { href: "/", label: "Tonight", short: "Tonight" },
+  { href: "/search", label: "Find a home", short: "Find" },
+  { href: "/for-responders", label: "Call list", short: "Call list" },
+  { href: "/storm/uri-2021", label: "Uri, 2021", short: "Uri" },
+  { href: "/method", label: "How this works", short: "How" },
 ];
 
 function isCurrent(pathname: string, href: string): boolean {
@@ -20,8 +20,15 @@ function Nav({ pathname }: { pathname: string | null }) {
   return (
     <nav className="nav" aria-label="Main">
       {links.map((l) => (
-        <Link key={l.href} href={l.href} aria-current={pathname && isCurrent(pathname, l.href) ? "page" : undefined}>
-          {l.label}
+        <Link
+          key={l.href}
+          href={l.href}
+          aria-label={l.short === l.label ? undefined : l.label}
+          aria-current={pathname && isCurrent(pathname, l.href) ? "page" : undefined}
+        >
+          {/* Short words on phones keep the nav on one line at 375px; the full name is still what screen readers say. */}
+          <span className="nav-long">{l.label}</span>
+          <span className="nav-short" aria-hidden="true">{l.short}</span>
         </Link>
       ))}
     </nav>

@@ -42,20 +42,40 @@ function CountyRow({ c }: { c: CountySummary }) {
   );
 }
 
-/** Above the fold on a phone: one button straight to the county with the most cited homes. */
+/** Above the fold on a phone: the 3 counties with the most cited homes, the first as the big button. */
+/** One line saying who the site is for (judges round 2). */
+const FOR_WHO = "For emergency managers, first responders and families with someone in a nursing home.";
+
 function TopCountyButton({ tonight }: { tonight: Tonight }) {
-  const top = tonight.counties[0];
-  if (!top || top.homes === 0) return null;
-  const why = top.lampCited > 0 ? `${plural(top.lampCited, "cited home")}` : plural(top.homes, "home");
+  const top = tonight.counties.filter((c) => c.homes > 0).slice(0, 3);
+  if (top.length === 0) return null;
+  const why = (c: CountySummary) => (c.lampCited > 0 ? plural(c.lampCited, "cited home") : plural(c.homes, "home"));
+  const [first, ...rest] = top;
   return (
-    <p className="go">
-      <Link className="btn" href={`/county/${top.fips}`}>
-        Start with {top.county}, {top.stateCode} <span className="go-n">· {why}</span>
-      </Link>
-      <a className="go-map" href="#tonight-map">
-        See the map
-      </a>
-    </p>
+    <>
+      <p className="go">
+        <Link className="btn" href={`/county/${first.fips}`}>
+          Start with {first.county}, {first.stateCode} <span className="go-n">· {why(first)}</span>
+        </Link>
+        <a className="go-map" href="#tonight-map">
+          See the map
+        </a>
+      </p>
+      {rest.length ? (
+        <p className="go-next">
+          Then:{" "}
+          {rest.map((c, i) => (
+            <span key={c.fips}>
+              {i ? " · " : ""}
+              <Link href={`/county/${c.fips}`}>
+                {c.county}, {c.stateCode}
+              </Link>{" "}
+              ({why(c)})
+            </span>
+          ))}
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -104,6 +124,7 @@ function Headline({ alerts, tonight, release }: { alerts: LoadedAlerts; tonight:
   return (
     <section className="lede">
       <div className="wrap">
+        <p className="for">{FOR_WHO}</p>
         <h1>
           {saved ? <>In the last saved NWS copy, </> : null}
           <strong>{plural(t.counties, "county", "counties")}</strong>{" "}
