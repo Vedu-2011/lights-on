@@ -38,53 +38,6 @@ const REPLAY_CHECK: Check = {
 };
 
 /**
- * hs6 VALIDATION-2 (Dec 17, 2026, about 8:00-8:50 PM PT; live alert feed Dec 18 04:29 UTC). The raw run notes and scripts
- * are kept with hs6's scratch work outside the repo; the same numbers are in README.md (Validation table) and
- * docs/DEVPOST.md ("The county each home gets", "Inside the warning area").
- */
-const VALIDATION_2_FILE = "README.md (Research, check table); docs/DEVPOST.md (Research: how I checked it)";
-const VALIDATION_2: Check[] = [
-  {
-    id: "census-county",
-    what: "Random homes: the county I give each home against the U.S. Census Bureau's own county for its street address (or, when the address could not be placed, for its CMS map pin)",
-    agreed: 99,
-    total: 100,
-    unit: "homes",
-    date: "2026-12-17",
-    seed: 20261217,
-    misses:
-      "1 miss: CMS's own county field names one Georgia county while the address and the map pin are both in the next county over. I copy CMS's county, so this is CMS's mismatch carried through, not a join error.",
-    limit:
-      "The Census placed 90 of the 100 addresses and agreed on 89; the other 10 agree by map pin (10 of 10). No Connecticut home was in the sample. The Census is a second opinion, not the truth.",
-    file: VALIDATION_2_FILE,
-  },
-  {
-    id: "alert-inside",
-    what: "Homes my code marks as inside the warning area on 4 real Weather Service alerts (3 live on Dec 17, 1 from Dec 15), checked again by a separate test that places all 14,681 homes against each alert's own zone shapes",
-    agreed: 115,
-    total: 115,
-    unit: "homes",
-    date: "2026-12-17",
-    misses:
-      "0 wrongly marked inside, 0 missed. A plain county rule would have marked 344 homes; 229 of those (67%) are outside every zone the alerts name.",
-    limit:
-      "It shows my code matches the Weather Service's zone shapes. It does not show that a zone is the exact ground where power fails. One alert (Washington Cascades) had no homes inside; the code correctly marked none of the 100 homes in its counties.",
-    file: VALIDATION_2_FILE,
-  },
-  {
-    id: "alert-points",
-    what: "Homes in those 4 alerts' counties: the Weather Service's own point lookup of each home's forecast zone against the zone I stored",
-    agreed: 344,
-    total: 344,
-    unit: "homes",
-    date: "2026-12-17",
-    misses: "0 lookups failed.",
-    limit: "My zone file is the Weather Service's April 16, 2026 release; the lookup used today's zones.",
-    file: VALIDATION_2_FILE,
-  },
-];
-
-/**
  * 95% Wilson score interval for x agreeing out of n. Used when not every item agreed (the "all agree" case uses the
  * exact bound below, which is more careful at the top end).
  */
@@ -117,10 +70,12 @@ function fromSource(c: SourceCheck): Check {
     date: c.date,
     limit: c.limit,
     file: c.source,
+    ...(c.seed === undefined ? {} : { seed: c.seed }),
+    ...(c.misses === undefined ? {} : { misses: c.misses }),
   };
 }
 
 /** Every validation number on /research, with its denominator. */
 export function loadValidation(): Check[] {
-  return [...CHECKS.map(fromSource), ...VALIDATION_2, REPLAY_CHECK];
+  return [...CHECKS.map(fromSource), REPLAY_CHECK];
 }

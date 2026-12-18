@@ -104,3 +104,21 @@ describe("limits list (fix #8)", () => {
     expect(text).not.toMatch(/unsafe|dangerous/);
   });
 });
+
+describe("VALIDATION-2 and VALIDATION-3 live in lib/research/validation.ts (round 10)", () => {
+  test("county 99/100 and alert 115/115 are in the one source list", () => {
+    expect(CHECKS.find((c) => c.id === "census-county")).toMatchObject({ agreed: 99, of: 100, seed: 20261217 });
+    expect(CHECKS.find((c) => c.id === "alert-inside")).toMatchObject({ agreed: 115, of: 115 });
+  });
+
+  test("VALIDATION-3 checks: split rebuilt 4 of 4, every citation CCN is in the provider file", () => {
+    expect(CHECKS.find((c) => c.id === "winter-split-rebuild")).toMatchObject({ agreed: 4, of: 4, date: "2026-12-18" });
+    expect(CHECKS.find((c) => c.id === "health-ccns-in-provider")).toMatchObject({ agreed: 14620, of: 14620 });
+    expect(CHECKS.find((c) => c.id === "fire-ccns-in-provider")).toMatchObject({ agreed: 13904, of: 13904 });
+  });
+
+  test("no check id appears twice on /research", () => {
+    const ids = loadValidation().map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
