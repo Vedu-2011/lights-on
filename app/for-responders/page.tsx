@@ -41,7 +41,7 @@ async function ResponderList({ searchParams }: Props) {
           <option value="">All counties under an alert</option>
           {list.alertedCounties.map((c) => (
             <option key={c.fips} value={c.fips}>
-              {c.label} ({c.cited} cited, {c.any} with any power or heat citation)
+              {c.label} ({c.cited} cited, {c.any} with any power or heat citation, including generator tests)
             </option>
           ))}
         </select>
@@ -54,7 +54,7 @@ async function ResponderList({ searchParams }: Props) {
           Lights On · {list.scope}{list.asOf ? ` · NWS alerts as of ${formatStamp(list.asOf)}${saved}` : ""} · CMS data Dec 2, 2026
         </p>
         {list.rows.length === 0 ? (
-          <p className={styles.empty}>No homes with a power or heat citation for this choice.</p>
+          <p className={styles.empty}>{list.asOf ? "No homes with a power or heat citation for this choice." : "Alerts are not available right now, so this list is empty. Pick a county above to see its homes."}</p>
         ) : (
           <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Call list table, scrolls sideways on small screens">
             <table className={styles.table}>

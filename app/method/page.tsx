@@ -125,8 +125,8 @@ export default function Page() {
         <li>E0041 or E0015 with no correction date listed ({formatCount(n.groups[1])} homes)</li>
         <li>The same tag in two or more inspection cycles ({formatCount(n.groups[2])})</li>
         <li>CMS scope and severity code G through L ({formatCount(n.groups[3])})</li>
-        <li>E0041 or E0015 with a correction date listed ({formatCount(n.groups[4])})</li>
-        <li>Other qualifying citations ({formatCount(n.groups[5])}, K tags only)</li>
+        <li>E0041 or E0015 that CMS lists as corrected ({formatCount(n.groups[4])})</li>
+        <li>Other qualifying citations, or E0041/E0015 not listed as corrected ({formatCount(n.groups[5])})</li>
       </ol>
       <p>
         Homes with no qualifying citation ({formatCount(n.ungrouped)}) come last. Inside a group, homes with more residents per day come first.
@@ -136,7 +136,7 @@ export default function Page() {
       <div className={styles.band}>
         <ul>
           <li>A citation is a warning sign, not a prediction. It does not say what will happen in a storm.</li>
-          <li>No correction date listed does not prove a problem is still open. It means CMS shows no date.</li>
+          <li>&ldquo;No correction date listed&rdquo; only means CMS shows no date. It does not say whether the problem was fixed.</li>
           <li>CMS updates about every two months. A home may have changed things since.</li>
           <li>
             Alerts come by forecast zone and county. I keep only whole-county alerts, so a county can be only partly covered.
@@ -188,7 +188,7 @@ export default function Page() {
         <li>Or open the <a href="https://data.cms.gov/provider-data/dataset/ifjz-ge4w">CMS fire safety dataset</a>, filter by the CMS number, and compare.</li>
       </ol>
 
-      <h3 className={styles.h3}>&ldquo;No correction date listed&rdquo; is not the same as &ldquo;still open&rdquo;</h3>
+      <h3 className={styles.h3}>&ldquo;No correction date listed&rdquo; does not mean &ldquo;not fixed&rdquo;</h3>
       <p>
         When CMS shows no correction date, it only means the file has no date. The home may have fixed it and the date was not
         recorded yet, or the fix may still be in progress. Some dates in the file are for a plan or a waiver, not a finished fix,

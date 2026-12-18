@@ -55,7 +55,7 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus }: Props) 
 
   const css = useMemo(() => snapshotStyle(cells, index), [cells, index]);
   const maxCounties = Math.max(1, ...frames.map((f) => f.counties));
-  const maxCited = Math.max(1, ...frames.map((f) => f.citedHomes));
+  const maxCited = Math.max(0, ...frames.map((f) => f.citedHomes));
   const barW = 10;
   const w = frames.length * barW;
 
@@ -90,7 +90,7 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus }: Props) 
           <h2>Texas, under a warning</h2>
           <p className={styles.sub}>
             {fmt(frame.texasWarn.counties)} counties · {fmt(frame.texasWarn.homes)} homes · <b>{fmt(frame.texasWarn.citedHomes)}</b> cited for emergency power or
-            heat · {fmt(frame.texasWarn.anyHomes)} with any power or heat citation.
+            heat · {fmt(frame.texasWarn.anyHomes)} with any power or heat citation (including generator tests).
           </p>
           <p className={styles.types}>
             {frame.texasWarnTypes.length

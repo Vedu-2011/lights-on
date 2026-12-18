@@ -68,7 +68,7 @@ async function StormBody({ params }: Props) {
             <b>{fmt(replay.texasTotal.citedHomes)}</b>
             <span>
               homes cited for emergency power or heat in the {fmt(replay.texasTotal.counties)} Texas counties that got a warning
-              ({fmt(replay.texasTotal.anyHomes)} with any power or heat citation)
+              ({fmt(replay.texasTotal.anyHomes)} with any power or heat citation, including generator tests)
             </span>
           </div>
         )}

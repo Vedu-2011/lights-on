@@ -13,6 +13,7 @@ import {
   isCitedTag,
   loadHomes,
   place,
+  readJson,
   sortByPriority,
   tagLabel,
   telHref,
@@ -22,6 +23,16 @@ import {
 } from "@/lib/data";
 import type { Citation, CountyAlert, Home } from "@/lib/schema";
 import { correctionLine } from "@/lib/ui/status";
+
+/** Facility phone from hs3's public-data/phones.json (CMS Provider Info, nursing homes only), if the home has none. */
+function phoneFor(home: Pick<Home, "ccn" | "phone">): string | null {
+  if (home.phone) return home.phone;
+  if (dataSource() !== "real") return null;
+  const map = readJson("phones.json");
+  if (!map || typeof map !== "object") return null;
+  const v = (map as Record<string, unknown>)[home.ccn];
+  return typeof v === "string" ? v : null;
+}
 
 const CARE_COMPARE = "https://www.medicare.gov/care-compare";
 
@@ -96,6 +107,7 @@ export function alertWords(alert: CountyAlert): { words: string; ends: string } 
 }
 
 export function toRow(home: Home, cites: readonly Citation[], alert: CountyAlert | null): ResponderRow {
+  const rawPhone = phoneFor(home);
   return {
     ccn: home.ccn,
     name: fixOrdinals(homeName(home.name)),
@@ -104,8 +116,8 @@ export function toRow(home: Home, cites: readonly Citation[], alert: CountyAlert
     state: home.state,
     zip: home.zip,
     county: countyLabel(home.countyFips),
-    phone: formatPhone(home.phone),
-    tel: telHref(home.phone),
+    phone: formatPhone(rawPhone),
+    tel: telHref(rawPhone),
     beds: home.beds,
     residents: wholeResidents(home.residents),
     group: home.orderGroup,
@@ -151,7 +163,7 @@ export async function buildResponderList(countyParam: string | undefined): Promi
 /** Stop spreadsheets from running text that starts with = + - or @ as a formula. */
 function csvCell(value: string | number | null): string {
   const text = value === null ? "" : String(value);
-  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  const safe = /^\s*[=+\-@]/.test(text) ? `'${text}` : text;
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 

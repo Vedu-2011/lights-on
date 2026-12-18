@@ -115,5 +115,7 @@ describe("toCsv", () => {
   test("neutralizes spreadsheet formulas", () => {
     const r = { ...toRow(home(), CITES, ALERT), name: "=SUM(A1)" };
     expect(toCsv(list([r]))).toContain("'=SUM(A1)");
+    const spaced = { ...r, name: " =SUM(A1)" };
+    expect(toCsv(list([spaced]))).toContain("' =SUM(A1)");
   });
 });
