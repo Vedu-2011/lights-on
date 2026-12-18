@@ -55,6 +55,8 @@ export const CountyRowSchema = z.object({
   state: z.string(),
   stateName: z.string(),
   alert: AlertSchema,
+  /** Strongest alert type on the county: warning > watch > advisory. */
+  level: z.enum(["warning", "watch", "advisory"]),
   homes: z.number().int(),
   cited: z.number().int(),
   anyPowerHeat: z.number().int(),
@@ -65,6 +67,8 @@ export const CountyRowSchema = z.object({
   links: Links,
 });
 
+const LevelCounts = z.object({ counties: z.number().int(), homes: z.number().int(), cited: z.number().int(), inside: InsideCounts });
+
 const Totals = z.object({
   counties: z.number().int(),
   homes: z.number().int(),
@@ -72,6 +76,8 @@ const Totals = z.object({
   anyPowerHeat: z.number().int(),
   inside: InsideCounts,
   countyOnly: z.number().int(),
+  /** The same counts split by each county's strongest alert type, so warnings are never mixed in silently. */
+  byLevel: z.object({ warning: LevelCounts, watch: LevelCounts, advisory: LevelCounts }),
 });
 
 export const TonightSchema = z.object({

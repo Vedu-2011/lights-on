@@ -42,7 +42,7 @@ const text = (html: string, testId: string) => {
   return m ? m[1] : null;
 };
 
-describe("home page headline = homes inside the warned areas", () => {
+describe("home page headline = homes inside the alert areas", () => {
   it("joinAlerts counts inside homes and sorts counties by cited homes inside", async () => {
     const t = joinAlerts((await resolveAlerts(null)).counties, undefined, AREAS as never);
     expect(t.totals).toMatchObject({ homes: 4, lampCited: 2, inside: { homes: 1, lampCited: 1 } });
@@ -70,6 +70,6 @@ describe("home page headline = homes inside the warned areas", () => {
 
   it("the share card uses the same inside numbers", async () => {
     const t = joinAlerts((await resolveAlerts(null)).counties, undefined, AREAS as never).totals;
-    expect(tonightShare(t, "live", null, null).sentence).toContain("1 nursing home is inside the warned areas. 1 was cited");
+    expect(tonightShare(t, "live", null, null).sentence).toContain("1 nursing home is inside the alert areas. 1 was cited");
   });
 });

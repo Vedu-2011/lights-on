@@ -301,3 +301,16 @@ a[href*="medicare.gov"]:not(.btn) { padding: 12px 0; }
   details.all-homes::details-content { content-visibility: visible; display: contents; }
   body { background: #fff; color: #1A1A1A; }
 }
+
+/* Alert types under the headline (round 10): warnings / watches / advisories, never mixed silently. */
+.types { margin-top: var(--s5); max-width: 56ch; }
+.types-when { color: var(--muted); font-size: 15px; margin: 0 0 var(--s2); }
+.types-when time { color: var(--paper); font-weight: 600; }
+.types-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.types-list li { background: var(--ink-2); border-radius: 6px; padding: var(--s2) var(--s3); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--s3); font-size: 15px; }
+.types-list li[data-level="warning"] { background: var(--ink-3); }
+.types-name b { color: var(--paper); font-weight: 600; }
+.types-means { color: var(--muted); }
+.types-nums { color: var(--muted); }
+.types-nums em { font-style: normal; font-weight: 700; color: var(--lamp); }
+.types-nums em.zero { color: var(--muted); font-weight: 600; }

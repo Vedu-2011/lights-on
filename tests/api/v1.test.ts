@@ -96,6 +96,8 @@ describe("GET /api/v1/tonight", () => {
       anyPowerHeat: 3,
       inside: { homes: 4, cited: 2, anyPowerHeat: 3 },
       countyOnly: 0,
+      // Both sample counties have a warning (Blizzard, Extreme Cold): the split puts them all under warnings (hs1 r10).
+      byLevel: { warning: { counties: 2, homes: 4, cited: 2, inside: { homes: 4, cited: 2, anyPowerHeat: 3 } }, watch: { counties: 0, homes: 0, cited: 0, inside: { homes: 0, cited: 0, anyPowerHeat: 0 } }, advisory: { counties: 0, homes: 0, cited: 0, inside: { homes: 0, cited: 0, anyPowerHeat: 0 } } },
     });
   });
 
@@ -219,6 +221,7 @@ describe("GET /api/v1/storm/[id]", () => {
       anyPowerHeat: 1,
       inside: { homes: 2, cited: 1, anyPowerHeat: 1 },
       countyOnly: 0,
+      byLevel: { warning: { counties: 1, homes: 2, cited: 1, inside: { homes: 2, cited: 1, anyPowerHeat: 1 } }, watch: { counties: 0, homes: 0, cited: 0, inside: { homes: 0, cited: 0, anyPowerHeat: 0 } }, advisory: { counties: 0, homes: 0, cited: 0, inside: { homes: 0, cited: 0, anyPowerHeat: 0 } } },
     });
   });
 

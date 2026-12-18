@@ -24,7 +24,7 @@ import {
   type CountySummary,
   type LoadedAlerts,
 } from "@/lib/data";
-import { buildExposure, type CountyExposure, type StormSteps } from "@/lib/alerts/exposure";
+import { buildExposure, type AlertLevel, type CountyExposure, type StormSteps } from "@/lib/alerts/exposure";
 import { OUTAGE_SOURCE, loadOutage, outageFor, type CountyOutage } from "@/lib/alerts/outage";
 import { countHomesByReplayCounty, groupByReplayCounty, stormNumbers } from "@/lib/alerts/storm-numbers";
 import { MetaSchema, type Citation, type CountyAlert, type Home } from "@/lib/schema";
@@ -90,6 +90,7 @@ function countyRow(c: CountySummary, areas: AlertAreas | undefined, homesFor: (f
     ...insideCounts(homesFor(c.fips), areas, c.fips),
     ...placeOut(c.fips),
     alert: alertOut(c.alert),
+    level: c.level,
     homes: c.homes,
     cited: c.lampCited,
     anyPowerHeat: c.anyCited,
@@ -100,9 +101,13 @@ function countyRow(c: CountySummary, areas: AlertAreas | undefined, homesFor: (f
 }
 
 function countyList(alerts: CountyAlert[], areas?: AlertAreas, homesFor?: (fips: string) => Home[]) {
-  const { counties, totals } = joinAlerts(alerts, homesFor, areas);
+  const { counties, totals, byLevel } = joinAlerts(alerts, homesFor, areas);
   const rows = counties.map((c) => countyRow(c, areas, homesFor));
   const sum = (pick: (r: (typeof rows)[number]) => number) => rows.reduce((n, r) => n + pick(r), 0);
+  const levelOut = (l: AlertLevel) => {
+    const b = byLevel[l];
+    return { counties: b.counties, homes: b.homes, cited: b.lampCited, inside: { homes: b.inside.homes, cited: b.inside.lampCited, anyPowerHeat: b.inside.anyCited } };
+  };
   return {
     totals: {
       counties: totals.counties,
@@ -111,6 +116,7 @@ function countyList(alerts: CountyAlert[], areas?: AlertAreas, homesFor?: (fips:
       anyPowerHeat: totals.anyCited,
       inside: { homes: sum((r) => r.inside.homes), cited: sum((r) => r.inside.cited), anyPowerHeat: sum((r) => r.inside.anyPowerHeat) },
       countyOnly: sum((r) => r.countyOnly),
+      byLevel: { warning: levelOut("warning"), watch: levelOut("watch"), advisory: levelOut("advisory") },
     },
     counties: rows,
   };

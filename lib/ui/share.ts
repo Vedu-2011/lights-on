@@ -19,7 +19,7 @@ export function cmsFoot(release: string | null): string {
   return release ? `CMS inspection data released ${release}` : "CMS inspection data";
 }
 
-/** `inside` = homes inside the warned areas (the headline, same as /api/v1/tonight totals.inside); homes/lampCited = whole alerted counties. */
+/** `inside` = homes inside the alert areas (the headline, same as /api/v1/tonight totals.inside); homes/lampCited = whole alerted counties. */
 export type TonightCounts = { counties: number; homes: number; lampCited: number; inside: { homes: number; lampCited: number } };
 
 /** Where the alerts came from (same values as LoadedAlerts.source). */
@@ -46,7 +46,7 @@ export function tonightShare(t: TonightCounts, source: AlertSource, alertsAsOf: 
     : [t.counties === 1 ? "is" : "are", homes === 1 ? "home is" : "homes are", lampCited === 1 ? "was" : "were"];
   return {
     kicker: saved ? "Last saved copy of the winter alerts" : KICKER_TONIGHT,
-    sentence: `${saved ? "In the last saved NWS copy, " : ""}${plural(t.counties, "county", "counties")} ${is} under winter alerts. ${formatCount(homes)} nursing ${homesAre} inside the warned areas. ${formatCount(lampCited)} ${wasCited} ${CITED}.`,
+    sentence: `${saved ? "In the last saved NWS copy, " : ""}${plural(t.counties, "county", "counties")} ${is} under winter alerts. ${formatCount(homes)} nursing ${homesAre} inside the alert areas. ${formatCount(lampCited)} ${wasCited} ${CITED}.`,
     foot,
   };
 }
