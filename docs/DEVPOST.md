@@ -186,9 +186,9 @@ The Hackstead rules allow AI tools if you say which ones and what you made yours
 
 **What AI did:**
 - **Claude Code (Anthropic)** wrote almost all of it: the pages, the map, the call list, the research page and dataset download, the
-  outage layer, the data checks and the tests, plus the first drafts of this write-up and the video script. 59 of the 63 job reports in
-  my log (_coord/handoffs) are Claude Code's. A planning chat (**Claude**) turned my decisions into step-by-step jobs for it.
-- **Codex (OpenAI)** did the other 4 jobs, on Dec 6 and Dec 17: the first version of the data pipeline (the scripts that download and
+  outage layer, the data checks and the tests, plus the first drafts of this write-up and the video script. every other job report in
+  my log (more than 60, in _coord/handoffs) is Claude Code's. A planning chat (**Claude**) turned my decisions into step-by-step jobs for it.
+- **Codex (OpenAI)** did 4 jobs, on Dec 6 and Dec 17: the first version of the data pipeline (the scripts that download and
   join the CMS files), the storm-alert code, and the storm replay code. Some code was also reviewed with Codex before pushes. I turned Codex off on Dec 17,
   so everything after that, including all the changes to the pipeline, the replays and the checks, was Claude Code.
 - AI "test judges" (Claude playing judges) used the site and listed what was confusing. I chose which fixes to make.
