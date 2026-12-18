@@ -1,9 +1,11 @@
-# Lights On — demo video script v4 (Hackstead: Winterfest)
+# Lights On — demo video script v5 (Hackstead: Winterfest)
 
-- **Timed at 130 words per minute** (a normal reading speed). Spoken words: **503** ≈ 3:52 of talking. With about 1.5 s per row for
-  clicks and breaths, the video is **4:21**. Without the FORECAST row: **4:07**. Without FORECAST and "Notice the words": **3:57**.
+- **Timed at 130 words per minute** (a normal reading speed). Spoken words: **522** ≈ 4:01 of talking. With about 1.5 s per row for
+  clicks and breaths, the video is **4:31**. Without the FORECAST row: **4:17**. Without FORECAST and "Notice the words": **4:07**.
   All three fit the event's 3–5 minutes. If a take runs long, cut the FORECAST row first, then "Notice the words". Never cut the
-  honesty line, the findings caveat or the proof line.
+  honesty line, the findings caveat, the proof line or the CHECK IT YOURSELF beat.
+- **v5 (round 8):** one new 10-second row, CHECK IT YOURSELF (19 words). Rows before it are unchanged. docs/video/VOICEOVER.md,
+  SHOTLIST.md and the cut video still match v4: the new row needs one more voice clip and one more screen clip before the video is re-cut.
 - **Hook:** the first number is spoken by second 3, and the full headline by about second 15.
 - **Voice:** your own voice or an AI voice, the words are the same. The AI-voice version (one clip per row, same start times) is
   docs/video/VOICEOVER.md. Screen clips: docs/video/SHOTLIST.md. Say "I", never "we".
@@ -25,9 +27,10 @@
 | **2:38–3:04 URI REPLAY** | On a calm night, the demo still works. This is Winter Storm Uri, six hours at a time. All 254 Texas counties had a Winter Storm Warning. Today, 🔄 [48] nursing homes in them are cited for emergency power or heat. That's today's data on Uri's map, not what inspectors knew in 2021. | Nav "Uri, 2021" → /storm/uri-2021. Point at the box "Today's 3-year citations placed on Uri's warning areas — not what inspectors knew in 2021." Press Play, let 4–5 frames run, pause. Hold on the Texas line (48 cited, 254 counties). |
 | **3:04–3:33 WHAT THE DATA SHOWS** | I also looked at the whole country. 240 nursing homes were cited for emergency power or heat on two or more different days. And the state matters. In Nevada, 46 of 65 homes were cited. Nationwide, it's about 1 in 9. That gap may come from how each state's inspectors write things up. The data can't tell which. | Back to "/", scroll to "What the data shows". Hover finding 1 (240), then finding 2 (Nevada) and its caveat line. |
 | **3:33–3:58 HONEST + PROOF** | A 2026 study of Hurricane Michael found emergency-planning citations didn't predict how residents did. So Lights On doesn't predict anything. A citation is a reason to call and ask. To test my data, a script looked up 130 homes on Medicare's Care Compare site. All 203 power citations matched. | Nav "How this works" → /method. Hold on "What this cannot tell you", then scroll to "How I checked it" and hover "203 of 203". |
-| **3:58–4:21 HOW + CLOSE** | I picked the problem, the data and the rules. AI coding tools, Claude Code and Codex, wrote the code while I directed them. Other apps can use this data too, through a free API. Lights On: when the storm comes, know who to call first. | Phone view (375px) of "/" for 3 s on the AI line. Then /developers, hover the first endpoint, on the API line. End on the home page headline, then a card with lights-on-theta.vercel.app. |
+| **3:58–4:08 CHECK IT YOURSELF** | You don't have to trust me. The data is public, so anyone can download it and check my work. | On /method, hover the download link for the Care Compare results CSV. Then the repo's public-data folder on GitHub for 2 s. |
+| **4:08–4:31 HOW + CLOSE** | I picked the problem, the data and the rules. AI coding tools, Claude Code and Codex, wrote the code while I directed them. Other apps can use this data too, through a free API. Lights On: when the storm comes, know who to call first. | Phone view (375px) of "/" for 3 s on the AI line. Then /developers, hover the first endpoint, on the API line. End on the home page headline, then a card with lights-on-theta.vercel.app. |
 
-Word count and times were made by a script from the VOICEOVER text (spoken words only; 🔄 slots count as written).
+Word count and times were made by a script from the VOICEOVER text (spoken words only; 🔄 slots count as written). The v5 row and totals were added by hand: 19 words at 130 per minute = 8.8 s + 1.5 s clicks, rounded to 10 s.
 Each row's time = its words at 130 per minute + 0.5 s per [pause] + 1.5 s for clicks, rounded up.
 
 ## Lines that need fresh numbers on recording day (🔄)
@@ -68,3 +71,4 @@ the site shows its last saved copy, with the time." That's a feature, keep it in
 - 240 homes cited on 2+ different survey days, 2023-12-02 to 2026-12-02 — "/" "What the data shows" and /method finding 1.
 - Nevada 46 of 65 (70.8%) vs 11.2% nationwide ("about 1 in 9") — "/" and /method finding 2. Always say the caveat.
 - Free public API + /developers page — docs/API.md. CMS data released Dec 2, 2026 — footer strip on every page.
+- "Anyone can download the data": the cleaned files are in the public repo's `public-data/` folder (https://github.com/Vedu-2011/lights-on) and the Care Compare results CSVs are linked on /method. Say "download the data", not "download a dataset file" until a one-click download exists.

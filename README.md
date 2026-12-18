@@ -59,6 +59,48 @@ The 5 citation codes it uses: E0041 (emergency and standby power), E0015 (food, 
   0 serious or critical problems.
 - `npm run data:verify` checks the saved data files against their schemas.
 
+## Research
+
+**The question.** When a winter storm warning covers a county, which nursing homes inside the warning area were cited by federal
+inspectors for emergency power or heat problems, and does CMS list the citation as corrected?
+
+**Validation** (numbers and denominators from [docs/PROOF.md](docs/PROOF.md); the Care Compare files are in `public-data/proof/`):
+
+| Check | Result |
+|---|---|
+| App vs the raw CMS files, random homes (seed 20261206) | 40 of 40 homes match (44 citations) |
+| Script vs Medicare's Care Compare: power and generator citations | 203 of 203 match, in 101 of 130 homes looked up (100 random, 20 in alert counties, 10 with no power citation here) |
+| Homes with no power citation here, on Care Compare | 10 of 10 show none |
+| Older Care Compare rows not in my file | 55, all surveyed on or before 2023-12-01 (before the 3-year window) |
+| Home's forecast zone vs the Weather Service's own answer | 30 of 30 match (25 random, 5 in King County, WA) |
+| "Same county, outside the warning area" homes, 10 random | 10 of 10 also outside the alert's zones |
+| Homes placed in a forecast zone | 14,327 of 14,681 (the other 354 use the county rule) |
+| Home's county code vs an independent source | not checked yet |
+
+Care Compare is also CMS data, so these checks show my code copies CMS correctly. They can't show that CMS's records are right.
+The 130 homes are 0.9% of the 14,681.
+
+**Limits.** A citation is not a prediction (a 2026 study of Hurricane Michael found emergency-planning citations did not predict
+outcomes). A blank correction date is "no correction date listed", not "not fixed". Replays put today's citations on old alert
+areas. One CMS release (Dec 2, 2026) is used. Counts are not rates. See [docs/FACTS.md](docs/FACTS.md) for every outside fact.
+
+**Get the data.** Cleaned files: [`public-data/`](public-data) (homes, citations by state, storm replays, findings). `meta.json`
+there lists the three raw CMS files with URLs, SHA-256 hashes and row counts (Provider Data Catalog IDs `4pq5-n9py`, `ifjz-ge4w`,
+`r5ix-sfxw`; release 2026-12-02; survey window 2023-12-02 to 2026-12-02). Column and rule details: [docs/DATA-NOTES.md](docs/DATA-NOTES.md).
+Every finding's exact query: [docs/FINDINGS.md](docs/FINDINGS.md). The same numbers as JSON: the API below.
+
+**Open questions a study could test**
+1. Do homes cited for E0041 or E0015 do worse in a storm? Needs resident-level outcomes (not in these files).
+2. Do state differences (Nevada 46 of 65 homes cited; 9 states with 50+ homes and none) come from how inspectors write citations
+   or from how ready homes are? Needs independent readiness data.
+3. Does "corrected on (date)" mean the fix held? Needs later inspection visits.
+4. Do homes in counties with large real outages differ from the rest? Needs outage data such as EAGLE-I (below).
+5. What do the 240 homes cited on 2+ different days have in common? Needs facts the three files lack, such as ownership.
+
+**Data suggestion:** EAGLE-I Power Outage Data (Oak Ridge National Laboratory, for DOE CESER): customers without power by county every
+15 minutes. 2025 file: [DOI 10.13139/ORNLNCCS/3012826](https://www.osti.gov/biblio/3012826). Suggested by Dr. Joan Casey, University
+of Washington. This is credit for the data suggestion only, not an endorsement of this project.
+
 ## Run it locally
 
 Needs Node 20+. No API keys and no database: the data files are already in `public-data/`.
