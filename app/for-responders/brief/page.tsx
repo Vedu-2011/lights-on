@@ -127,7 +127,7 @@ async function BriefPage({ fips }: { fips: string }) {
                       {r.setBy.label} · {r.setBy.date} · {r.setBy.fix}
                     </span>
                   )}
-                  <span className={r.cited ? styles.chipIn : styles.chipOut}>{r.headline}</span>
+                  <span className={r.cited ? styles.chipIn : styles.chipOut}>{r.chip}</span>
                 </div>
               </li>
             ))}

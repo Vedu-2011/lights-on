@@ -90,3 +90,19 @@
   .chipIn, .chipOut { background:none; padding:0; color:var(--color-print-ink); }
   .chipIn { color:var(--color-print-lamp); }
 }
+
+/* Round 8: rank groups as headings inside the list (no "headline count" wording). */
+.groupRow th { text-align:left; font:700 15px/1.3 var(--sans); color:var(--paper); background:var(--ink-3); padding:12px 12px; }
+.groupCount { font-weight:400; color:var(--muted); }
+.group + .group .groupRow th { border-top:16px solid var(--ink-2); }
+@media screen and (max-width:759px) {
+  .table .groupRow, .table .groupRow:nth-child(odd) { background:none; padding:12px 0 0; }
+  .table .groupRow th { display:block; background:none; padding:0; font-size:16px; }
+  .group + .group .groupRow th { border-top:0; }
+  .table tbody.group { margin-top:20px; }
+}
+@media print {
+  .groupRow th { background:var(--color-print-tint); color:var(--color-print-ink); }
+  .groupCount { color:var(--color-print-muted); }
+  .group + .group .groupRow th { border-top:0; }
+}

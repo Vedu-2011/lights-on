@@ -36,7 +36,7 @@ function snapshotStyle(cells: MapCell[], index: number): string {
   }
   return [
     alert.length ? `${alert.join(",")}{fill:var(--color-map-alert)}` : "",
-    warn.length ? `${warn.join(",")}{fill:var(--color-map-selected)}` : "",
+    warn.length ? `${warn.join(",")}{fill:var(--replay-warn)}` : "",
     lit.length ? `${lit.join(",")}{stroke:var(--lamp);stroke-opacity:1}` : "",
   ].join("");
 }
@@ -51,6 +51,15 @@ function subscribeMotion(onChange: () => void) {
 }
 const motionNow = () => window.matchMedia(REDUCED_MOTION).matches;
 const motionOnServer = () => false;
+
+/** Chart label with the numbers a blind reader wants: the tallest bar and the most cited homes, each with its time. */
+export function chartLabel(frames: Pick<PlayerFrame, "counties" | "citedHomes" | "label">[]): string {
+  const base = "Counties under an alert at each snapshot, taken six hours apart.";
+  if (frames.length === 0) return base;
+  const top = frames.reduce((a, b) => (b.counties > a.counties ? b : a));
+  const lit = frames.reduce((a, b) => (b.citedHomes > a.citedHomes ? b : a));
+  return `${base} Most counties: ${fmt(top.counties)} at ${top.label}. Most homes cited for emergency power or heat in one snapshot: ${fmt(lit.citedHomes)} at ${lit.label}.`;
+}
 
 export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: Props) {
   // "Share this frame": ?t=13 opens on snapshot 13 (read in the browser; the server page opens on the peak).
@@ -166,12 +175,14 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
   const css = useMemo(() => snapshotStyle(cells, index), [cells, index]);
   const maxCounties = Math.max(1, ...frames.map((f) => f.counties));
   const maxCited = Math.max(0, ...frames.map((f) => f.citedHomes));
+  const status = playing ? "Playing" : moved ? `Paused at snapshot ${index + 1}, ${frame.label}` : "";
   const barW = 10;
   const w = frames.length * barW;
 
   return (
     <div className={styles.stage} ref={stage}>
-      <p className={styles.when} aria-live="polite">
+      {/* While playing, the snapshot line changes every step; a screen reader hears it only once paused or moved by hand. */}
+      <p className={styles.when} aria-live={playing ? "off" : "polite"}>
         Snapshot {index + 1} of {frames.length} · alerts in effect at <b>{frame.label}</b>
       </p>
       <style>{css}</style>
@@ -212,6 +223,7 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
           Link to snapshot {index + 1}
         </a>
         <span role="status" className={styles.chartNote}>{copyNote}</span>
+        <span role="status" className={styles.srOnly}>{status}</span>
       </p>
       <p className={styles.chartNote}>
         Keys: <kbd>Space</kbd> {reduced ? "next snapshot" : "play or pause"} · <kbd>←</kbd> <kbd>→</kbd> one snapshot back or forward.
@@ -251,7 +263,7 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start }: 
           </p>
         </div>
       )}
-      <svg className={styles.chart} viewBox={`0 0 ${w} 60`} preserveAspectRatio="none" role="img" aria-label="Counties under an alert at each snapshot, taken six hours apart">
+      <svg className={styles.chart} viewBox={`0 0 ${w} 60`} preserveAspectRatio="none" role="img" aria-label={chartLabel(frames)}>
         <g className={styles.bars}>
           {frames.map((f, i) => {
             const h = (f.counties / maxCounties) * 56;
