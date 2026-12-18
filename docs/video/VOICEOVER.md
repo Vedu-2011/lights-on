@@ -1,5 +1,8 @@
 # Lights On — voiceover text (for an AI voice, or to read yourself)
 
+> **OLD SCRIPT (v4/v5, 13 clips).** The final video follows docs/SCRIPT.md v6 (9 rows). These 13 clips and docs/video/SHOTLIST.md match the cut
+> draft video only. Only V13 below was corrected (builder wording). Make new clips from SCRIPT.md v6 before re-cutting.
+
 **Can I use an AI voice?** What I read (Hackstead overview, Dec 17, quoted in docs/JUDGES.md): "You can use libraries, APIs, and AI
 tools, but the project has to be yours. In your description, state what tools you used and what you wrote yourself." The overview
 says nothing about voiceovers ("A screen recording is fine."). I could NOT read the Rules tab (Cloudflare check). So an AI voice
@@ -80,7 +83,7 @@ the same either way.
 > A 2026 study of Hurricane Michael found emergency-planning citations didn't predict how residents did. So Lights On doesn't predict anything. A citation is a reason to call and ask. [pause] To test my data, a script looked up 130 homes on Medicare's Care Compare site. All 203 power citations matched.
 
 **V13 — 3:58**
-> I picked the problem, the data and the rules. AI coding tools, Claude Code and Codex, wrote the code while I directed them. [pause] Other apps can use this data too, through a free API. Lights On: when the storm comes, know who to call first.
+> I picked the problem, the data and the rules. Claude Code wrote nearly all the code, and Codex wrote some of the early pipeline and replay code, while I directed them. [pause] Other apps can use this data too, through a free API. Lights On: when the storm comes, know who to call first.
 
 ## Calm-night version (0 winter alerts that day)
 Open on Uri instead, so the hook still has numbers. Order: V01-calm → V02 → V03 → V10-calm → V05 → V07 → V08 → V09 → V11 → V12 → V13

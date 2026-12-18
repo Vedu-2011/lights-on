@@ -135,9 +135,10 @@ Free, no key, JSON. Details and examples: [docs/API.md](docs/API.md) or `/develo
 - Libraries: Next.js, React, TypeScript, Tailwind CSS, Zod, d3-geo, topojson-client, us-atlas, Vitest, Playwright, axe-core.
   Fonts: Newsreader and Public Sans (SIL Open Font License). Full list: [docs/CREDITS.md](docs/CREDITS.md).
 - **AI tools, honestly:** I picked the problem, the data, the rules (which citations count, the call order, the words the site may
-  use) and checked the results. AI coding tools wrote the code while I directed them: **Claude Code** (Anthropic) wrote the site,
-  data contracts, pages, tests and docs, and **Codex** (OpenAI) wrote the data pipeline and the alerts and replay code and
-  reviewed code. The demo video's voice may be an AI voice (macOS text-to-speech); if so, the Devpost text says so.
+  use) and checked the results. AI coding tools wrote the code while I directed them. **Claude Code** (Anthropic) wrote almost all of it: the site, pages, data
+  checks, research page, outage layer, tests and docs (59 of the 63 job reports in my log). **Codex** (OpenAI) did the other 4
+  jobs, on Dec 6 and Dec 17: the first data pipeline, the storm-alert code and the replay code, and some code reviews. I turned Codex off
+  on Dec 17; everything after that is Claude Code. The demo video's voice may be an AI voice (macOS text-to-speech); if so, the Devpost text says so.
 
 ## Not affiliated
 

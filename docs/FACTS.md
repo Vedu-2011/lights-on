@@ -141,6 +141,11 @@ Sources, read Dec 17: (A) `public-data/stats.json` on `next` (identical to the h
 | 5,998 | homes cited for K0918 (generator start within 10 s) | B table |
 | 65 / 62 / 6 | citations / homes with **no correction date listed** (any power or heat citation) / cited homes (E0041 or E0015) with no correction date listed. On screen (/method finding 3) only **6** and **62** homes appear; say homes, not "65 citations" | A `noCorrectionDate*`; B; /method "No correction date listed" |
 | 6 | homes in group 1 (E0041/E0015 with no correction date listed) | B "Citation order" |
+| 13 / 6 / 49 | homes in call-list tier 1 (a cited home, E0041 or E0015, that has ANY power, generator or emergency-supply citation with no correction date listed) / of those, homes whose E0041 or E0015 citation itself has no date (the old pipeline "group 1") / homes in tier 2 (not cited, but some power citation has no date). 13 + 49 = 62. The other 7 of the 13 are there because of a K0918 (5) or K0911 (2) citation with no date. Traced Dec 18 by hs5 over public-data/homes.json + citations/*.json; JUDGES-PROF fix E | lib/data/rank.ts; docs/DATA-DICTIONARY.md `rank_tier` |
+| 23 of 26 / 5 | Uri: Texas counties under a winter warning with a home cited for E0041 or E0015 that had 10% or more of customers out at the worst moment (EAGLE-I) / of the 23, counties whose peak count is bigger than EAGLE-I's modeled customers (percent unreliable) | docs/FINDINGS.md finding 5; lib/alerts/outage-finding.ts |
+| 1.4 / 19 / 9 / 6 | Inside the same state, winter counties (3+ alert names in the Elliott replay) were cited about 1.4 times as often (Mantel-Haenszel rate ratio 1.43, 95% interval 1.22–1.69; county-resampled range 1.12–1.81) over 19 states with 20+ homes in both groups; higher in 9, lower in 6, equal in 4 (0 cited in both). Not a cause. Replaces the pooled 12.8% vs 10.1% | hs6 VALIDATION-3 part 1 (scratch: _data/lightson/work/hs6/v3); components/research/within-state.ts |
+| 99 of 100 / 115 of 115 / 344 of 344 | county matched the Census address lookup (95% range 94.6%–99.8%, seed 20261217) / homes inside 4 real alerts, code vs an independent zone check (0 wrong, 0 missed) / Weather Service point lookup vs my stored zone | hs6 VALIDATION-2; /research "Validation"; README |
+| 4 of 63 | Codex job reports among the Hackstead handoffs (pipeline + alerts Dec 6; pipeline finish + replay Dec 17); the other 59 are Claude Code. Codex turned off Dec 17 | ~/Hackathons/_coord/handoffs (BUILDER line), counted Dec 18 |
 | 1,719 | homes with the same tag in 2+ inspection cycles | B "Citation order" |
 | 1,046 | homes with E0041/E0015 that CMS lists as corrected by the release date | B "Citation order" group 4 |
 | 1,177 / 48 / 435 (1,177 NOT on screen — don't say it) | Texas homes / Texas homes cited for E0041 or E0015 / Texas homes with any power or heat citation | A byState.TX (`homes`, `citedForE0041OrE0015`, `citedHomes`); 48 re-counted from public-data/homes.json on next 71a0984 |
@@ -173,7 +178,7 @@ Sources, read Dec 17: (A) `public-data/stats.json` on `next` (identical to the h
 
 Reading rules for these numbers:
 - Uri/Elliott numbers are **today's citations placed on the old storm's map**, not what inspectors knew in 2021. Say it that way.
-- K0918 is a big share of the 6,919. Say "cited for emergency power, generator or heat problems" — don't say "6,919 homes have
+- K0918 is a big share of the 6,919. Say "cited for emergency power, generator or supplies problems" — don't say "6,919 homes have
   broken generators".
 - "No correction date listed" doesn't mean "not fixed". Say "CMS lists no correction date".
 
