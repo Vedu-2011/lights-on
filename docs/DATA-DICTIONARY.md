@@ -74,12 +74,12 @@ Both responses also send `X-Lights-On-Dataset-Version` and `X-Lights-On-CMS-Rele
 | `cited_tag` | `true`/`false` | `true` for `E0041` and `E0015`. |
 | `survey_date` | date | `Survey Date`: the inspection that wrote the citation. |
 | `inspection_cycle` | integer | `Inspection Cycle`, the CMS inspection-round number. A tag in two or more different cycles is a repeat. |
-| `scope_severity` | letter A to L | `Scope Severity Code`. A to C: no actual harm, minimal harm possible; D to F: more than minimal harm possible; G to I: actual harm; J to L: immediate jeopardy. Within each group the three letters mean isolated, pattern, widespread, in that order. |
+| `scope_severity` | letter A to L | `Scope Severity Code`. A to C: no actual harm, minimal harm possible; D to F: more than minimal harm possible; G to I: actual harm; J to L: immediate jeopardy. Within each group the three letters mean isolated, pattern, widespread, in that order. So **F** = widespread, no actual harm, but could cause more than minimal harm (1,415 of the 2,030 E0041/E0015 rows); **G** = one place, actual harm (1 of those rows; G or higher is 3). Source: CMS data dictionary, field `Scope Severity Code`, [NH_Data_Dictionary.pdf](https://data.cms.gov/provider-data/sites/default/files/data_dictionaries/nursing_home/NH_Data_Dictionary.pdf). The split of all rows is in `docs/FINDINGS.md`. |
 | `correction_date` | date or `none listed` | `Correction Date`; `none listed` if blank. 65 rows. Some dates are after the release date (16 rows, up to 2027-09-30): CMS lists them as written. |
 | `cms_correction_status` | text | `Deficiency Corrected`, unchanged. Values seen: `Deficient, Provider has date of correction` (11,040); `Deficient, Provider has plan of correction` (128); `Waiver has been granted` (89); `Deficient, Provider has no plan of correction` (32); `No revisit needed` (14); `Past Non-Compliance` (8). |
 | `listed_as_corrected` | `true`/`false` | `true` only when the status is `Deficient, Provider has date of correction` **and** the date is on or before 2026-12-02. Plans of correction, waivers and future dates are `false`. |
-| `standard_survey` | `true`/`false` | `Standard Deficiency` = `Y`. |
-| `complaint_survey` | `true`/`false` | `Complaint Deficiency` = `Y`. |
+| `standard_survey` | `true`/`false` | `Standard Deficiency` = `Y`: written on the home's regular (standard) inspection. A row can be both standard and complaint (3 E0041/E0015 rows, 8 of all 11,311). |
+| `complaint_survey` | `true`/`false` | `Complaint Deficiency` = `Y`: written while investigating a complaint (36 of the 2,030 E0041/E0015 rows, 143 of all 11,311). |
 | `description` | text | `Deficiency Description`, unchanged CMS text (may contain commas and quotes; the CSV quotes them). |
 | `cms_release` | date | `2026-12-02`. |
 

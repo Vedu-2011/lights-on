@@ -202,6 +202,7 @@ function citationRow(c: Citation): z.input<typeof CitationRowSchema> {
       cmsStatus: c.correctionStatus,
       words: correctionLine(c).text,
     },
+    standard: c.standard,
     complaint: c.complaint,
   };
 }

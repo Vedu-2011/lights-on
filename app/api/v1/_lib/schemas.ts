@@ -143,6 +143,9 @@ export const CitationRowSchema = z.object({
     cmsStatus: z.string(),
     words: z.string(),
   }),
+  /** CMS marks the citation as written on a standard inspection. */
+  standard: z.boolean(),
+  /** CMS marks the citation as written on a complaint investigation. Both can be true. */
   complaint: z.boolean(),
 });
 

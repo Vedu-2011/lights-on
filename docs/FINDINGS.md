@@ -60,6 +60,35 @@ Exact query:
 SELECT COUNT(*) AS homes, COUNT(*) FILTER (WHERE cited) AS cited FROM homes h JOIN replay_counties r ON r.fips = replay_county(h) WHERE r.replay = 'elliott-2022' AND CARDINALITY(r.events) >= 3;  (events = public-data/storms/elliott-2022.json counties[].events)
 ```
 
+## How serious the citations were, and how they were found
+
+Counts are citation rows, not homes. CMS release 2026-12-02, surveys from 2023-12-02 through 2026-12-02.
+
+| Which rows | Rows | By CMS letter | Letter F | Letter G or higher | Complaint-driven |
+| --- | ---: | --- | ---: | ---: | ---: |
+| E0041 or E0015 (the headline "cited") | 2,030 | C 280, D 185, E 147, F 1,415, G 1, K 1, L 1 | 1,415 (69.7%) | 3 | 36 (1.8%) |
+| Any power or heat tag | 11,311 | B 12, C 672, D 1,613, E 1,160, F 7,846, G 1, J 2, K 1, L 4 | 7,846 (69.4%) | 8 | 143 (1.3%) |
+
+**Of 2,030 E0041/E0015 citations, 1,415 are letter F and 3 are G or higher. 36 came from a complaint investigation (3 of them also marked standard).**
+
+What the letters mean (CMS scope and severity grid): the letter has two parts, how many residents could be touched (one place, a pattern, or widespread) and how bad. F means widespread, no actual harm, but the inspector found it could cause more than minimal harm. G means one place, and actual harm happened. Letters G to I are actual harm; J to L are immediate jeopardy. Source: the CMS Provider Data Catalog data dictionary, https://data.cms.gov/provider-data/sites/default/files/data_dictionaries/nursing_home/NH_Data_Dictionary.pdf (field "Scope Severity Code").
+
+Careful: a letter is the inspector's judgment on one day. Most power and heat citations are F, so F alone does not tell two homes apart. A complaint row was written during an investigation of a complaint; a standard row was written during the home's regular inspection.
+
+Exact query:
+
+```sql
+SELECT c.scope_severity,
+       COUNT(*) AS citations,
+       SUM(c.complaint_survey) AS complaint_rows,
+       SUM(c.standard_survey AND c.complaint_survey) AS both_rows
+FROM citations c
+WHERE c.tag IN ('E0041', 'E0015') AND c.survey_date BETWEEN '2023-12-02' AND '2026-12-02'
+GROUP BY c.scope_severity ORDER BY c.scope_severity;
+```
+
+Run it on the `/research/dataset/citations?format=csv` file (columns `scope_severity`, `standard_survey`, `complaint_survey`). For all power and heat rows, drop the `tag` filter.
+
 ## State table (share of homes cited for E0041 or E0015)
 
 | Rank | State | Homes | Cited | Share |
