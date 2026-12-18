@@ -46,6 +46,7 @@ home's inspection citations from CMS (the federal agency that inspects nursing h
 - **Storm replay:** Winter Storm Uri (Feb 2021) and Winter Storm Elliott (Dec 2022), six hours at a time. It shows how many counties
   were under alerts and how many of today's homes with power or heat citations sit inside them. 🔄 (If the Uri page now counts only E0041/E0015, write "today's cited homes".) This means the demo works even on a night with no storms.
 - **How this works:** where every number comes from, what the site can't tell you, and how to check it yourself.
+- **Open data API:** the same numbers as free JSON, no key needed, with docs on the /developers page, so a county's own tools can use them.
 
 Every number on the site shows its date ("CMS data released Dec 2, 2026", "NWS alerts as of ..."). Every page says it is not
 connected to CMS or the Weather Service, and that in an emergency you call 911.
@@ -56,6 +57,16 @@ clearly, and it never says a blank date means "not fixed".
 **What it is NOT:** it doesn't say a home is good or bad, and it doesn't predict anything. A 2026 study of Hurricane Michael found
 that emergency-planning citations didn't predict how residents did after the storm. So a citation here is a reason to call and ask,
 not a grade.
+
+## What the data shows
+
+I also looked at the whole country, using only the CMS files (exact queries in docs/FINDINGS.md in the repo):
+
+- **It comes back.** 240 nursing homes were cited for emergency power or heat (E0041 or E0015) on two or more different inspection
+  days in the last 3 years. That's 14.7% of the 1,637 cited homes. A citation means an inspector wrote it up, not that anyone was hurt.
+- **The state matters a lot.** In Nevada, 46 of 65 nursing homes (70.8%) were cited. Across the country it's 1,637 of 14,681
+  (11.2%), and in 9 states with 50 or more homes, not one home was. A gap this big may come from how each state's inspectors write
+  up these rules, not only from how ready the homes are. The data can't tell which, so I don't rank states.
 
 ## What I did and what AI did
 
@@ -118,9 +129,9 @@ The site uses 5 citation codes. E codes are emergency-planning rules; K codes ar
 
 - It works on real data for the whole country: 14,681 nursing homes and 11,311 power or heat citations of any kind (all five codes, including generator tests) from the last 3 years.
   1,637 homes were cited for emergency power or heat (E0041 or E0015); 6,919 have any power or heat citation.
-- It's checked. A script compared 40 random homes with Medicare's Care Compare site: all 44 power or heat citations at those homes matched, with the
-  same survey date and the same correction date. A second test script compared the same 40 homes with the raw government files:
-  every citation code and date matched, 40 out of 40.
+- It's checked. A script checked 120 homes against Medicare's Care Compare site: 203 of 203 power citations matched, with the same
+  survey date and the same correction date (100 homes picked at random, 20 from counties under a winter alert on Dec 17). A second test
+  script compared 40 random homes with the raw government files: every citation code and date matched, 40 out of 40.
 - The replay works: during Winter Storm Uri, every one of Texas's 254 counties had a Winter Storm Warning at some point. Those
   counties hold 1,177 nursing homes today. 48 of them were cited for emergency power or heat, and 435 have any power or heat
   citation, including generator tests, in the last 3 years. 🔄 (Say the number the Uri page shows if it differs.)
@@ -157,10 +168,13 @@ next.js · react · typescript · tailwindcss · zod · vitest · playwright · 
 claude-code · codex
 
 ## Check before pasting (🔄)
-- Numbers above (14,681 / 11,311 / 1,637 / 6,919 / 40 of 40 / 44 of 44 / 254 / 1,177 / 48 / 435) come from the CMS release of Dec 2, 2026. If CMS releases new
+- Numbers above (14,681 / 11,311 / 1,637 / 6,919 / 40 of 40 / 203 of 203 / 120 / 240 / 14.7% / 46 of 65 / 70.8% / 11.2% / 9 states / 254 / 1,177 / 48 / 435) come from the CMS release of Dec 2, 2026. If CMS releases new
   data before submit (next scheduled: Jan 27, 2027), recheck them in FACTS.md Part 2.
 - Re-read "What it does" against the live site before pasting (the forecast line is placed by hs1's wire job; cut it if it isn't live).
 - The "Tonight" numbers change every hour, so they're NOT written here on purpose.
 - "Cited" = E0041 or E0015 only (planner decision 1, Dec 17). The broader count is always named in words ("any power or heat
   citation"). Never call both "cited".
-- The Care Compare check (44 of 44) was done by a script (hs6, Dec 17). Never write "I checked by hand".
+- The Care Compare check (203 of 203, 120 homes) was done by a script (hs6, Dec 17, 3 rounds). Never write "I checked by hand", and
+  never "120 random homes" (round 3's 20 homes were picked from winter-alert counties).
+- The two findings come from docs/FINDINGS.md (public-data/findings.json). Keep the Nevada caveat every time the number is used.
+- 🔄 "docs/FINDINGS.md in the repo" and the /developers page must be on main (after "merge") before pasting.

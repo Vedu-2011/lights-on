@@ -59,7 +59,7 @@ the site shows its last saved copy, with the time." That's a feature, keep it in
   citation, including generator tests". Never call both "cited".
 - 203 of 203 power citations matched Care Compare across 120 homes (3 rounds: 44/44 + 55/55 + 104/104) —
   ~/Hackathons/_data/lightson/work/hs6/RESULT.md (FACTS Part 2). Say "a script checked". Never "I checked by hand". Don't say
-  "120 random homes": 100 were picked at random, 20 were picked from winter-alert counties.
+  "120 random homes": 100 were picked at random, 20 were picked from counties under a winter alert on Dec 17.
 - 240 homes cited (E0041/E0015) on 2+ different survey days, 2023-12-02 to 2026-12-02 — docs/FINDINGS.md finding 1 (from
   public-data/findings.json, re-computed by scripts/verify-findings.py).
 - Nevada 46 of 65 (70.8%) vs 1,637 of 14,681 nationwide (11.2%, "about 1 in 9") — docs/FINDINGS.md finding 2. Always say the
