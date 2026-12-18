@@ -48,7 +48,7 @@ test("county list shows 10 homes, a Show all, a reason per home, and passes axe"
 test("print hides the nav on a county page", async ({ page }) => {
   await page.goto("/county/53033");
   await page.emulateMedia({ media: "print" });
-  await expect(page.locator(".nav")).toBeHidden();
+  await expect(page.locator("header .nav")).toBeHidden();
 });
 
 test("/search?q= goes to the results page", async ({ page }) => {
