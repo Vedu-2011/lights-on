@@ -22,6 +22,7 @@ const PAGES = [
   "/storm/uri-2021",
   "/storm/elliott-2022",
   "/method",
+  "/research",
   "/for-responders",
   `/for-responders?county=${groupOne.countyFips}`,
 ];

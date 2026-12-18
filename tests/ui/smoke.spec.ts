@@ -17,6 +17,7 @@ for (const path of paths) {
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("search form submits and shows results", async ({ page }) => {
+    test.setTimeout(60_000); // Dec 18 sweep: timed out once at 30 s when the whole suite hit the server at once; 3 of 3 pass alone in ~3 s
     await page.goto("/search");
     await page.fill("#q", "seattle");
     await page.click("button[type=submit]");
