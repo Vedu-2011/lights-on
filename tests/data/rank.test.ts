@@ -32,7 +32,7 @@ describe("rankHome (planner decision 5)", () => {
     ]);
     expect(r.tier).toBe(3);
     expect(r.setBy?.tag).toBe("E0015");
-    expect(r.reason).toMatch(/^Cited for heat and power plan on Oct 1, 2024, CMS lists it as corrected on [A-Z][a-z]{2} \d+, \d{4}$/);
+    expect(r.reason).toMatch(/^Cited for emergency supplies plan on Oct 1, 2024, CMS lists it as corrected on [A-Z][a-z]{2} \d+, \d{4}$/);
   });
   it("d and e", () => {
     expect(rankHome({ tags: ["K0918"], citationCount: 1 }, [cite("K0918")]).tier).toBe(4);

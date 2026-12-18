@@ -13,13 +13,14 @@ export type ShareText = {
   foot: string;
 };
 
-const CITED = "cited by federal inspectors for emergency power or heat";
+const CITED = "cited by federal inspectors for emergency power or supplies";
 
 export function cmsFoot(release: string | null): string {
   return release ? `CMS inspection data released ${release}` : "CMS inspection data";
 }
 
-export type TonightCounts = { counties: number; homes: number; lampCited: number };
+/** `inside` = homes inside the warned areas (the headline, same as /api/v1/tonight totals.inside); homes/lampCited = whole alerted counties. */
+export type TonightCounts = { counties: number; homes: number; lampCited: number; inside: { homes: number; lampCited: number } };
 
 /** Where the alerts came from (same values as LoadedAlerts.source). */
 export type AlertSource = "live" | "snapshot" | "sample" | "none";
@@ -39,12 +40,13 @@ export function tonightShare(t: TonightCounts, source: AlertSource, alertsAsOf: 
     const none = saved ? "The last saved NWS copy showed no winter weather alerts." : "No winter weather alerts are active right now.";
     return { kicker: KICKER_TONIGHT, sentence: `${none} ${LOOK_UP}`, foot };
   }
+  const { homes, lampCited } = t.inside;
   const [is, homesAre, wasCited] = saved
-    ? [t.counties === 1 ? "was" : "were", t.homes === 1 ? "home was" : "homes were", t.lampCited === 1 ? "was" : "were"]
-    : [t.counties === 1 ? "is" : "are", t.homes === 1 ? "home is" : "homes are", t.lampCited === 1 ? "was" : "were"];
+    ? [t.counties === 1 ? "was" : "were", homes === 1 ? "home was" : "homes were", lampCited === 1 ? "was" : "were"]
+    : [t.counties === 1 ? "is" : "are", homes === 1 ? "home is" : "homes are", lampCited === 1 ? "was" : "were"];
   return {
     kicker: saved ? "Last saved copy of the winter alerts" : KICKER_TONIGHT,
-    sentence: `${saved ? "In the last saved NWS copy, " : ""}${plural(t.counties, "county", "counties")} ${is} under winter alerts. ${formatCount(t.homes)} nursing ${homesAre} inside them. ${formatCount(t.lampCited)} ${wasCited} ${CITED}.`,
+    sentence: `${saved ? "In the last saved NWS copy, " : ""}${plural(t.counties, "county", "counties")} ${is} under winter alerts. ${formatCount(homes)} nursing ${homesAre} inside the warned areas. ${formatCount(lampCited)} ${wasCited} ${CITED}.`,
     foot,
   };
 }

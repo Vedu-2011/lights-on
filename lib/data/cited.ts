@@ -3,13 +3,13 @@ import { SEVERITY } from "./tags";
 
 /**
  * What "cited" means on every page (planner decision 1, Dec 17): the home was cited for E0041 (emergency power)
- * or E0015 (heat and power plan) in the last 3 years. The amber number always uses this.
+ * or E0015 (emergency supplies plan: food, water and supplies for staff and residents) in the last 3 years. The amber number always uses this.
  */
 export const CITED_TAGS = ["E0041", "E0015"] as const;
 const CITED = new Set<string>(CITED_TAGS);
 
 /** Words for the amber number. */
-export const CITED_WORDS = "cited for emergency power or heat";
+export const CITED_WORDS = "cited for emergency power or supplies";
 /** Words for the broader count. Never call this one "cited" on its own. */
 export const ANY_POWER_HEAT_WORDS = "any power or heat citation (including generator tests)";
 

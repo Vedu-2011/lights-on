@@ -1,4 +1,4 @@
-import { loadAlerts } from "@/lib/data/cached";
+import { loadAlertsWithAreas } from "@/app/api/v1/_lib/alerts";
 import { joinAlerts } from "@/lib/data";
 import { countyMap, homeMaps, type MapData } from "@/lib/ui/map";
 import { renderMapSvg } from "@/lib/ui/map-svg";
@@ -16,11 +16,12 @@ export async function GET(_req: Request, ctx: { params: Promise<{ view: string }
   const { view } = await ctx.params;
   const m = VIEW.exec(view);
   if (!m) return new Response("No such map.", { status: 404 });
-  const alerts = await loadAlerts();
+  // Same alerts and areas as the home page, so the county labels follow the same order as its list.
+  const alerts = await loadAlertsWithAreas();
   const alertFips = alerts.counties.map((c) => c.fips);
   let map: MapData | null;
   if (m[1] === "region" || m[1] === "us") {
-    const maps = homeMaps(joinAlerts(alerts.counties));
+    const maps = homeMaps(joinAlerts(alerts.counties, undefined, alerts.areas));
     map = m[1] === "region" ? maps.regionMap : maps.usMap;
   } else {
     map = countyMap(alertFips, m[1]);

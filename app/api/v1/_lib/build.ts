@@ -100,7 +100,7 @@ function countyRow(c: CountySummary, areas: AlertAreas | undefined, homesFor: (f
 }
 
 function countyList(alerts: CountyAlert[], areas?: AlertAreas, homesFor?: (fips: string) => Home[]) {
-  const { counties, totals } = joinAlerts(alerts, homesFor);
+  const { counties, totals } = joinAlerts(alerts, homesFor, areas);
   const rows = counties.map((c) => countyRow(c, areas, homesFor));
   const sum = (pick: (r: (typeof rows)[number]) => number) => rows.reduce((n, r) => n + pick(r), 0);
   return {
