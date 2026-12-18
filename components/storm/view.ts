@@ -104,3 +104,9 @@ export async function loadStormView(id: StormId): Promise<StormView | null> {
     outage: outageView(storm, id, map.counties.map((c) => c.fips), homes, view.state),
   };
 }
+
+/** The Uri outage finding and its coverage words, for /research (same cached view the storm page uses). */
+export async function uriOutage(): Promise<OutageView | null> {
+  const view = await loadStormView("uri-2021");
+  return view?.outage ?? null;
+}

@@ -31,7 +31,7 @@ export const HOME_COLUMNS = [
   { name: "chain_facilities", type: "integer", description: "CMS 'Number of Facilities in Chain' (all CMS-listed homes in the chain, so 2 or more). Empty if not in a chain." },
   { name: "urban", type: "boolean", description: "CMS 'Urban' flag: true = Y (urban), false = N (not urban, so rural). CMS does not say more about the rule in the file." },
   { name: "tags", type: "string", description: "Distinct power/heat tags among the home's citations in the window, sorted, joined with |. Empty if none." },
-  { name: "cited", type: "boolean", description: "true if cited for E0041 (emergency power) or E0015 (heat and power plan) in the window. This is the headline 'cited' number." },
+  { name: "cited", type: "boolean", description: "true if cited for E0041 (emergency power) or E0015 (emergency supplies plan) in the window. This is the headline 'cited' number." },
   { name: "rank_tier", type: "integer", description: "Call-list tier 1 to 5 (1 = cited, with a citation that has no correction date listed; 5 = no power or heat citation)." },
   { name: "power_heat_citation_count", type: "integer", description: "Number of power or heat citation rows for the home in the window (any of the six tags)." },
   { name: "inspection_days_with_citation", type: "integer", description: "Number of different survey days on which the home had at least one power or heat citation." },

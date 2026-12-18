@@ -7,6 +7,8 @@ import { CheckList, CheckTable, DownloadList, QuestionList, SourceList } from "@
 import { EAGLE_I_CREDIT, researchSources } from "@/components/research/sources";
 import { LimitsList, PreStatedQuestion } from "@/components/research/Limits";
 import { loadValidation } from "@/components/research/validation";
+import { uriOutage } from "@/components/storm/view";
+import { ANY_POWER_HEAT_WORDS, CITED_WORDS } from "@/lib/data/cited";
 import { formatCount, formatDay } from "@/lib/data/format";
 import { loadMeta } from "@/lib/data/meta";
 import { TIER_WORDS, type Tier } from "@/lib/data";
@@ -33,8 +35,9 @@ const SECTIONS: [string, string][] = [
 
 const pct = (part: number, whole: number) => (whole ? Math.round((100 * part) / whole) : 0);
 
-export default function Page() {
+export default async function Page() {
   const meta = loadMeta();
+  const uri = await uriOutage();
   const n = methodNumbers();
   const checks = loadValidation();
   const matches = meta.countyMatches;
@@ -128,7 +131,8 @@ export default function Page() {
           &ldquo;Cited&rdquo; (the amber number) means a citation for <b>E0041</b> (emergency and standby power) or <b>E0015</b>{" "}
           (the emergency plan for food, water, medical supplies and backup energy; CMS calls it &ldquo;subsistence needs&rdquo;) in the window: {formatCount(n.lampCited)} of {formatCount(n.homes)} homes
           ({pct(n.lampCited, n.homes)}%). The broader count, always named in full, is{" "}
-          <b>any power or heat citation (including generator tests)</b>: it adds K0918, K0911, K0916 and heat-related F0584,{" "}
+          <b>{ANY_POWER_HEAT_WORDS}</b>: it adds K0918, K0911, K0916 and F0584 (only when the CMS text names heat, which no row in
+          the window does),{" "}
           {formatCount(n.anyCited)} homes ({pct(n.anyCited, n.homes)}%). Each home counts once, by its CMS Certification Number.
         </p>
         <h3 className={m.h3}>Ranking (one rule everywhere)</h3>
@@ -144,6 +148,44 @@ export default function Page() {
           Inside a step: a tag cited in two or more inspection cycles first, then the newest citation, then more residents per
           day. It is a reading order, not a risk score. Full detail: <Link href="/method#order">How this works</Link>.
         </p>
+        <h3 className={m.h3}>What each row in the download carries</h3>
+        <p>
+          Besides the tags and dates, every citation row has CMS&rsquo;s scope and severity letter (A to L) and whether CMS marks
+          it a standard inspection or a complaint inspection. Every home row has CMS&rsquo;s ownership type (for-profit, non-profit
+          or government), whether the home is part of a chain (with the chain&rsquo;s CMS ID and size) and CMS&rsquo;s urban or
+          rural flag. They are copied from CMS unchanged, so a researcher can compare like with like. Each column is described in
+          the <Link href="/research/dataset">data dictionary</Link>.
+        </p>
+        <h3 className={m.h3} id="outages">Power outages on the storm replays (EAGLE-I)</h3>
+        <p>
+          The two storm replays (<Link href="/storm/uri-2021">Uri, Feb 2021</Link> and{" "}
+          <Link href="/storm/elliott-2022">Elliott, Dec 2022</Link>) also show how many customers in each county had no power,
+          every 15 minutes, from EAGLE-I (Oak Ridge National Laboratory; Brelsford et al., <i>Scientific Data</i>, 2024). Tonight&rsquo;s
+          alerts have no outage layer.
+        </p>
+        {uri && uri.finding.counties > 0 ? (
+          <>
+            <p>
+              <b>
+                In Winter Storm Uri, {formatCount(uri.finding.over10)} of the {formatCount(uri.finding.counties)} Texas counties that
+                were under a winter warning and have a home {CITED_WORDS} had 10% or more of their customers without power at the
+                worst moment.
+              </b>
+            </p>
+            <p className={styles.small}>
+              Careful: &ldquo;10% or more&rdquo; is the biggest customers-out count in any 15-minute row, divided by the customers
+              EAGLE-I models for the county.
+              {uri.finding.overModeledTotal > 0
+                ? ` In ${formatCount(uri.finding.overModeledTotal)} of the ${formatCount(uri.finding.over10)} the count out was bigger than the modeled total itself, so their percent is not reliable.`
+                : ""}{" "}
+              A county with no outage row may mean nobody was out or a gap in the record
+              {uri.finding.noRows === 0 ? `; none of the ${formatCount(uri.finding.counties)} had that problem` : ` (${formatCount(uri.finding.noRows)} of these counties)`}.{" "}
+              {uri.coverageWords} The citations are today&rsquo;s laid over a 2021 storm, not what inspectors knew then, and a county
+              count does not say any cited home lost power. Exact rule: <code>bigOutageFinding</code> in{" "}
+              <a href={`${REPO_URL}/blob/main/lib/alerts/outage-finding.ts`}>lib/alerts/outage-finding.ts</a>.
+            </p>
+          </>
+        ) : null}
         <h3 className={m.h3}>Correction dates</h3>
         <p>
           I say &ldquo;CMS lists it as corrected on&rdquo; only when CMS marks the citation corrected, and &ldquo;no correction
