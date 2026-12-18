@@ -1,4 +1,4 @@
-import { chromium } from "/Users/mellamputi_vedhanth/Hackathons/_worktrees/hackstead--codex-c/node_modules/@playwright/test/index.mjs";
+import { chromium } from "@playwright/test";
 const base = "http://localhost:3025";
 const lum = (c) => { const [r,g,b] = c.map((v)=>{v/=255;return v<=0.03928?v/12.92:((v+0.055)/1.055)**2.4}); return 0.2126*r+0.7152*g+0.0722*b; };
 const ratio = (a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
