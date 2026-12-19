@@ -57,7 +57,11 @@ export function FindSearch() {
   return (
     <>
       {/* No JavaScript: the form goes to /find?q=…, which sends the reader to the plain /search/<q> page. */}
-      <form action="/find" method="get" role="search" className={`field ${styles.form}`} onSubmit={(e) => e.preventDefault()}>
+      <form action="/find" method="get" role="search" className={`field ${styles.form}`} onSubmit={(e) => {
+          e.preventDefault();
+          // Enter jumps the keyboard to the first result (the live list is already on screen).
+          list.current?.querySelector<HTMLAnchorElement>("li > a")?.focus();
+        }}>
         <label htmlFor="find-q" className="sr-only">
           Home name, city or ZIP code
         </label>
@@ -104,15 +108,22 @@ export function FindSearch() {
 
       {result && result.rows.length > 0 ? (
         <>
-          <ol className="homes plain" ref={list}>
+          <ol className="homes plain" ref={list} aria-label="Matching nursing homes">
             {result.rows.map((r) => (
               <li key={r.ccn}>
                 <Link href={`/home/${r.ccn}`}>
                   <span className="nm">{r.name}</span>
+                  <span className="sr-only">. </span>
                   <span className="wh">
                     {r.city}, {r.state} {r.zip}
                   </span>
-                  {r.cited ? <span className={`st a ${styles.flag}`}>{CITED_WORDS[0].toUpperCase() + CITED_WORDS.slice(1)}</span> : null}
+                  <span className="sr-only">. </span>
+                  {r.cited ? (
+                    <>
+                      <span className={`st a ${styles.flag}`}>{CITED_WORDS[0].toUpperCase() + CITED_WORDS.slice(1)}</span>
+                      <span className="sr-only">. </span>
+                    </>
+                  ) : null}
                   <span className={`${styles.newest} ${r.cited ? "" : styles.quiet}`}>
                     <Newest row={r} />
                   </span>

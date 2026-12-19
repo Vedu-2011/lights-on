@@ -78,6 +78,19 @@ test("keyboard: type, tab to a result, Enter opens the home page", async ({ page
   await expect(page).toHaveURL(/\/home\/\d{6}$/);
 });
 
+test("keyboard: Enter in the box jumps to the first result, and each result reads with pauses", async ({ page }) => {
+  await page.goto("/find");
+  const box = page.getByRole("searchbox");
+  await box.fill("care");
+  const first = page.locator("ol.homes > li").first();
+  await expect(first).toBeVisible();
+  await box.press("Enter");
+  await expect(first.locator("a")).toBeFocused();
+  await expect(page.getByRole("list", { name: "Matching nursing homes" })).toBeVisible();
+  // the name, the place and the newest citation are separated for screen readers
+  expect(await first.locator("a").evaluate((a) => a.textContent ?? "")).toMatch(/\w\. \w.*, [A-Z]{2} \d{5}/);
+});
+
 test("a ZIP+4 and a very long search do not break the page", async ({ page, request }) => {
   const { cited } = await sample(request);
   await page.goto("/find");
