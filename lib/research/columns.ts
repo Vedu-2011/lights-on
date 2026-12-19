@@ -8,7 +8,7 @@ export type ColumnType = "string" | "integer" | "number" | "boolean" | "date" | 
 export type Column = { name: string; type: ColumnType; description: string };
 
 /** Bump when a column is added, removed, renamed or changes meaning. */
-export const DATASET_SCHEMA_VERSION = 2;
+export const DATASET_SCHEMA_VERSION = 3;
 
 /** The text written where CMS lists no correction date. It is not a date and says nothing about whether the work was done. */
 export const NONE_LISTED = "none listed";
@@ -17,6 +17,7 @@ export const HOME_COLUMNS = [
   { name: "ccn", type: "string", description: "CMS Certification Number: the home's 6-character CMS ID." },
   { name: "state", type: "string", description: "Two-letter state or territory code." },
   { name: "county_fips", type: "string", description: "5-digit county FIPS code (state + county)." },
+  { name: "old_county_fips", type: "string", description: "Connecticut only: FIPS code of the home's old county (09001 to 09015), from CMS's SSA county code. Empty in every other state. county_fips holds the new planning-region code (09110 to 09190) for these homes." },
   { name: "name", type: "string", description: "Provider name, as CMS lists it." },
   { name: "city", type: "string", description: "City or town, as CMS lists it." },
   { name: "zip", type: "string", description: "ZIP code, as CMS lists it." },
@@ -30,6 +31,7 @@ export const HOME_COLUMNS = [
   { name: "chain_id", type: "string", description: "CMS 'Chain ID'. Empty if the home is not in a chain. Homes with the same chain_id share a chain." },
   { name: "chain_facilities", type: "integer", description: "CMS 'Number of Facilities in Chain' (all CMS-listed homes in the chain, so 2 or more). Empty if not in a chain." },
   { name: "urban", type: "boolean", description: "CMS 'Urban' flag: true = Y (urban), false = N (not urban, so rural). CMS does not say more about the rule in the file." },
+  { name: "standard_surveys_in_window", type: "integer", description: "How many of the home's two standard-survey dates that CMS lists fall inside the window: 0, 1 or 2. CMS lists only two, so 2 means 2 or more. Homes inspected more often have more chances to be cited." },
   { name: "tags", type: "string", description: "Distinct power/heat tags among the home's citations in the window, sorted, joined with |. Empty if none." },
   { name: "cited", type: "boolean", description: "true if cited for E0041 (emergency power) or E0015 (heat and power plan) in the window. This is the headline 'cited' number." },
   { name: "rank_tier", type: "integer", description: "Call-list tier 1 to 5 (1 = cited, with a citation that has no correction date listed; 5 = no power or heat citation)." },
@@ -52,6 +54,8 @@ export const CITATION_COLUMNS = [
   { name: "inspection_cycle", type: "integer", description: "CMS inspection cycle number. 1 is the newest standard survey cycle." },
   { name: "scope_severity", type: "string", description: "CMS scope and severity letter, A to L." },
   { name: "correction_date", type: "date-or-text", description: "Correction date CMS lists, or the text 'none listed'. Not a statement about whether the work was done." },
+  { name: "correction_before_survey", type: "boolean", description: "true if the correction date CMS lists is earlier than survey_date. CMS data as published; we did not change it. false if the date is on or after survey_date or none is listed." },
+  { name: "correction_in_future", type: "boolean", description: "true if the correction date CMS lists is after cms_release (CMS lists a date that had not happened yet). false if the date is on or before the release or none is listed." },
   { name: "cms_correction_status", type: "string", description: "CMS 'Deficiency Corrected' text, unchanged." },
   { name: "listed_as_corrected", type: "boolean", description: "true if CMS status is 'Deficient, Provider has date of correction' and the date is on or before the release date." },
   { name: "standard_survey", type: "boolean", description: "true if CMS marks it a standard deficiency." },
@@ -129,6 +133,7 @@ export type HomeRow = {
   ccn: string;
   state: string;
   county_fips: string;
+  old_county_fips: string;
   name: string;
   city: string;
   zip: string;
@@ -142,6 +147,7 @@ export type HomeRow = {
   chain_id: string;
   chain_facilities: number | null;
   urban: boolean | null;
+  standard_surveys_in_window: number | null;
   tags: string;
   cited: boolean;
   rank_tier: number;
@@ -164,6 +170,8 @@ export type CitationRow = {
   inspection_cycle: number;
   scope_severity: string;
   correction_date: string;
+  correction_before_survey: boolean;
+  correction_in_future: boolean;
   cms_correction_status: string;
   listed_as_corrected: boolean;
   standard_survey: boolean;

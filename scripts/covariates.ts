@@ -12,7 +12,7 @@ const ccnColumn = 'CMS Certification Number (CCN)';
 
 /** Builds public-data/covariates.json from the saved CMS Provider Info file of the release in public-data/meta.json. */
 export async function buildCovariatesFile(publicData = 'public-data', raw = rawRoot) {
-  const meta = JSON.parse(readFileSync(join(publicData, 'meta.json'), 'utf8')) as { release: string };
+  const meta = JSON.parse(readFileSync(join(publicData, 'meta.json'), 'utf8')) as { release: string; window: { from: string; through: string } };
   const manifest = JSON.parse(readFileSync(join(raw, meta.release, 'meta.json'), 'utf8')) as {
     files: { kind: string; release: string; file: string; sha256: string; rows: number }[];
   };
@@ -22,7 +22,7 @@ export async function buildCovariatesFile(publicData = 'public-data', raw = rawR
   for await (const row of readCsv(join(raw, meta.release, matches[0].file), [ccnColumn, ...covariateColumns], matches[0])) {
     const ccn = row[ccnColumn].trim();
     if (covariates[ccn]) throw new Error(`Duplicate CCN ${ccn}`);
-    covariates[ccn] = covariatesFromRow(row);
+    covariates[ccn] = covariatesFromRow(row, meta.window);
   }
   CovariatesFileSchema.parse(covariates);
   return covariates;
