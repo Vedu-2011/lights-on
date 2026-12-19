@@ -26,7 +26,8 @@ async function firstJson(candidates: string[][]): Promise<{ data: unknown; sampl
 export async function loadHomes(): Promise<{ homes: Home[]; sample: boolean }> {
   try {
     return { homes: loadSiteHomes(), sample: dataSource() !== "real" };
-  } catch {
+  } catch (err) {
+    console.error("storm page: could not load the homes file", err);
     return { homes: [], sample: true };
   }
 }

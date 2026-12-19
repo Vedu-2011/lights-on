@@ -87,6 +87,8 @@ export function loadExposureRows(): ExposureRow[] {
       const exposure = buildExposure({ steps: saved.steps });
       const betweenSnapshots = new Map(saved.counties.filter((c) => !exposure.has(c.fips)).map((c) => [c.fips, c.events]));
       storms.push({ id, exposure, outage: loadOutage(id), betweenSnapshots });
+    } else {
+      console.warn(`exposure file: storm "${id}" has no saved snapshots, so it is left out of the file`);
     }
   }
   built = { homes, rows: buildExposureRows(homes, storms, loadMeta().release) };
