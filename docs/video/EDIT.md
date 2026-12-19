@@ -43,5 +43,5 @@ TOTAL 4:07.6  ->  /Users/mellamputi_vedhanth/Hackathons/_data/lightson/video/fin
 - Not watched start to finish with sound (headless). Frames only. The voice is Samantha (AI voice) — his rule is to ask first; the Devpost line is in docs/DEVPOST-NOTES.md.
 - Clips were recorded at 7:03–7:21 PM, so the strip time differs between clips; the voice says 7:03 PM (S01/S04). Re-record + rerun if he wants one time.
 - V10 says 48 homes (from docs/FACTS.md); the Uri clip's Texas box shows different counts as the replay plays — check the last frame matches before submitting.
-- V13 says "Claude Code and Codex wrote the code". Codex is off now, but it did write earlier code; his call whether to keep the line.
+- V13 (fixed Dec 18, docs/SCRIPT.md v6): now says Claude Code wrote nearly all the code and Codex wrote some of the early pipeline and replay code. The cut video (v4) still has the old audio line until it is re-cut from SCRIPT v6.
 - Caption boxes sit over the bottom of the page; fine here, move up in make-video.py (`y1`) if a clip has text there.
