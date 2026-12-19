@@ -143,7 +143,7 @@ def title_png(path):
     img = Image.new("RGB", (W, H), BG)
     draw = ImageDraw.Draw(img)
     centered(draw, "LIGHTS ON", 130, font(46, bold=True), (150, 165, 180))
-    centered(draw, HEADLINE_BIG, 290, font(260, bold=True), YELLOW)
+    centered(draw, HEADLINE_BIG, 320, font(205, bold=True), YELLOW)
     lines = wrap(draw, HEADLINE_SUB, font(66, bold=True), 1500)
     for i, l in enumerate(lines):
         centered(draw, l, 620 + i * 84, font(66, bold=True), (245, 248, 250))

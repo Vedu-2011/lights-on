@@ -31,3 +31,7 @@
 - **Claude Code (Anthropic)** wrote the site skeleton, data contracts, pages and tests, and planned the work.
 - **Codex (OpenAI)** wrote the data pipeline and the alerts/replay code, and reviewed code.
 - Vedhanth chose the idea, set the rules, tests the site and records the video.
+
+## Video music and voice
+- The quiet music bed in the final demo video is generated with ffmpeg from plain sine-tone chords (see `docs/video/make-final.py`). It uses no recording or sample from anyone else, so there is nothing to license.
+- The narration is the macOS built-in voice (Samantha) reading `docs/SCRIPT.md`.
