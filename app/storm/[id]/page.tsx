@@ -57,7 +57,7 @@ async function StormBody({ params }: Props) {
             citedByFips: replay.outage.citedByFips,
             key: (
               <p className={styles.key}>
-                <span><i className={`${styles.sw} ${styles.swNone}`} />No outage row listed</span>
+                <span><i className={`${styles.sw} ${styles.swNone}`} />No data (no row listed)</span>
                 <span><i className={`${styles.sw} ${styles.swOut1}`} />Under 1% of customers out</span>
                 <span><i className={`${styles.sw} ${styles.swOut2}`} />1% to 10%</span>
                 <span><i className={`${styles.sw} ${styles.swOut3}`} />10% to 50%</span>
@@ -108,7 +108,8 @@ async function StormBody({ params }: Props) {
       <p className={styles.sub}>
         Each step is a snapshot of the alerts in effect, six hours apart. Times are {view.zoneName}
         {isUri ? " (most of Texas; El Paso is one hour earlier)" : " (the East Coast)"}. Homes are counted from the CMS file released Dec 2, 2026 (survey dates Dec 2, 2023
-        to Dec 2, 2026). <Link href="/method">How this works</Link>.
+        to Dec 2, 2026). Each home is counted once, in the county it sits in, and the{" "}
+        <Link href="/developers">storm API</Link> gives these same totals. <Link href="/method">How this works</Link>.
       </p>
       {replay.outage && (
         <>
@@ -120,7 +121,7 @@ async function StormBody({ params }: Props) {
             to the snapshot, divided by the number of customers the dataset models for that county.
           </p>
           <p className={styles.sub}>
-            {replay.outage.coverageWords} A county with no row means zero customers out or a gap in collection; the file cannot tell which. In some
+            {replay.outage.coverageWords} A county with no row is shown as no data, not as zero: the file leaves out a county when nobody is out and also when collection failed, and cannot tell which. In some
             counties the count listed out is bigger than the modeled number of customers, so the map shows those as 50% or more. The citations on
             the homes are today&rsquo;s, laid over this storm.
           </p>

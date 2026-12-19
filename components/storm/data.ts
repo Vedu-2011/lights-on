@@ -1,10 +1,11 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { z } from "zod";
 import { cacheLife } from "next/cache";
 import { fetchNwsAlerts } from "@/lib/alerts";
 import counties from "@/lib/geo/counties.json";
-import { AlertsResponseSchema, HomeSchema, type Home } from "@/lib/schema";
+import { dataSource } from "@/lib/data/files";
+import { loadHomes as loadSiteHomes } from "@/lib/data/homes";
+import { AlertsResponseSchema, type Home } from "@/lib/schema";
 
 const readPublic = async (...parts: string[]): Promise<unknown> =>
   JSON.parse(await readFile(path.join(process.cwd(), "public-data", ...parts), "utf8"));
@@ -21,10 +22,14 @@ async function firstJson(candidates: string[][]): Promise<{ data: unknown; sampl
   return null;
 }
 
+/** Same homes (and the same real-or-sample choice) as lib/data and the API, so every surface counts the same homes. */
 export async function loadHomes(): Promise<{ homes: Home[]; sample: boolean }> {
-  const found = await firstJson([["homes.json"], ["sample", "homes.json"]]);
-  if (!found) return { homes: [], sample: true };
-  return { homes: z.array(HomeSchema).parse(found.data), sample: found.sample };
+  try {
+    return { homes: loadSiteHomes(), sample: dataSource() !== "real" };
+  } catch (err) {
+    console.error("storm page: could not load the homes file", err);
+    return { homes: [], sample: true };
+  }
 }
 
 async function liveOrSnapshotAlerts() {

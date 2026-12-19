@@ -10,6 +10,7 @@ import type { Covariates } from "../../pipeline/covariates";
 import {
   CITATION_COLUMNS,
   DATASET_SCHEMA_VERSION,
+  EXPOSURE_COLUMNS,
   HOME_COLUMNS,
   NONE_LISTED,
   type CitationRow,
@@ -45,6 +46,7 @@ export function homeRow(home: Home, cites: readonly Citation[], release: string,
     ccn: home.ccn,
     state: home.state,
     county_fips: home.countyFips,
+    old_county_fips: covariates?.oldCountyFips ?? "",
     name: home.name,
     city: home.city,
     zip: home.zip,
@@ -58,6 +60,7 @@ export function homeRow(home: Home, cites: readonly Citation[], release: string,
     chain_id: covariates?.chainId ?? "",
     chain_facilities: covariates?.chainFacilities ?? null,
     urban: covariates ? covariates.urban : null,
+    standard_surveys_in_window: covariates ? covariates.standardSurveysInWindow : null,
     tags: [...home.tags].sort().join("|"),
     cited: isCited(home),
     rank_tier: tierOf(home, cites),
@@ -70,7 +73,14 @@ export function homeRow(home: Home, cites: readonly Citation[], release: string,
   };
 }
 
+/** ISO dates compare as text. A "none listed" date is neither before nor after anything. */
+export function correctionFlags(surveyDate: string, correctionDate: string | null, release: string): { before: boolean; future: boolean } {
+  if (!correctionDate) return { before: false, future: false };
+  return { before: correctionDate < surveyDate, future: correctionDate > release };
+}
+
 export function citationRow(home: Home, c: Citation, release: string): CitationRow {
+  const flags = correctionFlags(c.date, c.correctionDate ?? null, release);
   return {
     ccn: home.ccn,
     state: home.state,
@@ -82,6 +92,8 @@ export function citationRow(home: Home, c: Citation, release: string): CitationR
     inspection_cycle: c.cycle,
     scope_severity: c.scopeSeverity,
     correction_date: c.correctionDate ?? NONE_LISTED,
+    correction_before_survey: flags.before,
+    correction_in_future: flags.future,
     cms_correction_status: c.correctionStatus,
     listed_as_corrected: c.corrected,
     standard_survey: c.standard,
@@ -134,17 +146,24 @@ export function datasetVersion(release: string): string {
   return `${release}.${DATASET_SCHEMA_VERSION}`;
 }
 
-export function buildMeta(file: "homes" | "citations", rows: number, now: Date = new Date()): DatasetMeta {
+const FILE_NAMES = {
+  homes: "Lights On: one row per nursing home",
+  citations: "Lights On: one row per power or emergency-supply citation",
+  exposure: "Lights On: one row per nursing home per past storm (Uri 2021, Elliott 2022): alert exposure, county power outages, citation flags",
+} as const;
+const COLUMNS = { homes: HOME_COLUMNS, citations: CITATION_COLUMNS, exposure: EXPOSURE_COLUMNS } as const;
+
+export function buildMeta(file: "homes" | "citations" | "exposure", rows: number, now: Date = new Date()): DatasetMeta {
   const meta = loadMeta();
   return {
-    name: file === "homes" ? "Lights On: one row per nursing home" : "Lights On: one row per power or emergency-supply citation",
+    name: FILE_NAMES[file],
     datasetVersion: datasetVersion(meta.release),
     schemaVersion: DATASET_SCHEMA_VERSION,
     cmsRelease: meta.release,
     window: meta.window,
     generatedAt: now.toISOString(),
     rows,
-    columns: [...(file === "homes" ? HOME_COLUMNS : CITATION_COLUMNS)],
+    columns: [...COLUMNS[file]],
     sources: meta.files.map((f) => ({ id: f.id, release: f.release, url: f.url, sha256: f.sha256, rows: f.rows })),
     definitions: {
       cited: "Cited for E0041 (emergency power) or E0015 (emergency supplies plan) in the window.",

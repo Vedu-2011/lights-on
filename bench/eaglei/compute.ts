@@ -1,6 +1,15 @@
 // EAGLE-I county outage summary for one replay window. Pure functions + a streaming CSV reader (the yearly files are big).
 // Run: npx vite-node --script bench/eaglei/compute.ts -- --storm uri-2021 --files ~/Hackathons/_data/lightson/eaglei/<file>.csv [--customers <file>.csv]
 // Output: lib/data/outages/<storm>.json (small, safe to commit). Raw EAGLE-I files are never committed.
+// Rules (round 10):
+//  - MISSING IS NOT ZERO. EAGLE-I writes no row for a county with nobody out AND when collection failed; the file cannot tell which.
+//    A county with no row in the window is simply absent from `counties` (= "no data"), never written as 0. A county that has some rows
+//    reports how many 15-minute rows it HAS (rowsListed) out of how many there could be (rowsExpected); customerHoursOut sums only
+//    the listed rows, so it is a floor, not a total.
+//  - TIME IS UTC. File timestamps are UTC (Brelsford et al. 2024) and so are the saved storm steps (the script refuses a step without a
+//    "Z"). A time with any other offset is not read (counted as unreadable), never guessed.
+//  - FIXED 15-MINUTE STEP. customer-hours = customers x 0.25 h per row, which is only right if rows sit on a 15-minute grid. checkInterval()
+//    verifies that in the real window and the script stops if any row is off the grid.
 import { createReadStream, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 
@@ -20,8 +29,57 @@ export type CountyOutage = {
   /** null when no customer count for the county was supplied. */
   peakShare: number | null;
   hoursAtLeast10Pct: number | null;
+  /** How many 15-minute rows this county HAS in the window (a county with none is not in the list at all: "no data"). */
+  rowsListed: number;
+  /** How many 15-minute rows the window has room for. rowsListed < rowsExpected = some rows missing (zero out OR a gap). */
+  rowsExpected: number;
 };
-type Acc = { peak: number; customerHours: number; bigSlots: Set<string> };
+type Acc = { peak: number; customerHours: number; bigSlots: Set<string>; slots: Set<string> };
+
+export const SLOT_MS = INTERVAL_HOURS * 60 * 60 * 1000;
+
+/** Number of 15-minute slots from start to end, both included. */
+export function expectedSlots(win: Window): number {
+  return Math.floor((Date.parse(win.endIso) - Date.parse(win.startIso)) / SLOT_MS) + 1;
+}
+
+/** The saved storm steps are UTC instants ("...Z"). Anything else could shift every step by hours without a sound. */
+export function assertUtcSteps(steps: readonly string[]): void {
+  const bad = steps.find((iso) => !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(iso) || Number.isNaN(Date.parse(iso)));
+  if (bad !== undefined) throw new Error(`Storm step time "${bad}" is not UTC (needs a trailing Z). EAGLE-I times are UTC, so the script will not guess.`);
+}
+
+export type IntervalCheck = {
+  expectedSlots: number;
+  /** Distinct snapshot times that have at least one county row. */
+  snapshotsFound: number;
+  /** Snapshot times not on the 15-minute grid (minute not 0/15/30/45, or seconds not 0). Must be 0. */
+  offGrid: number;
+  /** Grid slots in the window where NO county has a row (a whole-state gap in collection, or a window edge). */
+  emptySlots: number;
+  longestEmptyRunMinutes: number;
+};
+
+/** Checks that rows sit on a fixed 15-minute grid (the customer-hours math needs it) and reports whole-window gaps. */
+export function checkInterval(times: Iterable<string>, win: Window): IntervalCheck {
+  const start = Date.parse(win.startIso);
+  const found = new Set<number>();
+  let offGrid = 0;
+  for (const iso of new Set(times)) {
+    const at = Date.parse(iso);
+    if ((at - start) % SLOT_MS !== 0) offGrid += 1;
+    else found.add((at - start) / SLOT_MS);
+  }
+  const slots = expectedSlots(win);
+  let empty = 0;
+  let run = 0;
+  let longest = 0;
+  for (let i = 0; i < slots; i += 1) {
+    if (found.has(i)) run = 0;
+    else { empty += 1; run += 1; longest = Math.max(longest, run); }
+  }
+  return { expectedSlots: slots, snapshotsFound: found.size, offGrid, emptySlots: empty, longestEmptyRunMinutes: longest * 15 };
+}
 
 const norm = (text: string) => text.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_");
 
@@ -87,7 +145,8 @@ export function summarize(rows: Iterable<OutageRow>, win: Window, customers: Rea
     if (!seen || row.customersOut > seen.customersOut) unique.set(key, row);
   }
   for (const row of unique.values()) {
-    const acc = byCounty.get(row.fips) ?? { peak: 0, customerHours: 0, bigSlots: new Set<string>() };
+    const acc = byCounty.get(row.fips) ?? { peak: 0, customerHours: 0, bigSlots: new Set<string>(), slots: new Set<string>() };
+    acc.slots.add(row.time);
     acc.peak = Math.max(acc.peak, row.customersOut);
     acc.customerHours += row.customersOut * INTERVAL_HOURS;
     const total = customers?.get(row.fips);
@@ -103,6 +162,8 @@ export function summarize(rows: Iterable<OutageRow>, win: Window, customers: Rea
         customerHoursOut: Math.round(acc.customerHours),
         peakShare: total ? acc.peak / total : null, // not rounded: counts compare it to 10% exactly; round only for display
         hoursAtLeast10Pct: total ? acc.bigSlots.size * INTERVAL_HOURS : null,
+        rowsListed: acc.slots.size,
+        rowsExpected: expectedSlots(win),
       };
     })
     .sort((a, b) => a.fips.localeCompare(b.fips));
@@ -231,15 +292,18 @@ async function main() {
   const stormFile = JSON.parse(readFileSync(`public-data/storms/${storm}.json`, "utf8"));
   const win = stormWindow(stormFile);
   const steps = stormSteps(stormFile);
+  assertUtcSteps(steps);
   const customers = flag("--customers") ? await readCustomerFile(flag("--customers")!) : null;
   const reads = await Promise.all(files.map((file) => readOutageFile(file, win)));
   const rows = reads.flatMap((read) => read.rows);
   const emptyCountRowsInWindow = reads.reduce((sum, read) => sum + read.emptyCountRowsInWindow, 0);
   const counties = summarize(rows, win, customers);
+  const intervalCheck = checkInterval(rows.map((row) => row.time), win);
+  if (intervalCheck.offGrid) throw new Error(`${intervalCheck.offGrid} snapshot times are off the 15-minute grid; customer-hours would be wrong. Stopping.`);
   const out = {
     storm, window: win, source: { name: "EAGLE-I (ORNL / DOE CESER)", doi: flag("--doi") ?? null },
     denominator: customers ? "customer counts file" : "none: raw customer counts only",
-    intervalHours: INTERVAL_HOURS, timeNote: "File timestamps are UTC (Brelsford et al. 2024). A missing row means zero customers out OR a gap in collection; rows with an empty count are skipped.",
+    intervalHours: INTERVAL_HOURS, timeZone: "UTC", intervalCheck, timeNote: "File timestamps are UTC (Brelsford et al. 2024). A missing row means zero customers out OR a gap in collection; it is NOT counted as zero (a county with no row is no data; customerHoursOut sums listed rows only). Rows with an empty count are skipped.",
     rowsInWindow: rows.length,
     emptyCountRowsInWindow,
     steps,
@@ -250,7 +314,7 @@ async function main() {
   };
   mkdirSync("lib/data/outages", { recursive: true });
   writeFileSync(`lib/data/outages/${storm}.json`, `${JSON.stringify(out)}\n`);
-  console.log(`${storm}: ${counties.length} counties with any outage row in the window`);
+  console.log(`${storm}: ${counties.length} counties with any outage row in the window; ${JSON.stringify(intervalCheck)}`);
 }
 
 if (process.argv[1]?.endsWith("bench/eaglei/compute.ts")) main().catch((error) => { console.error(String(error.message ?? error)); process.exit(1); });
