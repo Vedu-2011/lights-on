@@ -12,6 +12,7 @@
 - **NBER SSA–FIPS county crosswalk**: turns CMS county codes into standard county codes.
 - **US Census Bureau county codes (FIPS)**: county names and codes.
 - **us-atlas (Mike Bostock)**: county map shapes.
+- **US Census Bureau 2010 county FIPS codes (FIPS 6-4), Connecticut's 8 old counties (09001 to 09015)**: the `old_county_fips` column in the research dataset.
 - **US Census Bureau Connecticut county → planning-region file** (www2.census.gov/geo/docs/reference/ct_change/): Connecticut's new county-level codes.
 - **Medicare Care Compare (medicare.gov)**: each home's public fire-safety page, used to hand-check 203 power citations in 130 homes (/method#checked).
 
