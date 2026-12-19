@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
+
+const ALL_HOMES_ID = "all-homes";
 
 const SHOW = "show";
 const ALL = "all";
@@ -18,25 +20,23 @@ export function wantsShowAll(search: string): boolean {
 }
 
 /**
- * "Show all N homes" that keeps its state in the URL (?show=all), so a copied or printed link opens the full list.
- * Without JavaScript it is a normal <details> that still opens and closes.
+ * Tiny client piece for the "Show all N homes" <details id="all-homes"> (the <details> itself is a server element in
+ * ShowAll.tsx, so the long list is not sent to the browser a second time). It keeps the state in the URL (?show=all):
+ * a copied or printed link opens the full list, and opening/closing updates the address. Renders nothing.
  */
-export function ShowAll({ summary, children }: { summary: string; children: ReactNode }) {
-  const ref = useRef<HTMLDetailsElement>(null);
+export function ShowAllSync() {
   useEffect(() => {
-    if (ref.current && wantsShowAll(window.location.search)) ref.current.open = true;
+    const el = document.getElementById(ALL_HOMES_ID);
+    if (!(el instanceof HTMLDetailsElement)) return;
+    if (wantsShowAll(window.location.search)) el.open = true;
+    const onToggle = () => {
+      const next = withShowAll(window.location.href, el.open);
+      if (next !== window.location.href) window.history.replaceState(window.history.state, "", next);
+    };
+    el.addEventListener("toggle", onToggle);
+    return () => el.removeEventListener("toggle", onToggle);
   }, []);
-  const onToggle = () => {
-    const open = ref.current?.open ?? false;
-    const next = withShowAll(window.location.href, open);
-    if (next !== window.location.href) window.history.replaceState(window.history.state, "", next);
-  };
-  return (
-    <details ref={ref} className="all-homes" id="all-homes" onToggle={onToggle}>
-      <summary>{summary}</summary>
-      {children}
-    </details>
-  );
+  return null;
 }
 
 type CopyState = "idle" | "copied" | "failed";
