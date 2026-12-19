@@ -29,7 +29,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ view: string }>
     map = countyMap(alertFips, m[1]);
   }
   if (!map) return new Response("No map shape for this place.", { status: 404 });
-  const versioned = (new URL(req.url).searchParams.get("v") ?? "") !== "";
+  // Only call the picture "forever" when the address names the same alerts time this picture was built from;
+  // otherwise this server is a refresh behind the page and the short cache keeps a stale picture from sticking.
+  const v = new URL(req.url).searchParams.get("v") ?? "";
+  const versioned = v !== "" && v === (alerts.asOf ?? "");
   return new Response(renderMapSvg(map), {
     headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": versioned ? CACHE_VERSIONED : CACHE },
   });
