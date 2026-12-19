@@ -1,4 +1,4 @@
-import { APPENDIX_Z_NAME, APPENDIX_Z_URL, BACKUP_QUESTIONS } from "./questions";
+import { APPENDIX_Z_NAME, APPENDIX_Z_URL, BACKUP_QUESTIONS } from "./backupQuestions";
 import styles from "./find.module.css";
 
 /** "Questions to ask a nursing home about backup power", each with the CMS rule behind it. Plain server HTML. */

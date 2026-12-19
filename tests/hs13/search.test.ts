@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findHomes, plainKey, toRow, type FindRowWire } from "@/components/find/search";
-import { APPENDIX_Z_URL, BACKUP_QUESTIONS } from "@/components/find/questions";
+import { APPENDIX_Z_URL, BACKUP_QUESTIONS } from "@/components/find/backupQuestions";
 
 // Made-up homes only.
 const WIRE: FindRowWire[] = [
