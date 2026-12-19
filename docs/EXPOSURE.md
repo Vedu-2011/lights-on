@@ -35,3 +35,6 @@ The citations come from the CMS file released Dec 2, 2026 (surveys Dec 2, 2023 t
 
 ## Outages (EAGLE-I)
 See `docs/EAGLEI.md`. A county's share = its worst 15-minute customers-out count / the customers EAGLE-I models for it. Over 100% happens and is shown as such.
+
+## The exposure file (one row per home per storm)
+`GET /research/dataset/exposure?format=csv|json` (code: `lib/research/exposure-rows.ts`, columns in `lib/research/columns.ts`, dictionary in `docs/DATA-DICTIONARY.md`). It repeats the rules above for every home: `alert_level`, `hours_under_warning`, first/last alert from `buildExposure()`; county placement from `replayCounty()`; outages from the EAGLE-I summary. A home whose county never had an alert is `none` with 0 hours (the snapshots show no alert). A home that cannot be placed has empty cells, not zeros. Outage cells are empty when EAGLE-I has no row (missing is not zero).

@@ -49,3 +49,32 @@ describe("Texas county count (252 vs 254)", () => {
     expect(peak.texasWarn.counties).toBeLessThanOrEqual(254);
   });
 });
+
+// Fix #2 (round 10): the same holds when homes.json is missing and both surfaces fall back to the made-up sample homes.
+describe("sample-homes fallback", () => {
+  it("the page loader and the API use the same homes, so their totals match", async () => {
+    const { mkdtempSync, mkdirSync, copyFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const dir = mkdtempSync(join(tmpdir(), "lightson-sample-"));
+    mkdirSync(join(dir, "sample"));
+    copyFileSync(new URL("../../public-data/sample/homes.json", import.meta.url), join(dir, "sample", "homes.json"));
+    const before = process.env.LIGHTS_ON_DATA_DIR;
+    process.env.LIGHTS_ON_DATA_DIR = dir;
+    try {
+      const { loadReplay } = await import("@/components/storm/replay");
+      const page = await loadReplay("uri-2021");
+      const api = stormBody(read<StormFile>("public-data/storms/uri-2021.json") as Parameters<typeof stormBody>[0]);
+      expect(page?.sample).toBe(true);
+      expect(api.totals).toMatchObject({
+        homes: page!.total.homes,
+        cited: page!.total.citedHomes,
+        anyPowerHeat: page!.total.anyHomes,
+        counties: page!.total.counties,
+      });
+    } finally {
+      if (before === undefined) delete process.env.LIGHTS_ON_DATA_DIR;
+      else process.env.LIGHTS_ON_DATA_DIR = before;
+    }
+  });
+});

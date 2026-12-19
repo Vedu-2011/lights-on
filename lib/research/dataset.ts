@@ -10,6 +10,7 @@ import type { Covariates } from "../../pipeline/covariates";
 import {
   CITATION_COLUMNS,
   DATASET_SCHEMA_VERSION,
+  EXPOSURE_COLUMNS,
   HOME_COLUMNS,
   NONE_LISTED,
   type CitationRow,
@@ -145,17 +146,24 @@ export function datasetVersion(release: string): string {
   return `${release}.${DATASET_SCHEMA_VERSION}`;
 }
 
-export function buildMeta(file: "homes" | "citations", rows: number, now: Date = new Date()): DatasetMeta {
+const FILE_NAMES = {
+  homes: "Lights On: one row per nursing home",
+  citations: "Lights On: one row per power or heat citation",
+  exposure: "Lights On: one row per nursing home per past storm (Uri 2021, Elliott 2022): alert exposure, county power outages, citation flags",
+} as const;
+const COLUMNS = { homes: HOME_COLUMNS, citations: CITATION_COLUMNS, exposure: EXPOSURE_COLUMNS } as const;
+
+export function buildMeta(file: "homes" | "citations" | "exposure", rows: number, now: Date = new Date()): DatasetMeta {
   const meta = loadMeta();
   return {
-    name: file === "homes" ? "Lights On: one row per nursing home" : "Lights On: one row per power or heat citation",
+    name: FILE_NAMES[file],
     datasetVersion: datasetVersion(meta.release),
     schemaVersion: DATASET_SCHEMA_VERSION,
     cmsRelease: meta.release,
     window: meta.window,
     generatedAt: now.toISOString(),
     rows,
-    columns: [...(file === "homes" ? HOME_COLUMNS : CITATION_COLUMNS)],
+    columns: [...COLUMNS[file]],
     sources: meta.files.map((f) => ({ id: f.id, release: f.release, url: f.url, sha256: f.sha256, rows: f.rows })),
     definitions: {
       cited: "Cited for E0041 (emergency power) or E0015 (heat and power plan) in the window.",

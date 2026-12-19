@@ -1,10 +1,11 @@
 import { connection } from "next/server";
-import { CITATION_COLUMNS, HOME_COLUMNS, type CitationRow, type Column, type HomeRow } from "./columns";
+import { CITATION_COLUMNS, EXPOSURE_COLUMNS, HOME_COLUMNS, type CitationRow, type Column, type ExposureRow, type HomeRow } from "./columns";
 import { toCsv } from "./csv";
 import { buildMeta, datasetVersion, loadCitationRows, loadHomeRows } from "./dataset";
+import { loadExposureRows } from "./exposure-rows";
 import { loadMeta } from "@/lib/data/meta";
 
-export type DatasetFile = "homes" | "citations";
+export type DatasetFile = "homes" | "citations" | "exposure";
 export type DatasetFormat = "csv" | "json";
 
 const CACHE = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
@@ -50,7 +51,7 @@ function jsonStream(meta: unknown, rows: readonly unknown[]): ReadableStream<Uin
   });
 }
 
-function respond(file: DatasetFile, columns: readonly Column[], rows: (HomeRow | CitationRow)[], format: DatasetFormat): Response {
+function respond(file: DatasetFile, columns: readonly Column[], rows: (HomeRow | CitationRow | ExposureRow)[], format: DatasetFormat): Response {
   const release = loadMeta().release;
   const base = { "cache-control": CACHE, ...CORS, ...versionHeaders(release) };
   if (format === "json") {
@@ -64,15 +65,15 @@ function respond(file: DatasetFile, columns: readonly Column[], rows: (HomeRow |
   });
 }
 
-/** Shared GET for both files. Runs at request time; a crash becomes a friendly 500 and is logged on the server only. */
+/** Shared GET for the three files. Runs at request time; a crash becomes a friendly 500 and is logged on the server only. */
 export async function serveDataset(request: Request, file: DatasetFile): Promise<Response> {
   await connection();
   const format = parseFormat(request.url);
   if (format === null) return plain(400, "Use ?format=csv or ?format=json. CSV is the default.");
   try {
-    return file === "homes"
-      ? respond("homes", HOME_COLUMNS, loadHomeRows(), format)
-      : respond("citations", CITATION_COLUMNS, loadCitationRows(), format);
+    if (file === "homes") return respond("homes", HOME_COLUMNS, loadHomeRows(), format);
+    if (file === "exposure") return respond("exposure", EXPOSURE_COLUMNS, loadExposureRows(), format);
+    return respond("citations", CITATION_COLUMNS, loadCitationRows(), format);
   } catch (err) {
     console.error("[research/dataset]", err);
     return plain(500, "Something went wrong on our side. Please try again in a minute.");

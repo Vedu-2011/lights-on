@@ -93,6 +93,43 @@ Both responses also send `X-Lights-On-Dataset-Version` and `X-Lights-On-CMS-Rele
 | `description` | text | `Deficiency Description`, unchanged CMS text (may contain commas and quotes; the CSV quotes them). |
 | `cms_release` | date | `2026-12-02`. |
 
+## Exposure file columns (past storms)
+
+`GET /research/dataset/exposure?format=csv` (or `json`): **one row per home per saved storm**, Uri (Feb 2021) and Elliott (Dec 2022): 14,681 homes x 2 = 29,362 rows, sorted by storm, then `ccn`. It joins to the homes file on `ccn`. The rules for alert level, hours and which county a home sits in are in `docs/EXPOSURE.md`; the outage rules are in `docs/EAGLEI.md`.
+
+Read this before using it:
+- **Citations are today's.** The cited flags come from the CMS release in `cms_release`, laid over a 2021 or 2022 storm. They are not what inspectors knew then.
+- **Empty is not zero.** An empty outage cell means the number is not known (EAGLE-I has no row for that county, or no customer total). The file never writes 0 for it. `outage_status` says which case it is. `county_customer_hours_out` adds up only the rows EAGLE-I lists, so it is a floor.
+- **Hours are counts of 6-hour snapshots**, so they can be off by up to 6 hours. All times are UTC.
+- A home in Connecticut or Alaska that could not be placed honestly in a replay county has empty alert and outage cells (`outage_status` = "home not placed in a replay county").
+- Outage data: EAGLE-I, Brelsford et al. 2024 (doi 10.1038/s41597-024-03095-5; data doi 10.6084/m9.figshare.24237376, CC BY 4.0). Alerts: NWS saved snapshots.
+
+| Column | Type | Rule |
+| --- | --- | --- |
+| `storm` | text | Saved past storm: uri-2021 (Feb 13 to 20, 2021) or elliott-2022 (Dec 21 to 26, 2022). |
+| `ccn` | text | CMS Certification Number of the home. Joins to the homes file. |
+| `state` | text | Two-letter state or territory code. |
+| `county_fips` | text | 5-digit county code CMS gives the home (today's code). |
+| `replay_county_fips` | text | County code of the replay map the home was placed in (Connecticut old counties, Alaska 02261). Empty if the home could not be placed honestly. |
+| `nws_zone` | text | NWS public forecast zone the home's CMS point sits in today (for example TXZ123). Empty if it could not be placed. The saved storm alerts are county-level, so the zone does not change exposure. |
+| `alert_level` | text | Highest NWS alert level the home's county was under at any snapshot: warning, watch or advisory; 'none' if it never had one. A county that had an alert only between two 6-hour snapshots still gets its level (read from the storm's whole-storm list). Empty if the home could not be placed. |
+| `highest_alert` | text | The alert name at that level that lasted the most snapshots, for example 'Winter Storm Warning'. Empty if none. |
+| `hours_under_warning` | whole number | Snapshots under any warning x 6. A count of 6-hour snapshots, so it can be off by up to 6 hours. Empty if the home could not be placed, or if its county had an alert only between two snapshots (27 counties in Uri): then the level is known but the hours are not. |
+| `hours_under_any_alert` | whole number | Same, for any alert (advisory, watch or warning). Empty in the same two cases. |
+| `first_alert_utc` | UTC date and time | First snapshot (UTC) with any alert in the county. Empty if none. |
+| `last_alert_utc` | UTC date and time | Last snapshot (UTC) with any alert in the county. The alert may have ended up to 6 hours later. Empty if none. |
+| `outage_status` | text | 'rows listed' = EAGLE-I has 15-minute rows for the county in the storm window. 'no row listed (zero out or a gap)' = it has none, and the file cannot tell which. 'no outage file for this storm' or 'home not placed in a replay county' otherwise. The outage columns are empty unless this says 'rows listed'. |
+| `county_peak_outage_pct` | number | Worst 15-minute customers-out count in the county divided by the customers EAGLE-I models for it, in percent, cut (not rounded) to 1 decimal. Can be above 100: in some counties more customers were listed out than the model says exist. Empty if there is no row or no customer total. |
+| `county_peak_customers_out` | whole number | Worst 15-minute customers-out count in the county in the storm window. |
+| `county_customer_hours_out` | whole number | Sum of customers out x 0.25 hours over the county's listed rows. A floor: missing rows are not counted as zero or filled in (see outage_rows_listed). |
+| `outage_rows_listed` | whole number | How many 15-minute rows the county has in the storm window. |
+| `outage_rows_expected` | whole number | How many 15-minute rows the window has room for. Fewer listed than expected = some missing. |
+| `cited` | true / false | true if the home is cited for E0041 or E0015 in the CMS window (today's citations, not what inspectors knew then). |
+| `cited_e0041` | true / false | true if cited for E0041 (emergency power). |
+| `cited_e0015` | true / false | true if cited for E0015 (heat and power plan). |
+| `any_power_heat_citation` | true / false | true if the home has any power or heat citation in the window, including generator tests. |
+| `cms_release` | date | CMS data release the citation columns come from. |
+
 ## Checks you can repeat
 
 - Row counts: homes 14,681; citations 11,311; cited homes 1,637; any power or heat citation 6,919; citations with no correction date 65. Pinned by `tests/research/dataset.test.ts`.
@@ -136,7 +173,7 @@ Everything is deterministic: the same inputs give byte-identical files (apart fr
 
 `2026-12-02.3` = CMS release date + column layout number. A new CMS release gives a new date (the next one is due 2027-01-27 per CMS). A column
 added, removed, renamed or changed in meaning raises the layout number, and this file changes in the same commit. Old versions
-stay in git history. Layout 2 (Dec 18, 2026) added `ownership_type`, `ownership_group`, `in_chain`, `chain_id`, `chain_facilities` and `urban` to the homes file; the citations file did not change. Layout 3 (Dec 18, 2026) added `old_county_fips` and `standard_surveys_in_window` to the homes file and `correction_before_survey` and `correction_in_future` to the citations file; no existing column changed. Rows are sorted by `ccn` (homes) or `ccn` then newest `survey_date` (citations), so two downloads of one version are byte-identical apart from the JSON `generatedAt`.
+stay in git history. The exposure file (Dec 18, 2026) is new and has its own layout 1; it did not change the homes or citations files. Layout 2 (Dec 18, 2026) added `ownership_type`, `ownership_group`, `in_chain`, `chain_id`, `chain_facilities` and `urban` to the homes file; the citations file did not change. Layout 3 (Dec 18, 2026) added `old_county_fips` and `standard_surveys_in_window` to the homes file and `correction_before_survey` and `correction_in_future` to the citations file; no existing column changed. Rows are sorted by `ccn` (homes) or `ccn` then newest `survey_date` (citations), so two downloads of one version are byte-identical apart from the JSON `generatedAt`.
 
 ## How to cite
 
