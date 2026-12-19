@@ -224,7 +224,7 @@ for (const id of ["uri-2021", "elliott-2022"]) {
     const allFips = storm.counties.map((c) => c.fips);
     check("total", "homes", await factAfter(page, /^nursing homes in counties under a winter alert/, "first"), frameBounds(allFips, "all"));
     check("total", "cited", await factAfter(page, /^of them cited/, "first"), frameBounds(allFips, "cited"));
-    check("total", "any power/heat", await factAfter(page, /^with any power or heat citation/, "last"), frameBounds(allFips, "any"));
+    check("total", "any power/heat", await factAfter(page, /^with any power or (heat|emergency-supply) citation/, "last"), frameBounds(allFips, "any"));
     expect(await slider.getAttribute("max")).toBe(String(storm.steps.length - 1));
     for (let i = 0; i < storm.steps.length; i++) {
       await slider.fill(String(i));
@@ -234,7 +234,7 @@ for (const id of ["uri-2021", "elliott-2022"]) {
       check(where, "counties", await factAfter(page, /^counties under a winter alert$/, "last"), { lo: fips.length, hi: fips.length });
       check(where, "homes", await factAfter(page, /^nursing homes inside them$/, "last"), frameBounds(fips, "all"));
       check(where, "cited", await factAfter(page, /^of those cited/, "last"), frameBounds(fips, "cited"));
-      check(where, "any power/heat", await factAfter(page, /^with any power or heat citation/, "first"), frameBounds(fips, "any"));
+      check(where, "any power/heat", await factAfter(page, /^with any power or (heat|emergency-supply) citation/, "first"), frameBounds(fips, "any"));
     }
     expect(problems.slice(0, 12), `${problems.length} problems`).toEqual([]);
   });

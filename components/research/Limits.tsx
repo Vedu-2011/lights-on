@@ -1,4 +1,6 @@
 import { formatCount, formatDay } from "@/lib/data/format";
+import { ANY_POWER_HEAT_WORDS } from "@/lib/data/cited";
+import { WITHIN_STATE, WITHIN_STATE_SENTENCE } from "./within-state";
 import m from "@/components/method/method.module.css";
 import styles from "./research.module.css";
 
@@ -16,15 +18,11 @@ export const SURVEYS = {
   none: { homes: 286, cited: 0 },
 } as const;
 
-/** hs6 VALIDATION-3 part 1 (Mantel-Haenszel by state, 19 states with 20+ homes in both groups). */
-export const WITHIN_STATE = {
-  states: 19,
-  ratio: "1.4",
-  morePer100: "4.0",
-  higher: 9,
-  lower: 6,
-  flatZero: 4,
-  pooled: { winter: "12.8%", other: "10.1%" },
+/** Fire-safety survey days per home in the window (hs6 VALIDATION-3 part 2b; a day with no citation leaves no row, so lower bounds). */
+export const FIRE_DAYS = {
+  one: { homes: 3962, cited: 229 },
+  two: { homes: 5932, cited: 730 },
+  threePlus: { homes: 3227, cited: 678 },
 } as const;
 
 export const FIRST_E_TAG_SURVEY = "2018-01-04";
@@ -52,6 +50,8 @@ export type LimitsProps = {
 };
 
 const pct = (part: number, whole: number) => (whole ? Math.round((1000 * part) / whole) / 10 : 0);
+/** Same as pct but always one decimal ("21.0"), for figures quoted from a source that writes them that way. */
+const pct1 = (part: number, whole: number) => pct(part, whole).toFixed(1);
 const share = (s: StateEnd) => `${pct(s.cited, s.homes)}% in ${s.name} (${formatCount(s.cited)} of ${formatCount(s.homes)})`;
 
 export function LimitsList(p: LimitsProps) {
@@ -77,15 +77,17 @@ export function LimitsList(p: LimitsProps) {
           <b>Some homes were inspected more often.</b> In the three years ({formatDay(p.windowFrom)} to {formatDay(p.windowThrough)}),{" "}
           {formatCount(twoOrMore.homes)} homes had two standard inspections, {formatCount(one.homes)} had one and{" "}
           {formatCount(none.homes)} had none. Homes inspected twice were cited about twice as often ({pct(twoOrMore.cited, twoOrMore.homes)}% vs{" "}
-          {pct(one.cited, one.homes)}%). Counts here do not adjust for that. (CMS lists only the two latest standard inspections, so
-          &ldquo;two&rdquo; means two or more.)
+          {pct(one.cited, one.homes)}%). Fire-safety inspection days, where these tags are written, work the same way:{" "}
+          {pct1(FIRE_DAYS.one.cited, FIRE_DAYS.one.homes)}% cited with 1 day, {pct1(FIRE_DAYS.two.cited, FIRE_DAYS.two.homes)}% with 2 and{" "}
+          {pct1(FIRE_DAYS.threePlus.cited, FIRE_DAYS.threePlus.homes)}% with 3 or more. Counts here do not adjust for that. (CMS lists
+          only the two latest standard inspections, so &ldquo;two&rdquo; means two or more.)
         </li>
         <li>
           <b>E tags and K tags are different rules.</b> E0041 and E0015 come from the federal emergency-preparedness rule (42 CFR
           483.73). K0911, K0916 and K0918 come from the Life Safety Code, the fire and building code. The emergency rule sends
           generator testing to the Life Safety Code, so one generator problem can be written up under either kind.
-          &ldquo;Cited&rdquo; here means E0041 or E0015 ({formatCount(p.lampCited)} homes). The bigger &ldquo;any power or emergency-supply
-          citation&rdquo; count ({formatCount(p.anyCited)} homes) has its own name. Don&rsquo;t add them.
+          &ldquo;Cited&rdquo; here means E0041 or E0015 ({formatCount(p.lampCited)} homes). The bigger &ldquo;{ANY_POWER_HEAT_WORDS}&rdquo; count
+          ({formatCount(p.anyCited)} homes) has its own name. Don&rsquo;t add them.
         </li>
         <li>
           <b>The E tags started in 2017.</b> The rule had to be in place by November 15, 2017 (
@@ -100,12 +102,14 @@ export function LimitsList(p: LimitsProps) {
           {p.low && p.high
             ? `Among states with 50 or more homes, the share cited runs from ${share(p.low)} to ${share(p.high)}. `
             : ""}
-          A low number can mean fewer problems or a different habit of writing them up, so compare homes inside one state. Done
-          that way, homes in counties with 3 or more kinds of winter alerts in Winter Storm Elliott were cited about{" "}
-          {WITHIN_STATE.ratio} times as often as other homes in the same state ({WITHIN_STATE.states} states compared). The
-          direction was not the same everywhere: higher in {WITHIN_STATE.higher} states, lower in {WITHIN_STATE.lower}. This
-          does not show that cold weather causes citations. (The all-states split, {WITHIN_STATE.pooled.winter} vs{" "}
-          {WITHIN_STATE.pooled.other}, mixes states and should not be quoted alone.)
+          A low number can mean fewer problems or a different habit of writing them up, so compare homes inside one state.{" "}
+          {WITHIN_STATE_SENTENCE} (A &quot;winter county&quot; is one the Winter Storm Elliott replay, Dec 2022, lists 3 or more
+          different alert names for.) That is about {WITHIN_STATE.morePer100} more cited homes per 100. The 95% range for the{" "}
+          {WITHIN_STATE.ratio} is {WITHIN_STATE.interval[0]} to {WITHIN_STATE.interval[1]} ({WITHIN_STATE.clusterInterval[0]} to{" "}
+          {WITHIN_STATE.clusterInterval[1]} when whole counties are resampled); {WITHIN_STATE.zeroBoth} states had no cited home in either group. It stayed about{" "}
+          {WITHIN_STATE.ratio} after also matching homes on ownership, size, chain and city vs rural. This does not show that cold
+          weather causes citations: inspector habits, regional survey offices and building age can differ too. The next CMS
+          release can test it again.
         </li>
         <li>
           <b>Alerts are not outages.</b> A warning says bad weather is forecast. It does not say the power went out. Real outage counts

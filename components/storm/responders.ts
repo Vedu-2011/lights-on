@@ -42,8 +42,8 @@ const countyLabel = (fips: string) => {
 /** Title case turns "35TH" into "35Th"; put ordinals back to "35th". (Shared titleCase is lead-owned; noted for hs1.) */
 export const fixOrdinals = (s: string): string => s.replace(/\b(\d+)(St|Nd|Rd|Th)\b/g, (_m, n: string, suf: string) => n + suf.toLowerCase());
 
-export const CHIP_CITED = "Cited for emergency power or heat";
-export const CHIP_OTHER = "Other power or heat citation";
+export const CHIP_CITED = "Cited for emergency power or supplies";
+export const CHIP_OTHER = "Other power or emergency-supply citation";
 
 /** Group headings inside the call list: the first group shown says "Call first", the rest "Then". */
 export const groupHeading = (group: number | null, first: boolean): string =>
@@ -101,7 +101,7 @@ export type ResponderRow = {
   group: number | null;
   /** E0041 or E0015: the amber "cited" meaning used on every page. */
   cited: boolean;
-  /** Short tag for the row: "Cited for emergency power or heat" (E0041/E0015) or "Other power or heat citation". */
+  /** Short tag for the row: "Cited for emergency power or supplies" (E0041/E0015) or "Other power or emergency-supply citation". */
   chip: string;
   /** Plain line from lib/data/rank.ts naming the one citation that set this row's place. */
   reason: string;
@@ -119,7 +119,7 @@ export type ResponderList = {
   /** Same alert source as the header strip: live, snapshot (saved copy), sample or none. */
   source: LoadedAlerts["source"];
   sample: boolean;
-  /** Rows cited for E0041/E0015 (amber) vs any power or heat citation (every row). */
+  /** Rows cited for E0041/E0015 (amber) vs any power or emergency-supply citation (every row). */
   counts: { cited: number; any: number };
   alertedCounties: { fips: string; label: string; cited: number; any: number }[];
   unknownCounty: boolean;
@@ -241,7 +241,7 @@ export const CSV_HEAD = [
   "County",
   "Beds",
   "Residents per day",
-  "Cited for emergency power or heat (E0041/E0015)",
+  "Cited for emergency power or supplies (E0041/E0015)",
   "Citations (newest per rule)",
   "Severity letter (citation that set the order)",
   "Standard or complaint (that citation)",

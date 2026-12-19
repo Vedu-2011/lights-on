@@ -138,7 +138,7 @@ export type DatasetMeta = {
 const DICTIONARY_URL = "https://github.com/Vedu-2011/lights-on/blob/main/docs/DATA-DICTIONARY.md";
 
 export function citeAs(release: string): string {
-  return `Mellamputi, V. (2026). Lights On dataset: nursing-home emergency power and heat citations, CMS release ${release} (version ${datasetVersion(release)}) [Data set]. https://lights-on-theta.vercel.app/research/dataset`;
+  return `Mellamputi, V. (2026). Lights On dataset: nursing-home emergency power and supply citations, CMS release ${release} (version ${datasetVersion(release)}) [Data set]. https://lights-on-theta.vercel.app/research/dataset`;
 }
 
 /** "2026-12-02.2" = CMS release date + column-layout version. */
@@ -148,7 +148,7 @@ export function datasetVersion(release: string): string {
 
 const FILE_NAMES = {
   homes: "Lights On: one row per nursing home",
-  citations: "Lights On: one row per power or heat citation",
+  citations: "Lights On: one row per power or emergency-supply citation",
   exposure: "Lights On: one row per nursing home per past storm (Uri 2021, Elliott 2022): alert exposure, county power outages, citation flags",
 } as const;
 const COLUMNS = { homes: HOME_COLUMNS, citations: CITATION_COLUMNS, exposure: EXPOSURE_COLUMNS } as const;
@@ -166,8 +166,8 @@ export function buildMeta(file: "homes" | "citations" | "exposure", rows: number
     columns: [...COLUMNS[file]],
     sources: meta.files.map((f) => ({ id: f.id, release: f.release, url: f.url, sha256: f.sha256, rows: f.rows })),
     definitions: {
-      cited: "Cited for E0041 (emergency power) or E0015 (heat and power plan) in the window.",
-      anyPowerHeat: "Any power or heat citation, including generator tests (E0041, E0015, K0918, K0911, K0916, and F0584 when its text is about heat).",
+      cited: "Cited for E0041 (emergency power) or E0015 (emergency supplies plan) in the window.",
+      anyPowerHeat: "Any power or emergency-supply citation, including generator tests (E0041, E0015, K0918, K0911, K0916, and F0584 when its text is about heat).",
       noCorrectionDate: "CMS lists no correction date. This does not mean the problem is still there.",
     },
     dictionary: DICTIONARY_URL,
