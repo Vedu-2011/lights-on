@@ -53,7 +53,7 @@ function CiteItem({ c, showMeaning }: { c: Citation; showMeaning: boolean }) {
   const info = tagInfo(c.tag);
   const fix = correctionLine(c);
   return (
-    <li className={info.cited ? "cite" : "cite k"}>
+    <li className={info.countsInHeadline ? "cite" : "cite k"}>
       <div className="code">
         {c.tag} <span>· {info.label}</span>
       </div>

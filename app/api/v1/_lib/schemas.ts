@@ -55,6 +55,8 @@ export const CountyRowSchema = z.object({
   state: z.string(),
   stateName: z.string(),
   alert: AlertSchema,
+  /** Strongest alert type on the county: warning > watch > advisory. */
+  level: z.enum(["warning", "watch", "advisory"]),
   homes: z.number().int(),
   cited: z.number().int(),
   anyPowerHeat: z.number().int(),
@@ -65,6 +67,8 @@ export const CountyRowSchema = z.object({
   links: Links,
 });
 
+const LevelCounts = z.object({ counties: z.number().int(), homes: z.number().int(), cited: z.number().int(), inside: InsideCounts });
+
 const Totals = z.object({
   counties: z.number().int(),
   homes: z.number().int(),
@@ -72,6 +76,12 @@ const Totals = z.object({
   anyPowerHeat: z.number().int(),
   inside: InsideCounts,
   countyOnly: z.number().int(),
+  /**
+   * The same counts split by each county's strongest alert type, so warnings are never mixed in silently. A county and
+   * ALL its homes count under that one type: `inside` = homes inside any of the county's alert areas, so a home in a
+   * warning county may itself sit under a weaker alert (the alert areas don't keep the type of each piece).
+   */
+  byLevel: z.object({ warning: LevelCounts, watch: LevelCounts, advisory: LevelCounts }),
 });
 
 export const TonightSchema = z.object({
@@ -115,7 +125,7 @@ export const StormBodySchema = TonightSchema.extend({
   }),
 });
 
-export const TagSchema = z.object({ tag: z.string(), label: z.string(), cited: z.boolean() });
+export const TagSchema = z.object({ tag: z.string(), label: z.string(), countsInHeadline: z.boolean() });
 
 const Phone = z.object({ digits: z.string().regex(/^\d{10}$/), display: z.string() }).nullable();
 
@@ -130,7 +140,7 @@ export const HomeRowSchema = z.object({
   residents: z.number().int().nullable(),
   beds: z.number().nullable(),
   phone: Phone,
-  cited: z.boolean(),
+  countsInHeadline: z.boolean(),
   anyPowerHeat: z.boolean(),
   priority: z.object({ group: z.number().int().min(1).max(4).nullable(), reason: z.string(), inHeadlineCount: z.boolean() }),
   tags: z.array(TagSchema),
@@ -162,7 +172,7 @@ export const HomeOutSchema = HomeRowSchema.omit({ rank: true });
 export const CitationRowSchema = z.object({
   tag: z.string(),
   label: z.string(),
-  cited: z.boolean(),
+  countsInHeadline: z.boolean(),
   inspected: isoDay,
   severity: z.string(),
   severityWords: z.string(),

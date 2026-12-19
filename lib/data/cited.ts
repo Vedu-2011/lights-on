@@ -11,7 +11,7 @@ const CITED = new Set<string>(CITED_TAGS);
 /** Words for the amber number. */
 export const CITED_WORDS = "cited for emergency power or supplies";
 /** Words for the broader count. Never call this one "cited" on its own. */
-export const ANY_POWER_HEAT_WORDS = "any power or heat citation (including generator tests)";
+export const ANY_POWER_HEAT_WORDS = "any power or emergency-supply citation (including generator tests)";
 
 export function isCitedTag(tag: string): boolean {
   return CITED.has(tag);

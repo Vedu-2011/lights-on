@@ -5,7 +5,7 @@ import styles from "./developers.module.css";
 
 export const metadata: Metadata = {
   title: "Open data API — Lights On",
-  description: "Free JSON for responders and builders: counties under a winter alert and the nursing homes there with emergency power or heat citations.",
+  description: "Free JSON for responders and builders: counties under a winter alert and the nursing homes there with emergency power or supply citations.",
 };
 
 const SITE = "https://lights-on-theta.vercel.app";
@@ -17,19 +17,19 @@ const ENDPOINTS: Endpoint[] = [
     path: "/api/v1/tonight",
     title: "Counties under a winter alert right now",
     about:
-      "Each county with its alert, how many nursing homes it has, how many are cited, and about how many people live in them. Most cited counties first.",
+      "Each county with its alert, its strongest alert type (level), how many nursing homes it has, how many are cited, and about how many people live in them. Most cited counties first. totals.byLevel splits the totals by each county's strongest alert type; a county's homes all count under that one type.",
   },
   {
     path: "/api/v1/county/{fips}",
     title: "Every home in one county, in call order",
     about:
-      "Homes in the same rank order the county page uses (group 1 to 4; null = no power or heat citation), each with the one citation that set its rank, whether it is one of the amber “cited” homes (E0041 or E0015; inHeadlineCount), its power and heat tags, and its public business phone when CMS lists one. Includes the county's alert, or null.",
+      "Homes in the same rank order the county page uses (group 1 to 4; null = no power or emergency-supply citation), each with the one citation that set its rank, whether it is one of the amber “cited” homes (E0041 or E0015; countsInHeadline), a flag on each tag saying whether it counts in the headline (K0918 generator testing is shown but never counted), its power and emergency-supply tags, and its public business phone when CMS lists one. Includes the county's alert, or null.",
   },
   {
     path: "/api/v1/home/{ccn}",
     title: "One nursing home",
     about:
-      "The home, its county and alert, and each power or heat citation: what CMS wrote, the inspection date, the severity, and what CMS says about fixing it.",
+      "The home, its county and alert, and each power or emergency-supply citation: what CMS wrote, the inspection date, the severity, and what CMS says about fixing it.",
   },
   {
     path: "/api/v1/storm/{id}",
@@ -58,10 +58,10 @@ const EXAMPLE = `{
       "name": "Example Pines Care Center",
       "residents": 81,
       "phone": null,
-      "cited": true,
+      "countsInHeadline": true,
       "anyPowerHeat": true,
       "priority": { "group": 1, "reason": "Cited for emergency power, no correction date listed", "inHeadlineCount": true },
-      "tags": [{ "tag": "E0041", "label": "Emergency power", "cited": true }],
+      "tags": [{ "tag": "E0041", "label": "Emergency power", "countsInHeadline": true }],
       "links": { "api": "/api/v1/home/999001", "page": "/home/999001" }
     }
   ]
