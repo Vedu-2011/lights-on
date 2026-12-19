@@ -98,7 +98,11 @@ const Exposure = z.object({
 
 const Outage = z.object({
   peakCustomersOut: z.number().int(),
+  /** Sums only the 15-minute rows EAGLE-I lists, so it is a floor: a missing row is not counted as zero. */
   customerHoursOut: z.number().int(),
+  /** 15-minute rows this county has in the storm window, out of rowsExpected. Fewer = some rows missing (zero out OR a gap). */
+  rowsListed: z.number().int(),
+  rowsExpected: z.number().int(),
   /** Fraction of the county's modeled customers (0.12 = 12%); null when the model has no total. Can be above 1. */
   peakShare: z.number().nullable(),
   hoursAtLeast10Pct: z.number().nullable(),
