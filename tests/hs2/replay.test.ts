@@ -9,13 +9,13 @@ const elliott = buildReplay("elliott-2022", read<StormFile>("public-data/storms/
 
 describe("storm replay on the real storm files", () => {
   it("uses hs4's crosswalk counts as the whole-storm totals", () => {
-    // citedHomes = E0041/E0015 only (planner decision 1); anyHomes = any power or heat citation.
+    // citedHomes = E0041/E0015 only (planner decision 1); anyHomes = any power or emergency-supply citation.
     expect(uri.total).toEqual({ counties: 2768, homes: 12046, citedHomes: 1262, anyHomes: 5593 });
     expect(elliott.total).toMatchObject({ homes: 12239, citedHomes: 1188, anyHomes: 5407 });
     expect(uri.texasTotal).toEqual({ counties: 254, homes: 1177, citedHomes: 48, anyHomes: 435 });
   });
 
-  it("never counts more cited homes than homes with any power or heat citation", () => {
+  it("never counts more cited homes than homes with any power or emergency-supply citation", () => {
     for (const f of [...uri.frames, ...elliott.frames]) {
       expect(f.citedHomes).toBeLessThanOrEqual(f.anyHomes);
       expect(f.anyHomes).toBeLessThanOrEqual(f.homes);

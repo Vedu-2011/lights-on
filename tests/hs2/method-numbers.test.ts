@@ -6,7 +6,7 @@ describe("methodNumbers", () => {
   const n = methodNumbers();
   const homes = loadHomes();
 
-  test("cited (E0041/E0015) is a subset of any power or heat citation", () => {
+  test("cited (E0041/E0015) is a subset of any power or emergency-supply citation", () => {
     expect(n.lampCited).toBe(homes.filter(isLampCited).length);
     expect(n.lampCited).toBeLessThanOrEqual(n.anyCited);
   });

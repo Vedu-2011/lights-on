@@ -21,13 +21,17 @@ const OutageSchema = z.object({
   rowsInWindow: z.number(),
   emptyCountRowsInWindow: z.number(),
   snapshotsInWindow: z.number(),
-  /** One digit per replay step: 0 no row listed · 1 under 1% · 2 1% to under 10% · 3 10% to under 50% · 4 50% or more. */
+  timeZone: z.literal("UTC"),
+  intervalCheck: z.object({ expectedSlots: z.number(), snapshotsFound: z.number(), offGrid: z.number(), emptySlots: z.number(), longestEmptyRunMinutes: z.number() }),
+  /** One digit per replay step: 0 no data (no row listed) · 1 under 1% · 2 1% to under 10% · 3 10% to under 50% · 4 50% or more. */
   series: z.record(z.string(), z.string()),
   counties: z.array(
     z.object({
       fips: z.string(),
       peakCustomersOut: z.number(),
       customerHoursOut: z.number(),
+      rowsListed: z.number(),
+      rowsExpected: z.number(),
       peakShare: z.number().nullable(),
       hoursAtLeast10Pct: z.number().nullable(),
     }),
