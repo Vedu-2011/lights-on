@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CITED_WORDS } from "@/lib/data/cited";
 import { formatCount, formatDay, plural } from "@/lib/data/format";
 import { tagLabel } from "@/lib/data/tags";
-import { findHomes, MAX_QUERY, MIN_QUERY, PAGE_SIZE, toRow, type FindRow, type FindRowWire } from "./search";
+import { clampQuery, findHomes, MAX_QUERY, MIN_QUERY, PAGE_SIZE, prepareRows, type FindRow, type FindRowWire } from "./search";
 import styles from "./find.module.css";
 
 type Load = { state: "loading" } | { state: "error" } | { state: "ready"; rows: FindRow[] };
@@ -24,12 +24,17 @@ export function FindSearch() {
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE_SIZE);
+  const [mounted, setMounted] = useState(false);
+  const list = useRef<HTMLOListElement>(null);
+  const focusFrom = useRef<number | null>(null);
+
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     const ctl = new AbortController();
     fetch("/find/index", { signal: ctl.signal })
       .then((r) => (r.ok ? (r.json() as Promise<FindRowWire[]>) : Promise.reject(new Error(String(r.status)))))
-      .then((wire) => setLoad({ state: "ready", rows: wire.map(toRow) }))
+      .then((wire) => setLoad({ state: "ready", rows: prepareRows(wire) }))
       .catch((e: unknown) => {
         if (!ctl.signal.aborted) setLoad({ state: "error" });
         void e;
@@ -39,6 +44,15 @@ export function FindSearch() {
 
   const result = useMemo(() => (load.state === "ready" ? findHomes(load.rows, query, shown) : null), [load, query, shown]);
   const typed = query.trim().length >= MIN_QUERY;
+  const shownCount = result?.rows.length ?? 0;
+
+  // After "Show more", keep the keyboard where the reader was: on the first new result.
+  useEffect(() => {
+    const from = focusFrom.current;
+    if (from === null || shownCount <= from) return;
+    focusFrom.current = null;
+    list.current?.querySelectorAll<HTMLAnchorElement>("li > a")[from]?.focus();
+  }, [shownCount]);
 
   return (
     <>
@@ -54,7 +68,7 @@ export function FindSearch() {
           inputMode="search"
           value={query}
           onChange={(e) => {
-            setQuery(e.target.value.slice(0, MAX_QUERY));
+            setQuery(clampQuery(e.target.value));
             setShown(PAGE_SIZE);
           }}
           placeholder="Home name, city or ZIP"
@@ -68,9 +82,13 @@ export function FindSearch() {
         </button>
       </form>
 
+      <noscript>
+        <p className={styles.status}>Type a name, city or ZIP and press Search to see plain results.</p>
+      </noscript>
+
       <p id="find-status" className={styles.status} role="status" aria-live="polite">
-        {load.state === "loading" ? "Loading the list of homes…" : null}
-        {load.state === "error" ? "The list did not load. Check your connection and reload the page, or use the plain search on the next page." : null}
+        {mounted && load.state === "loading" ? "Loading the list of homes…" : null}
+        {load.state === "error" ? "The list of homes did not load. Reload the page to try again, or use the plain search." : null}
         {load.state === "ready" && !typed ? "Type at least 2 letters of a home's name or city, or the first 3 to 5 digits of a ZIP code." : null}
         {result && typed && result.total === 0 ? `No homes match "${query.trim()}". Try just part of the name, or a different spelling.` : null}
         {result && typed && result.total > 0
@@ -86,7 +104,7 @@ export function FindSearch() {
 
       {result && result.rows.length > 0 ? (
         <>
-          <ol className="homes plain">
+          <ol className="homes plain" ref={list}>
             {result.rows.map((r) => (
               <li key={r.ccn}>
                 <Link href={`/home/${r.ccn}`}>
@@ -104,7 +122,10 @@ export function FindSearch() {
           </ol>
           {result.total > result.rows.length ? (
             <p className={styles.more}>
-              <button type="button" className="btn ghost" onClick={() => setShown((n) => n + PAGE_SIZE)}>
+              <button type="button" className="btn ghost" onClick={() => {
+                  focusFrom.current = result.rows.length;
+                  setShown((n) => n + PAGE_SIZE);
+                }}>
                 Show {Math.min(PAGE_SIZE, result.total - result.rows.length)} more
               </button>
             </p>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findHomes, plainKey, toRow, type FindRowWire } from "@/components/find/search";
+import { clampQuery, findHomes, plainKey, prepareRows, type FindRowWire } from "@/components/find/search";
 import { APPENDIX_Z_URL, BACKUP_QUESTIONS } from "@/components/find/backupQuestions";
 
 // Made-up homes only.
@@ -9,7 +9,11 @@ const WIRE: FindRowWire[] = [
   ["990003", "Pines Rehab & Nursing", "Springfield", "OR", "97478", 0, "", ""],
   ["990004", "Lakeside Manor", "Maple Falls", "WA", "98244", 1, "E0015", "2025-06-01"],
 ];
-const rows = WIRE.map(toRow);
+WIRE.push(
+  ["990005", "Fortune Hills Nursing", "Mountain View", "CA", "94040", 0, "", ""],
+  ["990006", "Mount Vernon Center", "Mount Vernon", "WA", "98273", 0, "", ""],
+);
+const rows = prepareRows(WIRE);
 const names = (q: string, limit = 50) => findHomes(rows, q, limit).rows.map((r) => r.name);
 
 describe("findHomes", () => {
@@ -29,6 +33,29 @@ describe("findHomes", () => {
   it("treats Mt and Mount, St and Saint the same", () => {
     expect(names("mt st anna")).toEqual(["Mount St. Anna Home"]);
     expect(names("mount saint anna")).toEqual(["Mount St. Anna Home"]);
+  });
+  it("finds Mount, Saint and Fort homes while the word is half typed", () => {
+    expect(names("moun")).toContain("Mount St. Anna Home");
+    expect(names("sain anna")).toEqual(["Mount St. Anna Home"]);
+    expect(names("fo")).toEqual(["Fortune Hills Nursing"]);
+  });
+  it("does not let the Mount/Mt swap hide longer words", () => {
+    expect(names("mount")).toEqual(expect.arrayContaining(["Mount St. Anna Home", "Mount Vernon Center", "Fortune Hills Nursing"]));
+    expect(names("mountain")).toEqual(["Fortune Hills Nursing"]);
+    expect(names("fortune")).toEqual(["Fortune Hills Nursing"]);
+  });
+  it("puts an exact city first even when typed as Mt", () => {
+    expect(names("mt vernon")[0]).toBe("Mount Vernon Center");
+  });
+  it("accepts a ZIP+4 and a long paste of digits", () => {
+    expect(names("97477-1234")).toEqual(["Maple Grove Care Center"]);
+    expect(names("974771234")).toEqual(["Maple Grove Care Center"]);
+  });
+  it("cuts a long query without splitting an emoji", () => {
+    const long = `${"a".repeat(79)}😀tail`;
+    const cut = clampQuery(long);
+    expect(Array.from(cut)).toHaveLength(80);
+    expect(() => encodeURIComponent(cut)).not.toThrow();
   });
   it("matches ZIP codes from the start, 3 to 5 digits", () => {
     expect(names("974")).toEqual(["Maple Grove Care Center", "Pines Rehab & Nursing"]);

@@ -22,7 +22,7 @@ export const BACKUP_QUESTIONS: BackupQuestion[] = [
   {
     id: "generator",
     ask: "Do you have a generator on site? If not, what is your plan to keep the power on?",
-    rule: "A home has to put emergency and standby power in place that matches its own emergency plan. CMS lets each home decide, from its own risk check, what kind of backup power it needs. A home that decides it does not need a permanent generator still has to meet its other power and fire safety rules.",
+    rule: "A home has to put emergency and standby power in place that matches its own emergency plan. CMS lets each home decide, from its own risk check, what kind of backup power it needs. If a home decides it does not need a permanent generator, CMS says it still has to meet the existing emergency power rules in its building and fire safety requirements.",
     tag: "E0041",
     section: "§483.73(e)",
   },
@@ -42,8 +42,8 @@ export const BACKUP_QUESTIONS: BackupQuestion[] = [
   },
   {
     id: "location",
-    ask: "Where is the generator? Was it put in or moved in the last few years, and could flooding reach it?",
-    rule: "A generator put in a new building, or in a building that was fixed up or rebuilt after November 15, 2016, has to be placed the way the fire safety and health care building codes say. The national standard asks for generators to be placed to limit damage, such as from flooding.",
+    ask: "Where is the generator, and could flooding reach it? Was the building built or fixed up after 2016?",
+    rule: "A generator in a new building, or in a building that was built or fixed up after November 15, 2016, has to be placed the way the fire safety and health care building codes say. CMS explains that the national standard for emergency power (NFPA 110) asks for generators to be placed to limit damage, such as from flooding.",
     tag: "E0041",
     section: "§483.73(e)(1)",
   },
@@ -71,7 +71,7 @@ export const BACKUP_QUESTIONS: BackupQuestion[] = [
   {
     id: "update",
     ask: "When was your emergency plan last updated, and can I read it?",
-    rule: "Nursing homes have to review and update their emergency policies and procedures every year.",
+    rule: "Nursing homes have to review and update their emergency policies and procedures every year. That includes the ones for food, water, supplies and backup energy. (The sentence is printed in the E-0015 text.)",
     tag: "E0015",
     section: "§483.73(b)",
   },

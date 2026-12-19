@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { FindSearch } from "@/components/find/FindSearch";
 import { Questions } from "@/components/find/Questions";
-import { MAX_QUERY } from "@/lib/data/known";
+import { clampQuery } from "@/components/find/search";
 import styles from "@/components/find/find.module.css";
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ type Props = { searchParams: Promise<{ q?: string | string[] }> };
  */
 async function LegacyQuery({ searchParams }: Props) {
   const raw = (await searchParams).q;
-  const q = (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, MAX_QUERY) ?? "";
+  const q = clampQuery(Array.isArray(raw) ? (raw[0] ?? "") : (raw ?? "")).trim();
   if (q.length < 2) return null;
   const to = `/search/${encodeURIComponent(q)}`;
   return (

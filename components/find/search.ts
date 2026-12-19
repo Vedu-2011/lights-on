@@ -29,14 +29,25 @@ export function plainKey(s: string): string {
   return s.toLowerCase().replace(/&/g, " and ").replace(/[.,'’()]/g, "").replace(/[-/]/g, " ").replace(/\s+/g, " ").trim();
 }
 
+const LONG_FORM: Record<string, string> = Object.fromEntries(Object.entries(SAME_WORD).map(([long, short]) => [short, long]));
+
 function canon(word: string): string {
   return SAME_WORD[word] ?? word;
 }
+
+/** "mount st anna" and "mt st anna" give the same text. */
+function canonKey(key: string): string {
+  return key.split(" ").map(canon).join(" ");
+}
+
+const COLLATOR = new Intl.Collator("en-US");
 
 export function toRow(w: FindRowWire): FindRow {
   const [ccn, name, city, state, zip, cited, newestTag, newestDate] = w;
   const nameKey = plainKey(name);
   const cityKey = plainKey(city);
+  // Both spellings are kept ("mount" and "mt"), so "moun", "mount" and "mt" all find Mount homes.
+  const words = [...new Set(`${nameKey} ${cityKey}`.split(" ").filter(Boolean).flatMap((x) => [x, canon(x), LONG_FORM[x] ?? x]))];
   return {
     ccn,
     name,
@@ -46,25 +57,48 @@ export function toRow(w: FindRowWire): FindRow {
     cited: cited === 1,
     newestTag: newestTag || null,
     newestDate: newestDate || null,
-    words: `${nameKey} ${cityKey}`.split(" ").filter(Boolean).map(canon),
-    cityKey,
-    nameKey,
+    words,
+    cityKey: canonKey(cityKey),
+    nameKey: canonKey(nameKey),
   };
+}
+
+/** Rows ready to search: made once at load and sorted by name, so each keystroke only filters and ranks. */
+export function prepareRows(wire: FindRowWire[]): FindRow[] {
+  return wire.map(toRow).sort((a, b) => COLLATOR.compare(a.name, b.name));
 }
 
 export type FindResult = { total: number; rows: FindRow[] };
 
+/** Cut to MAX_QUERY letters without splitting an emoji or other two-part character. */
+export function clampQuery(q: string): string {
+  return Array.from(q).slice(0, MAX_QUERY).join("");
+}
+
 /**
- * Name, city or ZIP. ZIPs (3 to 5 digits) match from the start. Otherwise every typed word must start a word
- * in the home's name or city, so "pines care" and "mt st vin" both work. Cities that match exactly come first.
+ * Name, city or ZIP. ZIPs match from the start: 3 to 5 digits, or a ZIP+4 (only the first 5 digits count). Otherwise
+ * every typed word must start a word in the home's name or city, so "pines care" and "mt st vin" both work.
+ * `all` must come from prepareRows (sorted by name). Exact city matches come first, then names that start with the query.
  */
 export function findHomes(all: FindRow[], query: string, limit: number): FindResult {
-  const q = plainKey(query.slice(0, MAX_QUERY));
+  const typed = clampQuery(query).trim();
+  const digitsOnly = /^\d[\d\s-]*$/.test(typed);
+  if (digitsOnly) {
+    const zip = typed.replace(/\D/g, "").slice(0, 5);
+    if (zip.length < 3) return { total: 0, rows: [] };
+    const hits = all.filter((r) => r.zip.startsWith(zip));
+    return { total: hits.length, rows: hits.slice(0, limit) };
+  }
+  const q = plainKey(typed);
   if (q.length < MIN_QUERY) return { total: 0, rows: [] };
-  const isZip = /^\d{3,5}$/.test(q);
-  const tokens = q.split(" ").map(canon);
-  const hits = all.filter((r) => (isZip ? r.zip.startsWith(q) : tokens.every((t) => r.words.some((w) => w.startsWith(t)))));
-  const rank = (r: FindRow) => (r.cityKey === q ? 0 : r.nameKey.startsWith(q) ? 1 : 2);
-  const sorted = [...hits].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
-  return { total: hits.length, rows: sorted.slice(0, limit) };
+  const qCanon = canonKey(q);
+  const tokens = q.split(" ");
+  const buckets: FindRow[][] = [[], [], []];
+  let total = 0;
+  for (const r of all) {
+    if (!tokens.every((t) => r.words.some((w) => w.startsWith(t) || w.startsWith(canon(t))))) continue;
+    total += 1;
+    buckets[r.cityKey === qCanon ? 0 : r.nameKey.startsWith(qCanon) ? 1 : 2].push(r);
+  }
+  return { total, rows: buckets.flat().slice(0, limit) };
 }
