@@ -84,7 +84,7 @@ export function LimitsList(p: LimitsProps) {
           <b>E tags and K tags are different rules.</b> E0041 and E0015 come from the federal emergency-preparedness rule (42 CFR
           483.73). K0911, K0916 and K0918 come from the Life Safety Code, the fire and building code. The emergency rule sends
           generator testing to the Life Safety Code, so one generator problem can be written up under either kind.
-          &ldquo;Cited&rdquo; here means E0041 or E0015 ({formatCount(p.lampCited)} homes). The bigger &ldquo;any power or heat
+          &ldquo;Cited&rdquo; here means E0041 or E0015 ({formatCount(p.lampCited)} homes). The bigger &ldquo;any power or emergency-supply
           citation&rdquo; count ({formatCount(p.anyCited)} homes) has its own name. Don&rsquo;t add them.
         </li>
         <li>

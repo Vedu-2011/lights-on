@@ -5,7 +5,7 @@ import styles from "./developers.module.css";
 
 export const metadata: Metadata = {
   title: "Open data API — Lights On",
-  description: "Free JSON for responders and builders: counties under a winter alert and the nursing homes there with emergency power or heat citations.",
+  description: "Free JSON for responders and builders: counties under a winter alert and the nursing homes there with emergency power or supply citations.",
 };
 
 const SITE = "https://lights-on-theta.vercel.app";
@@ -23,13 +23,13 @@ const ENDPOINTS: Endpoint[] = [
     path: "/api/v1/county/{fips}",
     title: "Every home in one county, in call order",
     about:
-      "Homes in the same rank order the county page uses (group 1 to 4; null = no power or heat citation), each with the one citation that set its rank, whether it is one of the amber “cited” homes (E0041 or E0015; countsInHeadline), a flag on each tag saying whether it counts in the headline (K0918 generator testing is shown but never counted), its power and heat tags, and its public business phone when CMS lists one. Includes the county's alert, or null.",
+      "Homes in the same rank order the county page uses (group 1 to 4; null = no power or emergency-supply citation), each with the one citation that set its rank, whether it is one of the amber “cited” homes (E0041 or E0015; countsInHeadline), a flag on each tag saying whether it counts in the headline (K0918 generator testing is shown but never counted), its power and heat tags, and its public business phone when CMS lists one. Includes the county's alert, or null.",
   },
   {
     path: "/api/v1/home/{ccn}",
     title: "One nursing home",
     about:
-      "The home, its county and alert, and each power or heat citation: what CMS wrote, the inspection date, the severity, and what CMS says about fixing it.",
+      "The home, its county and alert, and each power or emergency-supply citation: what CMS wrote, the inspection date, the severity, and what CMS says about fixing it.",
   },
   {
     path: "/api/v1/storm/{id}",

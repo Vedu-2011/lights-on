@@ -68,7 +68,7 @@ test("call list rows: order, plain reason, Care Compare link, no raw ALL CAPS or
   expect(text).not.toMatch(/\b\d+\.\d+ residents/);
   expect(text).not.toMatch(/\bK09\d\d\b|\bE00\d\d\b/);
   expect(text).not.toMatch(/still open|not fixed/i);
-  await expect(page.getByText(/any power or heat citation \(including generator tests\)/).first()).toBeVisible();
+  await expect(page.getByText(/any power or (heat|emergency-supply) citation \(including generator tests\)/).first()).toBeVisible();
 });
 
 test("call list and header strip show the same alert time", async ({ page }) => {

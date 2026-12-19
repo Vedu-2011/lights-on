@@ -38,7 +38,7 @@ describe("share card words", () => {
 
   it("home: count + the citation that ranks it, never scary words", () => {
     const h = homeShare({ name: "Pinecrest Care", place: "Elm, Maple County, OR", citations: 2, reason: "cited for generator testing, no correction date listed" }, "Dec 1, 2026");
-    expect(h.sentence).toBe("Pinecrest Care: 2 power or heat citations in the last 3 years. Cited for generator testing, no correction date listed.");
+    expect(h.sentence).toBe("Pinecrest Care: 2 power or emergency-supply citations in the last 3 years. Cited for generator testing, no correction date listed.");
     expect(h.sentence).not.toMatch(/unsafe|dangerous/i);
     expect(homeShare({ name: "Oak House", place: "x", citations: 0, reason: "" }, null).sentence).toMatch(/no citations/);
   });

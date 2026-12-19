@@ -7,6 +7,7 @@ import { CheckList, CheckTable, DownloadList, QuestionList, SourceList } from "@
 import { EAGLE_I_CREDIT, researchSources } from "@/components/research/sources";
 import { LimitsList, PreStatedQuestion } from "@/components/research/Limits";
 import { loadValidation } from "@/components/research/validation";
+import { ANY_POWER_HEAT_WORDS } from "@/lib/data/cited";
 import { formatCount, formatDay } from "@/lib/data/format";
 import { loadMeta } from "@/lib/data/meta";
 import { TIER_WORDS, type Tier } from "@/lib/data";
@@ -128,7 +129,7 @@ export default function Page() {
           &ldquo;Cited&rdquo; (the amber number) means a citation for <b>E0041</b> (emergency and standby power) or <b>E0015</b>{" "}
           (the emergency plan for food, water, medical supplies and backup energy; CMS calls it &ldquo;subsistence needs&rdquo;) in the window: {formatCount(n.lampCited)} of {formatCount(n.homes)} homes
           ({pct(n.lampCited, n.homes)}%). The broader count, always named in full, is{" "}
-          <b>any power or heat citation (including generator tests)</b>: it adds K0918, K0911, K0916 and heat-related F0584,{" "}
+          <b>{ANY_POWER_HEAT_WORDS}</b>: it adds K0918, K0911, K0916 and heat-related F0584 (none in this window),{" "}
           {formatCount(n.anyCited)} homes ({pct(n.anyCited, n.homes)}%). Each home counts once, by its CMS Certification Number.
         </p>
         <h3 className={m.h3}>Ranking (one rule everywhere)</h3>

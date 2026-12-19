@@ -26,7 +26,7 @@ export type TonightCounts = { counties: number; homes: number; lampCited: number
 export type AlertSource = "live" | "snapshot" | "sample" | "none";
 
 const KICKER_TONIGHT = "Tonight's winter alerts";
-const LOOK_UP = "You can still look up any nursing home's power and heat citations.";
+const LOOK_UP = "You can still look up any nursing home's power and emergency-supply citations.";
 
 /** Same three cases as the / headline: feed down, saved copy, live. */
 export function tonightShare(t: TonightCounts, source: AlertSource, alertsAsOf: string | null, release: string | null): ShareText {
@@ -74,8 +74,8 @@ export type HomeShareInput = { name: string; place: string; citations: number; r
 export function homeShare(h: HomeShareInput, release: string | null): ShareText {
   const sentence =
     h.citations === 0
-      ? `${h.name}: no citations about emergency power, generators, wiring or heat in the last 3 years.`
-      : `${h.name}: ${plural(h.citations, "power or heat citation")} in the last 3 years. ${capitalize(h.reason)}.`;
+      ? `${h.name}: no citations about emergency power, supplies, generators or wiring in the last 3 years.`
+      : `${h.name}: ${plural(h.citations, "power or emergency-supply citation")} in the last 3 years. ${capitalize(h.reason)}.`;
   return { kicker: h.place, sentence, foot: cmsFoot(release) };
 }
 

@@ -43,7 +43,7 @@ export const TAGS: Record<string, TagInfo> = {
   },
 };
 
-const UNKNOWN_TAG: TagInfo = { label: "Power or heat rule", about: "", countsInHeadline: false };
+const UNKNOWN_TAG: TagInfo = { label: "Power or supply rule", about: "", countsInHeadline: false };
 
 export function tagInfo(tag: string): TagInfo {
   return TAGS[tag] ?? UNKNOWN_TAG;

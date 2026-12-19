@@ -94,6 +94,11 @@ describe("format + places", () => {
     expect(titleCase("O'BRIEN HOUSE")).toBe("O'Brien House");
     expect(titleCase("ST. MARY'S HOME")).toBe("St. Mary's Home");
     expect(titleCase("35TH STREET CENTER")).toBe("35th Street Center");
+    // "on"/"by" stay lower case only before the/a/an ("Manor on the Lake"); otherwise they are part of the name (no per-name fixes list).
+    expect(homeName("PINE ON MAPLE CARE CENTER")).toBe("Pine On Maple Care Center");
+    expect(homeName("MANOR ON THE LAKE")).toBe("Manor on the Lake");
+    expect(homeName("HOUSE BY A RIVER")).toBe("House by a River");
+    expect(homeName("STAY BY ELM REHAB")).toBe("Stay By Elm Rehab");
     expect(titleCase("A PLACE TO STAY IN")).toBe("A Place to Stay In");
   });
 });

@@ -41,6 +41,9 @@ const CAPS_KEEP = new Set([
   "SNF", "LTC", "ICF",
 ]);
 const SMALL = new Set(["of", "the", "and", "for", "at", "in", "on", "a", "an", "to", "by"]);
+/** Small words that are often part of a name ("Pine On Maple"): lower case only when "the", "a" or "an" comes next ("Manor on the Lake"). */
+const SMALL_ONLY_BEFORE_ARTICLE = new Set(["on", "by"]);
+const ARTICLES = new Set(["the", "a", "an"]);
 
 function capWord(w: string): string {
   // One letter then an apostrophe is a name prefix: "o'brien" -> "O'Brien", "d'angelo" -> "D'Angelo" ("mary's" stays).
@@ -51,21 +54,22 @@ function capWord(w: string): string {
 }
 
 /**
- * CMS names are all caps: "KIN ON HEALTH CARE CENTER" -> "Kin On Health Care Center". Small words stay lower case
- * except first and last ("Kin On"), a few care abbreviations stay in caps.
+ * CMS names are all caps: "PINE ON MAPLE CARE CENTER" -> "Pine On Maple Care Center". Small words stay lower case
+ * except first and last, "on"/"by" only before the/a/an; a few care abbreviations stay in caps.
  */
 export function titleCase(s: string): string {
   const parts = s.toLowerCase().split(/(\s+|-|\/)/);
-  let last = -1;
-  parts.forEach((w, i) => {
-    if (/[a-z]/.test(w)) last = i;
-  });
+  const wordAt = parts.flatMap((w, i) => (/[a-z]/.test(w) ? [i] : []));
+  const last = wordAt.at(-1) ?? -1;
+  const nextWord = (i: number): string => parts[wordAt.find((j) => j > i) ?? -1] ?? "";
+  const staysSmall = (w: string, i: number): boolean =>
+    i > 0 && i < last && SMALL.has(w) && (!SMALL_ONLY_BEFORE_ARTICLE.has(w) || ARTICLES.has(nextWord(i)));
   return parts
     .map((w, i) => {
       if (!/[a-z]/.test(w)) return w;
       const up = w.toUpperCase().replace(/[^A-Z]/g, "");
       if (CAPS_KEEP.has(up)) return w.toUpperCase();
-      if (i > 0 && i < last && SMALL.has(w)) return w;
+      if (staysSmall(w, i)) return w;
       return capWord(w);
     })
     .join("");
@@ -76,12 +80,9 @@ export function collapseSpaces(s: string): string {
   return s.replace(/\s+/g, " ").trim();
 }
 
-/** Names the title-case rules get wrong. Kin On is a Seattle home's name, not "Kin on". */
-const NAME_FIXES: readonly [RegExp, string][] = [[/\bKin on\b/g, "Kin On"]];
-
-/** A CMS home name ready to show: spaces collapsed, then title case, then the small fixes list. */
+/** A CMS home name ready to show: spaces collapsed, then title case. No per-name fixes (no business names in code). */
 export function homeName(name: string): string {
-  return NAME_FIXES.reduce((out, [pattern, fixed]) => out.replace(pattern, fixed), titleCase(collapseSpaces(name)));
+  return titleCase(collapseSpaces(name));
 }
 
 /** CMS gives an average residents per day (108.3). Show a whole number, or null when unknown. */
