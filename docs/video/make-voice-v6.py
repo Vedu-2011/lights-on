@@ -67,13 +67,15 @@ def main():
     parser.add_argument("--voice", default="Samantha")
     parser.add_argument("--rate", type=int, default=140)
     parser.add_argument("--fill", required=True)
+    parser.add_argument("--out", default=str(OUT), help="folder for the R01..R09 clips")
     args = parser.parse_args()
 
     rows = ROW.findall(SCRIPT.read_text())
     if len(rows) != 9:
         sys.exit(f"Expected 9 rows in SCRIPT.md, found {len(rows)}")
     fill = load_fill(args.fill)
-    OUT.mkdir(parents=True, exist_ok=True)
+    out_dir = Path(args.out).expanduser()
+    out_dir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
     total = 0.0
     print("| Clip | Seconds | Final? | Slots still blank |\n|---|---|---|---|")
@@ -81,16 +83,16 @@ def main():
         seg = f"R0{number}"
         speech, missing = to_speech(say.strip(), fill)
         name = f"{seg}{'.DRAFT' if missing else ''}.m4a"
-        for old in (OUT / f"{seg}.m4a", OUT / f"{seg}.DRAFT.m4a"):
+        for old in (out_dir / f"{seg}.m4a", out_dir / f"{seg}.DRAFT.m4a"):
             if old.exists():
-                old.rename(OUT / f"old-{stamp}-{old.name}")
-        aiff = OUT / f"{seg}.tmp.aiff"
+                old.rename(out_dir / f"old-{stamp}-{old.name}")
+        aiff = out_dir / f"{seg}.tmp.aiff"
         try:
             subprocess.run(["say", "-v", args.voice, "-r", str(args.rate), "-o", str(aiff), speech], check=True)
-            subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", str(aiff), str(OUT / name)], check=True)
+            subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", str(aiff), str(out_dir / name)], check=True)
         finally:
             aiff.unlink(missing_ok=True)
-        length = seconds(OUT / name)
+        length = seconds(out_dir / name)
         total += length
         print(f"| {name} | {length:.1f} | {'no' if missing else 'yes'} | {' '.join(missing) or '-'} |")
     print(f"| TOTAL | {total:.1f} ({int(total // 60)}:{int(total % 60):02d}) | | |")

@@ -1,0 +1,11 @@
+# Live numbers for the FINAL video voice (make-voice-v6.py --fill docs/video/fill-final.txt --out ~/Hackathons/_data/lightson/video/final/voice)
+# Read from https://lights-on-theta.vercel.app on Sat Dec 19, 2026 11:29 AM PT (NWS strip), recorded 11:34-11:45 AM PT. They change every few minutes; the strip in every clip shows its own time.
+[N] = 221
+[M] = 221
+[K] = 29
+[county name] = Yakima County, Washington
+[home name] = Sunnyside Healthcare Center
+[tag in plain words] = a problem with its emergency supplies plan
+[date] = November 25th, 2025
+[corrected on date / no correction date listed] = corrected on December 15th, 2025
+[48] = 48
