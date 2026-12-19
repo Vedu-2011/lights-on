@@ -9,7 +9,7 @@ import styles from "./responders.module.css";
 
 export const metadata: Metadata = {
   title: "Call list for responders — Lights On",
-  description: "A printable call list, in the order to call first, of nursing homes with emergency power or heat citations in counties under a winter alert.",
+  description: "A printable call list, in the order to call first, of nursing homes with emergency power or emergency-supply citations in counties under a winter alert.",
 };
 
 type Props = { searchParams: Promise<{ county?: string | string[]; show?: string | string[]; print?: string | string[] }> };
@@ -52,7 +52,7 @@ async function ResponderList({ searchParams }: Props) {
         {list.scope}. {plural(list.counts.any, "home")} with {ANY_POWER_HEAT_WORDS} in the last three years.{" "}
         <b className={styles.lampText}>{formatCount(list.counts.cited)}</b> of them were {CITED_WORDS} (E0041 or E0015).
         Homes are in the order to call first, in groups. Each row names the one citation that set its place; amber rows are the{" "}
-        {formatCount(list.counts.cited)} cited for emergency power or heat.
+        {formatCount(list.counts.cited)} cited for emergency power or supplies.
         {list.asOf ? ` NWS alerts as of ${formatStamp(list.asOf)}${saved}.` : " NWS alerts are not available right now."} CMS data
         released Dec 2, 2026. A citation is a place to start asking, not a prediction.
       </p>
@@ -65,7 +65,7 @@ async function ResponderList({ searchParams }: Props) {
           <option value="">All counties under an alert</option>
           {list.alertedCounties.map((c) => (
             <option key={c.fips} value={c.fips}>
-              {c.label} ({c.cited} cited · {c.any} with any power or heat citation)
+              {c.label} ({c.cited} cited · {c.any} with any power or emergency-supply citation)
             </option>
           ))}
         </select>
@@ -81,7 +81,7 @@ async function ResponderList({ searchParams }: Props) {
           Lights On · {list.scope}{list.asOf ? ` · NWS alerts as of ${formatStamp(list.asOf)}${saved}` : ""} · CMS data Dec 2, 2026
         </p>
         {list.rows.length === 0 ? (
-          <p className={styles.empty}>{list.asOf ? "No homes with a power or heat citation for this choice." : "Alerts are not available right now, so this list is empty. Pick a county above to see its homes."}</p>
+          <p className={styles.empty}>{list.asOf ? "No homes with a power or emergency-supply citation for this choice." : "Alerts are not available right now, so this list is empty. Pick a county above to see its homes."}</p>
         ) : (
           <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Call list table, scrolls sideways on small screens">
             <table className={styles.table}>
