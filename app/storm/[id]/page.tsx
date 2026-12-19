@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ReplayMap } from "@/components/storm/ReplayMap";
 import { ReplayPlayer } from "@/components/storm/ReplayPlayer";
+import { STORM_NAMES } from "@/components/storm/names";
 import { STORM_IDS, STORM_VIEW, isStormId } from "@/components/storm/replay";
 import { loadStormView } from "@/components/storm/view";
 import { OUTAGE_SOURCE } from "@/lib/alerts/outage";
@@ -13,7 +14,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export const generateStaticParams = () => STORM_IDS.map((id) => ({ id }));
 
-const NAMES: Record<string, string> = { "uri-2021": "Winter Storm Uri, February 2021", "elliott-2022": "Winter Storm Elliott, December 2022" };
+const NAMES: Record<string, string> = STORM_NAMES;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -41,6 +42,11 @@ async function StormBody({ params }: Props) {
     <div className="wrap"><div className={styles.page}>
       <p className={styles.crumb}><Link href="/">Lights On</Link> / Storm replays</p>
       <h1 className={styles.title}>{NAMES[id]}</h1>
+      <p className={styles.headline}>
+        <b>{fmt(replay.total.homes)}</b> nursing homes were in counties under a winter alert during this storm.{" "}
+        <b className={styles.lamp}>{fmt(replay.total.citedHomes)}</b> of them were cited for emergency power or supplies in the 3 years up
+        to Dec 2, 2026. Press play to watch the alerts spread.
+      </p>
       <p className={styles.label}>
         Today&rsquo;s 3-year citations placed on {id === "uri-2021" ? "Uri" : "Elliott"}&rsquo;s warning areas — not what inspectors knew in{" "}
         {id === "uri-2021" ? "2021" : "2022"}.

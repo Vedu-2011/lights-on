@@ -3,18 +3,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
-const links = [
+const links: NavLink[] = [
   { href: "/", label: "Tonight", short: "Tonight" },
-  { href: "/search", label: "Find a home", short: "Find" },
+  { href: "/find", label: "Find a home", short: "Find", also: ["/search"] },
   { href: "/for-responders", label: "Call list", short: "Call list" },
   { href: "/storm", label: "Storm replays", short: "Storms" },
   { href: "/research", label: "Research", short: "Research" },
   { href: "/method", label: "How this works", short: "Method" },
 ];
 
-function isCurrent(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
+type NavLink = { href: string; label: string; short: string; also?: string[] };
+
+const under = (pathname: string, href: string): boolean => pathname === href || pathname.startsWith(`${href}/`);
+
+/** "Find" stays lit on /search too: /find is the search page, /search/<q> shows its results without JavaScript. */
+function isCurrent(pathname: string, link: NavLink): boolean {
+  if (link.href === "/") return pathname === "/";
+  return [link.href, ...(link.also ?? [])].some((h) => under(pathname, h));
 }
 
 function Nav({ pathname }: { pathname: string | null }) {
@@ -24,7 +29,7 @@ function Nav({ pathname }: { pathname: string | null }) {
         <Link
           key={l.href}
           href={l.href}
-          aria-current={pathname && isCurrent(pathname, l.href) ? "page" : undefined}
+          aria-current={pathname && isCurrent(pathname, l) ? "page" : undefined}
         >
           {/* Short words on phones keep the nav on one line at 375px. Only the shown word is read (the other is display:none), so the name matches what you see. */}
           {l.short === l.label ? (

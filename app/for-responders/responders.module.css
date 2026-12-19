@@ -104,3 +104,11 @@
   .group + .group .groupRow th { border-top:0; }
   .groupRow { break-after:avoid; page-break-after:avoid; }
 }
+
+/* Round 13 polish: short intro + small print, and one tidy control row (select grows, the two downloads stay together). */
+.fine { color:var(--muted); font-size:14px; max-width:62ch; margin:-12px 0 24px; }
+.picker select { flex:1 1 220px; min-width:0; max-width:520px; }
+.actions { display:flex; gap:8px; flex:1 1 100%; }
+.actions .btn { flex:1 1 0; text-align:center; }
+@media (min-width:760px) { .actions { flex:0 0 auto; } .actions .btn { flex:0 0 auto; } }
+@media print { .fine { color:var(--color-print-muted); font-size:11px; margin:0 0 8px; } }

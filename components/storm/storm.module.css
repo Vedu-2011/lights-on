@@ -62,3 +62,17 @@
 .swNone { background:var(--ink-3); }
 .outageLine { margin:0 0 12px; }
 .outageLine b.lamp { color:var(--lamp); }
+
+/* Round 13 polish: one plain sentence under the storm title, and storm cards on /storm. */
+.headline { font-size:18px; line-height:1.5; max-width:60ch; margin:0 0 16px; color:var(--paper); }
+.headline b { font-weight:700; }
+.headline b.lamp { color:var(--lamp); }
+.stormList { list-style:none; padding:0; margin:24px 0 0; display:grid; gap:16px; max-width:760px; }
+.stormCard { display:block; background:var(--ink-2); border-radius:8px; padding:20px; color:var(--paper); text-decoration:none !important; box-shadow:0 2px 12px rgb(0 0 0 / .25); }
+.stormCard:hover, .stormCard:focus-visible { background:var(--ink-3); }
+.stormName { display:block; font-family: var(--font-serif, Georgia, serif); font-weight:600; font-size:24px; line-height:1.2; margin:0 0 6px; text-decoration:underline; text-underline-offset:4px; }
+.stormArea { display:block; font-size:14px; color:var(--muted); margin:0 0 12px; }
+.stormNums { display:flex; flex-wrap:wrap; gap:8px 24px; font-size:15px; color:var(--muted); }
+.stormNums b { color:var(--paper); font-size:20px; margin-right:4px; }
+.stormNums b.lamp { color:var(--lamp); }
+@media (min-width:760px) { .headline { font-size:20px; } .stormList { grid-template-columns:1fr 1fr; } }

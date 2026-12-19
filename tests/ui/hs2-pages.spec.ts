@@ -24,8 +24,12 @@ test("storm slider changes the counts", async ({ page }) => {
   await page.goto("/storm/uri-2021");
   const slider = page.getByRole("slider");
   const before = await page.locator("main").innerText();
-  await slider.fill("20");
-  expect(await page.locator("main").innerText()).not.toBe(before);
+  // The slider only moves the counts once React has hydrated, so retry the fill until it does (it raced on cold loads).
+  await expect(async () => {
+    await slider.fill("0"); // a fill before hydration can leave the box at 20 with nothing changed, so move it away first
+    await slider.fill("20");
+    expect(await page.locator("main").innerText()).not.toBe(before);
+  }).toPass({ timeout: 15_000 });
 });
 
 test("Uri at Feb 15, 6 PM Central shows Texas under a warning and the map", async ({ page }) => {

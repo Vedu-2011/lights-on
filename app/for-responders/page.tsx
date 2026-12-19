@@ -50,9 +50,11 @@ async function ResponderList({ searchParams }: Props) {
       <h1 className={styles.title}>Call list for responders</h1>
       <p className={styles.sub}>
         {list.scope}. {plural(list.counts.any, "home")} with {ANY_POWER_HEAT_WORDS} in the last three years.{" "}
-        <b className={styles.lampText}>{formatCount(list.counts.cited)}</b> of them were {CITED_WORDS} (E0041 or E0015).
-        Homes are in the order to call first, in groups. Each row names the one citation that set its place; amber rows are the{" "}
-        {formatCount(list.counts.cited)} cited for emergency power or supplies.
+        <b className={styles.lampText}>{formatCount(list.counts.cited)}</b> of them were {CITED_WORDS} (E0041 or E0015),
+        shown in amber. Call from the top.
+      </p>
+      <p className={styles.fine}>
+        Each row names the one citation that set its place.
         {list.asOf ? ` NWS alerts as of ${formatStamp(list.asOf)}${saved}.` : " NWS alerts are not available right now."} CMS data
         released Dec 2, 2026. A citation is a place to start asking, not a prediction.
       </p>
@@ -70,10 +72,12 @@ async function ResponderList({ searchParams }: Props) {
           ))}
         </select>
         <button type="submit" className={styles.btn}>Show list</button>
-        <a className={`${styles.btn} ${styles.ghost}`} href={csvHref}>Download CSV</a>
-        <a className={`${styles.btn} ${styles.ghost}`} href={countyQuery ? `/for-responders/brief?${countyQuery}` : "/for-responders/brief"}>
-          One-page brief
-        </a>
+        <span className={styles.actions}>
+          <a className={`${styles.btn} ${styles.ghost}`} href={csvHref}>Download CSV</a>
+          <a className={`${styles.btn} ${styles.ghost}`} href={countyQuery ? `/for-responders/brief?${countyQuery}` : "/for-responders/brief"}>
+            One-page brief
+          </a>
+        </span>
       </form>
 
       <section id={LIST_ID} className={styles.sheet} aria-label="Call list" data-limited={limited ? "true" : "false"}>

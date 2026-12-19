@@ -250,6 +250,8 @@ main:focus { outline: none; }
 @media (max-width: 519px) {
   .nav .nav-long { display: none; }
   .nav .nav-short { display: inline; }
+  /* Six short words fit on one line at 375px (they wrapped "Method" onto a second line at 15px with 16px gaps). */
+  .nav { font-size: 14px; gap: 0 10px; }
 }
 @media (min-width: 760px) {
   body { font-size: 18px; }
