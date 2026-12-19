@@ -76,7 +76,11 @@ const Totals = z.object({
   anyPowerHeat: z.number().int(),
   inside: InsideCounts,
   countyOnly: z.number().int(),
-  /** The same counts split by each county's strongest alert type, so warnings are never mixed in silently. */
+  /**
+   * The same counts split by each county's strongest alert type, so warnings are never mixed in silently. A county and
+   * ALL its homes count under that one type: `inside` = homes inside any of the county's alert areas, so a home in a
+   * warning county may itself sit under a weaker alert (the alert areas don't keep the type of each piece).
+   */
   byLevel: z.object({ warning: LevelCounts, watch: LevelCounts, advisory: LevelCounts }),
 });
 

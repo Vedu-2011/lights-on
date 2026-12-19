@@ -17,7 +17,7 @@ const ENDPOINTS: Endpoint[] = [
     path: "/api/v1/tonight",
     title: "Counties under a winter alert right now",
     about:
-      "Each county with its alert, how many nursing homes it has, how many are cited, and about how many people live in them. Most cited counties first.",
+      "Each county with its alert, its strongest alert type (level), how many nursing homes it has, how many are cited, and about how many people live in them. Most cited counties first. totals.byLevel splits the totals by each county's strongest alert type; a county's homes all count under that one type.",
   },
   {
     path: "/api/v1/county/{fips}",

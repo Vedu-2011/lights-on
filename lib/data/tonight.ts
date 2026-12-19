@@ -39,7 +39,10 @@ export type Tonight = {
   counties: CountySummary[];
   /** homes / lampCited / anyCited = every home in an alerted county; `inside` = only homes inside the warned zones. */
   totals: { counties: number; homes: number; lampCited: number; anyCited: number; inside: InsideCounts };
-  /** The same totals split by each county's strongest alert type (JUDGES-PROF round 2: don't mix them silently). */
+  /**
+   * The same totals split by each county's strongest alert type (JUDGES-PROF round 2: don't mix them silently). A county's
+   * homes all count under that type, even ones inside only a weaker alert's piece: areas don't keep each piece's type.
+   */
   byLevel: Record<AlertLevel, LevelCounts>;
 };
 

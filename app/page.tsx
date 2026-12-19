@@ -297,7 +297,7 @@ export default async function Home() {
             <h2>What it can&apos;t tell you</h2>
             <p>
               A citation is a warning sign, not a prediction. A home with none can still have trouble. I don&apos;t rate
-              homes or call any of them unsafe. I show what CMS wrote, the date, and whether CMS lists it as corrected.
+              homes or label any of them good or bad. I show what CMS wrote, the date, and whether CMS lists it as corrected.
             </p>
             <p>
               <Link href="/method">How I check the data</Link>

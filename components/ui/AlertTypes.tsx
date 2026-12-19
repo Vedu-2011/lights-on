@@ -24,8 +24,8 @@ export function AlertTypes({ tonight, asOf, saved }: { tonight: Tonight; asOf: s
     <div className="types" data-testid="alert-types">
       <p className="types-when">
         {saved ? "Saved copy, active as of " : "Active as of "}
-        {asOf ? <LocalStamp iso={asOf} fallback={formatStamp(asOf)} /> : "unknown time"}. A county counts once, under its
-        strongest alert.
+        {asOf ? <LocalStamp iso={asOf} fallback={formatStamp(asOf)} /> : "unknown time"}. Each county counts once, under its
+        strongest alert, with all its homes inside any alert area (some may sit under a weaker alert).
       </p>
       <ul className="types-list">
         {ALERT_LEVELS.map((l) => {
