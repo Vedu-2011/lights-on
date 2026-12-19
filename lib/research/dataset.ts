@@ -79,7 +79,7 @@ export function correctionFlags(surveyDate: string, correctionDate: string | nul
 }
 
 export function citationRow(home: Home, c: Citation, release: string): CitationRow {
-  const flags = correctionFlags(c.date, c.correctionDate, release);
+  const flags = correctionFlags(c.date, c.correctionDate ?? null, release);
   return {
     ccn: home.ccn,
     state: home.state,
