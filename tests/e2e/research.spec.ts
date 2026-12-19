@@ -81,7 +81,10 @@ test.describe("downloads that exist today", () => {
 
   test("an unknown proof file answers a real 404, not a crash", async ({ request }) => {
     for (const sneaky of ["..%2F..%2Fpackage.json", "%2e%2e%2fpackage.json", "handcheck-40.csv%00.txt"]) {
-      expect((await request.get(`/method/proof/${sneaky}`)).status(), sneaky).toBe(404);
+      // The app answers 404. On Vercel the edge itself turns away a NUL byte (%00) with 400 before the app runs.
+      // Both mean "not served"; what must never happen is a 200 or a 500.
+      const status = (await request.get(`/method/proof/${sneaky}`)).status();
+      expect([404, 400], `${sneaky} answered ${status}`).toContain(status);
     }
     expect((await request.get("/method/proof/not-a-file.csv")).status()).toBe(404);
   });
