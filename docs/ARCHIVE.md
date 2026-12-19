@@ -1,10 +1,9 @@
 # Daily archive (since Dec 18, 2026)
 
-Asked for by Dr. David Dosa (UMass), Dec 18, 2026: "Do you have a repository where you store this information day by day?"
-Now we do. The archive is a dated, append-only record of tonight's winter alerts and the nursing homes inside them,
+A researcher asked us on Dec 18, 2026 whether we keep this information day by day. Now we do. The archive is a dated, append-only record of tonight's winter alerts and the nursing homes inside them,
 so a researcher can later test whether homes cited for emergency power did worse during a storm.
 
-- Folder: [`archive/`](https://github.com/Vedu-2011/lights-on/tree/main/archive) in the public repo (public data only: NWS alerts, CMS citation flags).
+- Folder: `archive/` in the public repo (https://github.com/Vedu-2011/lights-on; the 6-hour job pushes to branch `data/archive`, see below) (public data only: NWS alerts, CMS citation flags).
 - One file per run: `archive/YYYY-MM-DD/HHMM-tonight.json` (date and time in **UTC**). Over 1 MB it is saved as `.json.gz` instead.
 - Append-only: a run never edits or deletes an old file. It refuses to write if the file name already exists.
 - Runs every 6 hours on the Mac (see "Run it every 6 hours"), or by hand: `npm run archive:snapshot`.
@@ -44,8 +43,8 @@ A file is a snapshot of what NWS listed at `capturedAt`; alerts that ended befor
 - This file records exposure (who was under an alert), not outcomes. Outcomes (outages, evacuations, deaths) need another source joined on `ccn` and time.
 
 ## Run it every 6 hours (planner installs this, not the builder)
-Use a **separate clone** so the job never touches a working branch (it does `git commit` and `git push`):
-1. `git clone https://github.com/Vedu-2011/lights-on.git ~/Hackathons/_data/lightson-archive && cd ~/Hackathons/_data/lightson-archive && npm ci`
+Use a **separate clone** so the job never touches a working branch. It merges the latest `main` (so the code and CMS data are current), saves one file, commits only `archive/`, and pushes to the branch `data/archive` (never `main`; the planner merges that branch into `main` when wanted):
+1. `git clone https://github.com/Vedu-2011/lights-on.git ~/Hackathons/_data/lightson-archive && cd ~/Hackathons/_data/lightson-archive && git checkout -b data/archive origin/main && npm ci`
 2. Copy `scripts/archive/com.lightson.archive.plist` to `~/Library/LaunchAgents/`, then replace `REPO_PATH` (the clone above) and `NODE_BIN_DIR` (the folder from `dirname $(which node)`).
 3. `plutil -lint ~/Library/LaunchAgents/com.lightson.archive.plist && launchctl load ~/Library/LaunchAgents/com.lightson.archive.plist`
 4. Check: `tail /tmp/lightson-archive.log /tmp/lightson-archive.err`, and a new file appears in `archive/` every 6 hours.

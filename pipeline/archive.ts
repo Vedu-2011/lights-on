@@ -63,7 +63,7 @@ function obj(value: unknown): Obj | undefined {
 }
 
 function isoOrNull(value: unknown): string | null {
-  if (typeof value !== "string") return null;
+  if (typeof value !== "string" || !/^\d{4}-\d\d-\d\dT/.test(value)) return null; // same test as lib/alerts parseNwsAlerts
   const time = Date.parse(value);
   return Number.isFinite(time) ? new Date(time).toISOString() : null;
 }

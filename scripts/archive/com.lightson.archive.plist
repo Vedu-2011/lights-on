@@ -9,7 +9,7 @@
   <array>
     <string>/bin/zsh</string>
     <string>-lc</string>
-    <string>cd "REPO_PATH" &amp;&amp; npm run archive:snapshot &amp;&amp; git add archive &amp;&amp; git commit -m "data: archive snapshot" -- archive &amp;&amp; git pull --rebase -q &amp;&amp; git push origin HEAD</string>
+    <string>cd "REPO_PATH" &amp;&amp; git pull --no-rebase --no-edit -q origin main &amp;&amp; npm run archive:snapshot &amp;&amp; git add archive &amp;&amp; git commit -m "data: archive snapshot" -- archive &amp;&amp; git push origin HEAD:data/archive</string>
   </array>
   <key>EnvironmentVariables</key>
   <dict>
