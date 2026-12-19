@@ -46,6 +46,9 @@ export async function GET(request: Request, { params }: Ctx) {
     citedCount: c.lampCited,
     alertHeadline: alert?.headline ?? null,
     alertUntil: alert ? formatStamp(alert.expires) : null,
+    otherEvents: alert ? alert.events.filter((e) => e !== alert.headline) : [],
+    savedAt: alert && saved && alerts.asOf ? formatStamp(alerts.asOf) : null,
+    feedAnswered: alerts.source !== "none" || alert !== null,
     noAlertText,
     sample: dataSource() === "sample",
   };

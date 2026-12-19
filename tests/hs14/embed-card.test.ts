@@ -63,6 +63,24 @@ describe("embed card", () => {
     expect(renderEmbedCard({ ...base, sample: true })).toContain("Sample data");
   });
 
+  it("says 'an' before a vowel and names the last end time when there are several events", () => {
+    const html = renderEmbedCard({ ...base, alertHeadline: "Ice Storm Warning", otherEvents: ["Wind Advisory"] });
+    expect(html).toContain("Under an Ice Storm Warning · also Wind Advisory · the last one ends Sat 6 AM");
+    expect(html).not.toContain("until Sat 6 AM");
+  });
+
+  it("says the alert is from the last saved copy and may have ended", () => {
+    const html = renderEmbedCard({ ...base, savedAt: "Fri 5 PM" });
+    expect(html).toContain("from the last saved NWS copy (Fri 5 PM), may have ended");
+  });
+
+  it("shows a dash, not a 0, when the alert feed gave nothing", () => {
+    const html = renderEmbedCard({ ...base, alertHeadline: null, alertUntil: null, feedAnswered: false });
+    expect(html).toContain("<b>–</b>");
+    expect(html).toContain("not known right now");
+    expect(html).not.toContain("<b>0</b>");
+  });
+
   it("parses the theme and escapes", () => {
     expect(parseTheme("dark")).toBe("dark");
     expect(parseTheme("pink")).toBe("auto");

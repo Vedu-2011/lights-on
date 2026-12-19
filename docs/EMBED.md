@@ -18,7 +18,7 @@ Change `53033` to your county's 5-digit FIPS code (state 2 digits + county 3 dig
 ## Options
 
 - `?theme=light` or `?theme=dark` forces a look. With no option the card follows the visitor's light/dark setting.
-- Height: 300 px fits the card on a phone. Raise it if your page zooms text.
+- Height: 300 px fits the card in a normal-width column. Raise it (try 360) for a narrow phone column or if your page zooms text.
 
 ## What it does and does not do
 

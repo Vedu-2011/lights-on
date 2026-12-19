@@ -18,10 +18,16 @@ export type EmbedCardData = {
   citedCount: number;
   /** Headline of the alert covering the county, or null. */
   alertHeadline: string | null;
-  /** Plain "until ..." time for the alert, already formatted. */
+  /** Plain end time for the alert (latest end across all its events), already formatted. */
   alertUntil: string | null;
+  /** Other events active in the county besides the headline one. */
+  otherEvents?: string[];
+  /** Set when the alert comes from the last saved NWS copy (the live feed did not answer): "Dec 18, 6:30 PM PT". */
+  savedAt?: string | null;
   /** Sentence shown when there is no alert (says if the feed was down). */
   noAlertText: string;
+  /** False when the NWS feed gave nothing at all (no live, saved or sample copy). Default true. */
+  feedAnswered?: boolean;
   sample: boolean;
 };
 
@@ -64,12 +70,19 @@ function css(theme: EmbedTheme): string {
 export function renderEmbedCard(d: EmbedCardData, theme: EmbedTheme = "auto"): string {
   const place = `${d.countyFull}, ${d.stateName}`;
   const href = `${SITE_URL}/county/${encodeURIComponent(d.fips)}`;
+  const others = d.otherEvents ?? [];
+  const article = d.alertHeadline && /^[AEIOU]/i.test(d.alertHeadline) ? "an" : "a";
+  const until = d.alertUntil ? (others.length ? ` · the last one ends ${esc(d.alertUntil)}` : ` until ${esc(d.alertUntil)}`) : "";
+  const alsoText = others.length ? ` · also ${others.map(esc).join(", ")}` : "";
+  const saved = d.savedAt ? ` · from the last saved NWS copy (${esc(d.savedAt)}), may have ended` : "";
   const alertLine = d.alertHeadline
-    ? `<p class="alert">Under a ${esc(d.alertHeadline)}${d.alertUntil ? ` until ${esc(d.alertUntil)}` : ""}</p>`
+    ? `<p class="alert">Under ${article} ${esc(d.alertHeadline)}${alsoText}${until}${saved}</p>`
     : `<p class="quiet">${esc(d.noAlertText)}</p>`;
+  // With no alert and no live feed we cannot count homes inside an alert, so show a dash, not a measured 0.
+  const feedKnown = d.alertHeadline !== null || d.feedAnswered !== false;
   const nums = d.homeCount
-    ? `<ul class="nums"><li><b>${d.alertHeadline ? d.homeCount.toLocaleString("en-US") : "0"}</b><span>${
-        d.alertHeadline ? (d.homeCount === 1 ? "nursing home inside the alert now" : "nursing homes inside the alert now") : "homes inside an alert now"
+    ? `<ul class="nums"><li><b>${d.alertHeadline ? d.homeCount.toLocaleString("en-US") : feedKnown ? "0" : "–"}</b><span>${
+        d.alertHeadline ? (d.homeCount === 1 ? "nursing home inside the alert now" : "nursing homes inside the alert now") : feedKnown ? "homes inside an alert now" : "homes inside an alert: not known right now"
       }</span></li><li class="c"><b>${d.citedCount.toLocaleString("en-US")}</b><span>${
         d.citedCount === 1 ? "was" : "were"
       } cited for emergency power or supplies</span></li></ul>`
