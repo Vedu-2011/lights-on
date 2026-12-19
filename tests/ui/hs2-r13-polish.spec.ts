@@ -48,7 +48,7 @@ for (const width of [375, 1440]) {
 test("storm page says its two numbers right under the title, matching the whole-storm facts", async ({ page }) => {
   await page.goto("/storm/uri-2021");
   const lead = ((await page.locator("h1 + p").innerText()) ?? "").replace(/\s+/g, " ");
-  const m = lead.match(/([\d,]+) nursing homes were in counties under a winter alert.*?([\d,]+) of them were cited/);
+  const m = lead.match(/([\d,]+) nursing homes across the US were in counties under a winter alert.*?([\d,]+) of them were cited/);
   expect(m, lead).not.toBeNull();
   const facts = (await page.locator("main").innerText()).replace(/\s+/g, " ");
   expect(facts).toContain(`${m![1]} nursing homes in counties under a winter alert at some point`);

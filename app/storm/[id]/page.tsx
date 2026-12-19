@@ -43,7 +43,7 @@ async function StormBody({ params }: Props) {
       <p className={styles.crumb}><Link href="/">Lights On</Link> / Storm replays</p>
       <h1 className={styles.title}>{NAMES[id]}</h1>
       <p className={styles.headline}>
-        <b>{fmt(replay.total.homes)}</b> nursing homes were in counties under a winter alert during this storm.{" "}
+        <b>{fmt(replay.total.homes)}</b> nursing homes across the US were in counties under a winter alert during this storm.{" "}
         <b className={styles.lamp}>{fmt(replay.total.citedHomes)}</b> of them were cited for emergency power or supplies in the 3 years up
         to Dec 2, 2026. Press play to watch the alerts spread.
       </p>
