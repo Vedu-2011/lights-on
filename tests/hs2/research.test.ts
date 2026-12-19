@@ -96,7 +96,7 @@ describe("limits list (fix #8)", () => {
     const groups = [SURVEYS.one, SURVEYS.twoOrMore, SURVEYS.none];
     expect(groups.reduce((a, g) => a + g.homes, 0)).toBe(n.homes);
     expect(groups.reduce((a, g) => a + g.cited, 0)).toBe(n.lampCited);
-  });
+  }, 60_000); // the first import loads the full CMS file; under a busy machine that takes longer than 5 s
 
   test("never says unsafe or dangerous", async () => {
     const { readFileSync } = await import("node:fs");
