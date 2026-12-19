@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { Suspense } from "react";
 import { FindSearch } from "@/components/find/FindSearch";
 import { Questions } from "@/components/find/Questions";
@@ -16,13 +16,22 @@ type Props = { searchParams: Promise<{ q?: string | string[] }> };
 
 /**
  * Old links and the plain search form go to /find?q=… . Send those readers to the /search/<q> page, which works
- * without JavaScript. (This used to be a route handler; the page now lives at the same address.)
+ * without JavaScript. A page cannot send a 303 once it streams, so this uses a meta refresh (works with and without
+ * JavaScript) plus a link. (/find used to be a route handler; the page now lives at the same address.)
  */
 async function LegacyQuery({ searchParams }: Props) {
   const raw = (await searchParams).q;
   const q = (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, MAX_QUERY) ?? "";
-  if (q.length >= 2) redirect(`/search/${encodeURIComponent(q)}`);
-  return null;
+  if (q.length < 2) return null;
+  const to = `/search/${encodeURIComponent(q)}`;
+  return (
+    <>
+      <meta httpEquiv="refresh" content={`0;url=${to}`} />
+      <p className="sevkey" role="status">
+        Taking you to the results… <Link href={to}>Open them now</Link>
+      </p>
+    </>
+  );
 }
 
 export default function Page({ searchParams }: Props) {
