@@ -26,6 +26,6 @@ export async function GET(req: Request, ctx: { params: Promise<{ view: string }>
   }
   if (!map) return new Response("No map shape for this place.", { status: 404 });
   return new Response(renderMapSvg(map), {
-    headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": mapCacheHeader(req.url, alerts.asOf) },
+    headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": mapCacheHeader(req.url) },
   });
 }
