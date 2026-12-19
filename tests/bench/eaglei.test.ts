@@ -85,3 +85,50 @@ describe("EAGLE-I step series", () => {
     expect(stepSeries([at("01005", 40, "2021-02-15T00:00:00Z")], steps, new Map())).toEqual({});
   });
 });
+
+import { assertUtcSteps, checkInterval, expectedSlots, type Window } from "../../bench/eaglei/compute";
+
+describe("EAGLE-I: missing is not zero, UTC, fixed 15-minute step", () => {
+  const win: Window = { startIso: "2021-02-13T00:00:00.000Z", endIso: "2021-02-13T01:00:00.000Z" }; // 5 slots
+  const row = (fips: string, time: string, customersOut = 10) => ({ fips, customersOut, time });
+
+  it("a county with no row in the window is absent (no data), never a zero row", () => {
+    const counties = summarize([row("48001", "2021-02-13T00:00:00Z")], win, new Map([["48001", 100], ["48003", 100]]));
+    expect(counties.map((c) => c.fips)).toEqual(["48001"]);
+  });
+
+  it("reports rows listed out of rows expected, and customer-hours sum only the listed rows", () => {
+    const [c] = summarize([row("48001", "2021-02-13T00:00:00Z", 40), row("48001", "2021-02-13T00:45:00Z", 40)], win, null);
+    expect(c).toMatchObject({ rowsListed: 2, rowsExpected: 5, customerHoursOut: 20 });
+  });
+
+  it("counts 15-minute slots including both ends", () => {
+    expect(expectedSlots(win)).toBe(5);
+  });
+
+  it("flags a snapshot that is not on the 15-minute grid, and a whole-window gap", () => {
+    const check = checkInterval(["2021-02-13T00:00:00Z", "2021-02-13T00:20:00Z", "2021-02-13T01:00:00Z"], win);
+    expect(check).toMatchObject({ expectedSlots: 5, snapshotsFound: 2, offGrid: 1, emptySlots: 3, longestEmptyRunMinutes: 45 });
+  });
+
+  it("passes a clean grid", () => {
+    const times = [0, 15, 30, 45, 60].map((m) => new Date(Date.parse(win.startIso) + m * 60000).toISOString());
+    expect(checkInterval(times, win)).toMatchObject({ offGrid: 0, emptySlots: 0 });
+  });
+
+  it("refuses storm steps that are not UTC, and reads only UTC-style file times", () => {
+    expect(() => assertUtcSteps(["2021-02-13T00:00:00.000Z"])).not.toThrow();
+    expect(() => assertUtcSteps(["2021-02-13T00:00:00-06:00"])).toThrow(/not UTC/);
+    expect(parseTime("2021-02-13 00:00:00-06:00")).toBeNull();
+    expect(parseTime("2021-02-13 00:00:00")).toBe("2021-02-13T00:00:00Z");
+  });
+
+  it("the committed outage files are on a fixed 15-minute grid, in UTC", async () => {
+    for (const id of ["uri-2021", "elliott-2022"]) {
+      const data = JSON.parse((await import("node:fs")).readFileSync(new URL(`../../lib/data/outages/${id}.json`, import.meta.url), "utf8"));
+      expect(data.timeZone).toBe("UTC");
+      expect(data.intervalCheck.offGrid).toBe(0);
+      expect(data.counties.every((c: { rowsListed: number; rowsExpected: number }) => c.rowsListed > 0 && c.rowsListed <= c.rowsExpected)).toBe(true);
+    }
+  });
+});

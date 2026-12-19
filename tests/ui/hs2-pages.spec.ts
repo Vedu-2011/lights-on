@@ -68,7 +68,7 @@ test("call list rows: order, plain reason, Care Compare link, no raw ALL CAPS or
   expect(text).not.toMatch(/\b\d+\.\d+ residents/);
   expect(text).not.toMatch(/\bK09\d\d\b|\bE00\d\d\b/);
   expect(text).not.toMatch(/still open|not fixed/i);
-  await expect(page.getByText(/any power or heat citation \(including generator tests\)/).first()).toBeVisible();
+  await expect(page.getByText(/any power or (heat|emergency-supply) citation \(including generator tests\)/).first()).toBeVisible();
 });
 
 test("call list and header strip show the same alert time", async ({ page }) => {
@@ -183,7 +183,7 @@ test("round 6: call list follows the rank order — chip and the citation that s
   await page.goto("/for-responders");
   const rows = page.locator(HOME_ROWS);
   test.skip((await rows.count()) === 0, "no alerted homes right now");
-  await expect(rows.first()).toContainText(/Cited for emergency power or heat|Other power or heat citation/);
+  await expect(rows.first()).toContainText(/Cited for emergency power or supplies|Other power or emergency-supply citation/);
   await expect(rows.first()).toContainText("Set the order:");
   // Any undated power/heat citation outranks every dated one, so if one exists it is row 1.
   const undated = await page.locator(HOME_ROWS, { hasText: "Set the order:" }).filter({ hasText: /No correction date listed/ }).count();

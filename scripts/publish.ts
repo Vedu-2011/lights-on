@@ -151,7 +151,7 @@ export async function buildSnapshot(releaseDir: string, censusPath: string, nber
 
   // Covariates (ownership, chain, urban) also live in their own file, for the same reason.
   const covariates: Record<string, Covariates> = {};
-  for (const [ccn, row] of providers) covariates[ccn] = covariatesFromRow(row);
+  for (const [ccn, row] of providers) covariates[ccn] = covariatesFromRow(row, window);
 
   // Phones live in their own file so homes.json stays under its size cap.
   const phones: Record<string, string> = {};

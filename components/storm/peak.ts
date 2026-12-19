@@ -7,7 +7,7 @@ export type PeakFrame = {
 };
 
 /**
- * Pure: the snapshot the replay opens on. Uri (Texas focus) = most Texas homes cited for emergency power or heat
+ * Pure: the snapshot the replay opens on. Uri (Texas focus) = most Texas homes cited for emergency power or supplies
  * under a warning, then most Texas warning counties. Otherwise = most cited homes under any alert, then most counties.
  * Ties go to the earliest snapshot. Empty list → 0.
  */

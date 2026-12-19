@@ -1,0 +1,11 @@
+# Live numbers for make-voice-v6.py, read from https://lights-on-theta.vercel.app on Fri Dec 18, 2026 ~4:15 PM PT (NWS strip 4:03 PM PT).
+# They WILL change by recording day: reread "/" and the county page, edit this file, rerun make-voice-v6.py.
+[N] = 147
+[M] = 203
+[K] = 19
+[county name] = Yakima County, Washington
+[home name] = Sunnyside Healthcare Center
+[tag in plain words] = a problem with its emergency supplies plan
+[date] = November 25th, 2025
+[corrected on date / no correction date listed] = corrected on December 15th, 2025
+[48] = 48

@@ -57,12 +57,12 @@ async function StormBody({ params }: Props) {
             citedByFips: replay.outage.citedByFips,
             key: (
               <p className={styles.key}>
-                <span><i className={`${styles.sw} ${styles.swNone}`} />No outage row listed</span>
+                <span><i className={`${styles.sw} ${styles.swNone}`} />No data (no row listed)</span>
                 <span><i className={`${styles.sw} ${styles.swOut1}`} />Under 1% of customers out</span>
                 <span><i className={`${styles.sw} ${styles.swOut2}`} />1% to 10%</span>
                 <span><i className={`${styles.sw} ${styles.swOut3}`} />10% to 50%</span>
                 <span><i className={`${styles.sw} ${styles.swOut4}`} />50% or more</span>
-                <span><i className={`${styles.sw} ${styles.swDot}`} />Home cited for emergency power or heat, in a county with 10% or more out</span>
+                <span><i className={`${styles.sw} ${styles.swDot}`} />Home cited for emergency power or supplies, in a county with 10% or more out</span>
               </p>
             ),
           }
@@ -72,7 +72,7 @@ async function StormBody({ params }: Props) {
           <p className={styles.key}>
             <span><i className={`${styles.sw} ${styles.swAlert}`} />Advisory or watch</span>
             <span><i className={`${styles.sw} ${styles.swWarn}`} />Warning</span>
-            <span><i className={`${styles.sw} ${styles.swDot}`} />Home cited for emergency power or heat, inside an alert</span>
+            <span><i className={`${styles.sw} ${styles.swDot}`} />Home cited for emergency power or supplies, inside an alert</span>
             <span><i className={`${styles.sw} ${styles.swDim}`} />Same, no alert now</span>
           </p>
         }
@@ -85,19 +85,19 @@ async function StormBody({ params }: Props) {
         </div>
         <div className={styles.fact}>
           <b className={styles.lamp}>{fmt(replay.total.citedHomes)}</b>
-          <span>of them cited for emergency power or heat (E0041 or E0015) in the last 3 years</span>
+          <span>of them cited for emergency power or supplies (E0041 or E0015) in the last 3 years</span>
         </div>
         <div className={styles.fact}>
           <b>{fmt(replay.total.anyHomes)}</b>
-          <span>with any power or heat citation (including generator tests)</span>
+          <span>with any power or emergency-supply citation (including generator tests)</span>
         </div>
         {replay.texasTotal && (
           <div className={styles.fact}>
             <b>{fmt(replay.texasTotal.citedHomes)}</b>
             <span>
-              homes cited for emergency power or heat, out of {fmt(replay.texasTotal.homes)} nursing homes in the{" "}
+              homes cited for emergency power or supplies, out of {fmt(replay.texasTotal.homes)} nursing homes in the{" "}
               {fmt(replay.texasTotal.counties)} Texas counties that got a warning ({fmt(replay.texasTotal.anyHomes)} with any power or
-              heat citation, including generator tests).{" "}
+              emergency-supply citation, including generator tests).{" "}
               {wsw === replay.texasTotal.counties
                 ? `Every one of these ${fmt(wsw)} counties had a Winter Storm Warning at some point in the storm.`
                 : `${fmt(wsw)} of them had a Winter Storm Warning at some point in the storm.`}
@@ -108,7 +108,8 @@ async function StormBody({ params }: Props) {
       <p className={styles.sub}>
         Each step is a snapshot of the alerts in effect, six hours apart. Times are {view.zoneName}
         {isUri ? " (most of Texas; El Paso is one hour earlier)" : " (the East Coast)"}. Homes are counted from the CMS file released Dec 2, 2026 (survey dates Dec 2, 2023
-        to Dec 2, 2026). <Link href="/method">How this works</Link>.
+        to Dec 2, 2026). Each home is counted once, in the county it sits in, and the{" "}
+        <Link href="/developers">storm API</Link> gives these same totals. <Link href="/method">How this works</Link>.
       </p>
       {replay.outage && (
         <>
@@ -120,13 +121,13 @@ async function StormBody({ params }: Props) {
             to the snapshot, divided by the number of customers the dataset models for that county.
           </p>
           <p className={styles.sub}>
-            {replay.outage.coverageWords} A county with no row means zero customers out or a gap in collection; the file cannot tell which. In some
+            {replay.outage.coverageWords} A county with no row is shown as no data, not as zero: the file leaves out a county when nobody is out and also when collection failed, and cannot tell which. In some
             counties the count listed out is bigger than the modeled number of customers, so the map shows those as 50% or more. The citations on
             the homes are today&rsquo;s, laid over this storm.
           </p>
           <p className={styles.sub}>
             <b>{replay.outage.finding.over10}</b> of the <b>{replay.outage.finding.counties}</b>{" "}
-            {isUri ? "Texas counties in the warning area" : "counties under an alert"} that have a home cited for emergency power or heat had 10% or
+            {isUri ? "Texas counties in the warning area" : "counties under an alert"} that have a home cited for emergency power or supplies had 10% or
             more of customers out at the worst moment.
           </p>
         </>

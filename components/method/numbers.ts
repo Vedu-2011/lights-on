@@ -19,7 +19,7 @@ export type MethodNumbers = {
   lampCited: number;
   /** Any power or heat citation, including generator tests. */
   anyCited: number;
-  /** Homes in each rank step of lib/data/rank.ts (5 = no power or heat citation). */
+  /** Homes in each rank step of lib/data/rank.ts (5 = no power or emergency-supply citation). */
   tiers: Record<Tier, number>;
   tags: Record<string, { citations: number; homes: number }>;
   /** States with MIN_STATE_HOMES+ homes, lowest share of E0041/E0015-cited homes first. */
