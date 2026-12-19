@@ -60,3 +60,25 @@ npx -y lighthouse@12 http://localhost:3036/county/48201 --preset=desktop --chrom
 - Only one run per page and size, no median of three.
 - Real phone on real mobile data: not tested. The live site on Vercel: not tested (no deploys allowed today; this is a local build).
 - Pages not in this list (`/method`, `/check`-style pages, other counties, other storms) were not run through Lighthouse. The e2e sweep (see TEST-SWEEP-R10.md) covers them for errors and accessibility, not speed.
+
+## After the fixes (Dec 18, hs7, branch `feat/hs7-perf`)
+
+Done: fix 1+2 (county "Show all" list is now a server `<details>`; only a tiny client piece opens it for `?show=all`),
+fix 3 (versioned map pictures cached a year), fix 4 (`experimental.inlineCss`), fix 5a (`browserslist` = phones from 2023 on).
+Not done: fix 5b (load the forecast widget only when scrolled into view). It changes the home page layout and the load was too
+high to measure it safely; left for the planner.
+
+Same Lighthouse phone preset, local `next build && next start -p 3037`. The MacBook was busy (load 50–130), so TBT jumps a lot
+between runs; the first run of `/storm/uri-2021` (50) and `/research` (68) hit a busy moment, the rerun is shown.
+
+| Page | Phone speed before → after | Biggest paint before → after | Blocked time before → after |
+|---|---|---|---|
+| `/` | 87 → **91** | 2.9 s → 1.8 s | 350 ms → 350 ms |
+| `/storm/uri-2021` | 86 → **90** (rerun) | 3.0 s → 3.0 s | 340 ms → 240 ms |
+| `/research` | 95 → **93** (rerun; noise, TBT 140 ms) | 3.0 s → 3.0 s | 0 ms → 140 ms |
+| `/county/48201` | 69 → **83** | 3.3 s → 2.0 s | 1,030 ms → 650 ms |
+
+Map picture header now `max-age=31536000, immutable`. Page styles are inside the HTML (no blocking style links).
+Checks: tsc clean; vitest 403/404 (the 1 miss is `tests/hs2/research.test.ts` "survey-count groups" timing out at the default 5 s
+under load; passes with `--testTimeout=30000`, unrelated to these changes); `next build` OK.
+One run per row, so treat gains under about 5 points as noise.

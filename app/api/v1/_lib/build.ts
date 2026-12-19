@@ -24,7 +24,7 @@ import {
   type CountySummary,
   type LoadedAlerts,
 } from "@/lib/data";
-import { buildExposure, type CountyExposure, type StormSteps } from "@/lib/alerts/exposure";
+import { buildExposure, type AlertLevel, type CountyExposure, type StormSteps } from "@/lib/alerts/exposure";
 import { OUTAGE_SOURCE, loadOutage, outageFor, type CountyOutage } from "@/lib/alerts/outage";
 import { countHomesByReplayCounty, groupByReplayCounty, stormNumbers } from "@/lib/alerts/storm-numbers";
 import { MetaSchema, type Citation, type CountyAlert, type Home } from "@/lib/schema";
@@ -90,6 +90,7 @@ function countyRow(c: CountySummary, areas: AlertAreas | undefined, homesFor: (f
     ...insideCounts(homesFor(c.fips), areas, c.fips),
     ...placeOut(c.fips),
     alert: alertOut(c.alert),
+    level: c.level,
     homes: c.homes,
     cited: c.lampCited,
     anyPowerHeat: c.anyCited,
@@ -100,9 +101,13 @@ function countyRow(c: CountySummary, areas: AlertAreas | undefined, homesFor: (f
 }
 
 function countyList(alerts: CountyAlert[], areas?: AlertAreas, homesFor?: (fips: string) => Home[]) {
-  const { counties, totals } = joinAlerts(alerts, homesFor, areas);
+  const { counties, totals, byLevel } = joinAlerts(alerts, homesFor, areas);
   const rows = counties.map((c) => countyRow(c, areas, homesFor));
   const sum = (pick: (r: (typeof rows)[number]) => number) => rows.reduce((n, r) => n + pick(r), 0);
+  const levelOut = (l: AlertLevel) => {
+    const b = byLevel[l];
+    return { counties: b.counties, homes: b.homes, cited: b.lampCited, inside: { homes: b.inside.homes, cited: b.inside.lampCited, anyPowerHeat: b.inside.anyCited } };
+  };
   return {
     totals: {
       counties: totals.counties,
@@ -111,6 +116,7 @@ function countyList(alerts: CountyAlert[], areas?: AlertAreas, homesFor?: (fips:
       anyPowerHeat: totals.anyCited,
       inside: { homes: sum((r) => r.inside.homes), cited: sum((r) => r.inside.cited), anyPowerHeat: sum((r) => r.inside.anyPowerHeat) },
       countyOnly: sum((r) => r.countyOnly),
+      byLevel: { warning: levelOut("warning"), watch: levelOut("watch"), advisory: levelOut("advisory") },
     },
     counties: rows,
   };
@@ -137,6 +143,8 @@ const outageOut = (row: CountyOutage | null) =>
     ? {
         peakCustomersOut: row.peakCustomersOut,
         customerHoursOut: row.customerHoursOut,
+        rowsListed: row.rowsListed,
+        rowsExpected: row.rowsExpected,
         peakShare: row.peakShare,
         hoursAtLeast10Pct: row.hoursAtLeast10Pct,
         peakOverModeledTotal: row.peakShare !== null && row.peakShare > 1,
@@ -181,7 +189,7 @@ export function stormBody(storm: StormWithSteps): z.input<typeof StormBodySchema
 export const EXPOSURE_NOTE =
   "Exposure comes from 6-hour snapshots of the alerts, so hours are counts of snapshots x 6 and can be off by up to 6 hours. Citations are today's (CMS, Dec 2026) laid over a past storm, not what inspectors knew then. Rules: docs/EXPOSURE.md.";
 export const OUTAGE_NOTE =
-  "Power outages are EAGLE-I county counts (Brelsford et al. 2024) divided by that dataset's modeled customers per county. A missing 15-minute row means zero out OR a gap in collection. In some counties the model total is smaller than the number listed out (peakOverModeledTotal).";
+  "Power outages are EAGLE-I county counts (Brelsford et al. 2024) divided by that dataset's modeled customers per county. A missing 15-minute row means zero out OR a gap in collection, so outage is null (no data) for a county with no row, and customerHoursOut sums only the rows listed (rowsListed of rowsExpected). Times are UTC. In some counties the model total is smaller than the number listed out (peakOverModeledTotal).";
 
 /** Rank tier from lib/data/rank.ts (1–4); null = no power or heat citation. */
 function priorityOf(home: Home, cites: Citation[]) {
@@ -209,10 +217,10 @@ function homeRow(home: Home, rank: number, cites: Citation[], inside: ReturnType
     residents: wholeResidents(home.residents),
     beds: home.beds,
     phone: digits && display ? { digits, display } : null,
-    cited: isCited(home),
+    countsInHeadline: isCited(home),
     anyPowerHeat: anyPowerHeat(home),
     priority: priorityOf(home, cites),
-    tags: [...new Set(home.tags)].map((tag) => ({ tag, label: tagInfo(tag).label, cited: tagInfo(tag).cited })),
+    tags: [...new Set(home.tags)].map((tag) => ({ tag, label: tagInfo(tag).label, countsInHeadline: tagInfo(tag).countsInHeadline })),
     ...inside,
     links: { api: `/api/v1/home/${home.ccn}`, page: `/home/${home.ccn}` },
   };
@@ -247,7 +255,7 @@ function citationRow(c: Citation): z.input<typeof CitationRowSchema> {
   return {
     tag: c.tag,
     label: info.label,
-    cited: info.cited,
+    countsInHeadline: info.countsInHeadline,
     inspected: c.date,
     severity: c.scopeSeverity,
     severityWords: severityWords(c.scopeSeverity),

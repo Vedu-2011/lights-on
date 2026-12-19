@@ -96,6 +96,8 @@ describe("GET /api/v1/tonight", () => {
       anyPowerHeat: 3,
       inside: { homes: 4, cited: 2, anyPowerHeat: 3 },
       countyOnly: 0,
+      // Both sample counties have a warning (Blizzard, Extreme Cold): the split puts them all under warnings (hs1 r10).
+      byLevel: { warning: { counties: 2, homes: 4, cited: 2, inside: { homes: 4, cited: 2, anyPowerHeat: 3 } }, watch: { counties: 0, homes: 0, cited: 0, inside: { homes: 0, cited: 0, anyPowerHeat: 0 } }, advisory: { counties: 0, homes: 0, cited: 0, inside: { homes: 0, cited: 0, anyPowerHeat: 0 } } },
     });
   });
 
@@ -126,16 +128,16 @@ describe("GET /api/v1/county/[fips]", () => {
     expect(first).toMatchObject({
       rank: 1,
       name: "Madeup Hills Nursing",
-      cited: true,
+      countsInHeadline: true,
       residents: 101,
       phone: { digits: "5550100123", display: "(555) 010-0123" },
       priority: { group: 1 },
     });
     expect(first.priority.reason).toMatch(/no correction date listed/);
     expect(first.tags).toEqual(
-      expect.arrayContaining([{ tag: "E0041", label: "Emergency power", cited: true }]),
+      expect.arrayContaining([{ tag: "E0041", label: "Emergency power", countsInHeadline: true }]),
     );
-    expect(second).toMatchObject({ rank: 2, cited: false, anyPowerHeat: false, phone: null, priority: { group: null } });
+    expect(second).toMatchObject({ rank: 2, countsInHeadline: false, anyPowerHeat: false, phone: null, priority: { group: null } });
     expect(body.data.cms.release).toBe("2026-12-02");
   });
 
@@ -165,7 +167,7 @@ describe("GET /api/v1/home/[ccn]", () => {
       name: "Example Pines Care Center",
       county: { fips: "99001" },
       residents: 81,
-      cited: true,
+      countsInHeadline: true,
     });
     expect(body.home.rank).toBeUndefined();
     expect(body.alert).toMatchObject({ headline: "Blizzard Warning" });
@@ -219,6 +221,7 @@ describe("GET /api/v1/storm/[id]", () => {
       anyPowerHeat: 1,
       inside: { homes: 2, cited: 1, anyPowerHeat: 1 },
       countyOnly: 0,
+      byLevel: { warning: { counties: 1, homes: 2, cited: 1, inside: { homes: 2, cited: 1, anyPowerHeat: 1 } }, watch: { counties: 0, homes: 0, cited: 0, inside: { homes: 0, cited: 0, anyPowerHeat: 0 } }, advisory: { counties: 0, homes: 0, cited: 0, inside: { homes: 0, cited: 0, anyPowerHeat: 0 } } },
     });
   });
 

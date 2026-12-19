@@ -39,7 +39,7 @@ export async function SiteFooter() {
           <dt>Citations</dt>
           <dd>
             {citationFiles.map((f) => fileNames[f.id] ?? f.id).join(" and ") || "CMS deficiency files"} ·{" "}
-            {formatCount(meta.counts.citations)} power and heat citations kept ({formatDay(meta.window.from)} to{" "}
+            {formatCount(meta.counts.citations)} power and emergency-supply citations kept ({formatDay(meta.window.from)} to{" "}
             {formatDay(meta.window.through)})
           </dd>
           <dt>Alerts</dt>

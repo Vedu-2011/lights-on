@@ -28,7 +28,7 @@ export type StormView = {
 export type OutageView = {
   /** Per map county, one digit per snapshot: 0 no row listed, 1 under 1%, 2 1–10%, 3 10–50%, 4 50% or more of customers out. */
   cells: MapCell[];
-  /** Homes cited for emergency power or heat per map county (for the "cited homes in a hard-hit county" line). */
+  /** Homes cited for emergency power or supplies per map county (for the "cited homes in a hard-hit county" line). */
   citedByFips: Record<string, number>;
   /** The one outage number (see lib/alerts/outage-finding.ts and docs/FINDINGS.md). */
   finding: BigOutageFinding;
@@ -103,4 +103,10 @@ export async function loadStormView(id: StormId): Promise<StormView | null> {
     stormWarningCounties: stormWarningCounties(storm, view.state),
     outage: outageView(storm, id, map.counties.map((c) => c.fips), homes, view.state),
   };
+}
+
+/** The Uri outage finding and its coverage words, for /research (same cached view the storm page uses). */
+export async function uriOutage(): Promise<OutageView | null> {
+  const view = await loadStormView("uri-2021");
+  return view?.outage ?? null;
 }

@@ -4,7 +4,7 @@ import { countyShare, homeShare, noAlertKicker, stormShare, tonightShare } from 
 describe("share card words", () => {
   it("tonight: counts in one sentence with the data dates", () => {
     const t = tonightShare({ counties: 12, homes: 340, lampCited: 9, inside: { homes: 104, lampCited: 1 } }, "live", "Thu Dec 17, 6:00 PM PT", "Dec 1, 2026");
-    expect(t.sentence).toBe("12 counties are under winter alerts. 104 nursing homes are inside the warned areas. 1 was cited by federal inspectors for emergency power or supplies.");
+    expect(t.sentence).toBe("12 counties are under winter alerts. 104 nursing homes are inside the alert areas. 1 was cited by federal inspectors for emergency power or supplies.");
     expect(t.foot).toBe("NWS alerts as of Thu Dec 17, 6:00 PM PT · CMS inspection data released Dec 1, 2026");
   });
 
@@ -20,7 +20,7 @@ describe("share card words", () => {
 
   it("tonight: a saved copy says so, in the past tense", () => {
     const t = tonightShare({ counties: 2, homes: 7, lampCited: 3, inside: { homes: 5, lampCited: 1 } }, "snapshot", "Thu Dec 17, 6:00 PM PT", null);
-    expect(t.sentence).toBe("In the last saved NWS copy, 2 counties were under winter alerts. 5 nursing homes were inside the warned areas. 1 was cited by federal inspectors for emergency power or supplies.");
+    expect(t.sentence).toBe("In the last saved NWS copy, 2 counties were under winter alerts. 5 nursing homes were inside the alert areas. 1 was cited by federal inspectors for emergency power or supplies.");
     expect(t.foot).toContain("(saved copy)");
     expect(tonightShare({ counties: 0, homes: 0, lampCited: 0, inside: { homes: 0, lampCited: 0 } }, "snapshot", null, null).sentence).toMatch(/^The last saved NWS copy showed no/);
   });
@@ -38,7 +38,7 @@ describe("share card words", () => {
 
   it("home: count + the citation that ranks it, never scary words", () => {
     const h = homeShare({ name: "Pinecrest Care", place: "Elm, Maple County, OR", citations: 2, reason: "cited for generator testing, no correction date listed" }, "Dec 1, 2026");
-    expect(h.sentence).toBe("Pinecrest Care: 2 power or heat citations in the last 3 years. Cited for generator testing, no correction date listed.");
+    expect(h.sentence).toBe("Pinecrest Care: 2 power or emergency-supply citations in the last 3 years. Cited for generator testing, no correction date listed.");
     expect(h.sentence).not.toMatch(/unsafe|dangerous/i);
     expect(homeShare({ name: "Oak House", place: "x", citations: 0, reason: "" }, null).sentence).toMatch(/no citations/);
   });

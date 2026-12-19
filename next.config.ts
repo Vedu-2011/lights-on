@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     return [{ source: "/search", has: [{ type: "query", key: "q" }], destination: "/find", permanent: true }];
   },
   partialPrefetching: true,
+  // Put the small page style files into the HTML so they do not block the first paint.
+  experimental: { inlineCss: true },
   turbopack: {
     rules: {
       "*.css": {
