@@ -99,6 +99,7 @@ describe("format + places", () => {
     expect(homeName("MANOR ON THE LAKE")).toBe("Manor on the Lake");
     expect(homeName("HOUSE BY A RIVER")).toBe("House by a River");
     expect(homeName("STAY BY ELM REHAB")).toBe("Stay By Elm Rehab");
+    expect(homeName("CARE ON THE")).toBe("Care On The");
     expect(titleCase("A PLACE TO STAY IN")).toBe("A Place to Stay In");
   });
 });

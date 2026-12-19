@@ -2,10 +2,10 @@ import { ALERT_LEVELS, formatCount, formatStamp, plural, type AlertLevel, type T
 import { LocalStamp } from "./LocalStamp";
 
 /** Plain words for each NWS alert type, strongest first (NWS: warning = happening or about to; watch = possible; advisory = less serious). */
-export const LEVEL_WORDS: Record<AlertLevel, { many: string; one: string; means: string }> = {
-  warning: { many: "Warnings", one: "warning", means: "the storm is happening or about to" },
-  watch: { many: "Watches", one: "watch", means: "a storm is possible" },
-  advisory: { many: "Advisories", one: "advisory", means: "less serious winter weather" },
+export const LEVEL_WORDS: Record<AlertLevel, { many: string; means: string }> = {
+  warning: { many: "Warnings", means: "the storm is happening or about to" },
+  watch: { many: "Watches", means: "a storm is possible" },
+  advisory: { many: "Advisories", means: "less serious winter weather" },
 };
 
 /** "warnings, watches or advisories": only the types that are active right now. */

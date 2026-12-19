@@ -61,7 +61,11 @@ export function titleCase(s: string): string {
   const parts = s.toLowerCase().split(/(\s+|-|\/)/);
   const wordAt = parts.flatMap((w, i) => (/[a-z]/.test(w) ? [i] : []));
   const last = wordAt.at(-1) ?? -1;
-  const nextWord = (i: number): string => parts[wordAt.find((j) => j > i) ?? -1] ?? "";
+  // The next word, only when it is not the last one (a last word is always capitalized: "Care On The").
+  const nextWord = (i: number): string => {
+    const j = wordAt.find((k) => k > i) ?? last;
+    return j < last ? parts[j] : "";
+  };
   const staysSmall = (w: string, i: number): boolean =>
     i > 0 && i < last && SMALL.has(w) && (!SMALL_ONLY_BEFORE_ARTICLE.has(w) || ARTICLES.has(nextWord(i)));
   return parts
