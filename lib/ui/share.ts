@@ -19,14 +19,14 @@ export function cmsFoot(release: string | null): string {
   return release ? `CMS inspection data released ${release}` : "CMS inspection data";
 }
 
-/** `inside` = homes inside the warned areas (the headline, same as /api/v1/tonight totals.inside); homes/lampCited = whole alerted counties. */
+/** `inside` = homes inside the alert areas (the headline, same as /api/v1/tonight totals.inside); homes/lampCited = whole alerted counties. */
 export type TonightCounts = { counties: number; homes: number; lampCited: number; inside: { homes: number; lampCited: number } };
 
 /** Where the alerts came from (same values as LoadedAlerts.source). */
 export type AlertSource = "live" | "snapshot" | "sample" | "none";
 
 const KICKER_TONIGHT = "Tonight's winter alerts";
-const LOOK_UP = "You can still look up any nursing home's power and heat citations.";
+const LOOK_UP = "You can still look up any nursing home's power and emergency-supply citations.";
 
 /** Same three cases as the / headline: feed down, saved copy, live. */
 export function tonightShare(t: TonightCounts, source: AlertSource, alertsAsOf: string | null, release: string | null): ShareText {
@@ -46,7 +46,7 @@ export function tonightShare(t: TonightCounts, source: AlertSource, alertsAsOf: 
     : [t.counties === 1 ? "is" : "are", homes === 1 ? "home is" : "homes are", lampCited === 1 ? "was" : "were"];
   return {
     kicker: saved ? "Last saved copy of the winter alerts" : KICKER_TONIGHT,
-    sentence: `${saved ? "In the last saved NWS copy, " : ""}${plural(t.counties, "county", "counties")} ${is} under winter alerts. ${formatCount(homes)} nursing ${homesAre} inside the warned areas. ${formatCount(lampCited)} ${wasCited} ${CITED}.`,
+    sentence: `${saved ? "In the last saved NWS copy, " : ""}${plural(t.counties, "county", "counties")} ${is} under winter alerts. ${formatCount(homes)} nursing ${homesAre} inside the alert areas. ${formatCount(lampCited)} ${wasCited} ${CITED}.`,
     foot,
   };
 }
@@ -74,8 +74,8 @@ export type HomeShareInput = { name: string; place: string; citations: number; r
 export function homeShare(h: HomeShareInput, release: string | null): ShareText {
   const sentence =
     h.citations === 0
-      ? `${h.name}: no citations about emergency power, generators, wiring or heat in the last 3 years.`
-      : `${h.name}: ${plural(h.citations, "power or heat citation")} in the last 3 years. ${capitalize(h.reason)}.`;
+      ? `${h.name}: no citations about emergency power, supplies, generators or wiring in the last 3 years.`
+      : `${h.name}: ${plural(h.citations, "power or emergency-supply citation")} in the last 3 years. ${capitalize(h.reason)}.`;
   return { kicker: h.place, sentence, foot: cmsFoot(release) };
 }
 

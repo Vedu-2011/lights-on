@@ -7,13 +7,13 @@ const noSideScroll = async (page: import("@playwright/test").Page) =>
 test.describe("at 375px", () => {
   test.use({ viewport: { width: 375, height: 667 } });
 
-  test("/ shows a county button above the fold and the whole nav fits", async ({ page }) => {
+  test("/ shows the map button above the fold and the whole nav fits", async ({ page }) => {
     await page.goto("/");
     const btn = page.locator(".go .btn");
     if (await btn.count()) {
       const box = await btn.boundingBox();
       expect(box && box.y + box.height).toBeLessThanOrEqual(667);
-      await expect(btn).toHaveAttribute("href", /^\/county\/\d{5}$/);
+      await expect(btn).toHaveAttribute("href", "#tonight-map");
     }
     const rights = await page.$$eval(".nav a", (as) => as.map((a) => a.getBoundingClientRect().right));
     for (const r of rights) expect(r).toBeLessThanOrEqual(375);
