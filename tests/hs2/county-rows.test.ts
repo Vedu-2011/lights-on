@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Groups, groupsHtml, esc, type Row } from "@/app/county/[fips]/rows";
 import type { Home } from "@/lib/schema";
 import type { Rank, Tier } from "@/lib/data/rank";
+import { citationsFor, countySummary, rankHome } from "@/lib/data";
 
 // Made-up homes only (data rule). CCNs are fake.
 const home = (ccn: string, name: string, extra: Partial<Home> = {}): Home => ({
@@ -64,4 +65,13 @@ describe("county list: hidden rows as one HTML string (PERF-R10 fix 1)", () => {
     expect(html).toContain('<span class="alert">no correction date listed</span>');
     expect(html).toContain('<ol class="homes" start="11">');
   });
+
+  it("matches React on the real Harris County rows (real names, real reasons)", () => {
+    const homes = countySummary("48201", null).homes;
+    expect(homes.length).toBeGreaterThan(10);
+    const real: Row[] = homes.map((h, i) => ({ home: h, n: i + 1, r: rankHome(h, citationsFor(h)), outside: i % 2 === 0 }));
+    const rest = real.slice(10);
+    const after = real[9].r.tier;
+    expect(groupsHtml(rest, after)).toBe(renderToStaticMarkup(createElement(Groups, { rows: rest, after })));
+  }, 60_000);
 });

@@ -200,7 +200,7 @@ test("r11 PERF fix 1: county Show all opens rows 11+, they link to the home, ?sh
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/county/48201");
   const all = page.locator("details.all-homes");
-  test.skip((await all.count()) === 0, "10 or fewer homes in this county");
+  await expect(all).toHaveCount(1); // Harris has 90+ homes, so this list must be there
   const hidden = all.locator("ol.homes > li");
   await expect(hidden.first()).toBeHidden();
   await all.locator("summary").click();

@@ -130,7 +130,7 @@ export function groupsHtml(rows: Row[], after: Tier | null): string {
     .map(
       ({ run, heading }) =>
         `<div>${heading === null ? "" : `<h3 class="grp">${esc(heading)}</h3>`}` +
-        `<ol class="homes" start="${run[0].n}">${run.map(rowHtml).join("")}</ol></div>`,
+        `<ol class="homes" start="${esc(String(run[0].n))}">${run.map(rowHtml).join("")}</ol></div>`,
     )
     .join("");
 }
