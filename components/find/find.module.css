@@ -1,0 +1,19 @@
+.page { padding-bottom: 48px; }
+.h2 { font-family: var(--serif); font-weight: 600; font-size: 26px; line-height: 1.2; margin: 0 0 12px; }
+.lede { color: var(--soft); max-width: 62ch; margin: 0 0 24px; }
+.form { margin-top: 24px; }
+.status { margin: 24px 0 12px; color: var(--soft); }
+.flag { color: var(--lamp); font-weight: 600; }
+.quiet { color: var(--muted); font-weight: 500; }
+.newest { font-size: 15px; color: var(--soft); }
+.more { margin: 16px 0 0; }
+.questions { margin-top: 72px; max-width: 68ch; }
+.qlist { list-style: decimal; padding-left: 1.4em; margin: 0 0 24px; }
+.q { padding: 16px 0 16px 4px; }
+.q::marker { color: var(--lamp); font-weight: 700; }
+.ask { font-size: 19px; font-weight: 600; line-height: 1.4; margin: 0 0 8px; }
+.rule { font-size: 16px; color: var(--soft); line-height: 1.55; margin: 0; }
+.code { color: var(--lamp); font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
+.source { font-size: 15px; color: var(--muted); }
+.source a { color: var(--cold); overflow-wrap: anywhere; }
+@media (min-width: 760px) { .h2 { font-size: 32px; } }
