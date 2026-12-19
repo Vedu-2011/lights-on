@@ -17,7 +17,7 @@ export async function SiteFooter() {
           </p>
           <p>This copy shows made-up sample homes and alerts. The real site reads CMS nursing home files and api.weather.gov.</p>
           <p>
-            <Link href="/developers">For developers</Link>
+            <Link href="/find">Find a home</Link> · <Link href="/developers">For developers</Link>
           </p>
         </div>
       </footer>
@@ -39,7 +39,7 @@ export async function SiteFooter() {
           <dt>Citations</dt>
           <dd>
             {citationFiles.map((f) => fileNames[f.id] ?? f.id).join(" and ") || "CMS deficiency files"} ·{" "}
-            {formatCount(meta.counts.citations)} power and heat citations kept ({formatDay(meta.window.from)} to{" "}
+            {formatCount(meta.counts.citations)} power and emergency-supply citations kept ({formatDay(meta.window.from)} to{" "}
             {formatDay(meta.window.through)})
           </dd>
           <dt>Alerts</dt>
@@ -58,7 +58,7 @@ export async function SiteFooter() {
         </dl>
         <p>
           Made by Vedhanth for Hackstead: Winterfest, 2026. <Link href="/method">How I check the data</Link> ·{" "}
-          <Link href="/research">For researchers</Link> · <Link href="/developers">For developers</Link>
+          <Link href="/find">Find a home</Link> · <Link href="/research">For researchers</Link> · <Link href="/developers">For developers</Link>
         </p>
       </div>
     </footer>

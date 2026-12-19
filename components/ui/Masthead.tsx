@@ -8,6 +8,7 @@ const links = [
   { href: "/search", label: "Find a home", short: "Find" },
   { href: "/for-responders", label: "Call list", short: "Call list" },
   { href: "/storm", label: "Storm replays", short: "Storms" },
+  { href: "/research", label: "Research", short: "Research" },
   { href: "/method", label: "How this works", short: "Method" },
 ];
 

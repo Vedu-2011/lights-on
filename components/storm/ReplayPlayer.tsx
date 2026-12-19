@@ -99,7 +99,7 @@ export function chartLabel(frames: Pick<PlayerFrame, "counties" | "citedHomes" |
   if (frames.length === 0) return base;
   const top = frames.reduce((a, b) => (b.counties > a.counties ? b : a));
   const lit = frames.reduce((a, b) => (b.citedHomes > a.citedHomes ? b : a));
-  return `${base} Most counties: ${fmt(top.counties)} at ${top.label}. Most homes cited for emergency power or heat in one snapshot: ${fmt(lit.citedHomes)} at ${lit.label}.`;
+  return `${base} Most counties: ${fmt(top.counties)} at ${top.label}. Most homes cited for emergency power or supplies in one snapshot: ${fmt(lit.citedHomes)} at ${lit.label}.`;
 }
 
 export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start, outage = null }: Props) {
@@ -267,7 +267,7 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start, ou
       {!moved && start > 0 && (
         <p className={styles.chartNote}>
           Opening on the worst snapshot ({frame.label}): the one with the most{" "}
-          {texasFocus ? "Texas homes cited for emergency power or heat under a warning" : "homes cited for emergency power or heat under an alert"}.
+          {texasFocus ? "Texas homes cited for emergency power or supplies under a warning" : "homes cited for emergency power or supplies under an alert"}.
           Press play to watch the storm from its start.
         </p>
       )}
@@ -290,7 +290,7 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start, ou
       {showOutage && big && (
         <p className={styles.outageLine} role="status">
           <b>{fmt(big.counties)}</b> {texasFocus ? (big.counties === 1 ? "Texas county has" : "Texas counties have") : big.counties === 1 ? "county has" : "counties have"} 10% or more of customers out in the 6 hours up to this snapshot.{" "}
-          <b className={styles.lamp}>{fmt(big.citedHomes)}</b> {big.citedHomes === 1 ? "home" : "homes"} cited for emergency power or heat {big.citedHomes === 1 ? "is" : "are"} in {big.citedHomes === 1 ? "it" : "them"}.
+          <b className={styles.lamp}>{fmt(big.citedHomes)}</b> {big.citedHomes === 1 ? "home" : "homes"} cited for emergency power or supplies {big.citedHomes === 1 ? "is" : "are"} in {big.citedHomes === 1 ? "it" : "them"}.
         </p>
       )}
       {texasFocus && <p className={styles.chartNote}>Nationwide at this snapshot (the map shows Texas only):</p>}
@@ -305,11 +305,11 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start, ou
         </div>
         <div className={styles.fact}>
           <b className={styles.lamp}>{fmt(frame.citedHomes)}</b>
-          <span>of those cited for emergency power or heat</span>
+          <span>of those cited for emergency power or supplies</span>
         </div>
         <div className={styles.fact}>
           <b>{fmt(frame.anyHomes)}</b>
-          <span>with any power or heat citation (including generator tests)</span>
+          <span>with any power or emergency-supply citation (including generator tests)</span>
         </div>
       </div>
       {texasFocus && (
@@ -317,7 +317,7 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start, ou
           <h2>Texas, under a warning</h2>
           <p className={styles.sub}>
             {fmt(frame.texasWarn.counties)} counties · {fmt(frame.texasWarn.homes)} homes · <b>{fmt(frame.texasWarn.citedHomes)}</b> cited for emergency power or
-            heat · {fmt(frame.texasWarn.anyHomes)} with any power or heat citation (including generator tests).
+            supplies · {fmt(frame.texasWarn.anyHomes)} with any power or emergency-supply citation (including generator tests).
           </p>
           <p className={styles.types}>
             {frame.texasWarnTypes.length
@@ -334,7 +334,7 @@ export function ReplayPlayer({ frames, cells, map, mapKey, texasFocus, start, ou
           })}
         </g>
       </svg>
-      <p className={styles.chartNote}>Bars: counties under an alert at each snapshot, six hours apart (tallest = {fmt(maxCounties)}). Most homes cited for emergency power or heat in one snapshot: {fmt(maxCited)}.</p>
+      <p className={styles.chartNote}>Bars: counties under an alert at each snapshot, six hours apart (tallest = {fmt(maxCounties)}). Most homes cited for emergency power or supplies in one snapshot: {fmt(maxCited)}.</p>
     </div>
   );
 }

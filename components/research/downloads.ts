@@ -17,6 +17,8 @@ export function datasetDownloads(): Download[] {
     { href: "/research/dataset?format=csv", label: "Every home, one row each (CSV)", note: "Tags, the cited flag, rank step, latest citation and its dates." },
     { href: "/research/dataset?format=json", label: "Every home (JSON)", note: "Same rows, with a meta block: data version, CMS release and survey window." },
     { href: "/research/dataset/citations", label: "Every citation, one row each", note: "Tag, survey date, correction date and CMS status." },
+    { href: "/research/dataset/exposure?format=csv", label: "Every home in two past storms (CSV)", note: "One row per home per storm (Uri 2021, Elliott 2022): alert level, hours under a warning, county power outage, citation flags." },
+    { href: "/research/dataset/exposure?format=json", label: "Storm exposure (JSON)", note: "Same rows, with a meta block." },
     { href: `${REPO_URL}/blob/main/docs/DATA-DICTIONARY.md`, label: "Data dictionary", note: "Every column: type, source file and column, and the exact rule." },
   ];
 }

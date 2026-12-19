@@ -7,7 +7,7 @@ import { jsonChunks } from "@/lib/research/respond";
 import { rankHome } from "@/lib/data/rank";
 import { loadHomes } from "@/lib/data/homes";
 import { citationsFor } from "@/lib/data/citations";
-import { tierOf, buildCitationRows, buildHomeRows, buildMeta, loadCitationRows, loadHomeRows } from "@/lib/research/dataset";
+import { correctionFlags, tierOf, buildCitationRows, buildHomeRows, buildMeta, loadCitationRows, loadHomeRows } from "@/lib/research/dataset";
 import { dataSource } from "@/lib/data/files";
 import type { Citation, Home } from "@/lib/schema";
 
@@ -34,6 +34,33 @@ describe("real 2026-12-02 release", { timeout: 60_000 }, () => {
     for (const h of homes) expect(perHome.get(h.ccn) ?? 0).toBe(h.power_heat_citation_count);
   });
 
+  it.skipIf(!real)("flags CMS's odd correction dates without changing them (155 before the survey, 16 after the release)", () => {
+    const cites = loadCitationRows();
+    expect(cites.filter((c) => c.correction_before_survey)).toHaveLength(155);
+    const future = cites.filter((c) => c.correction_in_future);
+    expect(future).toHaveLength(16);
+    expect(future.filter((c) => c.correction_date >= "2027-01-01")).toHaveLength(12);
+    expect(cites.every((c) => !(c.correction_before_survey && c.correction_in_future))).toBe(true);
+    expect(cites.filter((c) => c.correction_date === NONE_LISTED).every((c) => !c.correction_before_survey && !c.correction_in_future)).toBe(true);
+  });
+
+  it.skipIf(!real)("Connecticut homes have an old county, every other state is empty", () => {
+    const rows = loadHomeRows();
+    const ct = rows.filter((r) => r.state === "CT");
+    expect(ct).toHaveLength(190);
+    expect(ct.every((r) => /^09(00[13579]|01[135])$/.test(r.old_county_fips))).toBe(true);
+    expect(ct.every((r) => /^091[1-9]0$/.test(r.county_fips))).toBe(true);
+    expect(rows.filter((r) => r.state !== "CT").every((r) => r.old_county_fips === "")).toBe(true);
+  });
+
+  it.skipIf(!real)("standard_surveys_in_window splits 286 / 2,574 / 11,821 homes (0 / 1 / 2 or more)", () => {
+    const rows = loadHomeRows();
+    const count = (n: number) => rows.filter((r) => r.standard_surveys_in_window === n).length;
+    expect([count(0), count(1), count(2)]).toEqual([286, 2574, 11821]);
+    expect(rows.filter((r) => r.standard_surveys_in_window === 1 && r.cited)).toHaveLength(146);
+    expect(rows.filter((r) => r.standard_surveys_in_window === 2 && r.cited)).toHaveLength(1491);
+  });
+
   it.skipIf(!real)("no cell starts with a formula character (so the CSV keeps CMS text unchanged)", () => {
     for (const r of loadHomeRows()) expect(/^[=+\-@\t\r]/.test(r.name)).toBe(false);
     for (const c of loadCitationRows()) expect(/^[=+\-@\t\r]/.test(c.description)).toBe(false);
@@ -43,8 +70,8 @@ describe("real 2026-12-02 release", { timeout: 60_000 }, () => {
 describe("columns stay stable", () => {
   it("home columns", () => {
     expect(HOME_COLUMNS.map((c) => c.name)).toEqual([
-      "ccn", "state", "county_fips", "name", "city", "zip", "latitude", "longitude", "certified_beds", "avg_residents_per_day",
-      "ownership_type", "ownership_group", "in_chain", "chain_id", "chain_facilities", "urban",
+      "ccn", "state", "county_fips", "old_county_fips", "name", "city", "zip", "latitude", "longitude", "certified_beds", "avg_residents_per_day",
+      "ownership_type", "ownership_group", "in_chain", "chain_id", "chain_facilities", "urban", "standard_surveys_in_window",
       "tags", "cited", "rank_tier", "power_heat_citation_count", "inspection_days_with_citation",
       "latest_citation_date", "latest_citation_tag", "latest_citation_correction_date", "cms_release",
     ]);
@@ -52,7 +79,7 @@ describe("columns stay stable", () => {
   it("citation columns", () => {
     expect(CITATION_COLUMNS.map((c) => c.name)).toEqual([
       "ccn", "state", "county_fips", "tag", "tag_label", "cited_tag", "survey_date", "inspection_cycle", "scope_severity",
-      "correction_date", "cms_correction_status", "listed_as_corrected", "standard_survey", "complaint_survey", "description", "cms_release",
+      "correction_date", "correction_before_survey", "correction_in_future", "cms_correction_status", "listed_as_corrected", "standard_survey", "complaint_survey", "description", "cms_release",
     ]);
   });
   it("docs/DATA-DICTIONARY.md names every column", () => {
@@ -102,11 +129,11 @@ describe("row rules (made-up homes)", () => {
   });
 
   it("home rows carry the CMS covariates, and are empty when there are none", () => {
-    const cov = { ownership: "For profit - Corporation", urban: true, chainId: "123", chainFacilities: 7 };
+    const cov = { ownership: "For profit - Corporation", urban: true, chainId: "123", chainFacilities: 7, oldCountyFips: "09003", standardSurveysInWindow: 2 };
     const [a] = buildHomeRows([h2], citesOf, "2026-12-02", () => cov);
-    expect(a).toMatchObject({ ownership_type: "For profit - Corporation", ownership_group: "for-profit", in_chain: true, chain_id: "123", chain_facilities: 7, urban: true });
+    expect(a).toMatchObject({ ownership_type: "For profit - Corporation", ownership_group: "for-profit", in_chain: true, chain_id: "123", chain_facilities: 7, urban: true, old_county_fips: "09003", standard_surveys_in_window: 2 });
     const [b] = buildHomeRows([h2], citesOf, "2026-12-02");
-    expect(b).toMatchObject({ ownership_type: "", ownership_group: "", in_chain: null, chain_id: "", chain_facilities: null, urban: null });
+    expect(b).toMatchObject({ ownership_type: "", ownership_group: "", in_chain: null, chain_id: "", chain_facilities: null, urban: null, old_county_fips: "", standard_surveys_in_window: null });
   });
 
   it("a home with no citations has empty citation columns and tier 5", () => {
@@ -119,6 +146,19 @@ describe("row rules (made-up homes)", () => {
     expect(rows).toHaveLength(3);
     expect(rows[0]).toMatchObject({ ccn: "999002", tag: "E0041", cited_tag: true, correction_date: NONE_LISTED, listed_as_corrected: false });
     expect(rows[2].survey_date).toBe("2024-03-01");
+  });
+
+  it("flags a correction date before the survey, and one after the release", () => {
+    expect(correctionFlags("2025-06-01", "2025-05-01", "2026-12-02")).toEqual({ before: true, future: false });
+    expect(correctionFlags("2025-06-01", "2025-06-01", "2026-12-02")).toEqual({ before: false, future: false });
+    expect(correctionFlags("2025-06-01", "2026-12-02", "2026-12-02")).toEqual({ before: false, future: false });
+    expect(correctionFlags("2025-06-01", "2026-12-03", "2026-12-02")).toEqual({ before: false, future: true });
+    expect(correctionFlags("2025-06-01", null, "2026-12-02")).toEqual({ before: false, future: false });
+    const rows = buildCitationRows([home({ ccn: "999003", citationCount: 2 })], () => [
+      cite({ date: "2025-06-01", correctionDate: "2025-05-01" }),
+      cite({ date: "2025-07-01", correctionDate: "2027-01-09" }),
+    ], "2026-12-02");
+    expect(rows.map((r) => [r.correction_before_survey, r.correction_in_future])).toEqual([[false, true], [true, false]]);
   });
 
   it("csv quotes commas, quotes and guards formulas", () => {
@@ -137,7 +177,7 @@ describe("meta", () => {
   it.skipIf(!real)("carries version, release, window and sources", () => {
     const m = buildMeta("homes", 14681, new Date("2026-12-18T00:00:00Z"));
     expect(m).toMatchObject({
-      datasetVersion: "2026-12-02.2", cmsRelease: "2026-12-02", generatedAt: "2026-12-18T00:00:00.000Z", rows: 14681,
+      datasetVersion: "2026-12-02.3", cmsRelease: "2026-12-02", generatedAt: "2026-12-18T00:00:00.000Z", rows: 14681,
       window: { from: "2023-12-02", through: "2026-12-02" },
     });
     expect(m.sources.map((s) => s.id)).toEqual(["4pq5-n9py", "ifjz-ge4w", "r5ix-sfxw"]);

@@ -96,11 +96,29 @@ describe("limits list (fix #8)", () => {
     const groups = [SURVEYS.one, SURVEYS.twoOrMore, SURVEYS.none];
     expect(groups.reduce((a, g) => a + g.homes, 0)).toBe(n.homes);
     expect(groups.reduce((a, g) => a + g.cited, 0)).toBe(n.lampCited);
-  });
+  }, 60_000); // the first import loads the full CMS file; under a busy machine that takes longer than 5 s
 
   test("never says unsafe or dangerous", async () => {
     const { readFileSync } = await import("node:fs");
     const text = readFileSync("components/research/Limits.tsx", "utf8").toLowerCase();
     expect(text).not.toMatch(/unsafe|dangerous/);
+  });
+});
+
+describe("VALIDATION-2 and VALIDATION-3 live in lib/research/validation.ts (round 10)", () => {
+  test("county 99/100 and alert 115/115 are in the one source list", () => {
+    expect(CHECKS.find((c) => c.id === "census-county")).toMatchObject({ agreed: 99, of: 100, seed: 20261217 });
+    expect(CHECKS.find((c) => c.id === "alert-inside")).toMatchObject({ agreed: 115, of: 115 });
+  });
+
+  test("VALIDATION-3 checks: split rebuilt 4 of 4, every citation CCN is in the provider file", () => {
+    expect(CHECKS.find((c) => c.id === "winter-split-rebuild")).toMatchObject({ agreed: 4, of: 4, date: "2026-12-18" });
+    expect(CHECKS.find((c) => c.id === "health-ccns-in-provider")).toMatchObject({ agreed: 14620, of: 14620 });
+    expect(CHECKS.find((c) => c.id === "fire-ccns-in-provider")).toMatchObject({ agreed: 13904, of: 13904 });
+  });
+
+  test("no check id appears twice on /research", () => {
+    const ids = loadValidation().map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

@@ -105,7 +105,9 @@ export function CheckList({ checks }: { checks: Check[] }) {
             <p className={styles.small}>
               Checked {formatDay(c.date)}
               {c.seed ? `, random seed ${c.seed}` : ""}. {c.limit}
-              {all
+              {c.complete
+                ? " This counted every item, not a sample, so there is no sampling range."
+                : all
                 ? ` Even with every one agreeing, ${formatCount(c.total)} checks only show the true agreement rate is likely at least ${pct1(lowerBoundAllAgree(c.total))} (95% exact interval).`
                 : ` The true agreement rate is likely between ${pctRound(lo)} and ${pctRound(hi)} (95% Wilson interval).`}
             </p>

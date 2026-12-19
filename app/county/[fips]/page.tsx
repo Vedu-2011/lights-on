@@ -2,9 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertLine } from "@/components/ui/AlertLine";
 import { CountyForecast } from "@/components/ui/CountyForecast";
-import { ShareTools, ShowAll } from "@/components/ui/ShareTools";
+import { ShareTools } from "@/components/ui/ShareTools";
+import { ShowAll } from "@/components/ui/ShowAll";
 import { MapKey, StormMap } from "@/components/ui/StormMap";
-import { loadAlerts } from "@/lib/data/cached";
+import { loadAlertsWithAreas } from "@/app/api/v1/_lib/alerts";
+import { insideFor } from "@/lib/geo/inside";
+import type { CountyArea } from "@/lib/alerts/areas";
 import {
   citationsFor,
   countySummary,
@@ -14,7 +17,9 @@ import {
   formatStamp,
   formatPhone,
   homeName,
+  insideCounts,
   isCitedTag,
+  plural,
   rankHome,
   TIER_WORDS,
   phoneFor,
@@ -52,9 +57,10 @@ const amberWords = (n: number) =>
 /** How many homes the county list shows before "Show all". */
 const FIRST_ROWS = 10;
 
-type Row = { home: Home; n: number; r: Rank };
+/** `outside` = the county has an alert, but this home's point is outside the zones or shape it names. */
+type Row = { home: Home; n: number; r: Rank; outside: boolean };
 
-function HomeRow({ home, n: rank, r }: Row) {
+function HomeRow({ home, n: rank, r, outside }: Row) {
   const kind = !r.setBy ? "m" : isCitedTag(r.setBy.tag) ? "a" : "c";
   const noDate = r.reason.endsWith(NO_DATE);
   const main = noDate ? r.reason.slice(0, -NO_DATE.length).replace(/,\s*$/, "") : r.reason;
@@ -69,6 +75,7 @@ function HomeRow({ home, n: rank, r }: Row) {
         <span className="wh">
           {titleCase(home.city)}
           {residents ? ` · ${residents}` : ""}
+          {outside ? " · outside the alert area" : ""}
         </span>
         <span className={`st ${kind}`}>
           <span className="sr-only">Why it is here: </span>
@@ -137,10 +144,42 @@ function HomeList({ rows }: { rows: Row[] }) {
   );
 }
 
+/**
+ * Homes inside the alert's own zones or shape vs every home in the county (JUDGES-PROF round 2, King County WA:
+ * a Cascades-only warning covers none of Seattle's homes). Same count as the home page and /api/v1/county.
+ */
+function InsideLine({ homes, area, county }: { homes: Home[]; area: CountyArea | undefined; county: string }) {
+  const inside = insideCounts(homes, area);
+  const all = homes.length;
+  const data = { "data-testid": "county-inside", "data-inside": inside.homes, "data-homes": all, "data-inside-cited": inside.lampCited };
+  if (inside.homes === all) {
+    return (
+      <p className="inside-line" {...data}>
+        {area?.whole ? "The alert covers the whole county, so " : ""}
+        {all === 1 ? "the home here counts" : `all ${formatCount(all)} homes here count`} as inside the alert area.
+      </p>
+    );
+  }
+  const out = all - inside.homes;
+  return (
+    <p className="inside-line" {...data}>
+      Inside the alert area: <strong>{formatCount(inside.homes)}</strong> of {plural(all, "home")}
+      {inside.homes > 0 ? (
+        <>
+          , <em>{formatCount(inside.lampCited)}</em> cited
+        </>
+      ) : null}
+      . The other {formatCount(out)} {out === 1 ? "is" : "are"} in {county} but outside the forecast zones or map shape
+      the alert names.
+    </p>
+  );
+}
+
 async function County({ params }: Props) {
   const { fips } = await params;
   if (!FIPS.test(fips)) notFound();
-  const alerts = await loadAlerts();
+  // Same alerts AND areas as / and /api/v1/county, so "inside" means the same thing everywhere.
+  const alerts = await loadAlertsWithAreas();
   const alert = alerts.counties.find((c) => c.fips === fips) ?? null;
   const c = countySummary(fips, alert);
   if (c.homes.length === 0 && !alert && !isKnownPlace(fips)) notFound();
@@ -154,7 +193,13 @@ async function County({ params }: Props) {
   const partial = c.residentsReported < c.homes.length;
   const alertFips = alerts.counties.map((a) => a.fips);
   const map = countyMap(alertFips, fips);
-  const rows: Row[] = c.homes.map((home, i) => ({ home, n: i + 1, r: rankHome(home, citationsFor(home)) }));
+  const area = alert ? alerts.areas[fips] : undefined;
+  const rows: Row[] = c.homes.map((home, i) => ({
+    home,
+    n: i + 1,
+    r: rankHome(home, citationsFor(home)),
+    outside: alert != null && insideFor(home, area).inside === "county-only",
+  }));
   const noDateCount = rows.filter((row) => row.r.tier <= 2).length;
   const amber = map?.counts.lamp ?? 0;
 
@@ -199,6 +244,7 @@ async function County({ params }: Props) {
               {c.anyCited === 1 ? "has" : "have"} {ANY_POWER_HEAT_WORDS}.
             </p>
           )}
+          {alert && c.homes.length > 0 ? <InsideLine homes={c.homes} area={area} county={c.countyFull} /> : null}
           <ShareTools />
           {c.homes.length > 0 ? (
             <CountyForecast

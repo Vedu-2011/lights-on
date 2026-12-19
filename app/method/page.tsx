@@ -122,7 +122,7 @@ export default function Page() {
         <span className={styles.num}>{formatCount(n.lampCited)}</span> of {formatCount(n.homes)} homes ({pct(n.lampCited, n.homes)}%).
       </p>
       <p>
-        The bigger number always has its own name: <b>any power or heat citation (including generator tests)</b>. That adds the
+        The bigger number always has its own name: <b>any power or emergency-supply citation (including generator tests)</b>. That adds the
         three K tags above. {formatCount(n.anyCited)} homes ({pct(n.anyCited, n.homes)}%) have at least one. The most common
         is K0918 (generator start time and test records), in {formatCount(n.tags.K0918?.homes ?? 0)} homes.
       </p>
@@ -188,7 +188,7 @@ export default function Page() {
       )}
       <h3 className={styles.h3} id="no-date">How many have no correction date listed</h3>
       <p>
-        <span className={styles.num}>{formatCount(n.noDate.citations)}</span> power or heat citations, at {formatCount(n.noDate.homes)} homes,
+        <span className={styles.num}>{formatCount(n.noDate.citations)}</span> power or emergency-supply citations, at {formatCount(n.noDate.homes)} homes,
         have no correction date in the CMS file. Only {formatCount(n.noDate.citedHomes)} of those homes have it on an E0041 or E0015
         citation; the rest are generator or electrical (K) tags. It only means CMS shows no correction date.
       </p>

@@ -4,46 +4,46 @@
  */
 /**
  * ONE label per tag, used by every page, the call list and the CSV (planner decision 4, Dec 17).
- * `label` is the only name a page shows for a tag. `cited` = this tag alone makes a home "cited" (amber).
+ * `label` is the only name a page shows for a tag. `countsInHeadline` = this tag alone makes a home "cited" (amber) and counted in the headline. K0918 and the other tags are false: shown, never counted.
  */
-export type TagInfo = { label: string; about: string; cited: boolean };
+export type TagInfo = { label: string; about: string; countsInHeadline: boolean };
 
 export const TAGS: Record<string, TagInfo> = {
   E0041: {
     label: "Emergency power",
     about: "having backup power that keeps lights, alarms and key equipment running when the grid goes down, and testing it on a schedule.",
-    cited: true,
+    countsInHeadline: true,
   },
   E0015: {
     // CMS's own words for E0015: "Address subsistence needs for staff and patients" (docs/FACTS.md F5). Not a heat rule:
     // no heat-specific tag (F0584 heat) has any rows in the CMS file, so no label or headline says "heat" (JUDGES-PROF #3).
     label: "Emergency supplies plan",
     about: "a plan for the basic needs of staff and residents in an emergency, like food, water and supplies. CMS calls it \"Address subsistence needs for staff and patients.\"",
-    cited: true,
+    countsInHeadline: true,
   },
   K0918: {
     label: "Generator testing",
     about: "the generator has to kick in within 10 seconds, and the home has to keep records of its monthly and yearly tests.",
-    cited: false,
+    countsInHeadline: false,
   },
   K0911: {
     label: "Electrical wiring",
     about: "the building's wiring and electrical equipment have to be put in and kept up the way the fire safety code says.",
-    cited: false,
+    countsInHeadline: false,
   },
   K0916: {
     label: "Generator alarm panel",
     about: "a battery-powered alarm panel, where staff can see it, that warns them when the generator has a problem.",
-    cited: false,
+    countsInHeadline: false,
   },
   F0584: {
     label: "Comfortable temperature",
     about: "residents' right to a safe, clean, comfortable place to live, including a comfortable temperature.",
-    cited: false,
+    countsInHeadline: false,
   },
 };
 
-const UNKNOWN_TAG: TagInfo = { label: "Power or heat rule", about: "", cited: false };
+const UNKNOWN_TAG: TagInfo = { label: "Power or supply rule", about: "", countsInHeadline: false };
 
 export function tagInfo(tag: string): TagInfo {
   return TAGS[tag] ?? UNKNOWN_TAG;

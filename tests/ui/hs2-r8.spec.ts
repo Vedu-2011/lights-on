@@ -24,7 +24,7 @@ test("replay with reduced motion: the button steps and says Next snapshot", asyn
 test("replay chart label names the peaks; warning and advisory colors differ clearly", async ({ page }) => {
   await page.goto("/storm/uri-2021");
   const chart = page.locator("svg[role=img][aria-label^='Counties under an alert at each snapshot']");
-  await expect(chart).toHaveAttribute("aria-label", /Most counties: [\d,]+ at .+Most homes cited for emergency power or heat in one snapshot: [\d,]+ at /);
+  await expect(chart).toHaveAttribute("aria-label", /Most counties: [\d,]+ at .+Most homes cited for emergency power or supplies in one snapshot: [\d,]+ at /);
   const [adv, warn] = await page.locator("p[class*='key'] i").evaluateAll((els) => els.slice(0, 2).map((e) => getComputedStyle(e).backgroundColor));
   const lum = (rgb: string) => {
     const [r, g, b] = rgb.match(/\d+/g)!.map(Number);
