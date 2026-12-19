@@ -41,10 +41,8 @@ describe("formatDay (no time zone shift)", () => {
   it("returns non-day text untouched", () => {
     for (const s of ["", "none listed", "2026-12-02T00:00:00Z", "12/02/2026", "2026-1-2"]) expect(formatDay(s)).toBe(s);
   });
-  // KNOWN BUG (lib/data/format.ts formatDay): Date.UTC rolls 2026-02-31 over to Mar 3, so a bad date reads as a
-  // real, different one. `it.fails` keeps the suite green now and turns red the day the bug is fixed (then drop `.fails`).
-  it.fails("an impossible day is not silently turned into a different real day", () => {
-    expect(formatDay("2026-02-31")).not.toBe("Mar 3, 2026");
+  it("an impossible day is shown as written, not turned into a different real day", () => {
+    for (const bad of ["2026-02-31", "2026-13-01", "2026-00-10", "2026-04-31", "2027-02-29"]) expect(formatDay(bad)).toBe(bad);
   });
 });
 
