@@ -191,3 +191,30 @@ test("round 6: call list follows the rank order — chip and the citation that s
   const csv = (await (await page.request.get("/for-responders/csv")).text()).split("\r\n")[0];
   expect(csv).toContain("Citation that set the order");
 });
+
+test("r11 PERF fix 1: county Show all opens rows 11+, they link to the home, ?show=all opens it, no React errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/county/48201");
+  const all = page.locator("details.all-homes");
+  await expect(all).toHaveCount(1); // Harris has 90+ homes, so this list must be there
+  const hidden = all.locator("ol.homes > li");
+  await expect(hidden.first()).toBeHidden();
+  await all.locator("summary").click();
+  await expect(page).toHaveURL(/show=all/);
+  const row = hidden.first();
+  await expect(row.locator(".rk")).toHaveText("11");
+  await expect(row.locator(".st")).not.toBeEmpty();
+  const href = await row.locator("a").first().getAttribute("href");
+  expect(href).toMatch(/^\/home\/\w{6}$/);
+  await page.reload();
+  await expect(hidden.first()).toBeVisible();
+  const axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+  await row.locator("a").first().click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  expect(errors.filter((e) => /hydrat|did not match|Minified React/i.test(e))).toEqual([]);
+});
