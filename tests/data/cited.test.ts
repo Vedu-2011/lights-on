@@ -24,7 +24,7 @@ describe("one label per tag", () => {
   it("has a single label for each tag", () => {
     expect(tagLabel("K0918")).toBe("Generator testing");
     expect(tagLabel("E0015")).toBe("Emergency supplies plan");
-    expect(tagLabel("Z9999")).toBe("Power or heat rule");
+    expect(tagLabel("Z9999")).toBe("Power or supply rule");
     for (const t of Object.values(TAGS)) expect(t.label.length).toBeGreaterThan(3);
   });
 });
@@ -48,7 +48,7 @@ describe("groupReason (= rank reason, lib/data/rank.ts)", () => {
     expect(groupReason(cited, [cite("E0041", { correctionDate: "2025-01-01" })])).toMatch(/, CMS status: .+, dated Jan 1, 2025$/);
   });
   it("no citations", () => {
-    expect(groupReason({ tags: [], citationCount: 0 })).toBe("No power or heat citations in the last 3 years");
+    expect(groupReason({ tags: [], citationCount: 0 })).toBe("No power or emergency-supply citations in the last 3 years");
   });
 });
 

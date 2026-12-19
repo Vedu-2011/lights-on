@@ -224,7 +224,7 @@ for (const id of ["uri-2021", "elliott-2022"]) {
     const allFips = storm.counties.map((c) => c.fips);
     check("total", "homes", await factAfter(page, /^nursing homes in counties under a winter alert/, "first"), frameBounds(allFips, "all"));
     check("total", "cited", await factAfter(page, /^of them cited/, "first"), frameBounds(allFips, "cited"));
-    check("total", "any power/heat", await factAfter(page, /^with any power or heat citation/, "last"), frameBounds(allFips, "any"));
+    check("total", "any power/heat", await factAfter(page, /^with any power or (heat|emergency-supply) citation/, "last"), frameBounds(allFips, "any"));
     expect(await slider.getAttribute("max")).toBe(String(storm.steps.length - 1));
     for (let i = 0; i < storm.steps.length; i++) {
       await slider.fill(String(i));
@@ -234,7 +234,7 @@ for (const id of ["uri-2021", "elliott-2022"]) {
       check(where, "counties", await factAfter(page, /^counties under a winter alert$/, "last"), { lo: fips.length, hi: fips.length });
       check(where, "homes", await factAfter(page, /^nursing homes inside them$/, "last"), frameBounds(fips, "all"));
       check(where, "cited", await factAfter(page, /^of those cited/, "last"), frameBounds(fips, "cited"));
-      check(where, "any power/heat", await factAfter(page, /^with any power or heat citation/, "first"), frameBounds(fips, "any"));
+      check(where, "any power/heat", await factAfter(page, /^with any power or (heat|emergency-supply) citation/, "first"), frameBounds(fips, "any"));
     }
     expect(problems.slice(0, 12), `${problems.length} problems`).toEqual([]);
   });
@@ -284,10 +284,10 @@ test("/method numbers = stats.json, homes.json groups and the citation files", a
     steps.set(step, (steps.get(step) ?? 0) + 1);
   }
   want("step 1", /a citation that has no correction date listed \(([\d,]+) homes?\)/, steps.get(1) ?? 0);
-  want("step 2", /heat citation with no correction date listed \(([\d,]+) homes?\)/, steps.get(2) ?? 0);
+  want("step 2", /generator citation with no correction date listed \(([\d,]+) homes?\)/, steps.get(2) ?? 0);
   want("step 3", /power or supplies, CMS lists a correction date \(([\d,]+) homes?\)/, steps.get(3) ?? 0);
-  want("step 4", /heat citation, CMS lists a correction date \(([\d,]+) homes?\)/, steps.get(4) ?? 0);
-  want("step 5", /No power or heat citations in the last 3 years \(([\d,]+) homes?\)/, steps.get(5) ?? 0);
+  want("step 4", /generator citation, CMS lists a correction date \(([\d,]+) homes?\)/, steps.get(4) ?? 0);
+  want("step 5", /No power or emergency-supply citations in the last 3 years \(([\d,]+) homes?\)/, steps.get(5) ?? 0);
 
   expect(all.filter(isCited).length, "homes.json cited = stats.json").toBe(stats.citedForE0041OrE0015);
   expect(problems).toEqual([]);
