@@ -13,6 +13,8 @@ import { defineConfig } from "@playwright/test";
  * and run `npx next build` again before serving the app normally (the normal e2e run does this itself).
  */
 const nwsDown = process.env.E2E_NWS_DOWN === "1";
+// BASE_URL=https://... tests an already-running site (production): no build, no local server.
+const remoteBase = process.env.BASE_URL?.replace(/\/$/, "");
 const port = Number(process.env.E2E_PORT ?? (nwsDown ? 3027 : 3026));
 const block = `NODE_OPTIONS="--require ${path.resolve("tests/e2e/block-nws.cjs")}"`;
 // Next keeps old NWS answers in .next/cache/fetch-cache and would reuse them instead of calling NWS.
@@ -26,13 +28,13 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   workers: 3,
   reporter: [["list"]],
-  use: { baseURL: `http://localhost:${port}` },
+  use: { baseURL: remoteBase ?? `http://localhost:${port}` },
   projects: [
     // Every page at phone width; the number checks only need one width.
     { name: "phone-375", use: { viewport: { width: 375, height: 667 } }, testMatch: /(pages|nws-down)\.spec\.ts$/ },
     { name: "desktop-1440", use: { viewport: { width: 1440, height: 900 } } },
   ],
-  webServer: {
+  webServer: remoteBase ? undefined : {
     command: nwsDown
       ? `${parkFetchCache} && ${block} npx next build && ${block} npx next start -p ${port}`
       : `npx next build && npx next start -p ${port}`, // always rebuild: an earlier NWS-down run leaves a saved-copy build
