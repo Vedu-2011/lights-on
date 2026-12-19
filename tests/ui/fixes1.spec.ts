@@ -28,7 +28,10 @@ test.describe("at 375px", () => {
   });
 
   test("a very long search word wraps", async ({ page }) => {
+    // /find?q= sends the reader on to /search/<q> with a meta refresh; check the page it lands on.
     await page.goto(`/find?q=${"w".repeat(500)}`);
+    await page.waitForURL(/\/search\//);
+    await page.waitForLoadState("load");
     await noSideScroll(page);
   });
 });
