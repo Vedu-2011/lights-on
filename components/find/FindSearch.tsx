@@ -108,7 +108,7 @@ export function FindSearch() {
 
       {result && result.rows.length > 0 ? (
         <>
-          <ol className="homes plain" ref={list} aria-label="Matching nursing homes">
+          <ol className="homes plain" role="list" ref={list} aria-label="Matching nursing homes">
             {result.rows.map((r) => (
               <li key={r.ccn}>
                 <Link href={`/home/${r.ccn}`}>

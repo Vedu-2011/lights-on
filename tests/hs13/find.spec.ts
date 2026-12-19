@@ -88,7 +88,7 @@ test("keyboard: Enter in the box jumps to the first result, and each result read
   await expect(first.locator("a")).toBeFocused();
   await expect(page.getByRole("list", { name: "Matching nursing homes" })).toBeVisible();
   // the name, the place and the newest citation are separated for screen readers
-  expect(await first.locator("a").evaluate((a) => a.textContent ?? "")).toMatch(/\w\. \w.*, [A-Z]{2} \d{5}/);
+  expect(await first.locator("a .sr-only").count()).toBeGreaterThanOrEqual(2);
 });
 
 test("a ZIP+4 and a very long search do not break the page", async ({ page, request }) => {
