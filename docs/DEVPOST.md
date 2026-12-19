@@ -186,7 +186,7 @@ The Hackstead rules allow AI tools if you say which ones and what you made yours
 
 **What AI did:**
 - **Claude Code (Anthropic)** wrote almost all of it: the pages, the map, the call list, the research page and dataset download, the
-  outage layer, the data checks and the tests, plus the first drafts of this write-up and the video script. every other job report in
+  outage layer, the data checks and the tests, plus the first drafts of this write-up and the video script. Every other job report in
   my log (more than 60, in _coord/handoffs) is Claude Code's. A planning chat (**Claude**) turned my decisions into step-by-step jobs for it.
 - **Codex (OpenAI)** did 4 jobs, on Dec 6 and Dec 17: the first version of the data pipeline (the scripts that download and
   join the CMS files), the storm-alert code, and the storm replay code. Some code was also reviewed with Codex before pushes. I turned Codex off on Dec 17,
@@ -271,10 +271,17 @@ The site uses 5 citation codes. E codes are emergency-planning rules; K codes ar
 
 Links ("Try it out" box):
 - Live site: https://lights-on-theta.vercel.app
-- Code: https://github.com/Vedu-2011/lights-on
+- Code (public repo): https://github.com/Vedu-2011/lights-on
+- Demo video (Devpost's video box, 3 to 5 minutes, public or unlisted YouTube): paste the link after upload. Not made yet.
+
+Form map (Hackstead asks for: what it does, tools used, what you learned, working project, 3 to 5 minute demo video, public repo,
+live link):
+- What it does → "What it does" · Tools used → "How I built it" and "What AI did" · What you learned → "What I learned"
+- Inspiration, challenges, accomplishments and what's next are Devpost's standard headings and are all filled in.
+- Experts: Brian Downer's quote is under "What a researcher said". Dr. Joan Casey is credited for the data suggestion only.
 
 "Built with" box:
-next.js · react · typescript · tailwindcss · zod · vitest · playwright · vercel · national-weather-service-api · cms-data ·
-claude-code · codex
+next.js · react · typescript · tailwindcss · d3-geo · us-atlas · zod · vitest · playwright · axe-core · vercel ·
+national-weather-service-api · cms-data · iowa-environmental-mesonet · eagle-i · us-census · claude-code · codex
 
 ---
