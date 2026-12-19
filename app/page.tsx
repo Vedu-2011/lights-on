@@ -143,9 +143,9 @@ function Headline({ alerts, tonight, release }: { alerts: LoadedAlerts; tonight:
           the alert areas. <em data-testid="hero-inside-cited">{formatCount(t.inside.lampCited)}</em>{" "}
           {t.inside.lampCited === 1 ? "was" : "were"} {CITED_WORDS} by federal inspectors.
         </h1>
+        <JumpLinks tonight={tonight} />
         <AlertTypes tonight={tonight} asOf={alerts.asOf} saved={saved} />
         <CountyWide t={t} />
-        <JumpLinks tonight={tonight} />
         <p className="after">
           Cited means an inspector wrote it up in the last three years. It doesn&apos;t mean a home will lose heat
           tonight. <b>It tells you who to call first.</b>
