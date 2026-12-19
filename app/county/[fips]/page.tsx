@@ -14,27 +14,20 @@ import {
   loadHomes,
   formatCount,
   formatStamp,
-  formatPhone,
   homeName,
   insideCounts,
-  isCitedTag,
   plural,
   rankHome,
   TIER_WORDS,
-  phoneFor,
   isKnownPlace,
   place,
-  residentsText,
-  telHref,
-  titleCase,
   ANY_POWER_HEAT_WORDS,
   CITED_WORDS,
 } from "@/lib/data";
 import type { Home } from "@/lib/schema";
-import type { Rank, Tier } from "@/lib/data/rank";
+import type { Tier } from "@/lib/data/rank";
 import { countyMap } from "@/lib/ui/map";
-
-const NO_DATE = "no correction date listed";
+import { Groups, groupsHtml, type Row } from "./rows";
 
 type Props = { params: Promise<{ fips: string }> };
 
@@ -56,78 +49,6 @@ const amberWords = (n: number) =>
 /** How many homes the county list shows before "Show all". */
 const FIRST_ROWS = 10;
 
-/** `outside` = the county has an alert, but this home's point is outside the zones or shape it names. */
-type Row = { home: Home; n: number; r: Rank; outside: boolean };
-
-function HomeRow({ home, n: rank, r, outside }: Row) {
-  const kind = !r.setBy ? "m" : isCitedTag(r.setBy.tag) ? "a" : "c";
-  const noDate = r.reason.endsWith(NO_DATE);
-  const main = noDate ? r.reason.slice(0, -NO_DATE.length).replace(/,\s*$/, "") : r.reason;
-  const phone = phoneFor(home);
-  const tel = telHref(phone);
-  const residents = residentsText(home.residents);
-  return (
-    <li>
-      <Link href={`/home/${home.ccn}`}>
-        <span className="rk">{String(rank).padStart(2, "0")}</span>
-        <span className="nm">{homeName(home.name)}</span>
-        <span className="wh">
-          {titleCase(home.city)}
-          {residents ? ` · ${residents}` : ""}
-          {outside ? " · outside the alert area" : ""}
-        </span>
-        <span className={`st ${kind}`}>
-          <span className="sr-only">Why it is here: </span>
-          {main}
-          {noDate ? (
-            <>
-              {" · "}
-              <span className="alert">{NO_DATE}</span>
-            </>
-          ) : null}
-        </span>
-      </Link>
-      {tel ? (
-        <a className="tel" href={tel}>
-          Call <span className="sr-only">{homeName(home.name)} at </span>
-          {formatPhone(phone)}
-        </a>
-      ) : null}
-    </li>
-  );
-}
-
-/** Group heading inside the list: the first group says "Call first", the rest "Then" (same words as the call list). */
-const groupHeading = (tier: Tier, first: boolean) => `${first ? "Call first" : "Then"} · ${TIER_WORDS[tier]}`;
-
-/** Rows in runs of the same rank group, each run under its own heading. `after` = the tier shown just before. */
-function Groups({ rows, after }: { rows: Row[]; after: Tier | null }) {
-  const runs: Row[][] = [];
-  for (const row of rows) {
-    const last = runs[runs.length - 1];
-    if (last && last[0].r.tier === row.r.tier) last.push(row);
-    else runs.push([row]);
-  }
-  return (
-    <>
-      {runs.map((run) => {
-        const tier = run[0].r.tier;
-        const continued = run[0] === rows[0] && after === tier;
-        return (
-          <div key={run[0].n}>
-            {continued ? null : <h3 className="grp">{groupHeading(tier, run[0].n === 1)}</h3>}
-            <ol className="homes" start={run[0].n}>
-              {run.map((row) => (
-                <HomeRow key={row.home.ccn} {...row} />
-              ))}
-            </ol>
-          </div>
-        );
-      })}
-    </>
-  );
-}
-
 function HomeList({ rows }: { rows: Row[] }) {
   const first = rows.slice(0, FIRST_ROWS);
   const rest = rows.slice(FIRST_ROWS);
@@ -136,7 +57,7 @@ function HomeList({ rows }: { rows: Row[] }) {
       <Groups rows={first} after={null} />
       {rest.length ? (
         <ShowAll summary={`Show all ${formatCount(rows.length)} homes`}>
-          <Groups rows={rest} after={first[first.length - 1]?.r.tier ?? null} />
+          <div dangerouslySetInnerHTML={{ __html: groupsHtml(rest, first[first.length - 1]?.r.tier ?? null) }} />
         </ShowAll>
       ) : null}
     </>
