@@ -14,22 +14,30 @@ export interface AreaLine {
   homes: string;
 }
 
-/** One plain line per NWS forecast area: "Low 12°F, wind chill −4°F" + which homes. Exported for tests. */
+/**
+ * One plain line per forecast: "Low 12°F, wind chill −4°F" + which homes. NWS areas with the same numbers are
+ * merged into one line (King County had two "Low 47°F" lines). Empty when only one line would be left.
+ * Exported for tests.
+ */
 export function areaLines(res: CountyForecastResponse, names: Record<string, string>): AreaLine[] {
-  if (res.areas.length < 2) return [];
-  return [...res.areas]
-    .sort((a, b) => a.forecast.low - b.forecast.low)
-    .map((a) => {
-      const shown = a.homes.slice(0, NAMES_SHOWN).map((ccn) => names[ccn] ?? `CMS number ${ccn}`);
-      const more = a.homes.length - shown.length;
-      const weather = [`Low ${degrees(a.forecast.low)}`];
-      if (a.forecast.windChill !== null) weather.push(`wind chill ${degrees(a.forecast.windChill)}`);
-      return {
-        key: a.forecast.grid,
-        weather: weather.join(", "),
-        homes: more > 0 ? `${shown.join(", ")} and ${more} more` : shown.join(", "),
-      };
-    });
+  const groups = new Map<string, { grids: string[]; homes: string[] }>();
+  for (const a of [...res.areas].sort((x, y) => x.forecast.low - y.forecast.low)) {
+    const parts = [`Low ${degrees(a.forecast.low)}`];
+    if (a.forecast.windChill !== null) parts.push(`wind chill ${degrees(a.forecast.windChill)}`);
+    const weather = parts.join(", ");
+    const group = groups.get(weather) ?? { grids: [], homes: [] };
+    groups.set(weather, { grids: [...group.grids, a.forecast.grid], homes: [...group.homes, ...a.homes] });
+  }
+  if (groups.size < 2) return [];
+  return [...groups.entries()].map(([weather, { grids, homes }]) => {
+    const shown = homes.slice(0, NAMES_SHOWN).map((ccn) => names[ccn] ?? `CMS number ${ccn}`);
+    const more = homes.length - shown.length;
+    return {
+      key: grids.join(" "),
+      weather,
+      homes: more > 0 ? `${shown.join(", ")} and ${more} more` : shown.join(", "),
+    };
+  });
 }
 
 type Loaded = { state: ForecastViewState; areas: AreaLine[] };

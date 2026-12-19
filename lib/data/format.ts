@@ -35,21 +35,38 @@ export function plural(n: number, one: string, many = `${one}s`): string {
   return `${formatCount(n)} ${n === 1 ? one : many}`;
 }
 
-const CAPS_KEEP = new Set(["NE", "NW", "SE", "SW", "LLC", "LLP", "LP", "INC", "II", "III", "IV", "PC", "VA", "US", "USA"]);
+const CAPS_KEEP = new Set([
+  "NE", "NW", "SE", "SW", "LLC", "LLP", "LP", "INC", "II", "III", "IV", "PC", "VA", "US", "USA",
+  // Care words CMS writes in caps: "D/P SNF" (distinct part skilled nursing facility), long-term care, ICF.
+  "SNF", "LTC", "ICF",
+]);
+const SMALL = new Set(["of", "the", "and", "for", "at", "in", "on", "a", "an", "to", "by"]);
 
-/** CMS names come in ALL CAPS. Make them readable: "BRIDGEWATER CENTER FOR REHAB" -> "Bridgewater Center for Rehab". */
+function capWord(w: string): string {
+  // One letter then an apostrophe is a name prefix: "o'brien" -> "O'Brien", "d'angelo" -> "D'Angelo" ("mary's" stays).
+  const prefixed = /^([a-z])'([a-z]{2,})/.exec(w);
+  if (prefixed) return `${prefixed[1].toUpperCase()}'${prefixed[2][0].toUpperCase()}${w.slice(3)}`;
+  // Words that start with a digit stay lower case: "35th", "1st".
+  return w.replace(/^([^a-z0-9]*)([a-z])/, (_m, pre: string, c: string) => pre + c.toUpperCase());
+}
+
+/**
+ * CMS names are all caps: "KIN ON HEALTH CARE CENTER" -> "Kin On Health Care Center". Small words stay lower case
+ * except first and last ("Kin On"), a few care abbreviations stay in caps.
+ */
 export function titleCase(s: string): string {
-  const small = new Set(["of", "the", "and", "for", "at", "in", "on", "a", "an", "to", "by"]);
-  return s
-    .toLowerCase()
-    .split(/(\s+|-|\/)/)
+  const parts = s.toLowerCase().split(/(\s+|-|\/)/);
+  let last = -1;
+  parts.forEach((w, i) => {
+    if (/[a-z]/.test(w)) last = i;
+  });
+  return parts
     .map((w, i) => {
       if (!/[a-z]/.test(w)) return w;
       const up = w.toUpperCase().replace(/[^A-Z]/g, "");
       if (CAPS_KEEP.has(up)) return w.toUpperCase();
-      if (i > 0 && small.has(w)) return w;
-      // Words that start with a digit stay lower case: "35th", "1st".
-      return w.replace(/^([^a-z0-9]*)([a-z])/, (_m, pre: string, c: string) => pre + c.toUpperCase());
+      if (i > 0 && i < last && SMALL.has(w)) return w;
+      return capWord(w);
     })
     .join("");
 }
@@ -59,9 +76,12 @@ export function collapseSpaces(s: string): string {
   return s.replace(/\s+/g, " ").trim();
 }
 
-/** A CMS home name ready to show: spaces collapsed, then title case. */
+/** Names the title-case rules get wrong. Kin On is a Seattle home's name, not "Kin on". */
+const NAME_FIXES: readonly [RegExp, string][] = [[/\bKin on\b/g, "Kin On"]];
+
+/** A CMS home name ready to show: spaces collapsed, then title case, then the small fixes list. */
 export function homeName(name: string): string {
-  return titleCase(collapseSpaces(name));
+  return NAME_FIXES.reduce((out, [pattern, fixed]) => out.replace(pattern, fixed), titleCase(collapseSpaces(name)));
 }
 
 /** CMS gives an average residents per day (108.3). Show a whole number, or null when unknown. */

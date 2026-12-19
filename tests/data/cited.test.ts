@@ -23,7 +23,7 @@ describe("cited rule", () => {
 describe("one label per tag", () => {
   it("has a single label for each tag", () => {
     expect(tagLabel("K0918")).toBe("Generator testing");
-    expect(tagLabel("E0015")).toBe("Heat and power plan");
+    expect(tagLabel("E0015")).toBe("Emergency supplies plan");
     expect(tagLabel("Z9999")).toBe("Power or heat rule");
     for (const t of Object.values(TAGS)) expect(t.label.length).toBeGreaterThan(3);
   });
@@ -43,9 +43,9 @@ describe("groupReason (= rank reason, lib/data/rank.ts)", () => {
   });
   it("corrected citation says CMS lists it as corrected", () => {
     expect(groupReason({ tags: ["E0015"], citationCount: 1 }, [cite("E0015", { corrected: true, correctionDate: "2025-02-01" })])).toBe(
-      "Cited for heat and power plan on Mar 1, 2025, CMS lists it as corrected",
+      "Cited for emergency supplies plan on Mar 1, 2025, CMS lists it as corrected on Feb 1, 2025",
     );
-    expect(groupReason(cited, [cite("E0041", { correctionDate: "2025-01-01" })])).toMatch(/not listed as corrected$/);
+    expect(groupReason(cited, [cite("E0041", { correctionDate: "2025-01-01" })])).toMatch(/, CMS status: .+, dated Jan 1, 2025$/);
   });
   it("no citations", () => {
     expect(groupReason({ tags: [], citationCount: 0 })).toBe("No power or heat citations in the last 3 years");

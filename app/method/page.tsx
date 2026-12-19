@@ -5,8 +5,10 @@ import { AlertCheck } from "@/components/method/AlertCheck";
 import { loadFindings } from "@/components/method/findings";
 import { loadProof } from "@/components/method/proof";
 import { MIN_STATE_HOMES, methodNumbers } from "@/components/method/numbers";
+import { LimitsList } from "@/components/research/Limits";
 import { formatCount } from "@/lib/data/format";
-import { HEADLINE_IN, TIER_WORDS, type Tier } from "@/lib/data";
+import { loadMeta } from "@/lib/data/meta";
+import { TIER_WORDS, type Tier } from "@/lib/data";
 import styles from "@/components/method/method.module.css";
 
 const TIERS: Tier[] = [1, 2, 3, 4, 5];
@@ -27,9 +29,12 @@ const TAGS: [string, string][] = [
 ];
 
 const pct = (part: number, whole: number) => (whole ? Math.round((100 * part) / whole) : 0);
+/** One decimal for the state table, so 1 of 224 reads 0.4%, not 0%. */
+const pctTenth = (part: number, whole: number) => (whole ? ((100 * part) / whole).toFixed(1) : "0.0");
 
 export default function Page() {
   const n = methodNumbers();
+  const meta = loadMeta();
   const found = loadFindings();
   const proof = loadProof();
   const round = (id: string) => proof?.rounds.find((r) => r.round === id);
@@ -46,7 +51,7 @@ export default function Page() {
       <h1 className={styles.title}>How this works</h1>
       <p className={styles.lede}>
         Two public lists, side by side: counties under a winter alert, and nursing homes that CMS lists as cited for emergency
-        power or heat problems. This page says where each one comes from and what it cannot tell you.
+        power or emergency-plan problems. This page says where each one comes from and what it cannot tell you.
       </p>
       <p>
         Researchers: the <Link href="/research">research page</Link> has the method in short, validation numbers with
@@ -113,7 +118,7 @@ export default function Page() {
       <h2 className={styles.h2} id="cited">What &ldquo;cited&rdquo; means on this site</h2>
       <p>
         The amber number everywhere on this site counts only homes cited for <b>E0041</b> (emergency and standby power) or{" "}
-        <b>E0015</b> (food, water, heat and the power to run them):{" "}
+        <b>E0015</b> (the emergency plan for food, water, medical supplies and backup energy; CMS calls it &ldquo;subsistence needs&rdquo;):{" "}
         <span className={styles.num}>{formatCount(n.lampCited)}</span> of {formatCount(n.homes)} homes ({pct(n.lampCited, n.homes)}%).
       </p>
       <p>
@@ -126,8 +131,8 @@ export default function Page() {
           <h3 className={styles.h3}>It depends a lot on the state</h3>
           <p>
             How often inspectors write E0041 or E0015 changes a lot from state to state. Among the {n.states.length} states with
-            at least {MIN_STATE_HOMES} homes, the share of homes cited runs from {pct(low.cited, low.homes)}% in {low.name} to{" "}
-            {pct(high.cited, high.homes)}% in {high.name}
+            at least {MIN_STATE_HOMES} homes, the share of homes cited runs from {pctTenth(low.cited, low.homes)}% in {low.name} to{" "}
+            {pctTenth(high.cited, high.homes)}% in {high.name}
             {zeroStates > 1 ? `, and ${zeroStates} of those states have none at all` : ""}. A low number can mean fewer problems, or
             inspectors there may write these problems under other tags. This site cannot tell which, so compare homes inside one
             state, not states with each other.
@@ -150,10 +155,13 @@ export default function Page() {
             that state&rsquo;s inspectors use these two tags.
           </p>
           <details className={styles.query}>
-            <summary>Every state&rsquo;s share, highest first</summary>
+            <summary>Every state&rsquo;s share, A to Z</summary>
             <div className={styles.tableWrap}>
             <table className={styles.table}>
-              <caption className={styles.muted}>Homes cited for E0041 or E0015 out of all homes in the CMS file, by state</caption>
+              <caption className={styles.muted}>
+                Homes cited for E0041 or E0015 out of all homes in the CMS file, by state. This shows how inspectors in each state
+                write these tags, not which state is worse.
+              </caption>
               <thead>
                 <tr><th scope="col">State</th><th scope="col">Cited</th><th scope="col">Homes</th><th scope="col">Share</th></tr>
               </thead>
@@ -163,14 +171,14 @@ export default function Page() {
                     <th scope="row">{st.name}</th>
                     <td>{formatCount(st.cited)}</td>
                     <td>{formatCount(st.homes)}</td>
-                    <td>{pct(st.cited, st.homes)}%</td>
+                    <td>{pctTenth(st.cited, st.homes)}%</td>
                   </tr>
                 ))}
                 <tr>
                   <th scope="row">Whole country</th>
                   <td>{formatCount(n.lampCited)}</td>
                   <td>{formatCount(n.homes)}</td>
-                  <td>{pct(n.lampCited, n.homes)}%</td>
+                  <td>{pctTenth(n.lampCited, n.homes)}%</td>
                 </tr>
               </tbody>
             </table>
@@ -199,9 +207,9 @@ export default function Page() {
       </ol>
       <p>
         Inside each step, a rule cited in two or more inspection cycles comes first, then the newest citation. After that,
-        homes with more residents per day come first. Each row names the one citation that set its place, and says if the home
-        is &ldquo;{HEADLINE_IN.toLowerCase()}&rdquo; (cited for E0041 or E0015) or not. A home can be near the top without being in
-        the headline count, for example when a generator citation has no correction date listed.
+        homes with more residents per day come first. Each row names the one citation that set its place, and the list shows
+        each step as a heading. A home can be near the top without being one of the amber &ldquo;cited&rdquo; homes (E0041 or
+        E0015), for example when a generator citation has no correction date listed.
       </p>
 
       <h2 className={styles.h2} id="findings">What I found in the CMS data</h2>
@@ -237,21 +245,20 @@ export default function Page() {
         <p className={styles.muted}>The findings file is not loaded right now, so this list is empty. The rest of the site still works.</p>
       )}
 
-      <h2 className={styles.h2}>What this cannot tell you</h2>
-      <div className={styles.band}>
-        <ul>
-          <li>A citation is a warning sign, not a prediction. It does not say what will happen in a storm.</li>
-          <li>&ldquo;No correction date listed&rdquo; only means CMS shows no date. It does not say whether the problem was fixed.</li>
-          <li>CMS updates about every two months. A home may have changed things since.</li>
-          <li>
-            Alerts come by forecast zone and county. I keep only whole-county alerts, so a county can be only partly covered.
-          </li>
-          <li>
-            Storm replays put today&rsquo;s citations on old alert areas. They are not what anyone knew in 2021 or 2022. The replay
-            maps use older county lines for Connecticut and Alaska, so I place Connecticut homes in their old county by location and Alaska homes by the area their county came from.
-          </li>
-        </ul>
-      </div>
+      <h2 className={styles.h2} id="limits">What this can&rsquo;t tell you</h2>
+      <LimitsList
+        homes={n.homes}
+        release={meta.release}
+        windowFrom={meta.window.from}
+        windowThrough={meta.window.through}
+        lampCited={n.lampCited}
+        anyCited={n.anyCited}
+        low={n.states[0]}
+        high={n.states.at(-1)}
+      />
+      <p>
+        A question a study could test, written down before it is run, is on the <Link href="/research#prereg-title">For researchers</Link> page.
+      </p>
 
       <h2 className={styles.h2} id="checked">How I checked it</h2>
       <p>

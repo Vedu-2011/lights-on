@@ -102,11 +102,14 @@ export function parseCsv(text: string): string[][] {
 /** The county rows on / (top rows + the "All counties" drawer), read from the server HTML. */
 export async function readTonight(page: Page) {
   await page.goto("/");
-  const rows = await page.$$eval("ul.counties > li > a", (as) =>
-    as.map((a) => ({
-      fips: (a.getAttribute("href") ?? "").split("/").pop() ?? "",
-      ev: a.querySelector(".ev")?.textContent ?? "",
-      cited: a.querySelector(".num b")?.textContent ?? "",
+  const rows = await page.$$eval("ul.counties > li", (lis) =>
+    lis.map((li) => ({
+      fips: (li.querySelector("a")?.getAttribute("href") ?? "").split("/").pop() ?? "",
+      shown: li.querySelector(".num b")?.textContent ?? "",
+      homes: li.getAttribute("data-homes") ?? "",
+      cited: li.getAttribute("data-cited") ?? "",
+      inside: li.getAttribute("data-inside") ?? "",
+      insideCited: li.getAttribute("data-inside-cited") ?? "",
     })),
   );
   const h1 = page.locator(".lede h1");
@@ -115,10 +118,18 @@ export async function readTonight(page: Page) {
     strongs: await h1.locator("strong").allTextContents(),
     em: await h1.locator("em").allTextContents(),
     saved: (await page.locator(".lede .saved").count()) > 0,
+    /** "Counting every home in an alerted county …: N homes, M cited." (only shown when it differs from the inside count). */
+    countyWide: (await page.locator("[data-testid=hero-county-wide]").count())
+      ? ((await page.locator("[data-testid=hero-county-wide]").textContent()) ?? "")
+      : null,
+    /** homes/cited = whole county; inside/insideCited = inside the warned area; shown = the big number on the row. */
     rows: rows.map((r) => ({
       fips: r.fips,
-      homes: num(r.ev.match(/·\s*([\d,]+)\s+homes?\s*$/)?.[1] ?? r.ev.split("·").pop()),
+      homes: num(r.homes),
       cited: num(r.cited),
+      inside: num(r.inside),
+      insideCited: num(r.insideCited),
+      shown: num(r.shown),
     })),
   };
 }

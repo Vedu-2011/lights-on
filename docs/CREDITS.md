@@ -16,6 +16,11 @@
 - **US Census Bureau Connecticut county → planning-region file** (www2.census.gov/geo/docs/reference/ct_change/): Connecticut's new county-level codes.
 - **Medicare Care Compare (medicare.gov)**: each home's public fire-safety page, used to hand-check 203 power citations in 130 homes (/method#checked).
 
+## Rules and studies quoted on /research and /method
+- **CMS emergency preparedness rule**, 81 FR 63860 (Federal Register, Sept 16, 2016; nursing homes: 42 CFR 483.73): where the E tags come from; must be in place by Nov 15, 2017.
+- **CMS memo S&C 17-29-ALL** (June 2, 2017): the surveyor guidance (Appendix Z) for those tags.
+- **Festa N, et al., BMJ Public Health 2026** (doi:10.1136/bmjph-2025-003148): 294 homes after Hurricane Michael; no preparedness citation predicted worse resident outcomes.
+
 ## Libraries
 - Next.js and React (Vercel / Meta) — the site. Tailwind CSS — styling. Zod — checks data shapes.
 - d3-geo (Mike Bostock / Observable) — places home dots on the map. topojson-client — turns the us-atlas file into shapes.

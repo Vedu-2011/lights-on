@@ -24,7 +24,7 @@ export type MethodNumbers = {
   tags: Record<string, { citations: number; homes: number }>;
   /** States with MIN_STATE_HOMES+ homes, lowest share of E0041/E0015-cited homes first. */
   states: StateShare[];
-  /** Every state and territory, highest share first (for the full table). */
+  /** Every state and territory, A to Z by name (for the full table). */
   allStates: StateShare[];
   counties: CountyShare[];
   noDate: NoDate;
@@ -64,8 +64,10 @@ export function methodNumbers(): MethodNumbers {
   }
   const allStates = [...byState.entries()]
     .map(([code, s]) => ({ code, name: NAME_BY_CODE.get(code) ?? code, ...s, pct: (100 * s.cited) / s.homes }))
-    .sort((a, b) => b.pct - a.pct || a.name.localeCompare(b.name));
-  const states = allStates.filter((s) => s.homes >= MIN_STATE_HOMES).reverse();
+    .sort((a, b) => a.name.localeCompare(b.name));
+  // A to Z for the table (JUDGES-PROF fix #9: no state comes first because of its number). The spread still needs share order.
+  const byShare = [...allStates].sort((a, b) => b.pct - a.pct || a.name.localeCompare(b.name));
+  const states = byShare.filter((s) => s.homes >= MIN_STATE_HOMES).reverse();
   const counties = EXAMPLE_COUNTIES.map((fips) => {
     const inCounty = homes.filter((h) => h.countyFips === fips);
     const p = place(fips);

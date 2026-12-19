@@ -29,7 +29,9 @@ export function renderMapSvg(map: MapData): string {
     `<path d="${map.dim}" stroke="#5E6E80" stroke-opacity="0.55" stroke-width="${n(d * 0.8)}"/>`,
     `<path d="${map.bright}" stroke="#C9D6E2" stroke-width="${n(d)}"/>`,
     `<path d="${map.lamp}" stroke="#F5B544" stroke-opacity="0.55" stroke-width="${n(d * 2.6)}" filter="url(#glow)"/>`,
-    `<path d="${map.lamp}" stroke="#F5B544" stroke-width="${n(d * 1.1)}"/>`,
+    // Dark ring + bigger dot: amber homes differ from pale-blue ones by shape and size, not hue only.
+    `<path d="${map.lamp}" stroke="#0D141C" stroke-width="${n(d * 2)}"/>`,
+    `<path d="${map.lamp}" stroke="#F5B544" stroke-width="${n(d * 1.4)}"/>`,
     `</g>`,
     `<g font-family="${FONT}" font-weight="600" font-size="${n(font)}" fill="#F3EFE6" stroke="#0D141C" stroke-width="${n(font / 4)}" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">${labels}</g>`,
     `</svg>`,

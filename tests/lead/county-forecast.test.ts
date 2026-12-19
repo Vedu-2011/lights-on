@@ -41,4 +41,18 @@ describe("areaLines", () => {
     );
     expect(lines[0].homes).toBe("Maple Rest, Birch Hall, CMS number ZZZ999 and 2 more");
   });
+
+  it("merges areas with the same low and wind chill into one line (King had two 'Low 47°F' lines)", () => {
+    const lines = areaLines(
+      res([area("SEW/1,1", 47, null, ["AAA001"]), area("SEW/2,2", 47, null, ["AAA002"]), area("SEW/3,3", 30, 22, ["AAA003"])]),
+      names,
+    );
+    expect(lines.map((l) => l.weather)).toEqual(["Low 30°F, wind chill 22°F", "Low 47°F"]);
+    expect(lines[1].homes).toBe("Maple Rest, Birch Hall");
+    expect(new Set(lines.map((l) => l.key)).size).toBe(2);
+  });
+
+  it("returns nothing when every area has the same numbers", () => {
+    expect(areaLines(res([area("SEW/1,1", 47, null, ["AAA001"]), area("SEW/2,2", 47, null, ["AAA002"])]), names)).toEqual([]);
+  });
 });

@@ -1,7 +1,7 @@
 # Lights On
 
 When a winter storm warning goes up, Lights On shows which nursing homes inside it were cited by federal inspectors for problems
-with emergency power or heat, and whether CMS lists the problem as corrected. Built solo for **Hackstead: Winterfest** (Dec 2026).
+with emergency power or supplies, and whether CMS lists the problem as corrected. Built solo for **Hackstead: Winterfest** (Dec 2026).
 
 **Live site: https://lights-on-theta.vercel.app**
 
@@ -14,7 +14,7 @@ with emergency power or heat, and whether CMS lists the problem as corrected. Bu
 |---|---|
 | `/` | Tonight: every county under a winter alert right now (live from the National Weather Service), with how many homes are cited. |
 | `/county/{fips}` | Every nursing home in one county, in the order to check first, with the one citation that put it there and tonight's forecast low. |
-| `/home/{ccn}` | One home: each power or heat citation, the date, and "CMS lists it as corrected on …" or "no correction date listed", plus questions to ask before the storm. |
+| `/home/{ccn}` | One home: each power or emergency-supply citation, the date, and "CMS lists it as corrected on …" or "no correction date listed", plus questions to ask before the storm. |
 | `/for-responders` | A call list per county (beds, residents, phone, a blank notes column). Prints well, or download it as a spreadsheet. |
 | `/storm/uri-2021`, `/storm/elliott-2022` | Replays of past storms, 6 hours at a time, joined to today's citations, so the demo works on a calm night too. |
 | `/search` | Find a home or county by name. |
@@ -43,7 +43,7 @@ More in [docs/shots](docs/shots).
 - **Iowa Environmental Mesonet** (Iowa State University): archived storm warnings for the Uri and Elliott replays.
 - **NBER** SSA-to-FIPS county crosswalk, **US Census** county codes (and Connecticut's planning regions), **us-atlas** county shapes.
 
-The 5 citation codes it uses: E0041 (emergency and standby power), E0015 (food, water and heat), K0918 (generator starts within
+The 5 citation codes it uses: E0041 (emergency and standby power), E0015 (emergency supplies plan: "address subsistence needs for staff and patients"), K0918 (generator starts within
 10 seconds), K0911 (electrical systems), K0916 (generator alarm). Full list of sources: [docs/SOURCES.md](docs/SOURCES.md).
 
 ## How it's checked
@@ -62,7 +62,7 @@ The 5 citation codes it uses: E0041 (emergency and standby power), E0015 (food, 
 ## Research
 
 **The question.** When a winter storm warning covers a county, which nursing homes inside the warning area were cited by federal
-inspectors for emergency power or heat problems, and does CMS list the citation as corrected?
+inspectors for emergency power or supplies problems, and does CMS list the citation as corrected?
 
 **Validation** (numbers and denominators from [docs/PROOF.md](docs/PROOF.md); the comparison results are in `public-data/proof/`):
 
@@ -127,7 +127,7 @@ Free, no key, JSON. Details and examples: [docs/API.md](docs/API.md) or `/develo
 |---|---|
 | `GET /api/v1/tonight` | Counties under a winter alert now, with homes, cited homes and residents. |
 | `GET /api/v1/county/{fips}` | Every home in the county in call order, with the reason and public phone. |
-| `GET /api/v1/home/{ccn}` | One home and each of its power or heat citations with CMS's correction status. |
+| `GET /api/v1/home/{ccn}` | One home and each of its power or emergency-supply citations with CMS's correction status. |
 | `GET /api/v1/storm/{id}` | `uri-2021` or `elliott-2022`: the counties that storm covered, joined to today's citations. |
 
 ## Credits and AI tools
@@ -135,9 +135,10 @@ Free, no key, JSON. Details and examples: [docs/API.md](docs/API.md) or `/develo
 - Libraries: Next.js, React, TypeScript, Tailwind CSS, Zod, d3-geo, topojson-client, us-atlas, Vitest, Playwright, axe-core.
   Fonts: Newsreader and Public Sans (SIL Open Font License). Full list: [docs/CREDITS.md](docs/CREDITS.md).
 - **AI tools, honestly:** I picked the problem, the data, the rules (which citations count, the call order, the words the site may
-  use) and checked the results. AI coding tools wrote the code while I directed them: **Claude Code** (Anthropic) wrote the site,
-  data contracts, pages, tests and docs, and **Codex** (OpenAI) wrote the data pipeline and the alerts and replay code and
-  reviewed code. The demo video's voice may be an AI voice (macOS text-to-speech); if so, the Devpost text says so.
+  use) and checked the results. AI coding tools wrote the code while I directed them. **Claude Code** (Anthropic) wrote almost all of it: the site, pages, data
+  checks, research page, outage layer, tests and docs (every job report in my log but 4). **Codex** (OpenAI) did those 4
+  jobs, on Dec 6 and Dec 17: the first data pipeline, the storm-alert code and the replay code. It also reviewed one Claude Code branch. I turned Codex off
+  on Dec 17; everything after that is Claude Code. The demo video's voice may be an AI voice (macOS text-to-speech); if so, the Devpost text says so.
 
 ## Not affiliated
 

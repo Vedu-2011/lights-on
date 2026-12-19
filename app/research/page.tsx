@@ -3,8 +3,9 @@ import Link from "next/link";
 import { methodNumbers } from "@/components/method/numbers";
 import { CONTACT_URL, PROOF_DOWNLOADS, REPO_URL, citationText, datasetDownloads } from "@/components/research/downloads";
 import { OPEN_QUESTIONS } from "@/components/research/questions";
-import { CheckList, DownloadList, QuestionList, SourceList } from "@/components/research/Sections";
+import { CheckList, CheckTable, DownloadList, QuestionList, SourceList } from "@/components/research/Sections";
 import { EAGLE_I_CREDIT, researchSources } from "@/components/research/sources";
+import { LimitsList, PreStatedQuestion } from "@/components/research/Limits";
 import { loadValidation } from "@/components/research/validation";
 import { formatCount, formatDay } from "@/lib/data/format";
 import { loadMeta } from "@/lib/data/meta";
@@ -38,29 +39,59 @@ export default function Page() {
   const checks = loadValidation();
   const matches = meta.countyMatches;
   const dataset = datasetDownloads();
+  const sources = researchSources();
   return (
     <div className="wrap">
-      <article className={m.page}>
+      <div className={styles.layout}>
+      <aside className={styles.rail}>
+        <nav aria-label="On this page">
+          <p className={styles.railHead}>On this page</p>
+          <Toc numbered />
+        </nav>
+        <p className={styles.railNote}>
+          Data: CMS release of {formatDay(meta.release)}.{" "}
+          <a href={REPO_URL}>Code and data on GitHub</a>.
+        </p>
+      </aside>
+      <article className={`${m.page} ${styles.paper}`}>
+        <p className={styles.kicker}>Lights On · research notes</p>
         <h1 className={m.title}>For researchers</h1>
+        <p className={styles.byline}>
+          Vedhanth, high school student · written December 2026 · CMS data release of {formatDay(meta.release)}
+        </p>
         <p className={m.lede}>
           A short, honest write-up of how Lights On works: what it measures, how I checked it, what it cannot show, and what a
           real study could test next. Every number here is counted from files in the{" "}
           <a href={REPO_URL}>public code repository</a> or quoted from a cited source.
         </p>
-        <nav aria-label="On this page">
-          <ul className={styles.toc}>
-            {SECTIONS.map(([id, label]) => (
-              <li key={id}>
-                <a href={`#${id}`}>{label}</a>
-              </li>
-            ))}
-          </ul>
+        <section aria-label="At a glance">
+        <dl className={styles.glance}>
+          <div>
+            <dt>Nursing homes in the CMS file</dt>
+            <dd>{formatCount(n.homes)}</dd>
+          </div>
+          <div>
+            <dt>Cited for E0041 or E0015 in 3 years</dt>
+            <dd>{formatCount(n.lampCited)}</dd>
+          </div>
+          <div>
+            <dt>Checks, each with its denominator</dt>
+            <dd>{formatCount(checks.length)}</dd>
+          </div>
+          <div>
+            <dt>Public data sources used</dt>
+            <dd>{formatCount(sources.filter((s) => s.status !== "proposed").length)}</dd>
+          </div>
+        </dl>
+        </section>
+        <nav aria-label="On this page" className={styles.tocInline}>
+          <Toc />
         </nav>
 
         <h2 className={m.h2} id="question">1. The question</h2>
         <p className={styles.question}>
-          Which US nursing homes under a winter weather alert right now does CMS list as cited for emergency power or heat
-          problems, and what does the public record say about whether each was corrected?
+          Which US nursing homes under a winter weather alert right now does CMS list as cited for emergency power or
+          emergency-plan problems, and what does the public record say about whether each was corrected?
         </p>
         <p>
           It is a description of public records, not a prediction. Data: CMS release of {formatDay(meta.release)},{" "}
@@ -69,7 +100,7 @@ export default function Page() {
 
         <h2 className={m.h2} id="data">2. Data</h2>
         <p>Each source, the copy I used, and a link. The CMS dates and row counts are read from the data file itself.</p>
-        <SourceList sources={researchSources()} />
+        <SourceList sources={sources} />
         <p className={m.muted}>{EAGLE_I_CREDIT}</p>
 
         <h2 className={m.h2} id="method">3. Method</h2>
@@ -95,7 +126,7 @@ export default function Page() {
         <h3 className={m.h3}>What &ldquo;cited&rdquo; means</h3>
         <p>
           &ldquo;Cited&rdquo; (the amber number) means a citation for <b>E0041</b> (emergency and standby power) or <b>E0015</b>{" "}
-          (food, water, heat and the power to run them) in the window: {formatCount(n.lampCited)} of {formatCount(n.homes)} homes
+          (the emergency plan for food, water, medical supplies and backup energy; CMS calls it &ldquo;subsistence needs&rdquo;) in the window: {formatCount(n.lampCited)} of {formatCount(n.homes)} homes
           ({pct(n.lampCited, n.homes)}%). The broader count, always named in full, is{" "}
           <b>any power or heat citation (including generator tests)</b>: it adds K0918, K0911, K0916 and heat-related F0584,{" "}
           {formatCount(n.anyCited)} homes ({pct(n.anyCited, n.homes)}%). Each home counts once, by its CMS Certification Number.
@@ -125,6 +156,7 @@ export default function Page() {
           Each check names what was compared and how many. A check only covers what it compared: it shows the site copies the
           public record faithfully, not that the record is right.
         </p>
+        <CheckTable checks={checks} />
         <CheckList checks={checks} />
         <p className={styles.small}>
           Not checked: heat citations (F0584) on Care Compare, because the window has none that name heat. Citations from the same
@@ -132,37 +164,17 @@ export default function Page() {
         </p>
 
         <h2 className={m.h2} id="limits">5. What this can&rsquo;t tell you</h2>
-        <div className={m.band}>
-          <ul>
-            <li>
-              <b>Citations have not been shown to predict harm.</b> A 2026 study of 294 nursing homes hit by Hurricane Michael found
-              that no emergency preparedness citation predicted death, hospital stays or decline afterward; two building-code
-              citations predicted decline (Festa N, et al. &ldquo;Evaluating administrative compliance as a predictor of nursing
-              home postdisaster outcomes in the USA.&rdquo; <i>BMJ Public Health</i>, 2026.{" "}
-              <a href="https://doi.org/10.1136/bmjph-2025-003148">doi:10.1136/bmjph-2025-003148</a>). So this site ranks records;
-              it does not rank danger.
-            </li>
-            <li>
-              <b>States write citations differently.</b> Among states with 50 or more homes, the share cited runs from{" "}
-              {n.states[0] ? `${pct(n.states[0].cited, n.states[0].homes)}% in ${n.states[0].name}` : "—"} to{" "}
-              {n.states.at(-1) ? `${pct(n.states.at(-1)!.cited, n.states.at(-1)!.homes)}% in ${n.states.at(-1)!.name}` : "—"}. That gap
-              may be about inspectors, not homes. Compare homes within a state.
-            </li>
-            <li><b>One snapshot.</b> One CMS release and a three-year window. Homes may have changed since the last inspection.</li>
-            <li>
-              <b>Care Compare is not an independent source.</b> It shows the same CMS records. Matching it proves the copy, not
-              the inspection.
-            </li>
-            <li>
-              <b>Storm replays are anachronistic.</b> They lay today&rsquo;s citations over past alert areas. They are not what anyone
-              knew then and say nothing about what happened to any home.
-            </li>
-            <li>
-              <b>No outcomes, no outages.</b> The site has no data on residents&rsquo; health or on whether a building lost power.
-              County outage counts (like EAGLE-I) cannot say whether one building lost power.
-            </li>
-          </ul>
-        </div>
+        <LimitsList
+          homes={n.homes}
+          release={meta.release}
+          windowFrom={meta.window.from}
+          windowThrough={meta.window.through}
+          lampCited={n.lampCited}
+          anyCited={n.anyCited}
+          low={n.states[0]}
+          high={n.states.at(-1)}
+        />
+        <PreStatedQuestion />
 
         <h2 className={m.h2} id="open-questions">6. Open questions a study could test</h2>
         <p>
@@ -190,6 +202,22 @@ export default function Page() {
           — Vedhanth, a high school student. Not affiliated with CMS, the National Weather Service or any university.
         </p>
       </article>
+      </div>
     </div>
+  );
+}
+
+function Toc({ numbered = false }: { numbered?: boolean }) {
+  return (
+    <ol className={numbered ? styles.railToc : styles.toc}>
+      {SECTIONS.map(([id, label], i) => (
+        <li key={id}>
+          <a href={`#${id}`}>
+            {numbered && <span className={styles.railNum}>{String(i + 1).padStart(2, "0")}</span>}
+            {label}
+          </a>
+        </li>
+      ))}
+    </ol>
   );
 }

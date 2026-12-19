@@ -30,14 +30,11 @@ export type Rank = {
 /** orderGroup (from the pipeline) is only used when a home's citation file is missing. */
 type Ranked = Pick<Home, "tags" | "citationCount"> & Partial<Pick<Home, "orderGroup">>;
 
-export const HEADLINE_IN = "In the headline count";
-export const HEADLINE_OUT = "Not in the headline count";
-
 /** Plain words for each tier, for the list's own explainer and tests. */
 export const TIER_WORDS: Record<Tier, string> = {
-  1: "Cited for emergency power or heat, with a citation that has no correction date listed",
+  1: "Cited for emergency power or supplies, with a citation that has no correction date listed",
   2: "Other power, generator or heat citation with no correction date listed",
-  3: "Cited for emergency power or heat, CMS lists a correction date",
+  3: "Cited for emergency power or supplies, CMS lists a correction date",
   4: "Other power, generator or heat citation, CMS lists a correction date",
   5: "No power or heat citations in the last 3 years",
 };
@@ -64,12 +61,13 @@ const label = (tag: string) => tagLabel(tag).toLowerCase();
 
 function fixWords(c: Citation): string {
   if (!c.correctionDate) return "no correction date listed";
-  return c.corrected ? "CMS lists it as corrected" : "not listed as corrected";
+  if (c.corrected) return `CMS lists it as corrected on ${formatDay(c.correctionDate)}`;
+  return `CMS status: ${c.correctionStatus.replace(/^Deficient,\s*/i, "").toLowerCase()}, dated ${formatDay(c.correctionDate)}`;
 }
 
 function reasonFor(tier: Tier, setBy: Citation | null, cycles: number): string {
-  if (!setBy && tier === 1) return "Cited for emergency power or heat, no correction date listed";
-  if (!setBy) return tier === 3 ? "Cited for emergency power or heat" : tier === 4 ? "Power or heat citation" : NO_CITATIONS;
+  if (!setBy && tier === 1) return "Cited for emergency power or supplies, no correction date listed";
+  if (!setBy) return tier === 3 ? "Cited for emergency power or supplies" : tier === 4 ? "Power or heat citation" : NO_CITATIONS;
   const lead = isCitedTag(setBy.tag) ? "Cited for" : "Citation for";
   if (cycles >= 2) return `Repeat: ${lead.toLowerCase()} ${label(setBy.tag)} in ${cycles} inspections, newest ${formatDay(setBy.date)}, ${fixWords(setBy)}`;
   if (!setBy.correctionDate) return `${lead} ${label(setBy.tag)}, no correction date listed`;
