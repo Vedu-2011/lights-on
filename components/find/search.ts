@@ -79,6 +79,7 @@ export function clampQuery(q: string): string {
  * Name, city or ZIP. ZIPs match from the start: 3 to 5 digits, or a ZIP+4 (only the first 5 digits count). Otherwise
  * every typed word must start a word in the home's name or city, so "pines care" and "mt st vin" both work.
  * `all` must come from prepareRows (sorted by name). Exact city matches come first, then names that start with the query.
+ * If nothing matches and the last word is two letters ("Yakima WA"), it is tried as the state code.
  */
 export function findHomes(all: FindRow[], query: string, limit: number): FindResult {
   const typed = clampQuery(query).trim();
@@ -91,11 +92,21 @@ export function findHomes(all: FindRow[], query: string, limit: number): FindRes
   }
   const q = plainKey(typed);
   if (q.length < MIN_QUERY) return { total: 0, rows: [] };
+  const found = findByWords(all, q, limit, null);
+  // "Yakima WA" / "Yakima, WA": when nothing matches and the last word is two letters, try it as the state.
+  const words = q.split(" ");
+  const last = words[words.length - 1]!;
+  if (found.total > 0 || words.length < 2 || !/^[a-z]{2}$/.test(last)) return found;
+  return findByWords(all, words.slice(0, -1).join(" "), limit, last.toUpperCase());
+}
+
+function findByWords(all: FindRow[], q: string, limit: number, state: string | null): FindResult {
   const qCanon = canonKey(q);
   const tokens = q.split(" ");
   const buckets: FindRow[][] = [[], [], []];
   let total = 0;
   for (const r of all) {
+    if (state && r.state !== state) continue;
     if (!tokens.every((t) => r.words.some((w) => w.startsWith(t) || w.startsWith(canon(t))))) continue;
     total += 1;
     buckets[r.cityKey === qCanon ? 0 : r.nameKey.startsWith(qCanon) ? 1 : 2].push(r);
