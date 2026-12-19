@@ -23,6 +23,9 @@ describe("findHomes: a city or name followed by a state", () => {
   it("works for a home name plus state", () => {
     expect(names("pine court wa")).toEqual(["Pine Court Home"]);
   });
+  it("still needs 2 letters before the state", () => {
+    expect(names("r, wa")).toEqual([]);
+  });
   it("finds nothing when the state is wrong", () => {
     expect(names("Lakeview OR")).toEqual([]);
   });

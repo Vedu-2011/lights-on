@@ -96,8 +96,9 @@ export function findHomes(all: FindRow[], query: string, limit: number): FindRes
   // "Yakima WA" / "Yakima, WA": when nothing matches and the last word is two letters, try it as the state.
   const words = q.split(" ");
   const last = words[words.length - 1]!;
-  if (found.total > 0 || words.length < 2 || !/^[a-z]{2}$/.test(last)) return found;
-  return findByWords(all, words.slice(0, -1).join(" "), limit, last.toUpperCase());
+  const rest = words.slice(0, -1).join(" ");
+  if (found.total > 0 || rest.length < MIN_QUERY || !/^[a-z]{2}$/.test(last)) return found;
+  return findByWords(all, rest, limit, last.toUpperCase());
 }
 
 function findByWords(all: FindRow[], q: string, limit: number, state: string | null): FindResult {
