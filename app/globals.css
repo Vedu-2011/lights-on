@@ -396,3 +396,11 @@ a[href*="medicare.gov"]:not(.btn) { padding: 12px 0; }
 .inside-line strong { color: var(--paper); font-weight: 700; }
 .inside-line em { font-style: normal; font-weight: 700; color: var(--lamp); }
 @media (max-width: 559px) { .map .tag span + span { display: none; } }
+
+/* ---- Round 2 motion system (components/motion/Motion.tsx). Nothing is hidden unless html.motion is set by the head
+   script (never with reduced motion). If GSAP never runs, the safety animation shows everything after 3 s. ---- */
+html.motion:not(.motion-live) [data-reveal] { opacity: 0; animation: reveal-safety 0s linear 3s forwards; }
+@keyframes reveal-safety { to { opacity: 1; } }
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }

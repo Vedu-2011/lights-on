@@ -3,6 +3,8 @@ import { Barlow, Barlow_Condensed, JetBrains_Mono } from "next/font/google";
 import { DataStrip } from "@/components/ui/DataStrip";
 import { Masthead } from "@/components/ui/Masthead";
 import { SiteFooter } from "@/components/ui/SiteFooter";
+import { Motion } from "@/components/motion/Motion";
+import { MOTION_HEAD_SCRIPT } from "@/components/motion/head-script";
 import "./globals.css";
 
 /** The storm board: condensed capitals for the board, Barlow for reading, mono for every time and data date. */
@@ -35,8 +37,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Sets html.motion before first paint (skipped for reduced motion), so the hero intro never flashes. */}
+        <script dangerouslySetInnerHTML={{ __html: MOTION_HEAD_SCRIPT }} />
+      </head>
       <body>
+        <Motion />
         <a className="skip" href="#main">
           Skip to the main part
         </a>
