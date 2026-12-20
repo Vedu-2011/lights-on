@@ -16,7 +16,7 @@ export function HowItWorks({ tonight }: { tonight: Tonight }) {
       panel: (
         <ul className="how-levels">
           {ALERT_LEVELS.map((l) => (
-            <li key={l} data-level={l}>
+            <li key={l} data-level={l} data-row="">
               <i aria-hidden="true" />
               <b>{LEVEL_WORDS[l].many}</b>
               <span>{plural(tonight.byLevel[l].counties, "county", "counties")}</span>
@@ -30,7 +30,7 @@ export function HowItWorks({ tonight }: { tonight: Tonight }) {
       body: "I put every nursing home on the map and keep the ones inside an alert's area.",
       panel: (
         <p className="how-big">
-          <b>{formatCount(t.inside.homes)}</b>
+          <b data-num={t.inside.homes}>{formatCount(t.inside.homes)}</b>
           <span>homes inside the alert areas, out of {formatCount(t.homes)} in the {plural(t.counties, "county", "counties")}</span>
         </p>
       ),
@@ -40,11 +40,11 @@ export function HowItWorks({ tonight }: { tonight: Tonight }) {
       body: "I look up three years of federal inspections for generator and emergency-power citations.",
       panel: (
         <div className="how-big">
-          <b className="lamp">{formatCount(t.inside.lampCited)}</b>
+          <b className="lamp" data-num={t.inside.lampCited}>{formatCount(t.inside.lampCited)}</b>
           <span>of them cited for</span>
           <ul className="how-tags">
-            <li>{tagLabel("E0041")} (E0041)</li>
-            <li>{tagLabel("E0015")} (E0015)</li>
+            <li data-row="">{tagLabel("E0041")} (E0041)</li>
+            <li data-row="">{tagLabel("E0015")} (E0015)</li>
           </ul>
         </div>
       ),
@@ -54,9 +54,9 @@ export function HowItWorks({ tonight }: { tonight: Tonight }) {
       body: "Responders get a printable list for each county, with what inspectors wrote and when.",
       panel: (
         <div className="how-big">
-          <b>{formatCount(t.counties)}</b>
+          <b data-num={t.counties}>{formatCount(t.counties)}</b>
           <span>counties, each with its own call list to print or download as a spreadsheet</span>
-          <Link className="how-link" href="/for-responders">
+          <Link className="how-link" href="/for-responders" data-row="">
             Open the call list
           </Link>
         </div>
@@ -81,7 +81,9 @@ export function HowItWorks({ tonight }: { tonight: Tonight }) {
                 <h3>{s.title}</h3>
                 <p>{s.body}</p>
               </div>
-              <div className="how-panel">{s.panel}</div>
+              <div className="how-panel" data-tilt="">
+                {s.panel}
+              </div>
             </li>
           ))}
         </ol>

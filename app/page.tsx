@@ -70,6 +70,11 @@ function JumpLinks({ tonight }: { tonight: Tonight }) {
       <a className="btn btn-hero" href="#tonight-map" data-magnetic="">
         See all {plural(tonight.counties.length, "county", "counties")}
       </a>
+      {/* The one small motif: a power line that runs out of the button and lights its bead (draws itself on load). */}
+      <svg className="wire" data-wire="" viewBox="0 0 220 40" aria-hidden="true" focusable="false">
+        <path d="M2 20 C 70 38, 140 38, 206 18" pathLength={1} />
+        <circle cx="206" cy="18" r="5" />
+      </svg>
     </p>
   );
 }
@@ -134,6 +139,13 @@ function Headline({ alerts, tonight, release, map }: { alerts: LoadedAlerts; ton
   return (
     <>
       <section className="lede board-hero hero2">
+        {/* Preloader wipe: shown only when the head script set html.pre (home, 760px+, once per tab). CSS-only. */}
+        <div className="pre-wipe" aria-hidden="true">
+          <span className="mark">
+            <i />
+            Lights On
+          </span>
+        </div>
         <HeroScene />
         <div className="wrap hero-head">
           {/* The giant line repeats the h1's numbers for the eye; screen readers get the full sentence once (the h1). */}
@@ -311,6 +323,14 @@ export default async function Home() {
 
       {rows.length ? <HowItWorks tonight={tonight} /> : null}
 
+      <section className="wrap statement" aria-label="Why it matters">
+        <p data-fill="">
+          When a storm knocks out power, a nursing home runs on its <b>generator</b>. Federal inspectors check those
+          generators and write down what they find. That record is public, but you have to look up one home at a time,
+          and it says nothing about the weather.
+        </p>
+      </section>
+
       <HomeFindings />
 
       <section className="band">
@@ -318,11 +338,6 @@ export default async function Home() {
           <div>
             <h2>Why I built this</h2>
             <p className="for">{FOR_WHO}</p>
-            <p>
-              When a storm knocks out power, a nursing home runs on its generator. Federal inspectors check those
-              generators and write down what they find. That record is public, but you have to look up one home at a
-              time, and it says nothing about the weather.
-            </p>
             <p>
               Lights On puts the two together: tonight&apos;s National Weather Service alerts, and three years of
               inspection records about emergency power, generators and emergency supplies, for every nursing home in the country.

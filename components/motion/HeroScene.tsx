@@ -41,7 +41,7 @@ export function HeroScene() {
   return (
     <div className="hero-scene" aria-hidden="true">
       {/* Static still of the same power line: phones, no WebGL, reduced motion, and until the 3D is ready. */}
-      <div className={drawn ? "hero-still is-off" : "hero-still"} />
+      <div className={drawn ? "hero-still is-off" : "hero-still"} data-scene-in="" />
       {live ? <PowerLine3D onReady={() => setDrawn(true)} /> : null}
     </div>
   );

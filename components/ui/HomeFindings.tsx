@@ -19,7 +19,7 @@ export function HomeFindings() {
       </h2>
       <ul>
         {findings.map((f, i) => (
-          <li key={f.id} data-parallax={i % 2 ? "14" : "6"}>
+          <li key={f.id} data-parallax={i % 2 ? "14" : "6"} data-tilt="">
             <p>{f.sentence}</p>
             <p className="caution">{f.caution}</p>
           </li>
