@@ -67,3 +67,60 @@ It sits next to the live map in the hero. The same row style can be reused on ga
 | Under 25 words of small text on the first screen | PASS | "Active as of <time>" (6) + "Cited means written up in the last three years, not a forecast. How I got this" (15) = 21. The level meanings and the long notes moved to /method#reading-tonight. Not counted: the data-date strip at the very top, which SETUP rule 3 requires on every page. |
 | Before/after shots | see handoff | `_coord/design/after/lights-on-{375,1440}.jpg` |
 | Tests, typecheck, lint, Playwright + axe | see handoff | Step 7 gate results are in the handoff. |
+
+---
+
+# Round 2: Vedhanth's house style (ui3 job 020, Dec 19 2026, night)
+Source: `_coord/design/VEDHANTH-TASTE.md` (juanmora.co feel: huge type, GSAP, soft 3D, glowing edges, capsule nav), on top of
+the round-1 storm board above. I took juanmora's *feel* only. No code, images, fonts (Goga) or text were copied from it.
+
+## Decisions (made headless; nobody to ask)
+- **Stay dark.** DESIGN-GUIDE section 6 gives Lights On a dark ops board, and that guide wins on per-project look. The juanmora
+  warmth comes from the lamp amber instead: a soft amber glow at the edges of the viewport, amber rim light on the 3D object,
+  and the counted-up number in amber. The base stays the cold board ink, so the amber reads as "a light left on in the storm".
+- **Palette (5 named values):** board ink `#0B1016` · panel `#131B24` · board white `#EEF2F5` · lamp amber `#F5B544` (cited +
+  main action + glow) · storm steel `#4E6B85` (second tone of the two-tone headline, the 3D cable). NWS hazard colors keep their
+  round-1 roles.
+- **Type:** the same assigned trio (Barlow Condensed / Barlow / JetBrains Mono). The display line is Barlow Condensed 800 at
+  clamp(88px, 13vw, 232px), tracking -0.02em, line-height 0.86. It's two-tone: the number in amber, "cited" in board white,
+  and the rest in storm steel.
+- **The one memorable thing:** the number of cited homes inside tonight's alerts counts up in giant amber type. A glowing power
+  line hangs across the hero in 3D. A pulse of light runs along it and it sways when you move the mouse. Then the hazard
+  board bars draw in like an ops wall lighting up.
+- **No language switch.** The job mentions Spanish, but this app has no Spanish version (no /es routes). Making one would be new
+  content, not a restyle. So the capsule is logo chip + 4 links, and there is no language chip.
+- **The h1 stays the full sentence** with the same test ids. The giant number line sits above it and is `aria-hidden`, because it
+  repeats the h1's numbers. Screen readers read the sentence once. Tests that read the h1 still see the final numbers: the
+  count-up only animates the decorative line, never the h1.
+
+## First screen (1440)
+```
+            ┌──────────────────────────────────────────────┐
+            │ (●) LIGHTS ON │ Find a home  Call list  Storm replays  How I got this │   ← floating capsule
+            └──────────────────────────────────────────────┘
+ 45 CITED                                    ~~~~ glowing power line (3D) ~~~~
+ HOMES IN TONIGHT'S STORM                     sways, pulse of amber light runs along it
+ 228 counties are under winter weather warnings… 279 nursing homes… 45 were cited… (h1, 30px)
+ [ SEE ALL 228 COUNTIES ]   Active as of Sat Dec 19, 8:21 PM PST · How I got this
+ ───── amber glow at the viewport edges ─────
+```
+Below: the live map + hazard board (round 1, bars draw in), the pinned "How it works" (4 steps with real app parts),
+a horizontal row of past storm replays, the county list, findings, why I built this.
+
+## Motion system
+- `components/motion/Motion.tsx`: one client provider. Lenis smooth scroll, GSAP ScrollTrigger driven by Lenis' scroll event and
+  gsap.ticker, CustomEase "board" = `0.65,0,0.35,1` and "enter" = `0.23,1,0.32,1`.
+- Helpers: `[data-split]` = SplitText line rise + un-blur, 70 ms stagger. `[data-count]` = count-up. `[data-draw]` = bars draw in.
+  `[data-magnetic]` = magnetic hover (only fine pointers).
+- Every intro animation ends by 2.5 s, so shots and recordings always look finished.
+- prefers-reduced-motion: no Lenis, no reveals, no 3D, no pin. The final state shows at once (the provider returns early, and CSS
+  never hides anything unless `html.motion` is set).
+- No-JS safety: the content is only hidden when an inline head script has added `html.motion`. A CSS animation shows it
+  anyway after 3 s if GSAP never runs.
+
+## Packages added (step 1) and license note
+gsap 3.15.1 · lenis 1.3.32 · three 0.187.0 · @react-three/fiber 9.8.2 · @react-three/drei 10.7.9 · @types/three (dev).
+GSAP license: the npm README (read Dec 19 2026) says "Thanks to Webflow, GSAP is now 100% FREE including ALL of the bonus
+plugins like SplitText, MorphSVG… even for commercial use", under GreenSock's standard "no charge" license
+(https://gsap.com/standard-license). SplitText, ScrollTrigger and CustomEase ship inside the public `gsap` package. Lenis is MIT,
+and three / R3F / drei are MIT.
