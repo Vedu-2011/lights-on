@@ -1,4 +1,4 @@
-// Packs extension/ into public/lights-on-extension.zip (stored, no compression: the files are tiny).
+// Packs extension/ into public/lights-on-extension.zip (deflate). Needs Node 22.2+ for zlib.crc32.
 // Run: node scripts/pack-extension.mjs   — deterministic: same files in, same bytes out.
 import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, relative, dirname } from "node:path";

@@ -106,10 +106,8 @@
     state.token += 1;
     var mine = state.token;
     var ccn = core.parseCcn(href);
-    if (!ccn) {
-      removePanel();
-      return;
-    }
+    removePanel(); // never leave the last home's panel up while the next one loads
+    if (!ccn) return;
     var zone;
     try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { zone = undefined; }
     load(ccn).then(function (result) {

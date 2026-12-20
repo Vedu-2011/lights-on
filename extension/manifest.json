@@ -3,7 +3,7 @@
   "name": "Lights On — backup power check",
   "short_name": "Lights On",
   "version": "1.0.0",
-  "description": "On a Medicare Care Compare nursing-home page, shows if CMS cited the home for emergency power or supplies, and if its county is under a winter alert right now.",
+  "description": "On a Care Compare nursing home page, shows if CMS cited it for emergency power or supplies, and if its county has a winter alert.",
   "permissions": ["storage"],
   "host_permissions": [
     "https://lights-on-theta.vercel.app/*",

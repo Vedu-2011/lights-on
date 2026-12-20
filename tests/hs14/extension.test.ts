@@ -100,7 +100,7 @@ describe("extension: panel text", () => {
   it("names the alert, the time it ends, and whether the home is inside it", () => {
     const warned = body({
       alert: { headline: "Winter Storm Warning", events: ["Winter Storm Warning"], expires: "2026-12-20T22:15:00.000Z" },
-      home: { ccn: "999999", county, inside: "yes" },
+      home: { ccn: "999999", county, inside: "yes", insideBy: "forecast-zone" },
     });
     const line = core.panelModel("999999", { ok: true, body: warned }, TZ).alert;
     expect(line).toContain("Madeup County has a Winter Storm Warning until");
@@ -110,7 +110,12 @@ describe("extension: panel text", () => {
       alert: { headline: "Winter Weather Advisory", events: [], expires: "2026-12-20T22:15:00.000Z" },
       home: { ccn: "999999", county, inside: "county-only" },
     });
-    expect(core.panelModel("999999", { ok: true, body: countyOnly }, TZ).alert).toContain("can't tell if this home sits inside");
+    expect(core.panelModel("999999", { ok: true, body: countyOnly }, TZ).alert).toContain("in the county but outside the exact area of the alert")
+    const unplaced = body({
+      alert: { headline: "Winter Storm Warning", events: [], expires: "2026-12-20T22:15:00.000Z" },
+      home: { ccn: "999999", county, inside: "yes", insideBy: "county-rule" },
+    });
+    expect(core.panelModel("999999", { ok: true, body: unplaced }, TZ).alert).toContain("couldn't place this home on the map");
   });
 
   it("says no alert, and flags a saved copy or missing alert data", () => {

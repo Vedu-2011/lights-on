@@ -75,8 +75,10 @@
     var until = body.alert.expires ? " until " + formatClock(body.alert.expires, timeZone) : "";
     var line = county + " has a " + headline + until + saved + ".";
     var inside = body.home && body.home.inside;
-    if (inside === "yes") line += " This home is inside the alert area.";
-    else if (inside === "county-only") line += " Lights On can't tell if this home sits inside the exact alert area.";
+    var by = body.home && body.home.insideBy;
+    if (inside === "yes" && by === "county-rule") line += " Lights On couldn't place this home on the map, so it counts it as inside the county's alert.";
+    else if (inside === "yes") line += " This home is inside the alert area.";
+    else if (inside === "county-only") line += " This home is in the county but outside the exact area of the alert.";
     return line;
   }
 
