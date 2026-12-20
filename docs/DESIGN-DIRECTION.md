@@ -124,3 +124,36 @@ GSAP license: the npm README (read Dec 19 2026) says "Thanks to Webflow, GSAP is
 plugins like SplitText, MorphSVG… even for commercial use", under GreenSock's standard "no charge" license
 (https://gsap.com/standard-license). SplitText, ScrollTrigger and CustomEase ship inside the public `gsap` package. Lenis is MIT,
 and three / R3F / drei are MIT.
+
+## Round 2 build notes (job 020, Dec 19 2026)
+- **Hydration:** the reveal code first ran from the layout and changed the hero text before the page hydrated (React error
+  418). It now lives in `PageMotion`, rendered inside `app/page.tsx`, so it runs only after the page has hydrated.
+  Smooth scroll (Lenis) stays in the layout.
+- **3D:** `PowerLine3D` loads only after the load event and idle time, only at 768px+, with WebGL, and without reduced
+  motion. Everywhere else you see `public/power-line.webp`, a still captured from the real scene. The canvas fades in over
+  that still and never covers the button. Snowfall uses a fixed seed, so every visit looks the same.
+- **How it works (pinned):** four steps, each beside a panel of real app UI showing tonight's real totals (alert types,
+  homes inside, cited inside with the two tag names, counties with call lists). It pins and cross-fades only at 900px+
+  with motion on. Phones, reduced motion and no-JavaScript visitors see the same four steps stacked. The panels are
+  framed like small screens on purpose: they stand for the app's own UI. That's why there's a card frame here and nowhere else.
+- **No language chip:** the app has no Spanish version, so I didn't add a switch that leads nowhere. Question logged in
+  NEEDS-VEDHANTH.md.
+- **Parallax row:** I left out a storm-replay row. There are only two storms, and a fourth dense section would undo the
+  subtraction pass. Instead, the two "What the data shows" findings drift at two speeds.
+
+### Subtraction pass (round 2)
+1. Removed step 4's county rows (King, Spokane, Yakima): they repeated the county list right above. Now it shows the
+   county count and the call-list link.
+2. Removed a repeated step-title label inside each panel (the step heading already says it).
+3. Did not build the storm-replay row (see above).
+
+### Slop check, round 2
+| Check | Result |
+|---|---|
+| Squint test | Pass: a dark board, a giant amber count, a power line in a storm. Reads as Lights On. |
+| Swap test | Pass: the hero is tonight's cited count and a power line; it doesn't fit By the Book, Wattch or Owed. |
+| Banned items (indigo/violet/purple, Inter, border-gray, transition-all, rounded-full buttons) | Pass: grep of app/ and components/ is empty. |
+| Hero = real data + one action | Pass: the cited count from `joinAlerts`, plus one button (See all counties). |
+| Under 25 small words on the first screen | Pass: the h1 sentence is the only small text in the hero. The board note sits below the fold at 1440. |
+| Screenshots 375/1440 | `_coord/design/after/lights-on-r2-*` (step 7) |
+| Tests / axe | axe at 375 and 1440: 0 violations. Full gate results are in the handoff. |
