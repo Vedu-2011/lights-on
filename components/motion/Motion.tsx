@@ -154,6 +154,22 @@ function tilt(root: HTMLElement): () => void {
   return () => offs.forEach((off) => off());
 }
 
+/**
+ * Findings slide in from the side and un-blur as they travel up the screen, tied to the scroll position.
+ * Position and blur only, never opacity, so the text keeps full contrast. Wide screens only: on a phone the
+ * sideways start would make the page scroll sideways.
+ */
+function scrubIn(root: HTMLElement) {
+  if (!window.matchMedia("(min-width: 900px)").matches) return;
+  gsap.utils.toArray<HTMLElement>("[data-scrub-in]", root).forEach((el, i) => {
+    gsap.fromTo(
+      el,
+      { x: i % 2 ? 90 : -90, filter: "blur(5px)" },
+      { x: 0, filter: "blur(0px)", ease: "none", scrollTrigger: { trigger: el, start: "top 98%", end: "top 62%", scrub: 0.6 } },
+    );
+  });
+}
+
 function scrollReveals(root: HTMLElement) {
   gsap.utils.toArray<HTMLElement>("[data-draw]", root).forEach((el) => {
     gsap.fromTo(
@@ -172,15 +188,7 @@ function scrollReveals(root: HTMLElement) {
   gsap.utils.toArray<HTMLElement>("[data-rise]", root).forEach((el) => {
     gsap.from(el, { autoAlpha: 0, y: 40, duration: 0.9, ease: "enter", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
   });
-  // Findings slide in and brighten as they travel up the screen, tied to the scroll position.
-  gsap.utils.toArray<HTMLElement>("[data-scrub-in]", root).forEach((el, i) => {
-    gsap.fromTo(
-      el,
-      // Position and blur only, never opacity, so the text keeps full contrast wherever it is.
-      { x: i % 2 ? 90 : -90, filter: "blur(5px)" },
-      { x: 0, filter: "blur(0px)", ease: "none", scrollTrigger: { trigger: el, start: "top 98%", end: "top 62%", scrub: 0.6 } },
-    );
-  });
+  scrubIn(root);
   gsap.utils.toArray<HTMLElement>("[data-parallax]", root).forEach((el) => {
     const amount = Number(el.dataset.parallax) || 10;
     gsap.fromTo(
