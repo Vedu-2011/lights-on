@@ -32,6 +32,7 @@ CustomEase.create("rise", "0.16,1,0.3,1");
 
 /** Where the preloader wipe (globals.css, html.pre) is far enough along for the hero to start, in seconds after load. */
 const PRE_HANDOFF = 0.8;
+const PRE_CLEAR_MS = 1800;
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
@@ -40,6 +41,13 @@ const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 function introDelay(): number {
   if (!document.documentElement.classList.contains("pre")) return 0;
   return Math.max(0, PRE_HANDOFF - performance.now() / 1000);
+}
+
+/** Drops html.pre once the wipe and nav fade are over, so coming back to the home page never replays the preloader. */
+function clearPreloader() {
+  const html = document.documentElement;
+  if (!html.classList.contains("pre")) return;
+  window.setTimeout(() => html.classList.remove("pre"), Math.max(0, PRE_CLEAR_MS - performance.now()));
 }
 
 /**
@@ -52,6 +60,7 @@ function heroIntro(root: HTMLElement) {
   if (reveals.length === 0) return;
   gsap.set(reveals, { autoAlpha: 0, y: 28, filter: "blur(8px)" });
   document.documentElement.classList.add("motion-live");
+  clearPreloader();
   const tl = gsap.timeline({ defaults: { ease: "rise" }, delay: introDelay() });
   reveals.forEach((el, i) => {
     const at = Number(el.dataset.reveal) || i * 0.12;
@@ -161,6 +170,14 @@ function scrollReveals(root: HTMLElement) {
   });
   gsap.utils.toArray<HTMLElement>("[data-rise]", root).forEach((el) => {
     gsap.from(el, { autoAlpha: 0, y: 40, duration: 0.9, ease: "enter", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+  });
+  // Findings slide in and brighten as they travel up the screen, tied to the scroll position.
+  gsap.utils.toArray<HTMLElement>("[data-scrub-in]", root).forEach((el, i) => {
+    gsap.fromTo(
+      el,
+      { autoAlpha: 0.15, x: i % 2 ? 90 : -90, filter: "blur(6px)" },
+      { autoAlpha: 1, x: 0, filter: "blur(0px)", ease: "none", scrollTrigger: { trigger: el, start: "top 98%", end: "top 62%", scrub: 0.6 } },
+    );
   });
   gsap.utils.toArray<HTMLElement>("[data-parallax]", root).forEach((el) => {
     const amount = Number(el.dataset.parallax) || 10;
