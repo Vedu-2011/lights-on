@@ -416,6 +416,9 @@ body::after {
   .capsule { flex-wrap: wrap; justify-content: center; gap: 0 var(--s3); border-radius: 22px; padding: 6px 10px; width: 100%; max-width: 420px; }
   .capsule .mark { font-size: 18px; padding: 8px 12px; background: transparent; }
   .capsule .nav { margin-top: 0; padding-right: 0; gap: 0 var(--s4); justify-content: center; }
+  /* Exactly two 44px rows (logo, links) whatever font is showing, so the web font arriving can't push the page down. */
+  .capsule .mark { height: 44px; display: inline-flex; align-items: center; }
+  .capsule .nav { flex: 0 0 100%; flex-wrap: nowrap; height: 44px; white-space: nowrap; }
 }
 @media (max-width: 519px) { .capsule .nav { font-size: 16px; gap: 0 14px; } }
 
