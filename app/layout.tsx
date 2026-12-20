@@ -1,29 +1,27 @@
 import type { Metadata } from "next";
-import { Newsreader, Public_Sans } from "next/font/google";
+import { Barlow, Barlow_Condensed, JetBrains_Mono } from "next/font/google";
 import { DataStrip } from "@/components/ui/DataStrip";
 import { Masthead } from "@/components/ui/Masthead";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import "./globals.css";
 
-const serif = Newsreader({
+/** The storm board: condensed capitals for the board, Barlow for reading, mono for every time and data date. */
+const display = Barlow_Condensed({
   subsets: ["latin"],
-  style: ["normal"],
-  axes: ["opsz"],
-  variable: "--font-newsreader",
+  weight: ["600", "800"],
+  variable: "--font-barlow-condensed",
   display: "swap",
 });
-/** Italic is only used for quoted CMS rule text lower on the home pages, so it is not preloaded. */
-const serifItalic = Newsreader({
+const sans = Barlow({
   subsets: ["latin"],
-  style: ["italic"],
-  variable: "--font-newsreader-italic",
+  weight: ["400", "500", "600"],
+  variable: "--font-barlow",
   display: "swap",
-  preload: false,
 });
-const sans = Public_Sans({
+const mono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-public-sans",
+  weight: ["400", "500"],
+  variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
@@ -37,7 +35,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${serifItalic.variable} ${sans.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body>
         <a className="skip" href="#main">
           Skip to the main part

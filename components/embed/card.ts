@@ -53,13 +53,13 @@ function css(theme: EmbedTheme): string {
   return (
     `${root}` +
     `*{box-sizing:border-box}html,body{margin:0}` +
-    `body{background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}` +
+    `body{background:var(--bg);color:var(--fg);font:16px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}` +
     `.card{max-width:520px;margin:0 auto;background:var(--tint);border-radius:8px;padding:16px;box-shadow:0 1px 6px rgba(0,0,0,.15)}` +
     `.kick{margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}` +
-    `h1{margin:0 0 8px;font:700 22px/1.2 Georgia,"Times New Roman",serif}` +
+    `h1{margin:0 0 8px;font:700 22px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}` +
     `.alert{margin:0 0 12px;font-weight:600;color:var(--alert)}.quiet{margin:0 0 12px;color:var(--muted)}` +
     `.nums{display:flex;gap:24px;margin:0 0 12px;padding:0;list-style:none}` +
-    `.nums b{display:block;font:700 34px/1 Georgia,"Times New Roman",serif}` +
+    `.nums b{display:block;font:700 34px/1 "Barlow Condensed","Arial Narrow",sans-serif}` +
     `.nums .c b{color:var(--lamp)}.nums span{font-size:14px;color:var(--muted)}` +
     `.note{margin:0 0 12px;font-size:13px;color:var(--muted)}` +
     `a{color:var(--link);font-weight:600}a:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}`

@@ -1,15 +1,19 @@
 @import "tailwindcss";
 
-/* Lights On tokens. Source: hs2 design (DIRECTION.md, BUILD-NOTES.md, styles.css), Dec 17, 2026. */
+/* Lights On tokens: the storm warning board (docs/DESIGN-DIRECTION.md, Dec 19, 2026).
+   NWS hazard colors from https://www.weather.gov/help-map, one alert level each, used only as color keys. */
 @theme {
-  --color-ink: #0D141C;
-  --color-ink-2: #162130;
-  --color-ink-3: #1E2C3D;
-  --color-paper: #F3EFE6;
+  --color-ink: #0B1016;
+  --color-ink-2: #131B24;
+  --color-ink-3: #1C2733;
+  --color-paper: #EEF2F5;
   --color-lamp: #F5B544;
   --color-cold: #9CC3DE;
-  --color-muted: #93A1AF;
+  --color-muted: #8C99A7;
   --color-alert: #FF8A5B;
+  --color-nws-warning: #FF69B4;
+  --color-nws-watch: #4682B4;
+  --color-nws-advisory: #7B68EE;
   --color-print-ink: #1A1A1A;
   --color-print-muted: #5B6470;
   --color-print-alert: #A3361A;
@@ -21,26 +25,31 @@
   --color-map-selected: #3F6283;
   --color-map-dot: #5E6E80;
   --color-map-lit: #C9D6E2;
-  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-public-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --radius-control: 4px;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", system-ui, sans-serif;
+  --font-sans: var(--font-barlow), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, Menlo, monospace;
+  --radius-control: 2px;
 }
 
 :root {
-  --ink: #0D141C;
-  --ink-2: #162130;
-  --ink-3: #1E2C3D;
-  --paper: #F3EFE6;
+  --ink: #0B1016;
+  --ink-2: #131B24;
+  --ink-3: #1C2733;
+  --paper: #EEF2F5;
   --lamp: #F5B544;
   --cold: #9CC3DE;
-  --muted: #93A1AF;
+  --muted: #8C99A7;
   --alert: #FF8A5B;
-  --soft: #C9D2DB;
+  --soft: #C5CED7;
+  --nws-warning: #FF69B4;
+  --nws-watch: #4682B4;
+  --nws-advisory: #7B68EE;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
-  --serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
-  --serif-italic: var(--font-newsreader-italic), Georgia, "Times New Roman", serif;
-  --sans: var(--font-public-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --wrap: 1200px;
+  --display: var(--font-barlow-condensed), "Arial Narrow", system-ui, sans-serif;
+  --sans: var(--font-barlow), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: var(--font-jetbrains-mono), ui-monospace, Menlo, monospace;
+  --wrap: 1280px;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
 }
 
 html { -webkit-text-size-adjust: 100%; }
@@ -59,16 +68,16 @@ main { flex: 1 0 auto; }
 .skip:focus { left: var(--s4); top: var(--s4); background: var(--paper); color: var(--ink); padding: var(--s2) var(--s3); z-index: 9; }
 
 /* Data-date strip */
-.strip { background: var(--ink-2); color: var(--muted); font-size: 13px; letter-spacing: .01em; }
+.strip { background: #06090D; color: var(--muted); font: 400 12px/1.5 var(--mono); letter-spacing: .02em; }
 .strip .wrap { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); padding-top: var(--s2); padding-bottom: var(--s2); }
-.strip b { color: var(--paper); font-weight: 600; }
+.strip b { color: var(--paper); font-weight: 500; }
 
 /* Masthead */
 .mast .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; padding-top: var(--s5); padding-bottom: var(--s5); }
-.mark { font: 600 26px/1 var(--serif); letter-spacing: -.015em; color: var(--paper); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+.mark { font: 800 28px/1 var(--display); letter-spacing: .03em; text-transform: uppercase; color: var(--paper); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
 .mark i { width: 10px; height: 10px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 10px 3px rgba(245,181,68,.55); display: inline-block; transform: translateY(-2px); }
-.nav { display: flex; gap: var(--s5); flex-wrap: wrap; font-size: 15px; font-weight: 500; }
-.nav a { color: var(--muted); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.nav { display: flex; gap: var(--s5); flex-wrap: wrap; font: 600 18px/1 var(--display); text-transform: uppercase; letter-spacing: .05em; }
+.nav a { color: var(--muted); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; transition: color .15s, box-shadow .15s; }
 .nav .nav-short { display: none; }
 .lede .for { color: var(--lamp); font-size: 15px; font-weight: 600; margin: 0 0 var(--s3); }
 .go-next { font-size: 15px; color: var(--muted); margin: var(--s3) 0 0; }
@@ -76,11 +85,13 @@ main { flex: 1 0 auto; }
 .nav a[aria-current="page"], .nav a:hover { color: var(--paper); box-shadow: inset 0 -3px 0 var(--lamp); }
 
 /* Type */
-h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; margin: 0; }
-h1 { font-size: 30px; line-height: 1.1; }
-h2 { font-size: 22px; line-height: 1.2; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: 0; margin: 0; }
+h2 { text-transform: uppercase; letter-spacing: .03em; }
+time { font-family: var(--mono); font-size: .9em; font-weight: 500; letter-spacing: 0; }
+h1 { font-size: 34px; line-height: 1.05; }
+h2 { font-size: 24px; line-height: 1.15; }
 h3 { font-size: 19px; line-height: 1.25; }
-.label { font: 600 13px/1.3 var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 var(--s3); }
+.label { font: 600 20px/1.2 var(--display); text-transform: uppercase; letter-spacing: .04em; color: var(--paper); margin: 0 0 var(--s3); }
 .muted { color: var(--muted); }
 .lamp { color: var(--lamp); }
 .cold { color: var(--cold); }
@@ -110,7 +121,7 @@ p { margin: 0 0 var(--s4); max-width: 68ch; }
 /* Map view switch: two radios + CSS only, so it works with JavaScript off. */
 .viewpick { border: 0; margin: 0 0 var(--s3); padding: 0; display: flex; gap: var(--s2); }
 .viewpick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.viewpick label { cursor: pointer; font-size: 15px; font-weight: 600; padding: 10px var(--s4); min-height: 44px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink-2); color: var(--muted); }
+.viewpick label { cursor: pointer; font: 600 17px/1 var(--display); text-transform: uppercase; letter-spacing: .05em; padding: 10px var(--s4); min-height: 44px; display: inline-flex; align-items: center; border-radius: 2px; background: var(--ink-2); color: var(--muted); }
 .viewpick input:checked + label { background: var(--paper); color: var(--ink); }
 .viewpick input:focus-visible + label { outline: 3px solid var(--lamp); outline-offset: 2px; }
 .mapviews:has(#mv-us:checked) .mv-region { display: none; }
@@ -123,7 +134,7 @@ p { margin: 0 0 var(--s4); max-width: 68ch; }
 .counties .cn { font-weight: 600; font-size: 18px; }
 .counties .ev { grid-column: 1; color: var(--muted); font-size: 14px; }
 .counties .num { grid-column: 2; grid-row: 1 / span 2; text-align: right; align-self: center; }
-.counties .num b { font: 700 26px/1 var(--serif); color: var(--lamp); display: block; }
+.counties .num b { font: 800 34px/1 var(--display); color: var(--lamp); display: block; }
 .counties .num b.zero { color: var(--muted); font-weight: 500; }
 .counties .num span { font-size: 13px; color: var(--muted); }
 .counties li + li { margin-top: var(--s1); }
@@ -145,7 +156,7 @@ details.all-counties summary { cursor: pointer; color: var(--cold); font-size: 1
 .title { padding: var(--s6) 0; }
 .crumb { font-size: 14px; color: var(--muted); margin-bottom: var(--s4); }
 .crumb a { color: var(--muted); }
-.title h1 { font-size: 34px; }
+.title h1 { font-size: 38px; }
 .title .sub { margin-top: var(--s3); color: var(--muted); }
 
 /* Ranked home list */
@@ -154,7 +165,7 @@ details.all-counties summary { cursor: pointer; color: var(--cold); font-size: 1
 .homes li { margin: 0 calc(-1 * var(--s3)); }
 .homes li:nth-child(odd) { background: rgba(22,33,48,.55); }
 .homes li a:hover, .homes li a:focus-visible { background: var(--ink-3); }
-.homes .rk { grid-row: 1 / span 3; font: 500 22px/1.2 var(--serif); color: var(--muted); }
+.homes .rk { grid-row: 1 / span 3; font: 500 18px/1.5 var(--mono); color: var(--muted); }
 .homes .nm { font-weight: 600; font-size: 18px; line-height: 1.3; }
 .homes .wh { font-size: 14px; color: var(--muted); }
 .homes .st { font-size: 15px; font-weight: 600; }
@@ -163,12 +174,12 @@ details.all-counties summary { cursor: pointer; color: var(--cold); font-size: 1
 .homes .st.m { color: var(--muted); font-weight: 500; }
 .homes .st .alert { font-weight: 600; }
 .homes .why { grid-column: 2; font-size: 14px; color: var(--muted); margin-top: var(--s2); }
-.grp { font: 600 15px/1.35 var(--sans); color: var(--paper); margin: var(--s5) 0 var(--s3); padding: var(--s2) var(--s3); background: var(--ink-2); border-radius: 4px; }
+.grp { font: 600 15px/1.35 var(--sans); color: var(--paper); margin: var(--s5) 0 var(--s3); padding: var(--s2) var(--s3); background: var(--ink-2); border-radius: 2px; }
 details.how { margin: 0 0 var(--s4); font-size: 15px; color: var(--muted); }
 details.how summary { cursor: pointer; color: var(--cold); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 details.how ol { margin: 0 0 var(--s3); padding-left: 1.4em; }
 details.how li { margin-bottom: var(--s2); }
-.homes .tel { display: inline-block; min-height: 44px; line-height: 44px; margin: 0 0 var(--s4) calc(2 * var(--s3) + 40px); padding: 0 var(--s4); font-weight: 600; font-size: 15px; color: var(--paper); background: var(--ink-3); border-radius: 4px; text-decoration: none; }
+.homes .tel { display: inline-block; min-height: 44px; line-height: 44px; margin: 0 0 var(--s4) calc(2 * var(--s3) + 40px); padding: 0 var(--s4); font-weight: 600; font-size: 15px; color: var(--paper); background: var(--ink-3); border-radius: 2px; text-decoration: none; }
 .homes .tel:hover { background: var(--ink-2); }
 details.all-homes summary { cursor: pointer; color: var(--cold); font-weight: 600; font-size: 16px; padding: var(--s3) 0; }
 main:focus { outline: none; }
@@ -194,7 +205,7 @@ main:focus { outline: none; }
 .cite .code { font-weight: 600; font-size: 15px; letter-spacing: .02em; }
 .cite .code span { color: var(--muted); font-weight: 500; letter-spacing: 0; }
 .cite .rule-label { font-size: 13px; color: var(--muted); margin: var(--s3) 0 0; }
-.cite blockquote { margin: var(--s2) 0 var(--s3); padding: var(--s1) 0 var(--s1) var(--s4); box-shadow: inset 4px 0 0 var(--lamp); font: italic 400 22px/1.35 var(--serif-italic); max-width: 40ch; }
+.cite blockquote { margin: var(--s2) 0 var(--s3); padding: var(--s1) 0 var(--s1) var(--s4); box-shadow: inset 4px 0 0 var(--lamp); font: 600 24px/1.25 var(--display); max-width: 44ch; }
 .cite.k blockquote { box-shadow: inset 4px 0 0 #4B6178; }
 .cite .when { font-size: 15px; color: var(--muted); margin-bottom: var(--s2); }
 .cite .fix { font-size: 16px; margin-bottom: var(--s3); }
@@ -205,21 +216,22 @@ main:focus { outline: none; }
 .cite .fix::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 8px; transform: translateY(-2px); }
 .cite .means { font-size: 16px; color: var(--soft); max-width: 60ch; }
 .cite .means b { color: var(--paper); }
-.year { font: 600 13px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-top: var(--s6); margin: 0; }
+.year { font: 500 13px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding-top: var(--s6); margin: 0; }
 .sevkey { font-size: 14px; color: var(--muted); }
 
 /* Buttons + forms */
-.btn { display: inline-block; font: 600 16px/1 var(--sans); padding: 14px 18px; border-radius: 4px; background: var(--paper); color: var(--ink); text-decoration: none; border: 0; cursor: pointer; }
+.btn { display: inline-block; font: 600 19px/1 var(--display); text-transform: uppercase; letter-spacing: .05em; padding: 14px 20px; border-radius: 2px; background: var(--paper); color: var(--ink); text-decoration: none; border: 0; cursor: pointer; transition: background-color .15s, transform .1s var(--ease-out), box-shadow .15s; }
+.btn:active { transform: translateY(1px); }
 .btn:hover { background: #fff; color: var(--ink); }
 .btn.ghost { background: var(--ink-3); color: var(--paper); }
 .btn.ghost:hover { background: #2A3B50; color: var(--paper); }
 .actions { display: flex; gap: var(--s3); flex-wrap: wrap; }
 .field { display: flex; gap: var(--s2); flex-wrap: wrap; max-width: 640px; }
-.field input { flex: 1 1 240px; min-height: 48px; font: 400 18px/1.2 var(--sans); color: var(--paper); background: var(--ink-3); border: 0; border-radius: 4px; padding: 0 var(--s4); }
+.field input { flex: 1 1 240px; min-height: 48px; font: 400 18px/1.2 var(--sans); color: var(--paper); background: var(--ink-3); border: 0; border-radius: 2px; padding: 0 var(--s4); }
 .field input::placeholder { color: var(--muted); }
 
 /* Footer = data receipt */
-.foot { margin-top: var(--s9); padding: var(--s7) 0 var(--s8); background: #0A1017; color: var(--muted); font-size: 14px; }
+.foot { margin-top: var(--s9); padding: var(--s7) 0 var(--s8); background: #06090D; color: var(--muted); font-size: 14px; }
 .foot .wrap { display: grid; gap: var(--s4); }
 .foot b { color: var(--paper); }
 .foot p { margin: 0; max-width: none; }
@@ -228,7 +240,7 @@ main:focus { outline: none; }
 .receipt dd { margin: 0; }
 
 /* County facts as one sentence */
-.count-sentence { font: 400 22px/1.4 var(--serif); max-width: 34ch; margin-top: var(--s5); color: #D9DEE3; }
+.count-sentence { font: 500 24px/1.3 var(--display); max-width: 34ch; margin-top: var(--s5); color: #D9DEE3; }
 .count-sentence strong { font-weight: 700; color: var(--paper); }
 .count-sentence em { font-style: normal; font-weight: 700; color: var(--lamp); }
 .county-forecast { margin-top: var(--s5); max-width: 62ch; }
@@ -258,7 +270,7 @@ main:focus { outline: none; }
   .wrap { padding: 0 var(--s6); }
   .lede { padding: var(--s7) 0 var(--s8); }
   .lede h1 { font-size: 52px; }
-  .title h1 { font-size: 48px; }
+  .title h1 { font-size: 60px; }
   h2 { font-size: 28px; }
   .map { margin: 0; }
   .ask { margin: 0; padding: var(--s5); }
@@ -289,7 +301,7 @@ main:focus { outline: none; }
 .foot a { white-space: nowrap; }
 a[href*="medicare.gov"]:not(.btn) { padding: 12px 0; }
 .share-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s4); }
-.share-tools .tool { font: 600 15px/1 var(--sans); min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: 4px; background: var(--ink-3); color: var(--paper); cursor: pointer; }
+.share-tools .tool { font: 600 15px/1 var(--sans); min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: 2px; background: var(--ink-3); color: var(--paper); cursor: pointer; }
 .share-tools .tool:hover { background: #2A3B50; }
 .share-tools .tool:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
 .share-tools .tool-note { font-size: 14px; color: var(--soft); }
@@ -309,7 +321,7 @@ a[href*="medicare.gov"]:not(.btn) { padding: 12px 0; }
 .types-when { color: var(--muted); font-size: 15px; margin: 0 0 var(--s2); }
 .types-when time { color: var(--paper); font-weight: 600; }
 .types-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
-.types-list li { background: var(--ink-2); border-radius: 6px; padding: var(--s2) var(--s3); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--s3); font-size: 15px; }
+.types-list li { background: var(--ink-2); border-radius: 2px; padding: var(--s2) var(--s3); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--s3); font-size: 15px; }
 .types-list li[data-level="warning"] { background: var(--ink-3); }
 .types-name b { color: var(--paper); font-weight: 600; }
 .types-means { color: var(--muted); }
@@ -318,6 +330,6 @@ a[href*="medicare.gov"]:not(.btn) { padding: 12px 0; }
 .types-nums em.zero { color: var(--muted); font-weight: 600; }
 
 /* County page: homes inside the alert area vs the whole county (round 10). */
-.inside-line { font-size: 17px; color: #D9DEE3; background: var(--ink-2); border-radius: 6px; padding: var(--s3) var(--s4); max-width: 56ch; margin-top: var(--s4); }
+.inside-line { font-size: 17px; color: #D9DEE3; background: var(--ink-2); border-radius: 2px; padding: var(--s3) var(--s4); max-width: 56ch; margin-top: var(--s4); }
 .inside-line strong { color: var(--paper); font-weight: 700; }
 .inside-line em { font-style: normal; font-weight: 700; color: var(--lamp); }

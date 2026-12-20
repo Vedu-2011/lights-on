@@ -1,5 +1,5 @@
 /* /research only. Shares the night look and the method page's type (method.module.css). */
-.question { font-family: var(--font-serif, Georgia, serif); font-size:22px; line-height:1.35; color:var(--paper); background:var(--ink-2); padding:20px 16px; margin:0 -16px 16px; }
+.question { font-family: var(--font-display); font-size:22px; line-height:1.35; color:var(--paper); background:var(--ink-2); padding:20px 16px; margin:0 -16px 16px; }
 .toc { list-style:none; padding:0; margin:0 0 16px; display:flex; flex-wrap:wrap; gap:8px 20px; }
 .toc a { color:var(--cold); }
 
@@ -8,9 +8,9 @@
 .card h3 { font-weight:600; font-size:17px; margin:0 0 4px; color:var(--paper); }
 .meta { color:var(--soft); font-size:15px; margin:0 0 4px; }
 .card p:last-child { margin-bottom:0; }
-.pill { display:inline-block; font-size:13px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:2px 8px; border-radius:999px; margin-left:8px; vertical-align:2px; background:var(--ink-3, rgba(255,255,255,.08)); color:var(--soft); }
+.pill { display:inline-block; font-size:13px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:2px 8px; border-radius:2px; margin-left:8px; vertical-align:2px; background:var(--ink-3, rgba(255,255,255,.08)); color:var(--soft); }
 
-.big { font-family: var(--font-serif, Georgia, serif); font-weight:700; font-size:26px; color:var(--paper); }
+.big { font-family: var(--font-display); font-weight:700; font-size:26px; color:var(--paper); }
 .checkHead { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin:0 0 6px; }
 .small { font-size:15px; color:var(--soft); }
 
@@ -18,7 +18,7 @@
 .needs li { margin:4px 0; }
 .tag { font-size:13px; font-weight:600; padding:1px 6px; border-radius:4px; margin-right:8px; background:rgba(255,255,255,.08); color:var(--soft); white-space:nowrap; }
 
-.cite { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--ink-2); padding:16px; margin:0 -16px 16px; font-family: ui-monospace, Menlo, monospace; font-size:14px; line-height:1.55; color:var(--paper); }
+.cite { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--ink-2); padding:16px; margin:0 -16px 16px; font-family: var(--mono); font-size:14px; line-height:1.55; color:var(--paper); }
 .contact { background:var(--ink-2); padding:20px 16px; margin:0 -16px 16px; font-size:18px; }
 
 @media (min-width:760px) {
@@ -26,7 +26,7 @@
   .card, .cite, .contact { margin:0; padding:18px 24px; }
   .cite, .contact { margin:0 0 16px; }
 }
-.mono { font-family: ui-monospace, Menlo, monospace; font-size:.9em; overflow-wrap:anywhere; }
+.mono { font-family: var(--mono); font-size:.9em; overflow-wrap:anywhere; }
 
 /* method.module.css sets `.page ul { list-style:disc }` (0,1,1); these beat it (0,1,2). */
 article ol.toc, article ul.cards, article ol.cards, article ul.needs { list-style:none; padding-left:0; }
@@ -46,7 +46,7 @@ article ol.limits { list-style:decimal; padding-left:1.6em; margin:0; }
 .glance { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 24px; }
 .glance div { background:var(--ink-2); border-radius:6px; padding:12px 14px; display:flex; flex-direction:column-reverse; justify-content:flex-end; gap:2px; }
 .glance dt { font-size:14px; line-height:1.35; color:var(--soft); }
-.glance dd { margin:0; font-family: var(--font-serif, Georgia, serif); font-weight:700; font-size:28px; line-height:1.1; color:var(--paper); font-variant-numeric: tabular-nums; }
+.glance dd { margin:0; font-family: var(--font-display); font-weight:700; font-size:28px; line-height:1.1; color:var(--paper); font-variant-numeric: tabular-nums; }
 
 /* Contents rail: only on wide screens. Phones get the inline list under the header. */
 .rail { display:none; }
@@ -54,7 +54,7 @@ article ol.limits { list-style:decimal; padding-left:1.6em; margin:0; }
 .railToc { list-style:none; padding:0; margin:0 0 24px; display:grid; gap:2px; }
 .railToc a { display:flex; gap:10px; align-items:baseline; padding:6px 10px; margin-left:-10px; border-radius:4px; color:var(--soft); text-decoration:none; font-size:15px; }
 .railToc a:hover, .railToc a:focus-visible { background:var(--ink-2); color:var(--paper); }
-.railNum { font-family: ui-monospace, Menlo, monospace; font-size:12px; color:var(--muted); }
+.railNum { font-family: var(--mono); font-size:12px; color:var(--muted); }
 .railNote { font-size:14px; line-height:1.5; color:var(--muted); }
 .railNote a { color:var(--cold); }
 

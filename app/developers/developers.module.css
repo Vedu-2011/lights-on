@@ -1,22 +1,22 @@
 /* Same look as /method (components/method/method.module.css), kept here so this page owns its styles. */
 .page { color:var(--paper); padding-bottom:48px; max-width:72ch; }
-.title { font-family: var(--font-serif, Georgia, serif); font-weight:600; font-size:34px; line-height:1.1; margin:0 0 16px; }
+.title { font-family: var(--font-display); font-weight:600; font-size:34px; line-height:1.1; margin:0 0 16px; }
 .lede { font-size:19px; color:var(--soft); margin:0 0 40px; }
-.h2 { font-family: var(--font-serif, Georgia, serif); font-weight:600; font-size:24px; margin:56px 0 12px; }
+.h2 { font-family: var(--font-display); font-weight:600; font-size:24px; margin:56px 0 12px; }
 .page p, .page li { line-height:1.6; }
 .page a { color:var(--cold); text-decoration:underline; text-underline-offset:3px; }
 .page a:hover { color:var(--paper); }
 .band { background:var(--ink-2); padding:16px; margin:0 -16px 16px; border-radius:6px; }
 .muted { color:var(--muted); }
-.num { font-family: var(--font-serif, Georgia, serif); font-weight:700; color:var(--lamp); }
+.num { font-family: var(--font-display); font-weight:700; color:var(--lamp); }
 .list { list-style:none; padding:0; margin:0 0 16px; display:grid; gap:12px; }
 .ep { background:var(--ink-2); padding:16px; border-radius:6px; }
 .ep h3 { margin:0 0 6px; font-size:17px; font-weight:600; }
 .ep p { margin:0; color:var(--soft); }
-.path { font-family: ui-monospace, Menlo, monospace; color:var(--lamp); overflow-wrap:anywhere; }
-.verb { font:600 12px/1 ui-monospace, Menlo, monospace; background:var(--ink-3); color:var(--cold); padding:3px 6px; border-radius:4px; margin-right:8px; vertical-align:2px; }
-.code { font-family: ui-monospace, Menlo, monospace; font-size:14px; line-height:1.5; background:var(--ink-3); color:var(--paper); padding:14px 16px; border-radius:6px; overflow-x:auto; white-space:pre; margin:0 0 16px; }
-.mono { font-family: ui-monospace, Menlo, monospace; font-size:.92em; overflow-wrap:anywhere; }
+.path { font-family: var(--mono); color:var(--lamp); overflow-wrap:anywhere; }
+.verb { font:600 12px/1 var(--mono); background:var(--ink-3); color:var(--cold); padding:3px 6px; border-radius:4px; margin-right:8px; vertical-align:2px; }
+.code { font-family: var(--mono); font-size:14px; line-height:1.5; background:var(--ink-3); color:var(--paper); padding:14px 16px; border-radius:6px; overflow-x:auto; white-space:pre; margin:0 0 16px; }
+.mono { font-family: var(--mono); font-size:.92em; overflow-wrap:anywhere; }
 .fields { padding-left:1.2em; }
 .fields li { margin-bottom:6px; }
 @media (min-width:760px) { .title { font-size:48px; } .band { margin:0 0 16px; padding:24px; } }

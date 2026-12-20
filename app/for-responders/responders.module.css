@@ -1,5 +1,5 @@
 .page { color:var(--paper); padding-bottom:48px; }
-.title { font-family: var(--font-serif, Georgia, serif); font-weight:600; font-size:34px; line-height:1.1; margin:0 0 12px; }
+.title { font-family: var(--font-display); font-weight:600; font-size:34px; line-height:1.1; margin:0 0 12px; }
 .sub { color:var(--muted); max-width:62ch; margin:0 0 24px; }
 .sheet { background:var(--ink-2); padding:16px; margin:0 -16px; }
 .picker { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 24px; }
@@ -79,7 +79,7 @@
 }
 
 /* Round 6: rank order (lib/data/rank.ts) — headline tag + the citation that set the order. */
-.chipIn, .chipOut { display:inline-block; font:600 12px/1.2 var(--sans); letter-spacing:.04em; padding:4px 8px; border-radius:999px; margin:0 0 6px; }
+.chipIn, .chipOut { display:inline-block; font:600 12px/1.2 var(--sans); letter-spacing:.04em; padding:4px 8px; border-radius:2px; margin:0 0 6px; }
 .chipIn { background:color-mix(in srgb, var(--lamp) 22%, transparent); color:var(--lamp); }
 .chipOut { background:var(--ink-3); color:var(--paper); }
 .setBy { margin:0 0 6px; }
