@@ -52,7 +52,8 @@ function CurrentNav() {
 export function Masthead() {
   return (
     <header className="mast">
-      <div className="wrap">
+      {/* One floating capsule: logo chip + four links (VEDHANTH-TASTE rule 5). */}
+      <div className="capsule">
         <Link className="mark" href="/">
           <i aria-hidden="true" />
           Lights On

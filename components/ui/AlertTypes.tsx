@@ -32,10 +32,10 @@ export function AlertTypes({ tonight, asOf, saved }: { tonight: Tonight; asOf: s
         {asOf ? <LocalStamp iso={asOf} fallback={formatStamp(asOf)} /> : "unknown time"}
       </p>
       <ul className="types-list">
-        {ALERT_LEVELS.map((l) => {
+        {ALERT_LEVELS.map((l, i) => {
           const b = tonight.byLevel[l];
           return (
-            <li key={l} data-level={l} data-counties={b.counties} data-inside={b.inside.homes} data-inside-cited={b.inside.lampCited}>
+            <li key={l} data-draw={String(i * 0.12)} data-level={l} data-counties={b.counties} data-inside={b.inside.homes} data-inside-cited={b.inside.lampCited}>
               <i className="haz" aria-hidden="true" />
               {/* What each type means is on /method#reading-tonight (kept off the first screen: DESIGN-GUIDE, under 25 small words). */}
               <span className="types-name">

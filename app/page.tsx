@@ -19,6 +19,8 @@ import {
   ANY_POWER_HEAT_WORDS,
   CITED_WORDS,
 } from "@/lib/data";
+import { HeroScene } from "@/components/motion/HeroScene";
+import { PageMotion } from "@/components/motion/Motion";
 import { describeOffMap, hasShape, homeMaps } from "@/lib/ui/map";
 
 const TOP_ROWS = 8;
@@ -64,7 +66,7 @@ function JumpLinks({ tonight }: { tonight: Tonight }) {
   if (tonight.counties.length === 0) return null;
   return (
     <p className="go">
-      <a className="btn" href="#tonight-map">
+      <a className="btn btn-hero" href="#tonight-map" data-magnetic="">
         See all {plural(tonight.counties.length, "county", "counties")}
       </a>
     </p>
@@ -127,11 +129,25 @@ function Headline({ alerts, tonight, release, map }: { alerts: LoadedAlerts; ton
       </section>
     );
   }
+  const big = bigLine(t, saved);
   return (
-    <section className="lede board-hero">
-      <div className="wrap hero-grid">
-        <div className="hero-head">
-          <h1>
+    <>
+      <section className="lede board-hero hero2">
+        <HeroScene />
+        <div className="wrap hero-head">
+          {/* The giant line repeats the h1's numbers for the eye; screen readers get the full sentence once (the h1). */}
+          <p className="mega" aria-hidden="true">
+            <span className="mega-1" data-reveal="0" data-split="">
+              <span className="mega-n" data-count={big.n}>
+                {formatCount(big.n)}
+              </span>{" "}
+              <span className="mega-w">{big.word}</span>
+            </span>
+            <span className="mega-2" data-reveal="0.25" data-split="">
+              {big.rest}
+            </span>
+          </p>
+          <h1 data-reveal="0.6">
             {saved ? <>In the last saved NWS copy, </> : null}
             <strong>{plural(t.counties, "county", "counties")}</strong>{" "}
             {saved ? (t.counties === 1 ? "was" : "were") : t.counties === 1 ? "is" : "are"} under winter weather{" "}
@@ -141,8 +157,13 @@ function Headline({ alerts, tonight, release, map }: { alerts: LoadedAlerts; ton
             the alert areas. <em data-testid="hero-inside-cited">{formatCount(t.inside.lampCited)}</em>{" "}
             {t.inside.lampCited === 1 ? "was" : "were"} {CITED_WORDS} by federal inspectors.
           </h1>
-          <JumpLinks tonight={tonight} />
+          <div data-reveal="0.8">
+            <JumpLinks tonight={tonight} />
+          </div>
+          {savedNote}
         </div>
+      </section>
+      <section className="wrap hero-grid board-row" aria-label="Tonight's alert board">
         <div className="hero-map">{map}</div>
         <div className="hero-board">
           <AlertTypes tonight={tonight} asOf={alerts.asOf} saved={saved} />
@@ -150,11 +171,17 @@ function Headline({ alerts, tonight, release, map }: { alerts: LoadedAlerts; ton
             Cited means written up in the last three years, not a forecast.{" "}
             <Link href="/method#reading-tonight">How I got this</Link>
           </p>
-          {savedNote}
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
+}
+
+/** The giant two-tone line: the cited count when there is one, else the homes inside the alerts. */
+function bigLine(t: Tonight["totals"], saved: boolean): { n: number; word: string; rest: string } {
+  const where = saved ? "inside the last saved alerts" : "inside tonight's alerts";
+  if (t.inside.lampCited > 0) return { n: t.inside.lampCited, word: "cited", rest: `${t.inside.lampCited === 1 ? "home" : "homes"} ${where}` };
+  return { n: t.inside.homes, word: t.inside.homes === 1 ? "home" : "homes", rest: where };
 }
 
 function OffMapNote({ fips, tonight }: { fips: string[]; tonight: Tonight }) {
@@ -237,6 +264,7 @@ export default async function Home() {
   const rows = tonight.counties;
   return (
     <>
+      <PageMotion />
       <Headline
         alerts={alerts}
         tonight={tonight}

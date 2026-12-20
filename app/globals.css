@@ -73,7 +73,6 @@ main { flex: 1 0 auto; }
 .strip b { color: var(--paper); font-weight: 500; }
 
 /* Masthead */
-.mast .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; padding-top: var(--s5); padding-bottom: var(--s5); }
 .mark { font: 800 28px/1 var(--display); letter-spacing: .03em; text-transform: uppercase; color: var(--paper); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
 .mark i { width: 10px; height: 10px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 10px 3px rgba(245,181,68,.55); display: inline-block; transform: translateY(-2px); }
 .nav { display: flex; gap: var(--s5); flex-wrap: wrap; font: 600 18px/1 var(--display); text-transform: uppercase; letter-spacing: .05em; }
@@ -259,8 +258,6 @@ main:focus { outline: none; }
 .alertline span { color: var(--paper); font: 800 17px/1.2 var(--display); text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
 
 @media (max-width: 759px) {
-  .mast .wrap { display: block; }
-  .mast .wrap { padding-top: var(--s4); padding-bottom: var(--s3); }
   .nav { flex-wrap: wrap; gap: 0 var(--s4); margin-top: var(--s2); }
   .nav a { white-space: nowrap; }
   .lede { padding: var(--s5) 0 var(--s6); }
@@ -357,16 +354,6 @@ a[href*="medicare.gov"]:not(.btn) { padding: 12px 0; }
 .county-board { padding-top: var(--s6); }
 .county-board .county-wide { font-size: 15px; color: var(--muted); margin: 0 0 var(--s4); max-width: 60ch; }
 
-/* Page-load reveal on home (one stagger). Off for reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .board-hero .hero-head, .board-hero .hero-map, .board-hero .hero-board { animation: rise .6s var(--ease-out) both; }
-  .board-hero .hero-map { animation-delay: .12s; }
-  .board-hero .hero-board { animation-delay: .24s; }
-  .types-list li { animation: rise .5s var(--ease-out) both; }
-  .types-list li:nth-child(1) { animation-delay: .32s; }
-  .types-list li:nth-child(2) { animation-delay: .40s; }
-  .types-list li:nth-child(3) { animation-delay: .48s; }
-}
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 @media (min-width: 560px) {
@@ -404,3 +391,76 @@ html.motion:not(.motion-live) [data-reveal] { opacity: 0; animation: reveal-safe
 html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+
+/* ---- Round 2: house style (VEDHANTH-TASTE + DESIGN-DIRECTION round 2) ---- */
+:root { --steel: #7E9AB4; --lamp-glow: rgba(245, 181, 68, .5); --ease-enter: cubic-bezier(.23, 1, .32, 1); }
+
+/* Soft lamp glow around the edges of the viewport, like light leaking in at the edges of the board. */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60;
+  box-shadow: inset 0 0 120px 10px rgba(245, 181, 68, .10), inset 0 0 340px 40px rgba(245, 140, 60, .05);
+}
+@media print { body::after { display: none; } }
+
+/* Floating capsule nav */
+.mast { position: sticky; top: 10px; z-index: 50; display: flex; justify-content: center; padding: var(--s3) var(--s3) 0; }
+.capsule {
+  display: flex; align-items: center; gap: var(--s5); padding: 6px 8px 6px 6px; border-radius: 999px;
+  background: rgba(19, 27, 36, .78); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .07), 0 18px 50px -20px rgba(0, 0, 0, .8), 0 0 40px -18px var(--lamp-glow);
+}
+.capsule .mark { font-size: 20px; padding: 10px 16px 10px 12px; border-radius: 999px; background: var(--ink); min-height: 44px; box-sizing: border-box; }
+.capsule .nav { gap: var(--s4); font-size: 17px; padding-right: var(--s3); }
+.capsule .nav a { min-height: 44px; }
+@media (max-width: 759px) {
+  .capsule { flex-wrap: wrap; justify-content: center; gap: 0 var(--s3); border-radius: 22px; padding: 6px 10px; width: 100%; max-width: 420px; }
+  .capsule .mark { font-size: 18px; padding: 8px 12px; background: transparent; }
+  .capsule .nav { margin-top: 0; padding-right: 0; gap: 0 var(--s4); justify-content: center; }
+}
+@media (max-width: 519px) { .capsule .nav { font-size: 16px; gap: 0 14px; } }
+
+/* Hero: giant two-tone count + the full sentence + one big action, the 3D power line behind on the right. */
+.lede.hero2 { position: relative; padding: var(--s6) 0 var(--s7); overflow: hidden; isolation: isolate; }
+.hero2 .hero-head { position: relative; z-index: 1; }
+.mega { margin: 0 0 var(--s5); max-width: none; font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: -.02em; }
+.mega > span { display: block; }
+.mega-1 { font-size: clamp(92px, 25vw, 150px); line-height: .84; color: var(--paper); }
+.mega-n { color: var(--lamp); text-shadow: 0 0 42px rgba(245, 181, 68, .45); font-variant-numeric: tabular-nums; }
+.mega-2 { font-size: clamp(36px, 10.4vw, 64px); line-height: .92; color: var(--steel); margin-top: .12em; max-width: 14ch; }
+.lede.hero2 h1 { font: 500 22px/1.22 var(--display); color: #C9D2DB; max-width: 34ch; letter-spacing: .005em; }
+.lede.hero2 h1 strong { font-weight: 800; color: var(--paper); }
+.lede.hero2 h1 em { font-weight: 800; color: var(--lamp); }
+.hero2 .go { margin-top: var(--s5); }
+.btn.btn-hero { font: 800 21px/1 var(--display); letter-spacing: .06em; padding: 20px 28px; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14) inset, 0 14px 40px -12px rgba(245, 181, 68, .7); will-change: transform; }
+.btn.btn-hero:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { .btn.btn-hero:hover { background: #ffd27a; box-shadow: 0 0 0 1px rgba(255, 255, 255, .2) inset, 0 18px 54px -10px rgba(245, 181, 68, .85); } }
+
+/* 3D scene + its still */
+.hero-scene { position: absolute; inset: 0 0 0 auto; width: 100%; z-index: 0; pointer-events: none; }
+.hero-still { position: absolute; inset: 0; background: url("/power-line.webp") center / cover no-repeat; opacity: 1; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 38%); mask-image: linear-gradient(to right, transparent 0, #000 38%); transition: opacity .6s var(--ease-enter); }
+.hero-still.is-off { opacity: 0; }
+.hero-gl { position: absolute; inset: 0; opacity: 0; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 38%); mask-image: linear-gradient(to right, transparent 0, #000 38%); transition: opacity 1.2s var(--ease-enter); }
+.hero-gl.is-ready { opacity: 1; }
+.hero-gl canvas { display: block; }
+/* Phones: the still sits up and to the right, behind the giant number, never behind the button. */
+@media (max-width: 767px) { .hero-still { background-position: 70% 0; background-size: auto 340px; opacity: .32; -webkit-mask-image: none; mask-image: none; } .mega-2 { max-width: none; } }
+
+@media (min-width: 760px) {
+  .lede.hero2 { padding: var(--s7) 0 var(--s8); }
+  .mega-1 { font-size: clamp(120px, 14vw, 240px); }
+  .mega-2 { font-size: clamp(56px, 6.2vw, 108px); max-width: 17ch; }
+  .lede.hero2 h1 { font-size: 26px; }
+}
+@media (min-width: 1100px) {
+  .lede.hero2 { min-height: min(760px, calc(100svh - 120px)); display: flex; align-items: center; }
+  .lede.hero2 .hero-head { width: 100%; }
+  .hero-scene { width: 66%; }
+  .lede.hero2 h1 { font-size: 28px; max-width: 38ch; }
+}
+@media (min-width: 1500px) { .lede.hero2 h1 { font-size: 30px; } }
+
+/* The board under the hero: live map + hazard board. */
+.board-row { display: grid; gap: var(--s5); grid-template-areas: "map" "board"; padding-bottom: var(--s6); }
+@media (min-width: 1100px) {
+  .board-row.hero-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-areas: "board map"; grid-template-rows: auto; align-items: center; column-gap: var(--s7); }
+}

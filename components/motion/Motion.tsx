@@ -1,6 +1,5 @@
 "use client";
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
@@ -14,7 +13,7 @@ import Lenis from "lenis";
  *   [data-reveal]  rise + un-blur on load (hero) — hidden by CSS only while html.motion is set
  *   [data-split]   SplitText word rise (decorative text only; reverted when done so the DOM is plain again)
  *   [data-count]   count up from 0 to the number already printed in the element
- *   [data-draw]    bar draws in from the left when it scrolls into view
+ *   [data-draw]    row wipes in from the left (clip-path) when it scrolls into view; value = delay in s
  *   [data-rise]    fades up when it scrolls into view
  *   [data-magnetic] follows the pointer a little (fine pointers only)
  * - Reduced motion: none of this runs and nothing is ever hidden (html.motion is never set).
@@ -71,8 +70,15 @@ function scrollReveals(root: HTMLElement) {
   gsap.utils.toArray<HTMLElement>("[data-draw]", root).forEach((el) => {
     gsap.fromTo(
       el,
-      { scaleX: 0, transformOrigin: "left center" },
-      { scaleX: 1, duration: 0.9, ease: "board", scrollTrigger: { trigger: el, start: "top 92%", once: true } },
+      { clipPath: "inset(0 100% 0 0)" },
+      {
+        clipPath: "inset(0 0% 0 0)",
+        duration: 0.9,
+        delay: Number(el.dataset.draw) || 0,
+        ease: "board",
+        clearProps: "clipPath",
+        scrollTrigger: { trigger: el, start: "top 92%", once: true },
+      },
     );
   });
   gsap.utils.toArray<HTMLElement>("[data-rise]", root).forEach((el) => {
@@ -129,9 +135,19 @@ function useLenis() {
   }, []);
 }
 
+/** Layout-level: smooth scroll only. Mounted once in app/layout.tsx. */
 export function Motion() {
-  const pathname = usePathname();
   useLenis();
+  return null;
+}
+
+/**
+ * Page-level: reveals, count-ups, draws and magnetic buttons for the page it sits in. It must be rendered INSIDE the
+ * page, so its effect runs only after that page has hydrated (running from the layout raced hydration and caused a
+ * text mismatch on the count-up).
+ */
+export function PageMotion() {
+  // No usePathname here: the page remounts this on navigation, and reading the URL outside Suspense blocks streaming.
   useEffect(() => {
     if (reduced()) {
       document.documentElement.classList.remove("motion");
@@ -142,7 +158,7 @@ export function Motion() {
     let off = () => {};
     let alive = true;
     const ctx = gsap.context(() => {});
-    // Wait for the fonts so word and line sizes are final before splitting; never wait past 600 ms.
+    // Wait for the fonts so word sizes are final before splitting; never wait past 600 ms.
     const fonts = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 600))]);
     fonts.then(() => {
       if (!alive) return;
@@ -158,6 +174,6 @@ export function Motion() {
       off();
       ctx.revert();
     };
-  }, [pathname]);
+  }, []);
   return null;
 }
