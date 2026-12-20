@@ -147,7 +147,7 @@ function Headline({ alerts, tonight, release, map }: { alerts: LoadedAlerts; ton
         <div className="hero-board">
           <AlertTypes tonight={tonight} asOf={alerts.asOf} saved={saved} />
           <p className="hero-note">
-            Cited means written up in the last three years. It tells you who to call first.{" "}
+            Cited means written up in the last three years, not a forecast.{" "}
             <Link href="/method#reading-tonight">How I got this</Link>
           </p>
           {savedNote}

@@ -37,8 +37,9 @@ export function AlertTypes({ tonight, asOf, saved }: { tonight: Tonight; asOf: s
           return (
             <li key={l} data-level={l} data-counties={b.counties} data-inside={b.inside.homes} data-inside-cited={b.inside.lampCited}>
               <i className="haz" aria-hidden="true" />
+              {/* What each type means is on /method#reading-tonight (kept off the first screen: DESIGN-GUIDE, under 25 small words). */}
               <span className="types-name">
-                <b>{LEVEL_WORDS[l].many}</b> <span className="types-means">({LEVEL_WORDS[l].means})</span>
+                <b>{LEVEL_WORDS[l].many}</b>
               </span>
               <span className="types-nums">
                 <span>{plural(b.counties, "county", "counties")}</span>

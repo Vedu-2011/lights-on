@@ -6,10 +6,10 @@ import { loadFindings } from "@/components/method/findings";
 import { loadProof } from "@/components/method/proof";
 import { MIN_STATE_HOMES, methodNumbers } from "@/components/method/numbers";
 import { LimitsList } from "@/components/research/Limits";
-import { COUNT_ONCE_NOTE } from "@/components/ui/AlertTypes";
+import { COUNT_ONCE_NOTE, LEVEL_WORDS } from "@/components/ui/AlertTypes";
 import { formatCount } from "@/lib/data/format";
 import { loadMeta } from "@/lib/data/meta";
-import { TIER_WORDS, type Tier } from "@/lib/data";
+import { ALERT_LEVELS, TIER_WORDS, type Tier } from "@/lib/data";
 import styles from "@/components/method/method.module.css";
 
 const TIERS: Tier[] = [1, 2, 3, 4, 5];
@@ -66,7 +66,10 @@ export default function Page() {
           tonight. It tells you who to call first. <Link href="#cited">More on what &ldquo;cited&rdquo; means</Link>.
         </li>
         <li>
-          <b>Warnings, watches and advisories:</b> {COUNT_ONCE_NOTE}
+          <b>Warnings, watches and advisories:</b>{" "}
+          {ALERT_LEVELS.map((l) => `${LEVEL_WORDS[l].many}: ${LEVEL_WORDS[l].means}.`).join(" ")} {COUNT_ONCE_NOTE} The colored
+          squares are the National Weather Service&rsquo;s own map colors for a winter storm warning, a winter storm watch
+          and a winter weather advisory (<a href="https://www.weather.gov/help-map">weather.gov/help-map</a>).
         </li>
         <li>
           <b>Inside the alert area</b> means the home&rsquo;s map point is in a forecast zone or shape the alert names (or

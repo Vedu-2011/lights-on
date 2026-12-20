@@ -349,7 +349,6 @@ a[href*="medicare.gov"]:not(.btn) { padding: 12px 0; }
 .types-list li[data-counties="0"] { background: var(--ink); }
 .types-list li[data-counties="0"] .haz { opacity: .35; }
 .types-name b { font: 800 22px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; color: var(--paper); margin-right: 6px; }
-.types-means { color: var(--muted); font-size: 14px; }
 .types-nums { display: flex; flex-wrap: wrap; gap: 2px var(--s4); font: 400 14px/1.4 var(--mono); color: var(--soft); }
 .types-nums em { font-style: normal; font-weight: 500; color: var(--lamp); }
 .types-nums em.zero { color: var(--muted); }

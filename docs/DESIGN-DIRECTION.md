@@ -57,5 +57,13 @@ It sits next to the live map in the hero. The same row style can be reused on ga
    (There is no Spanish version of this site, so there is no language switch.)
 9. Pill-shaped map toggles and rounded panels → square board toggles, 2px radius.
 
-## Slop check (DESIGN-GUIDE section 5)
-Filled in at step 6, below.
+## Slop check (DESIGN-GUIDE section 5), run Dec 19 2026
+| Check | Result | Notes / fix |
+|---|---|---|
+| Squint test | PASS | Blurred, the home page is a dark board: a big lit map on the right, pink / steel-blue / slate-blue squares on the left. Not "a cream page with a number". |
+| Swap test | PASS | Put "Owed" or "By the Book" on it and the NWS-colored hazard board, storm map and mono alert times make no sense. |
+| Zero section-2 items | PASS | Diff grep for `indigo\|violet\|purple\|Inter\|border-gray-200\|hairline\|1px solid\|Roboto` = no hits. No card grid, no pill badges (map toggles are now square), no blob backgrounds, no emoji icons. Nav = 4 links. The only `1px solid` left in the app is the printed call-list table (`@media print`, paper), not the screen. The hero has no card wrapper; the hazard board rows sit on a panel because they are one grouped readout. |
+| Hero = real data + one action | PASS | Tonight's live NWS alert map with the CMS homes on it, the real counts, one button ("See all N counties"). |
+| Under 25 words of small text on the first screen | PASS | "Active as of <time>" (6) + "Cited means written up in the last three years, not a forecast. How I got this" (15) = 21. The level meanings and the long notes moved to /method#reading-tonight. Not counted: the data-date strip at the very top, which SETUP rule 3 requires on every page. |
+| Before/after shots | see handoff | `_coord/design/after/lights-on-{375,1440}.jpg` |
+| Tests, typecheck, lint, Playwright + axe | see handoff | Step 7 gate results are in the handoff. |
