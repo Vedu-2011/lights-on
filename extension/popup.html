@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lights On — tonight</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <p class="brand"><span class="dot" aria-hidden="true"></span> Lights On</p>
+    <h1>Tonight</h1>
+    <section id="tonight" aria-live="polite"><p class="muted">Loading tonight's alerts…</p></section>
+
+    <section class="county" aria-labelledby="county-h">
+      <h2 id="county-h">My county</h2>
+      <form id="county-form">
+        <label for="county-input">County name or 5-digit id</label>
+        <div class="row">
+          <input id="county-input" type="text" autocomplete="off" placeholder="King County, WA or 53033">
+          <button type="submit" class="small">Save</button>
+        </div>
+      </form>
+      <p id="county-line" class="muted" aria-live="polite"></p>
+    </section>
+
+    <a id="print" class="big" href="#" target="_blank" rel="noopener noreferrer">Print a call list</a>
+    <p class="fine">Opens the call list on Lights On. Nothing is collected: this extension only reads a home's id from the page you are on.</p>
+  </main>
+  <script src="core.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

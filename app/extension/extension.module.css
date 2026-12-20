@@ -1,0 +1,20 @@
+/* Same look as /developers, kept here so this page owns its styles. */
+.page { color:var(--paper); padding-bottom:48px; max-width:72ch; }
+.title { font-family: var(--font-serif, Georgia, serif); font-weight:600; font-size:34px; line-height:1.1; margin:0 0 16px; }
+.lede { font-size:19px; color:var(--soft); margin:0 0 24px; }
+.h2 { font-family: var(--font-serif, Georgia, serif); font-weight:600; font-size:24px; margin:48px 0 12px; }
+.page p, .page li { line-height:1.6; }
+.page a:not(.btn) { color:var(--cold); text-decoration:underline; text-underline-offset:3px; }
+.page a:not(.btn):hover { color:var(--paper); }
+.three { list-style:none; padding:0; margin:0 0 24px; display:grid; gap:12px; }
+.three li { background:var(--ink-2); padding:14px 16px; border-radius:6px; color:var(--soft); }
+.three b { color:var(--paper); }
+.btn { display:inline-block; font-weight:800; font-size:18px; padding:14px 22px; border-radius:6px; background:var(--lamp); color:var(--ink); text-decoration:none; min-height:48px; }
+.btn:hover { background:var(--paper); }
+.btn:focus-visible { outline:3px solid var(--paper); outline-offset:3px; }
+.steps { padding-left:1.4em; }
+.steps li { margin-bottom:8px; }
+.mono { font-family: ui-monospace, Menlo, monospace; font-size:.92em; overflow-wrap:anywhere; }
+.privacy { background:var(--ink-2); padding:16px; border-radius:6px; color:var(--soft); }
+.muted { color:var(--muted); }
+@media (min-width:760px) { .title { font-size:48px; } }

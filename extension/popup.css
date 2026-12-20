@@ -1,0 +1,29 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; width: 360px; background: #0D141C; color: #F3EFE6; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { padding: 16px 18px 18px; }
+.brand { margin: 0 0 4px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #93A1AF; display: flex; align-items: center; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #F5B544; box-shadow: 0 0 10px 3px rgba(245,181,68,.55); display: inline-block; }
+h1 { font-size: 26px; margin: 0 0 10px; line-height: 1.15; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+.stats { margin: 0 0 10px; padding: 0; list-style: none; background: #151E28; border-radius: 6px; }
+.stats li { display: flex; align-items: baseline; gap: 12px; padding: 8px 12px; }
+.stats li + li { background: rgba(255,255,255,.02); }
+.stats b { font-size: 24px; min-width: 52px; font-variant-numeric: tabular-nums; }
+.stats .cited b { color: #F5B544; }
+.stats span { color: #C9D2DB; }
+.county { background: #151E28; border-radius: 6px; padding: 12px; margin: 0 0 12px; }
+label { display: block; font-size: 13px; color: #93A1AF; margin: 0 0 4px; }
+.row { display: flex; gap: 8px; }
+input { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border: 0; border-radius: 4px; background: #0D141C; color: #F3EFE6; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #F3EFE6; outline-offset: 2px; }
+button.small { font: inherit; font-weight: 700; padding: 8px 14px; border: 0; border-radius: 4px; background: #9CC3DE; color: #0D141C; cursor: pointer; }
+.muted { color: #93A1AF; margin: 0 0 8px; }
+.stamp { color: #93A1AF; font-size: 13px; margin: 0 0 8px; }
+.note { color: #93A1AF; font-size: 13px; margin: 0 0 8px; }
+.county p { margin: 8px 0 0; color: #C9D2DB; }
+.county p.amber { color: #F5B544; }
+.big { display: block; text-align: center; text-decoration: none; font-size: 18px; font-weight: 800; padding: 14px 12px; border-radius: 6px; background: #F3EFE6; color: #0D141C; }
+.big:hover { background: #fff; }
+.fine { font-size: 12.5px; color: #93A1AF; margin: 10px 0 0; }
+.err { color: #FF8A5B; }

@@ -79,6 +79,9 @@ async function ResponderList({ searchParams }: Props) {
           </a>
         </span>
       </form>
+      <p className={`${styles.fine} ${styles.noPrint}`}>
+        Reading a home on Medicare Care Compare? <a href="/extension">Get the Lights On Chrome extension</a>.
+      </p>
 
       <section id={LIST_ID} className={styles.sheet} aria-label="Call list" data-limited={limited ? "true" : "false"}>
         <p className={styles.printOnly}>
