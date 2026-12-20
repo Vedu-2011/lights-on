@@ -6,6 +6,7 @@ import { loadFindings } from "@/components/method/findings";
 import { loadProof } from "@/components/method/proof";
 import { MIN_STATE_HOMES, methodNumbers } from "@/components/method/numbers";
 import { LimitsList } from "@/components/research/Limits";
+import { COUNT_ONCE_NOTE } from "@/components/ui/AlertTypes";
 import { formatCount } from "@/lib/data/format";
 import { loadMeta } from "@/lib/data/meta";
 import { TIER_WORDS, type Tier } from "@/lib/data";
@@ -57,6 +58,26 @@ export default function Page() {
         Researchers: the <Link href="/research">research page</Link> has the method in short, validation numbers with
         denominators, open questions a study could test, and how to download and cite the data.
       </p>
+
+      <h2 className={styles.h2} id="reading-tonight">Reading tonight&rsquo;s numbers on the home page</h2>
+      <ul>
+        <li>
+          <b>Cited</b> means an inspector wrote it up in the last three years. It doesn&rsquo;t mean a home will lose heat
+          tonight. It tells you who to call first. <Link href="#cited">More on what &ldquo;cited&rdquo; means</Link>.
+        </li>
+        <li>
+          <b>Warnings, watches and advisories:</b> {COUNT_ONCE_NOTE}
+        </li>
+        <li>
+          <b>Inside the alert area</b> means the home&rsquo;s map point is in a forecast zone or shape the alert names (or
+          the alert covers the whole county), not just somewhere in the same county. The home page also gives the bigger
+          count of every home in an alerted county, under the county list.
+        </li>
+        <li>
+          <b>Data dates:</b> the strip at the top of every page shows when the NWS alerts were read and which CMS release
+          the inspections come from.
+        </li>
+      </ul>
 
       <h2 className={styles.h2}>Where the data comes from</h2>
       <ul>

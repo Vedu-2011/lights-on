@@ -110,7 +110,7 @@ p { margin: 0 0 var(--s4); max-width: 68ch; }
 /* Map */
 .split { display: grid; gap: var(--s7); }
 .map { background: var(--ink-2); position: relative; margin: 0 calc(-1 * var(--s4)); }
-.map .tag { background: rgba(13,20,28,.92); color: var(--muted); font-size: 12px; padding: 6px var(--s3); display: flex; justify-content: space-between; gap: var(--s3); }
+.map .tag { background: #06090D; color: var(--muted); font: 400 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .03em; padding: 6px var(--s3); display: flex; justify-content: space-between; gap: var(--s3); }
 .map .tag b { color: var(--paper); font-weight: 600; }
 .map svg, .map .mapimg { display: block; width: 100%; height: auto; }
 .key { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); font-size: 14px; color: var(--muted); padding: var(--s3) var(--s4) var(--s4); background: var(--ink-2); }
@@ -263,7 +263,7 @@ main:focus { outline: none; }
   .nav .nav-long { display: none; }
   .nav .nav-short { display: inline; }
   /* Six short words fit on one line at 375px (they wrapped "Method" onto a second line at 15px with 16px gaps). */
-  .nav { font-size: 14px; gap: 0 10px; }
+  .nav { font-size: 17px; gap: 0 var(--s4); }
 }
 @media (min-width: 760px) {
   body { font-size: 18px; }
@@ -316,20 +316,77 @@ a[href*="medicare.gov"]:not(.btn) { padding: 12px 0; }
   body { background: #fff; color: #1A1A1A; }
 }
 
-/* Alert types under the headline (round 10): warnings / watches / advisories, never mixed silently. */
-.types { margin-top: var(--s5); max-width: 56ch; }
-.types-when { color: var(--muted); font-size: 15px; margin: 0 0 var(--s2); }
-.types-when time { color: var(--paper); font-weight: 600; }
-.types-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
-.types-list li { background: var(--ink-2); border-radius: 2px; padding: var(--s2) var(--s3); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--s3); font-size: 15px; }
-.types-list li[data-level="warning"] { background: var(--ink-3); }
-.types-name b { color: var(--paper); font-weight: 600; }
-.types-means { color: var(--muted); }
-.types-nums { color: var(--muted); }
-.types-nums em { font-style: normal; font-weight: 700; color: var(--lamp); }
-.types-nums em.zero { color: var(--muted); font-weight: 600; }
+/* ---- Home hero = the storm board (redesign-ui). Map + headline + hazard board. ---- */
+.board-hero { padding: var(--s4) 0 var(--s6); }
+.hero-grid { display: grid; gap: var(--s5); grid-template-areas: "head" "map" "board"; }
+.hero-head { grid-area: head; }
+.hero-map { grid-area: map; min-width: 0; }
+.hero-board { grid-area: board; }
+.lede.board-hero h1 { font: 600 31px/1.05 var(--display); max-width: 22ch; color: #C9D2DB; }
+.lede.board-hero h1 strong { font-weight: 800; color: var(--paper); }
+.lede.board-hero h1 em { font-weight: 800; color: var(--lamp); }
+.hero-note { font-size: 15px; color: var(--muted); margin: var(--s4) 0 0; max-width: 52ch; }
+.hero-note a { color: var(--paper); font-weight: 600; white-space: nowrap; }
+.hero-note a::after { content: " \2192"; }
+
+/* Hazard board: one row per alert level, NWS color square, mono counts. */
+.types { margin: 0; max-width: 640px; }
+.types-when { font: 500 13px/1.4 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 var(--s2); }
+.types-when time { color: var(--paper); font-size: 1em; }
+.types-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; background: #06090D; }
+.types-list li { display: grid; grid-template-columns: 14px 1fr; gap: 2px var(--s3); align-items: center; padding: var(--s3) var(--s3) var(--s3) var(--s3); background: var(--ink-2); }
+.types-list .haz { grid-row: 1 / span 2; align-self: stretch; width: 14px; min-height: 40px; background: var(--muted); }
+.types-list li[data-level="warning"] .haz { background: var(--nws-warning); }
+.types-list li[data-level="watch"] .haz { background: var(--nws-watch); }
+.types-list li[data-level="advisory"] .haz { background: var(--nws-advisory); }
+.types-list li[data-counties="0"] { background: var(--ink); }
+.types-list li[data-counties="0"] .haz { opacity: .35; }
+.types-name b { font: 800 22px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; color: var(--paper); margin-right: 6px; }
+.types-means { color: var(--muted); font-size: 14px; }
+.types-nums { display: flex; flex-wrap: wrap; gap: 2px var(--s4); font: 400 14px/1.4 var(--mono); color: var(--soft); }
+.types-nums em { font-style: normal; font-weight: 500; color: var(--lamp); }
+.types-nums em.zero { color: var(--muted); }
+
+/* County list under the hero. */
+.county-board { padding-top: var(--s6); }
+.county-board .county-wide { font-size: 15px; color: var(--muted); margin: 0 0 var(--s4); max-width: 60ch; }
+
+/* Page-load reveal on home (one stagger). Off for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .board-hero .hero-head, .board-hero .hero-map, .board-hero .hero-board { animation: rise .6s var(--ease-out) both; }
+  .board-hero .hero-map { animation-delay: .12s; }
+  .board-hero .hero-board { animation-delay: .24s; }
+  .types-list li { animation: rise .5s var(--ease-out) both; }
+  .types-list li:nth-child(1) { animation-delay: .32s; }
+  .types-list li:nth-child(2) { animation-delay: .40s; }
+  .types-list li:nth-child(3) { animation-delay: .48s; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+@media (min-width: 560px) {
+  .types-list li { grid-template-columns: 14px minmax(0, 1fr) auto; }
+  .types-list .haz { grid-row: auto; min-height: 36px; }
+  .types-nums { justify-content: flex-end; }
+}
+@media (min-width: 760px) {
+  .lede.board-hero h1 { font-size: 44px; }
+}
+@media (min-width: 1100px) {
+  .board-hero { padding: var(--s5) 0 var(--s7); }
+  .hero-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-areas: "head map" "board map"; column-gap: var(--s7); row-gap: var(--s5); align-items: start; }
+  .lede.board-hero h1 { font-size: 42px; }
+  .types-list li { grid-template-columns: 14px minmax(0, 1fr); }
+  .types-list .haz { grid-row: 1 / span 2; }
+  .types-nums { justify-content: flex-start; }
+  .county-board .counties { columns: 2; column-gap: var(--s7); }
+  .county-board .counties li { break-inside: avoid; }
+}
+@media (min-width: 1500px) {
+  .lede.board-hero h1 { font-size: 48px; }
+}
 
 /* County page: homes inside the alert area vs the whole county (round 10). */
 .inside-line { font-size: 17px; color: #D9DEE3; background: var(--ink-2); border-radius: 2px; padding: var(--s3) var(--s4); max-width: 56ch; margin-top: var(--s4); }
 .inside-line strong { color: var(--paper); font-weight: 700; }
 .inside-line em { font-style: normal; font-weight: 700; color: var(--lamp); }
+@media (max-width: 559px) { .map .tag span + span { display: none; } }

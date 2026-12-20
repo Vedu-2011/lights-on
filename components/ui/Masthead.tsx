@@ -3,13 +3,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
+/** Four links (DESIGN-GUIDE: max 4). "Tonight" is the logo; "Research" is in the footer. */
 const links: NavLink[] = [
-  { href: "/", label: "Tonight", short: "Tonight" },
   { href: "/find", label: "Find a home", short: "Find", also: ["/search"] },
   { href: "/for-responders", label: "Call list", short: "Call list" },
   { href: "/storm", label: "Storm replays", short: "Storms" },
-  { href: "/research", label: "Research", short: "Research" },
-  { href: "/method", label: "How this works", short: "Method" },
+  { href: "/method", label: "How I got this", short: "Method" },
 ];
 
 type NavLink = { href: string; label: string; short: string; also?: string[] };

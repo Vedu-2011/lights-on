@@ -52,23 +52,21 @@ function CountyRow({ c }: { c: CountySummary }) {
   );
 }
 
-/** One line saying who the site is for (judges round 2). */
+/** One line saying who the site is for (judges round 2). Lives at the top of the "Why I built this" band. */
 const FOR_WHO = "For emergency managers, first responders and families with someone in a nursing home.";
 
 /**
- * Above the fold on a phone: a button to the map + full county list, and search. No "start with <county>" button:
+ * The one action above the fold on a phone: jump to the full county list. No "start with <county>" button:
  * ranking one county first invites "worst county" headlines (JUDGES-PROF round 2), so the list itself does the sorting.
+ * Search lives in the nav ("Find a home") and under the list.
  */
 function JumpLinks({ tonight }: { tonight: Tonight }) {
   if (tonight.counties.length === 0) return null;
   return (
     <p className="go">
       <a className="btn" href="#tonight-map">
-        See the map and all {plural(tonight.counties.length, "county", "counties")}
+        See all {plural(tonight.counties.length, "county", "counties")}
       </a>
-      <Link className="go-map" href="/search">
-        Find a home by name
-      </Link>
     </p>
   );
 }
@@ -87,7 +85,7 @@ function CountyWide({ t }: { t: Tonight["totals"] }) {
   );
 }
 
-function Headline({ alerts, tonight, release }: { alerts: LoadedAlerts; tonight: Tonight; release: string }) {
+function Headline({ alerts, tonight, release, map }: { alerts: LoadedAlerts; tonight: Tonight; release: string; map: React.ReactNode }) {
   const t = tonight.totals;
   const when = alerts.asOf ? (
     <>
@@ -130,30 +128,30 @@ function Headline({ alerts, tonight, release }: { alerts: LoadedAlerts; tonight:
     );
   }
   return (
-    <section className="lede">
-      <div className="wrap">
-        <p className="for">{FOR_WHO}</p>
-        <h1>
-          {saved ? <>In the last saved NWS copy, </> : null}
-          <strong>{plural(t.counties, "county", "counties")}</strong>{" "}
-          {saved ? (t.counties === 1 ? "was" : "were") : t.counties === 1 ? "is" : "are"} under winter weather{" "}
-          {levelsInUse(tonight.byLevel)}.{" "}
-          <strong data-testid="hero-inside">{formatCount(t.inside.homes)}</strong> nursing{" "}
-          {saved ? (t.inside.homes === 1 ? "home was" : "homes were") : t.inside.homes === 1 ? "home is" : "homes are"} inside
-          the alert areas. <em data-testid="hero-inside-cited">{formatCount(t.inside.lampCited)}</em>{" "}
-          {t.inside.lampCited === 1 ? "was" : "were"} {CITED_WORDS} by federal inspectors.
-        </h1>
-        <JumpLinks tonight={tonight} />
-        <AlertTypes tonight={tonight} asOf={alerts.asOf} saved={saved} />
-        <CountyWide t={t} />
-        <p className="after">
-          Cited means an inspector wrote it up in the last three years. It doesn&apos;t mean a home will lose heat
-          tonight. <b>It tells you who to call first.</b>
-        </p>
-        <p className="after" style={{ marginTop: 0, fontSize: 15 }}>
-          Inspections from CMS data released {formatDay(release)}.
-        </p>
-        {savedNote}
+    <section className="lede board-hero">
+      <div className="wrap hero-grid">
+        <div className="hero-head">
+          <h1>
+            {saved ? <>In the last saved NWS copy, </> : null}
+            <strong>{plural(t.counties, "county", "counties")}</strong>{" "}
+            {saved ? (t.counties === 1 ? "was" : "were") : t.counties === 1 ? "is" : "are"} under winter weather{" "}
+            {levelsInUse(tonight.byLevel)}.{" "}
+            <strong data-testid="hero-inside">{formatCount(t.inside.homes)}</strong> nursing{" "}
+            {saved ? (t.inside.homes === 1 ? "home was" : "homes were") : t.inside.homes === 1 ? "home is" : "homes are"} inside
+            the alert areas. <em data-testid="hero-inside-cited">{formatCount(t.inside.lampCited)}</em>{" "}
+            {t.inside.lampCited === 1 ? "was" : "were"} {CITED_WORDS} by federal inspectors.
+          </h1>
+          <JumpLinks tonight={tonight} />
+        </div>
+        <div className="hero-map">{map}</div>
+        <div className="hero-board">
+          <AlertTypes tonight={tonight} asOf={alerts.asOf} saved={saved} />
+          <p className="hero-note">
+            Cited means written up in the last three years. It tells you who to call first.{" "}
+            <Link href="/method#reading-tonight">How I got this</Link>
+          </p>
+          {savedNote}
+        </div>
       </div>
     </section>
   );
@@ -239,16 +237,21 @@ export default async function Home() {
   const rows = tonight.counties;
   return (
     <>
-      <Headline alerts={alerts} tonight={tonight} release={meta.release} />
+      <Headline
+        alerts={alerts}
+        tonight={tonight}
+        release={meta.release}
+        map={rows.length ? <MapBlock alerts={alerts} tonight={tonight} /> : null}
+      />
 
       {rows.length ? (
-        <section className="wrap split" id="tonight-map" aria-label="Map and county list">
-          <MapBlock alerts={alerts} tonight={tonight} />
+        <section className="wrap county-board" id="tonight-map" aria-label="County list">
           <div>
             {dataSource() === "sample" ? (
               <p className="sample">Sample data: these counties and homes are made up.</p>
             ) : null}
             <h2 className="label">Counties under alerts, most cited homes inside the alert area first</h2>
+            <CountyWide t={tonight.totals} />
             <ul className="counties">
               {rows.slice(0, TOP_ROWS).map((c) => (
                 <CountyRow key={c.fips} c={c} />
@@ -283,6 +286,7 @@ export default async function Home() {
         <div className="wrap cols">
           <div>
             <h2>Why I built this</h2>
+            <p className="for">{FOR_WHO}</p>
             <p>
               When a storm knocks out power, a nursing home runs on its generator. Federal inspectors check those
               generators and write down what they find. That record is public, but you have to look up one home at a
