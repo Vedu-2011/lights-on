@@ -510,3 +510,7 @@ body::after {
   .how.is-pinned .how-steps { grid-template-areas: "s"; }
   .how.is-pinned .how-steps > li { grid-area: s; }
 }
+
+/* The hero sentence is the page's largest text (its LCP), so it rises with CSS from first paint instead of waiting for
+   JavaScript. The giant two-tone lines above it still get the GSAP word reveal. */
+html.motion .hero-line { animation: rise .8s var(--ease-enter) .2s both; }

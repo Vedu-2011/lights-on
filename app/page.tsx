@@ -148,7 +148,7 @@ function Headline({ alerts, tonight, release, map }: { alerts: LoadedAlerts; ton
               {big.rest}
             </span>
           </p>
-          <h1 data-reveal="0.6">
+          <h1 className="hero-line">
             {saved ? <>In the last saved NWS copy, </> : null}
             <strong>{plural(t.counties, "county", "counties")}</strong>{" "}
             {saved ? (t.counties === 1 ? "was" : "were") : t.counties === 1 ? "is" : "are"} under winter weather{" "}
