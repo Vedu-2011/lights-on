@@ -111,7 +111,7 @@
       return;
     }
     var zone;
-    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { zone = undefined; }
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { zone = undefined; }
     load(ccn).then(function (result) {
       if (mine !== state.token) return;
       showPanel(core.panelModel(ccn, result, zone));

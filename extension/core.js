@@ -22,7 +22,7 @@
     var url;
     try {
       url = new URL(String(href));
-    } catch (e) {
+    } catch {
       return null;
     }
     if (url.hostname !== "www.medicare.gov") return null;
