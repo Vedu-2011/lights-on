@@ -446,7 +446,11 @@ body::after {
 .hero-gl.is-ready { opacity: 1; }
 .hero-gl canvas { display: block; }
 /* Phones: the still sits up and to the right, behind the giant number, never behind the button. */
-@media (max-width: 767px) { .hero-still { background-position: 70% 0; background-size: auto 340px; opacity: .32; -webkit-mask-image: none; mask-image: none; } .mega-2 { max-width: none; } }
+/* Phones: only the pole and storm cloud, low at the right edge beside the button; the cable fades out before the words. */
+@media (max-width: 767px) {
+  .hero-still { background-position: right -150px bottom -48px; background-size: auto 220px; opacity: .85; -webkit-mask-image: linear-gradient(to right, transparent 62%, #000 88%); mask-image: linear-gradient(to right, transparent 62%, #000 88%); }
+  .mega-2 { max-width: none; }
+}
 
 @media (min-width: 760px) {
   .lede.hero2 { padding: var(--s7) 0 var(--s8); }
