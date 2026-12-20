@@ -44,12 +44,21 @@ function afterFirstPaint(run: () => void): () => void {
 
 export function HeroScene() {
   const [live, setLive] = useState(false);
+  const [checked, setChecked] = useState(false);
   const [drawn, setDrawn] = useState(false);
-  useEffect(() => afterFirstPaint(() => setLive(canRun3D())), []);
+  useEffect(
+    () =>
+      afterFirstPaint(() => {
+        setLive(canRun3D());
+        setChecked(true);
+      }),
+    [],
+  );
+  const stillClass = drawn ? "hero-still is-off" : live || !checked ? "hero-still is-wait" : "hero-still";
   return (
     <div className="hero-scene" aria-hidden="true">
       {/* Static still of the same power line: phones, no WebGL, reduced motion, and until the 3D is ready. */}
-      <div className={drawn ? "hero-still is-off" : "hero-still"} data-scene-in="" />
+      <div className={stillClass} data-scene-in="" />
       {live ? <PowerLine3D onReady={() => setDrawn(true)} /> : null}
     </div>
   );

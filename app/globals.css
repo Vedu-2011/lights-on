@@ -629,3 +629,21 @@ body::after { box-shadow: inset 0 70px 90px -80px rgba(245, 181, 68, .28); }
 /* Alert levels: small dots instead of tall colored bars. */
 .how-levels li { grid-template-columns: 10px 1fr auto; }
 .how-levels i { width: 10px; height: 10px; border-radius: 50%; }
+
+/* ---- Round 3, loop 3 ---- */
+/* Wide screens with motion: no stand-in still while the 3D loads, so nothing swaps out mid-intro; the 3D just eases in.
+   The still comes back if the 3D can't run (HeroScene drops is-wait). */
+@media (min-width: 768px) { html.motion .hero-still.is-wait { display: none; } }
+/* Main button: solid lamp, small soft drop shadow, no neon halo. */
+.btn.btn-hero { box-shadow: 0 0 0 1px rgba(255, 255, 255, .14) inset, 0 10px 24px -14px rgba(0, 0, 0, .9); }
+@media (hover: hover) and (pointer: fine) { .btn.btn-hero:hover { box-shadow: 0 0 0 1px rgba(255, 255, 255, .2) inset, 0 12px 28px -14px rgba(245, 181, 68, .6); } }
+.mega-n { text-shadow: 0 0 28px rgba(245, 181, 68, .22); }
+/* Hero sentence in the regular-width body face, so only the numbers and headline are condensed. */
+.lede.hero2 h1 { font: 400 21px/1.45 var(--sans); color: #B9C4CF; max-width: 38ch; }
+.lede.hero2 h1 strong { font-weight: 700; }
+/* Pinned "How it works": no glass box over the power line; the panel sits low so the lit cables stay in view. */
+@media (min-width: 900px) {
+  .how.is-pinned .how-panel { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; padding: 0; margin-top: 34vh; max-width: 460px; }
+  .how.is-pinned .how-steps > li { align-items: start; }
+  .how.is-pinned .how-copy { margin-top: 8vh; }
+}
