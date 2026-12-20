@@ -1,6 +1,5 @@
 "use client";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float } from "@react-three/drei";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { sceneBus, sceneForScroll } from "./scene-bus";
@@ -16,6 +15,7 @@ import { sceneBus, sceneForScroll } from "./scene-bus";
 
 /** Seconds the opening surge lasts (beads run fast and bright, then settle). */
 const SURGE_SECONDS = 1.6;
+const CABLE_GLOW = 0.55;
 
 const LAMP = "#F5B544";
 const STEEL = "#4E6B85";
@@ -58,6 +58,7 @@ function Cable({ curve, speed, offset, glow, index }: CableProps) {
   const light = useRef<THREE.PointLight>(null);
   const travel = useRef(offset);
   const power = useRef(0);
+  const wire = useRef<THREE.MeshPhysicalMaterial>(null);
   const geo = useMemo(() => new THREE.TubeGeometry(curve, CABLE_SEGMENTS, 0.045, 12, false), [curve]);
   useFrame(({ clock }, dt) => {
     if (!bead.current) return;
@@ -70,11 +71,13 @@ function Cable({ curve, speed, offset, glow, index }: CableProps) {
     const s = (0.75 + Math.sin(clock.elapsedTime * 6 + offset * 10) * 0.12 + surge * 0.6) * power.current;
     bead.current.scale.setScalar(Math.max(0.0001, s));
     if (light.current) light.current.intensity = 2.2 * power.current * (1 + surge);
+    // The whole cable warms up when its step is lit, so you can see which lines are "on".
+    if (wire.current) wire.current.emissiveIntensity = power.current * CABLE_GLOW;
   });
   return (
     <group>
       <mesh geometry={geo}>
-        <meshPhysicalMaterial color={STEEL} roughness={0.42} metalness={0.05} clearcoat={0.7} clearcoatRoughness={0.3} sheen={0.6} sheenColor={LAMP} />
+        <meshPhysicalMaterial ref={wire} color={STEEL} emissive={LAMP} emissiveIntensity={0} roughness={0.42} metalness={0.05} clearcoat={0.7} clearcoatRoughness={0.3} sheen={0.6} sheenColor={LAMP} />
       </mesh>
       <group ref={bead}>
         <mesh>
@@ -112,43 +115,16 @@ function Pole() {
   );
 }
 
-function StormCell() {
-  const puffs: Array<[number, number, number, number]> = [
-    [0, 0, 0, 0.95],
-    [0.95, -0.15, 0.2, 0.75],
-    [-0.9, -0.2, 0.1, 0.7],
-    [0.4, 0.45, -0.2, 0.7],
-    [-0.35, 0.4, 0.1, 0.62],
-    [1.65, -0.35, -0.1, 0.5],
-    [-1.6, -0.4, -0.15, 0.48],
-    [0.2, -0.45, 0.45, 0.62],
-    [-0.6, -0.5, 0.4, 0.5],
-    [1.2, 0.2, -0.4, 0.58],
-    [-1.15, 0.1, -0.35, 0.55],
-    [2.2, -0.5, 0.1, 0.36],
-    [-2.15, -0.55, 0.05, 0.34],
-  ];
-  const inner = useRef<THREE.PointLight>(null);
+/** Storm light above the line: no cloud model, just a cold glow that flickers like distant lightning onto the cables. */
+function StormLight() {
+  const flash = useRef<THREE.PointLight>(null);
   useFrame(({ clock }) => {
-    if (!inner.current) return;
-    // A slow warm pulse inside the cloud, with a short brighter flicker every few seconds.
+    if (!flash.current) return;
     const t = clock.elapsedTime;
     const flick = Math.max(0, Math.sin(t * 0.9) * Math.sin(t * 7.3)) ** 6;
-    inner.current.intensity = 3 + Math.sin(t * 0.7) * 1 + flick * 14;
+    flash.current.intensity = 0.6 + flick * 18;
   });
-  return (
-    <Float speed={0.8} rotationIntensity={0.15} floatIntensity={0.5}>
-      <group position={[1.35, 1.95, -2.8]} scale={0.5}>
-        <pointLight ref={inner} position={[0, -0.2, 0.9]} color="#FFC56B" distance={4} decay={2} />
-        {puffs.map(([x, y, z, r], i) => (
-          <mesh key={i} position={[x, y, z]}>
-            <sphereGeometry args={[r, 40, 40]} />
-            <meshStandardMaterial color="#1B2633" roughness={1} metalness={0} />
-          </mesh>
-        ))}
-      </group>
-    </Float>
-  );
+  return <pointLight ref={flash} position={[1.2, 2.6, -1.4]} color="#CFE2FF" distance={7} decay={2} />;
 }
 
 /** Snowflake starting points, made once with a fixed seed so every visit (and every render) gets the same snowfall. */
@@ -226,7 +202,7 @@ function Scene({ pointer }: { pointer: React.RefObject<Pointer> }) {
         {curves.map((c, i) => (
           <Cable key={i} index={i} curve={c} speed={0.09 + i * 0.025} offset={i * 0.33} glow={glow} />
         ))}
-        <StormCell />
+        <StormLight />
       </group>
       <Snow />
     </>
