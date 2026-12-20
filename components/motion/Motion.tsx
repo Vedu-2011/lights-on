@@ -118,7 +118,8 @@ function countTween(el: HTMLElement): gsap.core.Tween {
 /** Big statement: each word goes from dim to bright as the paragraph scrolls through the screen. */
 function fillText(root: HTMLElement) {
   gsap.utils.toArray<HTMLElement>("[data-fill]", root).forEach((el) => {
-    const split = SplitText.create(el, { type: "words" });
+    // aria "none": the words stay real text in the <p>, so no aria-label is put on an element that may not have one.
+    const split = SplitText.create(el, { type: "words", aria: "none" });
     gsap.fromTo(
       split.words,
       { color: "#6B7D91" },
@@ -175,8 +176,9 @@ function scrollReveals(root: HTMLElement) {
   gsap.utils.toArray<HTMLElement>("[data-scrub-in]", root).forEach((el, i) => {
     gsap.fromTo(
       el,
-      { autoAlpha: 0.15, x: i % 2 ? 90 : -90, filter: "blur(6px)" },
-      { autoAlpha: 1, x: 0, filter: "blur(0px)", ease: "none", scrollTrigger: { trigger: el, start: "top 98%", end: "top 62%", scrub: 0.6 } },
+      // Position and blur only, never opacity, so the text keeps full contrast wherever it is.
+      { x: i % 2 ? 90 : -90, filter: "blur(5px)" },
+      { x: 0, filter: "blur(0px)", ease: "none", scrollTrigger: { trigger: el, start: "top 98%", end: "top 62%", scrub: 0.6 } },
     );
   });
   gsap.utils.toArray<HTMLElement>("[data-parallax]", root).forEach((el) => {
