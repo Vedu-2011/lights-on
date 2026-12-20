@@ -2,8 +2,6 @@ import Link from "next/link";
 import { ALERT_LEVELS, formatCount, plural, tagLabel, type Tonight } from "@/lib/data";
 import { LEVEL_WORDS } from "./AlertTypes";
 
-const PANEL_COUNTIES = 3;
-
 /**
  * "How it works": four steps, each next to a piece of the real app UI filled with tonight's real numbers.
  * Plain server markup. On desktop with motion on, PageMotion pins this section and steps through the panels;
@@ -11,7 +9,6 @@ const PANEL_COUNTIES = 3;
  */
 export function HowItWorks({ tonight }: { tonight: Tonight }) {
   const t = tonight.totals;
-  const top = tonight.counties.slice(0, PANEL_COUNTIES);
   const steps = [
     {
       title: "Read tonight's alerts",
@@ -56,18 +53,12 @@ export function HowItWorks({ tonight }: { tonight: Tonight }) {
       title: "Hand over a call list",
       body: "Responders get a printable list for each county, with what inspectors wrote and when.",
       panel: (
-        <div className="how-calls">
-          <ul>
-            {top.map((c) => (
-              <li key={c.fips}>
-                <span>
-                  {c.county}, {c.stateCode}
-                </span>
-                <b>{formatCount(c.inside.lampCited)} cited inside</b>
-              </li>
-            ))}
-          </ul>
-          <Link href="/for-responders">Open the call list</Link>
+        <div className="how-big">
+          <b>{formatCount(t.counties)}</b>
+          <span>counties, each with its own call list to print or download as a spreadsheet</span>
+          <Link className="how-link" href="/for-responders">
+            Open the call list
+          </Link>
         </div>
       ),
     },

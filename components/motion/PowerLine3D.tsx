@@ -119,17 +119,25 @@ function StormCell() {
   );
 }
 
+/** Snowflake starting points, made once with a fixed seed so every visit (and every render) gets the same snowfall. */
+const SNOW_POSITIONS = (() => {
+  let seed = 7;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647 - 0.5;
+  };
+  const a = new Float32Array(SNOW_COUNT * 3);
+  for (let i = 0; i < SNOW_COUNT; i++) {
+    a[i * 3] = rand() * 12;
+    a[i * 3 + 1] = rand() * 8;
+    a[i * 3 + 2] = rand() * 5;
+  }
+  return a;
+})();
+
 function Snow() {
   const ref = useRef<THREE.Points>(null);
-  const positions = useMemo(() => {
-    const a = new Float32Array(SNOW_COUNT * 3);
-    for (let i = 0; i < SNOW_COUNT; i++) {
-      a[i * 3] = (Math.random() - 0.5) * 12;
-      a[i * 3 + 1] = (Math.random() - 0.5) * 8;
-      a[i * 3 + 2] = (Math.random() - 0.5) * 5;
-    }
-    return a;
-  }, []);
+  const positions = useMemo(() => SNOW_POSITIONS.slice(), []);
   useFrame((_, dt) => {
     const pts = ref.current;
     if (!pts) return;

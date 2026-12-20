@@ -489,11 +489,7 @@ body::after {
 .how-big > span { font-size: 18px; color: var(--soft); }
 .how-tags { list-style: none; margin: var(--s2) 0 0; padding: 0; display: grid; gap: var(--s2); }
 .how-tags li { padding: var(--s2) var(--s3); background: var(--ink-2); border-radius: 6px; color: var(--paper); font-size: 16px; }
-.how-calls ul { list-style: none; margin: 0 0 var(--s4); padding: 0; display: grid; gap: var(--s2); }
-.how-calls li { display: flex; justify-content: space-between; gap: var(--s3); padding: var(--s3); background: var(--ink-2); border-radius: 6px; }
-.how-calls li span { color: var(--paper); font-weight: 600; }
-.how-calls li b { font-family: var(--mono); font-weight: 500; font-size: 14px; color: var(--lamp); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.how-calls a { color: var(--lamp); font-weight: 600; }
+.how-link { margin-top: var(--s3); color: var(--lamp); font-weight: 600; font-size: 18px; justify-self: start; }
 
 @media (min-width: 900px) {
   .how-steps > li { grid-template-columns: 5fr 6fr; gap: var(--s8); align-items: center; }
