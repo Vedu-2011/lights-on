@@ -227,8 +227,11 @@ main:focus { outline: none; }
 .btn.ghost:hover { background: #2A3B50; color: var(--paper); }
 .actions { display: flex; gap: var(--s3); flex-wrap: wrap; }
 .field { display: flex; gap: var(--s2); flex-wrap: wrap; max-width: 640px; }
-.field input { flex: 1 1 240px; min-height: 48px; font: 400 18px/1.2 var(--sans); color: var(--paper); background: var(--ink-3); border: 0; border-radius: 2px; padding: 0 var(--s4); }
+.field input { flex: 1 1 240px; min-height: 56px; font: 400 20px/1.2 var(--sans); color: var(--paper); background: var(--ink-3); border: 0; border-radius: 2px; padding: 0 var(--s4); }
 .field input::placeholder { color: var(--muted); }
+.field input:hover { background: #22303E; }
+.field input:focus-visible { background: #22303E; }
+.field .btn { min-height: 56px; }
 
 /* Footer = data receipt */
 .foot { margin-top: var(--s9); padding: var(--s7) 0 var(--s8); background: #06090D; color: var(--muted); font-size: 14px; }
@@ -248,8 +251,12 @@ main:focus { outline: none; }
 .fc-areas li + li { margin-top: 6px; }
 .fc-areas b { color: var(--paper); font-weight: 600; font-variant-numeric: tabular-nums; }
 /* Alert line, like an NWS product header */
-.alertline { font-size: 15px; color: var(--muted); margin: 0 0 var(--s3); padding-left: var(--s3); box-shadow: inset 4px 0 0 var(--cold); }
-.alertline span { color: var(--cold); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 13px; margin-right: 6px; }
+.alertline { font-size: 15px; color: var(--muted); margin: 0 0 var(--s3); --hz: var(--muted); }
+.alertline[data-level="warning"] { --hz: var(--nws-warning); }
+.alertline[data-level="watch"] { --hz: var(--nws-watch); }
+.alertline[data-level="advisory"] { --hz: var(--nws-advisory); }
+.alertline > span:first-child::before { content: ""; display: inline-block; width: 12px; height: 12px; background: var(--hz); margin-right: 8px; transform: translateY(1px); }
+.alertline span { color: var(--paper); font: 800 17px/1.2 var(--display); text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
 
 @media (max-width: 759px) {
   .mast .wrap { display: block; }
@@ -292,7 +299,7 @@ main:focus { outline: none; }
   .homes .why { grid-column: 2; align-self: start; }
   .homes .tel { margin-left: calc(2 * var(--s3) + 56px); }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .nowrap { white-space: nowrap; }
 /* 44px tap area for links inside text without changing the line height. Footer and phone links are short, so
    inline-block; Care Compare links stay inline (so long ones still wrap) and get vertical padding only. Buttons
@@ -373,7 +380,7 @@ a[href*="medicare.gov"]:not(.btn) { padding: 12px 0; }
 }
 @media (min-width: 1100px) {
   .board-hero { padding: var(--s5) 0 var(--s7); }
-  .hero-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-areas: "head map" "board map"; column-gap: var(--s7); row-gap: var(--s5); align-items: start; }
+  .hero-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-areas: "head map" "board map"; grid-template-rows: auto 1fr; column-gap: var(--s7); row-gap: var(--s5); align-items: start; }
   .lede.board-hero h1 { font-size: 42px; }
   .types-list li { grid-template-columns: 14px minmax(0, 1fr); }
   .types-list .haz { grid-row: 1 / span 2; }

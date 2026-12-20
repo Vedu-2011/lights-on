@@ -16,7 +16,7 @@
 .table td { padding:8px 16px 8px 0; }
 .muted { color:var(--muted); }
 .steps { padding-left:1.3em; }
-@media (min-width:760px) { .title { font-size:48px; } .band { margin:0 0 16px; padding:24px; } }
+@media (min-width:760px) { .title { font-size:60px; } .band { margin:0 0 16px; padding:24px; } }
 
 .page a { text-decoration:underline; text-underline-offset:3px; }
 .h3 { font-family: var(--font-display); font-weight:600; font-size:19px; margin:40px 0 8px; }

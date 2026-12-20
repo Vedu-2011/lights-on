@@ -25,7 +25,7 @@
 .focus h2 { font-family: var(--font-display); font-size:22px; margin:0 0 8px; }
 .others { display:flex; gap:16px; flex-wrap:wrap; margin-top:24px; }
 .others a { color:var(--cold); }
-@media (min-width:760px) { .title { font-size:48px; } .stage { margin:0 0 24px; padding:24px; } }
+@media (min-width:760px) { .title { font-size:60px; } .stage { margin:0 0 24px; padding:24px; } }
 
 .page a { text-decoration:underline; text-underline-offset:3px; }
 

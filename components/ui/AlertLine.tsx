@@ -1,5 +1,5 @@
 import type { CountyAlert } from "@/lib/schema";
-import { formatStamp } from "@/lib/data";
+import { countyLevel, formatStamp } from "@/lib/data";
 
 /**
  * One county's alerts. `expires` is the latest end time across all listed events, so with more than one
@@ -11,7 +11,8 @@ type Props = { alert: CountyAlert; prefix?: string; savedAt?: string | null; not
 export function AlertLine({ alert, prefix = "", savedAt = null, note }: Props) {
   const others = alert.events.filter((e) => e !== alert.headline);
   return (
-    <p className="alertline">
+    // data-level picks the NWS hazard color square (globals.css), same key as the home page board.
+    <p className="alertline" data-level={countyLevel(alert)}>
       <span>
         {prefix && /^[AEIOU]/i.test(alert.headline) ? prefix.replace(/ a $/, " an ") : prefix}
         {alert.headline}
