@@ -19,6 +19,7 @@ import {
   ANY_POWER_HEAT_WORDS,
   CITED_WORDS,
 } from "@/lib/data";
+import { HowItWorks } from "@/components/ui/HowItWorks";
 import { HeroScene } from "@/components/motion/HeroScene";
 import { PageMotion } from "@/components/motion/Motion";
 import { describeOffMap, hasShape, homeMaps } from "@/lib/ui/map";
@@ -307,6 +308,8 @@ export default async function Home() {
           </div>
         </section>
       ) : null}
+
+      {rows.length ? <HowItWorks tonight={tonight} /> : null}
 
       <HomeFindings />
 

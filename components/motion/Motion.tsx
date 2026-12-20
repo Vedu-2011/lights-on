@@ -94,6 +94,35 @@ function scrollReveals(root: HTMLElement) {
   });
 }
 
+/** Wide screens only: pin "How it works" and step through its four panels as you scroll. Phones keep the stacked list. */
+function pinSteps(root: HTMLElement): gsap.MatchMedia {
+  const mm = gsap.matchMedia();
+  const section = root.querySelector<HTMLElement>("[data-pin]");
+  if (!section) return mm;
+  mm.add("(min-width: 900px)", () => {
+    const steps = gsap.utils.toArray<HTMLElement>("[data-step]", section);
+    const bars = gsap.utils.toArray<HTMLElement>("[data-bar]", section);
+    if (steps.length < 2) return;
+    section.classList.add("is-pinned");
+    gsap.set(steps.slice(1), { autoAlpha: 0, y: 48 });
+    gsap.set(bars, { scaleX: 0, transformOrigin: "left center" });
+    gsap.set(bars[0], { scaleX: 1 });
+    const tl = gsap.timeline({
+      defaults: { ease: "board", duration: 1 },
+      scrollTrigger: { trigger: section, start: "top top", end: () => `+=${window.innerHeight * (steps.length - 1) * 0.9}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
+    });
+    steps.slice(1).forEach((step, i) => {
+      const at = i * 1.4;
+      tl.to(steps[i], { autoAlpha: 0, y: -48 }, at)
+        .to(step, { autoAlpha: 1, y: 0 }, at + 0.35)
+        .to(bars[i + 1], { scaleX: 1 }, at);
+    });
+    tl.to({}, { duration: 0.4 });
+    return () => section.classList.remove("is-pinned");
+  });
+  return mm;
+}
+
 function magnetic(root: HTMLElement): () => void {
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return () => {};
   const offs: Array<() => void> = [];
@@ -156,12 +185,15 @@ export function PageMotion() {
     const root = document.getElementById("main");
     if (!root) return;
     let off = () => {};
+    let mm: gsap.MatchMedia | null = null;
     let alive = true;
     const ctx = gsap.context(() => {});
     // Wait for the fonts so word sizes are final before splitting; never wait past 600 ms.
     const fonts = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 600))]);
     fonts.then(() => {
       if (!alive) return;
+      // The pin goes first so the triggers below it measure the page with the pin's extra scroll space.
+      mm = pinSteps(root);
       ctx.add(() => {
         heroIntro(root);
         scrollReveals(root);
@@ -172,6 +204,7 @@ export function PageMotion() {
     return () => {
       alive = false;
       off();
+      mm?.revert();
       ctx.revert();
     };
   }, []);

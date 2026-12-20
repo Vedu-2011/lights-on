@@ -464,3 +464,46 @@ body::after {
 @media (min-width: 1100px) {
   .board-row.hero-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-areas: "board map"; grid-template-rows: auto; align-items: center; column-gap: var(--s7); }
 }
+
+/* ---- Round 2: "How it works", pinned on wide screens (PageMotion adds .is-pinned) ---- */
+.how { padding: var(--s8) 0; background: linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 18%, var(--ink-2) 82%, var(--ink) 100%); }
+.how h2 { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: -.01em; line-height: 1; font-size: clamp(40px, 9vw, 96px); margin: 0 0 var(--s5); color: var(--paper); }
+.how-bar { display: none; }
+.how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s7); counter-reset: how; }
+.how-steps > li { display: grid; gap: var(--s4); counter-increment: how; }
+.how-copy h3 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 6vw, 44px); line-height: 1.05; margin: 0 0 var(--s2); color: var(--paper); }
+.how-copy h3::before { content: "Step " counter(how); display: block; color: var(--lamp); font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: .04em; margin-bottom: var(--s2); }
+.how-copy p { margin: 0; font-size: 18px; line-height: 1.5; color: var(--soft); max-width: 36ch; }
+.how-panel { background: var(--ink-3); border-radius: 10px; padding: var(--s5); box-shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 30px 60px -30px rgb(0 0 0 / .8); }
+.how-levels { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.how-levels li { display: grid; grid-template-columns: 12px 1fr auto; gap: var(--s3); align-items: center; padding: var(--s3); background: var(--ink-2); border-radius: 6px; }
+.how-levels i { width: 12px; height: 32px; border-radius: 2px; background: var(--muted); }
+.how-levels li[data-level="warning"] i { background: var(--nws-warning); }
+.how-levels li[data-level="watch"] i { background: var(--nws-watch); }
+.how-levels li[data-level="advisory"] i { background: var(--nws-advisory); }
+.how-levels b { font-family: var(--display); font-size: 22px; font-weight: 600; color: var(--paper); }
+.how-levels span { font-family: var(--mono); font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.how-big { margin: 0; display: grid; gap: var(--s2); }
+.how-big > b { font-family: var(--display); font-weight: 700; font-size: clamp(72px, 16vw, 150px); line-height: .9; letter-spacing: -.02em; color: var(--paper); font-variant-numeric: tabular-nums; }
+.how-big > b.lamp { color: var(--lamp); text-shadow: 0 0 40px var(--lamp-glow); }
+.how-big > span { font-size: 18px; color: var(--soft); }
+.how-tags { list-style: none; margin: var(--s2) 0 0; padding: 0; display: grid; gap: var(--s2); }
+.how-tags li { padding: var(--s2) var(--s3); background: var(--ink-2); border-radius: 6px; color: var(--paper); font-size: 16px; }
+.how-calls ul { list-style: none; margin: 0 0 var(--s4); padding: 0; display: grid; gap: var(--s2); }
+.how-calls li { display: flex; justify-content: space-between; gap: var(--s3); padding: var(--s3); background: var(--ink-2); border-radius: 6px; }
+.how-calls li span { color: var(--paper); font-weight: 600; }
+.how-calls li b { font-family: var(--mono); font-weight: 500; font-size: 14px; color: var(--lamp); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.how-calls a { color: var(--lamp); font-weight: 600; }
+
+@media (min-width: 900px) {
+  .how-steps > li { grid-template-columns: 5fr 6fr; gap: var(--s8); align-items: center; }
+  .how-copy h3 { font-size: clamp(40px, 4.2vw, 64px); }
+  .how-panel { padding: var(--s6); }
+  .how.is-pinned { height: 100vh; display: flex; align-items: center; padding: 0; }
+  .how.is-pinned > .wrap { width: 100%; }
+  .how.is-pinned .how-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); max-width: 360px; margin: 0 0 var(--s6); }
+  .how.is-pinned .how-bar span { display: block; height: 4px; border-radius: 2px; background: var(--ink-3); overflow: hidden; }
+  .how.is-pinned .how-bar i { display: block; height: 100%; background: var(--lamp); }
+  .how.is-pinned .how-steps { grid-template-areas: "s"; }
+  .how.is-pinned .how-steps > li { grid-area: s; }
+}
