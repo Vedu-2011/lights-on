@@ -514,3 +514,26 @@ body::after {
 /* The hero sentence is the page's largest text (its LCP), so it rises with CSS from first paint instead of waiting for
    JavaScript. The giant two-tone lines above it still get the GSAP word reveal. */
 html.motion .hero-line { animation: rise .8s var(--ease-enter) .2s both; }
+
+/* ---- Round 3 (job 030): strip the boxed "ops board" surfaces. Calm rows, small NWS dots, no black strips. ---- */
+/* Edge glow: a tighter, cleaner lamp edge instead of the wide brown wash. */
+body::after { box-shadow: inset 0 0 90px -20px rgba(245, 181, 68, .22), inset 0 0 260px -60px rgba(245, 181, 68, .06); }
+.capsule { background: rgba(14, 20, 27, .9); }
+
+/* Hazard board -> three quiet lines: dot, name, numbers. No panels, no thick color bars. */
+.types-list { background: none; gap: var(--s1); }
+.types-list li, .types-list li[data-counties="0"] { background: none; padding: var(--s3) 0; grid-template-columns: 10px minmax(0, 1fr); }
+.types-list .haz { grid-row: 1 / span 2; align-self: start; width: 10px; height: 10px; min-height: 0; border-radius: 50%; margin-top: 7px; }
+.types-list li[data-counties="0"] { opacity: .55; }
+.types-name b { font-size: 26px; font-weight: 600; letter-spacing: .02em; }
+@media (min-width: 560px) { .types-list li, .types-list li[data-counties="0"] { grid-template-columns: 10px minmax(0, 1fr) auto; } .types-list .haz { grid-row: auto; margin-top: 0; align-self: center; } }
+@media (min-width: 1100px) { .types-list li, .types-list li[data-counties="0"] { grid-template-columns: 10px minmax(0, 1fr); } .types-list .haz { grid-row: 1 / span 2; align-self: start; margin-top: 9px; } }
+
+/* Map: soft rounded surface, the time line sits on it instead of a black mono strip. */
+.map { border-radius: 14px; overflow: hidden; background: rgba(23, 33, 45, .72); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .9); }
+.map .tag { background: none; padding: var(--s3) var(--s4) 0; }
+.map-note, .key { background: none; }
+.mv { border-radius: 14px; background: rgba(23, 33, 45, .72); }
+.mv .map { background: none; box-shadow: none; }
+.viewpick { display: inline-flex; gap: 4px; padding: 4px; border-radius: 10px; background: rgba(23, 33, 45, .8); }
+.viewpick label { border-radius: 7px; background: none; }
