@@ -84,9 +84,9 @@ for (const path of ["/for-responders", "/for-responders/brief?county=53033", "/"
     await asked;
     const strip = page.locator("aside.strip");
     await expect(strip).toContainText(/as of|not available/, { timeout: 30_000 });
+    await expect(strip).not.toContainText("Jan 1"); // the page's list can stream in just after the header
     const m = /as of\s+(.+? PT)/.exec(await strip.innerText());
     if (!m) test.skip(true, "alerts unavailable");
-    expect(m![1]).not.toContain("Jan 1");
     await expect(page.locator("main").getByText(m![1]).first()).toBeVisible();
     await expect(page.locator("footer.foot")).toContainText(m![1]);
   });
