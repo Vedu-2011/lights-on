@@ -24,6 +24,7 @@ async function Picker({ badCode }: { badCode: boolean }) {
   return (
     <div className="wrap">
       <div className={styles.page}>
+        <PageStamp source={list.source} asOf={list.asOf} counties={list.alertedCounties.length} />
         <h1 className={styles.title}>County storm brief</h1>
         <p className={styles.sub}>
           One printed page for an emergency manager: tonight&rsquo;s alert and low, and the first {BRIEF_TOP} nursing homes to call.

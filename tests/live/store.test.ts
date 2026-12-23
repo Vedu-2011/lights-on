@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createStore } from "@/lib/live/store";
+import { createStore, pickStamp } from "@/lib/live/store";
 
 const read = (body: unknown) => (typeof body === "number" ? body : null);
 const settle = () => new Promise((r) => setTimeout(r, 0));
@@ -52,5 +52,20 @@ describe("live store", () => {
     expect(store.get().state).toBe("loading");
     await settle();
     expect(store.get().state).toBe("down");
+  });
+});
+
+describe("pickStamp: which check the strip and footer name", () => {
+  const live = { state: "ok" as const, value: { source: "live" as const, asOf: "2026-12-23T10:00:00.000Z", counties: [] } };
+  it("uses the page's own check when the page has one, even with no time", () => {
+    const page = { source: "live" as const, asOf: "2026-12-23T11:00:00.000Z", counties: 12 };
+    expect(pickStamp(page, live)).toEqual({ state: "ok", value: page });
+    expect(pickStamp(page, { state: "down" })).toEqual({ state: "ok", value: page });
+    const none = { source: "none" as const, asOf: null, counties: 0 };
+    expect(pickStamp(none, live)).toEqual({ state: "ok", value: none });
+  });
+  it("uses tonight's answer on every other page", () => {
+    expect(pickStamp(null, live)).toEqual({ state: "ok", value: { source: "live", asOf: "2026-12-23T10:00:00.000Z", counties: 0 } });
+    expect(pickStamp(null, { state: "loading" })).toEqual({ state: "loading" });
   });
 });
