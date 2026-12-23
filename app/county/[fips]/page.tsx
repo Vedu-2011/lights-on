@@ -179,7 +179,7 @@ async function County({ params }: Props) {
 /** The page waits for its (in-memory) data and arrives whole, so it reads fine with JavaScript off. */
 export const instant = false;
 
-/** Made fresh for each visit and never saved, like /home/[ccn]: Vercel's CDN keeps a copy instead (next.config.ts headers). */
+/** Made fresh for each visit and never saved, like /home/[ccn]. */
 export default async function Page(props: Props) {
   await connection();
   return <County {...props} />;

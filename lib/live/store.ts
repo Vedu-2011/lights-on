@@ -8,6 +8,8 @@ export type Live<T> = { state: "loading" } | { state: "down" } | { state: "ok"; 
 
 /** Ask again after this long, the same rhythm as the alerts themselves. */
 const FRESH_MS = 5 * 60_000;
+/** An older answer than this is not shown any more: "no alert right now" from hours ago would mislead (same limit as lib/data/alerts). */
+const KEEP_MS = 20 * 60_000;
 /** Stop waiting after this long, so "Checking…" never hangs. The server gives NWS two 8-second tries. */
 const GIVE_UP_MS = 25_000;
 const LOADING = { state: "loading" } as const;
@@ -33,6 +35,10 @@ export function createStore<T>(url: string, read: (body: unknown) => T | null, n
     ask() {
       if (asking || (answeredAt !== null && now() - answeredAt < FRESH_MS)) return;
       asking = true;
+      if (answeredAt !== null && now() - answeredAt > KEEP_MS) {
+        answeredAt = null;
+        set(LOADING);
+      }
       fetch(url, { signal: AbortSignal.timeout(GIVE_UP_MS) })
         .then(async (res) => (res.ok ? read(await res.json()) : null))
         .catch(() => null)
@@ -42,7 +48,7 @@ export function createStore<T>(url: string, read: (body: unknown) => T | null, n
             answeredAt = now();
             set({ state: "ok", value });
           } else if (current.state !== "ok") {
-            // Keep an older good answer: it is shown with its own time.
+            // A good answer under 20 minutes old stays up instead.
             set({ state: "down" });
           }
         });
@@ -51,7 +57,21 @@ export function createStore<T>(url: string, read: (body: unknown) => T | null, n
 }
 
 function useStore<T>(store: Store<T>): Live<T> {
-  useEffect(() => store.ask(), [store]);
+  useEffect(() => {
+    const again = () => {
+      if (document.visibilityState === "visible") store.ask();
+    };
+    store.ask();
+    // A tab left open, or a phone that lost signal, asks again when someone is looking.
+    const timer = setInterval(again, FRESH_MS);
+    window.addEventListener("online", again);
+    document.addEventListener("visibilitychange", again);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("online", again);
+      document.removeEventListener("visibilitychange", again);
+    };
+  }, [store]);
   return useSyncExternalStore(store.subscribe, store.get, useCallback((): Live<T> => LOADING, []));
 }
 

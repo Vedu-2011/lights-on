@@ -194,7 +194,7 @@ export const instant = false;
 
 /**
  * Made fresh for each visit and never saved: 14,000+ homes times ~45 write units each would not fit in Vercel's ISR
- * allowance. Vercel's CDN keeps a copy instead (next.config.ts headers), which costs no ISR writes.
+ * allowance. The data is already in memory, so making the page takes about 0.1 s.
  */
 export default async function Page(props: Props) {
   await connection();

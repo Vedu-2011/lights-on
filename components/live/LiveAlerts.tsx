@@ -10,16 +10,18 @@ import { amberWords, CountyAlertView, InsideView, methodWords, OUTSIDE_WORDS, re
  * one alert time in the shared header made every page on the site save again every 5 minutes (Vercel ISR writes).
  */
 
+const NoScript = () => <noscript> (needs JavaScript)</noscript>;
+
 export function StripAlerts() {
   return <StripView live={useTonight()} />;
 }
 
 export function ReceiptAlerts() {
-  return <>{receiptWords(useTonight())}</>;
+  return <>{receiptWords(useTonight())}<NoScript /></>;
 }
 
 export function MethodAlerts() {
-  return <>{methodWords(useTonight())}</>;
+  return <>{methodWords(useTonight())}<NoScript /></>;
 }
 
 /** Home page: the alert on the county this home sits in. */

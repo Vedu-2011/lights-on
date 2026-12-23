@@ -11,10 +11,13 @@ export function Checking() {
   return (
     <>
       Checking tonight&apos;s alerts…
-      <noscript> This part needs JavaScript. The <Link href="/">front page</Link> lists tonight&apos;s alerts without it.</noscript>
+      <noscript> This part needs JavaScript. Without it, use the list on the <Link href="/">front page</Link>.</noscript>
     </>
   );
 }
+
+/** The request from this browser failed: could be the visitor's signal, so NWS isn't blamed. */
+export const DOWN_WORDS = "I couldn't load tonight's alerts just now, so I can't say if there is an alert here. Reload to try again, or check weather.gov.";
 
 export function noAlertWords(source: LiveSource, asOf: string | null): string {
   if (source === "live" || source === "sample") return "No winter alert here right now.";
@@ -27,7 +30,7 @@ export function noAlertWords(source: LiveSource, asOf: string | null): string {
 /** One county's alert line, or a plain sentence when there is none. */
 export function CountyAlertView({ live, note }: { live: Live<{ source: LiveSource; asOf: string | null; alert: AlertWords | null }>; note?: string }) {
   if (live.state === "loading") return <p className="alertline"><Checking /></p>;
-  if (live.state === "down") return <p className="alertline">{noAlertWords("none", null)}</p>;
+  if (live.state === "down") return <p className="alertline">{DOWN_WORDS}</p>;
   const { source, asOf, alert } = live.value;
   if (!alert) return <p className="alertline">{noAlertWords(source, asOf)}</p>;
   return <AlertLine alert={alert} prefix="All or part of this county is under a " savedAt={source === "snapshot" ? asOf : null} note={note} />;

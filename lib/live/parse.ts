@@ -47,14 +47,15 @@ export function readTonight(body: unknown, now: number = Date.now()): TonightAle
   return { ...stamp, counties };
 }
 
-/** /api/v1/county/<fips>, only the parts that change with tonight's alerts. */
-export function readCounty(body: unknown): CountyLive | null {
+/** /api/v1/county/<fips>, only the parts that change with tonight's alerts. An alert that has ended counts as none, as in readTonight. */
+export function readCounty(body: unknown, now: number = Date.now()): CountyLive | null {
   if (!isObject(body) || !isObject(body.data) || !isObject(body.data.alerts) || !isObject(body.totals) || !Array.isArray(body.homes)) return null;
   const stamp = readStamp(body.data.alerts);
   const { inside, homes } = body.totals;
   if (!stamp || !isCount(homes) || !isObject(inside) || !isCount(inside.homes) || !isCount(inside.cited)) return null;
-  const alert = readAlert(body.alert);
-  if (body.alert !== null && !alert) return null;
+  const listed = readAlert(body.alert);
+  if (body.alert !== null && !listed) return null;
+  const alert = listed && (stamp.source === "sample" || Date.parse(listed.expires) > now) ? listed : null;
   const rows = body.homes.filter(isObject);
   return {
     ...stamp,

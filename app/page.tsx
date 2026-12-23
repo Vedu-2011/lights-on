@@ -236,8 +236,8 @@ function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight 
 export const instant = false;
 
 /**
- * All live alerts, so it is made per request and kept 5 minutes by Vercel's CDN (next.config.ts headers). Saving it as a
- * page cost about 214 ISR write units every 5 minutes.
+ * All live alerts, so it is made per request and never saved: saving it cost about 214 ISR write units every
+ * 5 minutes. The alerts themselves are still remembered for a minute or more in memory (app/api/v1/_lib/alerts.ts).
  */
 export default async function Home() {
   await connection();

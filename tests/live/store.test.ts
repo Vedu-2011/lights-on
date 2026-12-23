@@ -39,4 +39,18 @@ describe("live store", () => {
     expect(store.get()).toEqual({ state: "ok", value: 3 });
     expect(seen).toEqual(["down", "down", "ok"]);
   });
+
+  it("does not keep an answer older than 20 minutes when a refresh fails", async () => {
+    let now = 0;
+    const answers = [() => Response.json(3), () => new Response(null, { status: 500 })];
+    vi.stubGlobal("fetch", async () => answers.shift()!());
+    const store = createStore("/x", read, () => now);
+    store.ask();
+    await settle();
+    now = 21 * 60_000;
+    store.ask();
+    expect(store.get().state).toBe("loading");
+    await settle();
+    expect(store.get().state).toBe("down");
+  });
 });

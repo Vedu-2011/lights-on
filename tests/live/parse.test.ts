@@ -21,6 +21,16 @@ describe("readTonight", () => {
 });
 
 describe("readCounty", () => {
+  it("an alert that has ended counts as no alert and marks no row", () => {
+    const body = (expires: string) => ({
+      data: { alerts: { source: "live", asOf } },
+      alert: { headline: "Winter Storm Warning", events: ["Winter Storm Warning"], expires },
+      totals: { homes: 1, inside: { homes: 0, cited: 0 } },
+      homes: [{ ccn: "990001", inside: "county-only", insideBy: null }],
+    });
+    expect(readCounty(body("2026-12-24T00:00:00Z"), NOW)?.outside).toEqual(["990001"]);
+    expect(readCounty(body("2026-12-23T11:59:00Z"), NOW)).toMatchObject({ alert: null, outside: [] });
+  });
   it.each([null, {}, { data: {}, totals: {}, homes: [] }, { error: { code: "not_found" } }])("refuses %j", (body) => {
     expect(readCounty(body)).toBeNull();
   });
@@ -46,7 +56,7 @@ describe("wording", () => {
   });
   it("a failed request never reads as 'no alert'", () => {
     const line = text(createElement(CountyAlertView, { live: { state: "down" } }));
-    expect(line).toContain("not answering right now");
+    expect(line).toContain("so I can&#x27;t say if there is an alert here");
     expect(line).not.toContain("No winter alert");
     const old = text(createElement(CountyAlertView, { live: { state: "ok", value: { source: "snapshot", asOf, alert: null } } }));
     expect(old).toContain("last saved NWS copy (Wed Dec 23, 3:55 AM PT)");

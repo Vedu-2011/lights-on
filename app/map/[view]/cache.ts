@@ -1,7 +1,7 @@
 import type { LoadedAlerts } from "@/lib/data/alerts";
 
-/** Same 5-minute rhythm as the alerts; a stale copy is fine while a new one is made. */
-export const SHORT_CACHE = "public, max-age=60, s-maxage=300, stale-while-revalidate=3600";
+/** Same 5-minute rhythm as the alerts. The county page loads its map this way, so an old picture must not outlive the alert text beside it. */
+export const SHORT_CACHE = "public, max-age=60, s-maxage=300, stale-while-revalidate=120";
 /** Browser and Vercel CDN keep a versioned live picture for a year (PERF-R10 fix 3). */
 export const LONG_CACHE = "public, max-age=31536000, s-maxage=31536000, immutable";
 /** A cached page can carry an older ?v= than the live feed; older than this and we stop trusting the match. */
