@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OutsideNote } from "@/components/live/LiveAlerts";
 import {
   formatPhone,
   homeName,
@@ -14,11 +15,10 @@ import type { Rank, Tier } from "@/lib/data/rank";
 
 const NO_DATE = "no correction date listed";
 
-/** `outside` = the county has an alert, but this home's point is outside the zones or shape it names. */
-export type Row = { home: Home; n: number; r: Rank; outside: boolean };
+export type Row = { home: Home; n: number; r: Rank };
 
 /** Everything a row shows, worked out once, so the React row and the HTML-string row can't drift apart. */
-function rowParts({ home, n, r, outside }: Row) {
+function rowParts({ home, n, r }: Row) {
   const noDate = r.reason.endsWith(NO_DATE);
   const phone = phoneFor(home);
   const residents = residentsText(home.residents);
@@ -26,7 +26,7 @@ function rowParts({ home, n, r, outside }: Row) {
     href: `/home/${home.ccn}`,
     rank: String(n).padStart(2, "0"),
     name: homeName(home.name),
-    where: `${titleCase(home.city)}${residents ? ` · ${residents}` : ""}${outside ? " · outside the alert area" : ""}`,
+    where: `${titleCase(home.city)}${residents ? ` · ${residents}` : ""}`,
     kind: !r.setBy ? "m" : isCitedTag(r.setBy.tag) ? "a" : "c",
     noDate,
     main: noDate ? r.reason.slice(0, -NO_DATE.length).replace(/,\s*$/, "") : r.reason,
@@ -42,7 +42,10 @@ export function HomeRow(row: Row) {
       <Link href={p.href}>
         <span className="rk">{p.rank}</span>
         <span className="nm">{p.name}</span>
-        <span className="wh">{p.where}</span>
+        <span className="wh">
+          {p.where}
+          <OutsideNote ccn={row.home.ccn} fips={row.home.countyFips} />
+        </span>
         <span className={`st ${p.kind}`}>
           <span className="sr-only">Why it is here: </span>
           {p.main}
@@ -114,7 +117,7 @@ function rowHtml(row: Row): string {
     `<li><a href="${esc(p.href)}">` +
     `<span class="rk">${esc(p.rank)}</span>` +
     `<span class="nm">${esc(p.name)}</span>` +
-    `<span class="wh">${esc(p.where)}</span>` +
+    `<span class="wh">${esc(p.where)}<span data-outside="${esc(row.home.ccn)}"></span></span>` +
     `<span class="st ${p.kind}"><span class="sr-only">Why it is here: </span>${why}</span>` +
     `</a>${call}</li>`
   );

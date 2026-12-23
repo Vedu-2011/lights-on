@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { HomeFindings } from "@/components/ui/HomeFindings";
 import { MapKey, StormMap } from "@/components/ui/StormMap";
 import { AlertTypes, levelsInUse } from "@/components/ui/AlertTypes";
@@ -231,7 +232,15 @@ function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight 
   );
 }
 
+/** The page waits for the alerts and arrives whole, so it reads fine with JavaScript off. */
+export const instant = false;
+
+/**
+ * All live alerts, so it is made per request and kept 5 minutes by Vercel's CDN (next.config.ts headers). Saving it as a
+ * page cost about 214 ISR write units every 5 minutes.
+ */
 export default async function Home() {
+  await connection();
   // Same alerts AND areas as /api/v1/tonight, so the hero number equals its totals.inside.homes.
   const alerts = await loadAlertsWithAreas();
   const meta = loadMeta();

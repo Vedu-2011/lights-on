@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { TonightForecast } from "@/components/forecast/TonightForecast";
 import { PastStorms } from "@/components/home/PastStorms";
-import { AlertLine } from "@/components/ui/AlertLine";
-import { loadAlerts } from "@/lib/data/cached";
+import { HomeAlert } from "@/components/live/LiveAlerts";
 import {
   citationsFor,
   dataSource,
-  loadHomes,
   formatCount,
   formatDay,
   groupByInspection,
@@ -114,8 +113,6 @@ async function HomePage({ params }: Props) {
   const { ccn } = await params;
   const home = CCN.test(ccn) ? homeByCcn(ccn) : null;
   if (!home) notFound();
-  const alerts = await loadAlerts();
-  const alert = alerts.counties.find((c) => c.fips === home.countyFips) ?? null;
   const p = place(home.countyFips);
   const cites = citationsFor(home);
   const phone = phoneFor(home);
@@ -135,7 +132,7 @@ async function HomePage({ params }: Props) {
           <p className="crumb">
             <Link href="/">Tonight</Link> / <Link href={`/county/${home.countyFips}`}>{p.countyFull}, {p.stateCode}</Link>
           </p>
-          {alert ? <AlertLine alert={alert} prefix="All or part of this county is under a " savedAt={alerts.source === "snapshot" ? alerts.asOf : null} note="it may not cover this home's part of the county" /> : null}
+          <HomeAlert fips={home.countyFips} />
           <h1>{homeName(home.name)}</h1>
           <p className="sub">{facts.join(" · ")}</p>
           <p className="why-line">
@@ -192,13 +189,14 @@ async function HomePage({ params }: Props) {
   );
 }
 
-/** One example so the route builds; every other page renders on first visit, then is cached like the alerts. */
-export function generateStaticParams() {
-  return [{ ccn: loadHomes()[0]?.ccn ?? "000000" }];
-}
+/** The page waits for its (in-memory) data and arrives whole, so it reads fine with JavaScript off. */
+export const instant = false;
 
-/** Cached whole-page render: the HTML arrives complete, so the page reads fine with JavaScript off. */
+/**
+ * Made fresh for each visit and never saved: 14,000+ homes times ~45 write units each would not fit in Vercel's ISR
+ * allowance. Vercel's CDN keeps a copy instead (next.config.ts headers), which costs no ISR writes.
+ */
 export default async function Page(props: Props) {
-  "use cache";
+  await connection();
   return <HomePage {...props} />;
 }

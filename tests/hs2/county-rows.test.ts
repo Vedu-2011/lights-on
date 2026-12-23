@@ -30,10 +30,10 @@ const rank = (tier: Tier, reason: string, tag: string | null): Rank =>
   ({ tier, inHeadline: tag === "E0041", setBy: tag ? { tag } : null, cycles: 1, reason }) as Rank;
 
 const rows: Row[] = [
-  { home: home("990001", "MAPLE & OAK <CARE> \"CENTER\""), n: 11, r: rank(1, "Cited for generator, no correction date listed", "E0041"), outside: false },
-  { home: home("990002", "O'BRIEN HOUSE"), n: 12, r: rank(1, "Cited for generator", "E0041"), outside: true },
-  { home: home("990003", "BIRCH LODGE", { residents: null, phone: null }), n: 13, r: rank(3, "Cited for emergency plan", "E0004"), outside: false },
-  { home: home("990004", "CEDAR HALL"), n: 14, r: rank(5, "No power or emergency-supply citation", null), outside: false },
+  { home: home("990001", "MAPLE & OAK <CARE> \"CENTER\""), n: 11, r: rank(1, "Cited for generator, no correction date listed", "E0041") },
+  { home: home("990002", "O'BRIEN HOUSE"), n: 12, r: rank(1, "Cited for generator", "E0041") },
+  { home: home("990003", "BIRCH LODGE", { residents: null, phone: null }), n: 13, r: rank(3, "Cited for emergency plan", "E0004") },
+  { home: home("990004", "CEDAR HALL"), n: 14, r: rank(5, "No power or emergency-supply citation", null) },
 ];
 
 const react = (after: Tier | null) => renderToStaticMarkup(createElement(Groups, { rows, after }));
@@ -58,10 +58,10 @@ describe("county list: hidden rows as one HTML string (PERF-R10 fix 1)", () => {
     expect(esc(`<a href="x">&'`)).toBe("&lt;a href=&quot;x&quot;&gt;&amp;&#x27;");
   });
 
-  it("keeps the call link, the outside note and the no-date flag", () => {
+  it("keeps the call link, an empty slot for the outside note and the no-date flag", () => {
     const html = groupsHtml(rows, null);
     expect(html).toContain('<a class="tel" href="tel:+17135550100">Call ');
-    expect(html).toContain(" · outside the alert area");
+    expect(html).toContain('<span data-outside="990002"></span>');
     expect(html).toContain('<span class="alert">no correction date listed</span>');
     expect(html).toContain('<ol class="homes" start="11">');
   });
@@ -69,7 +69,7 @@ describe("county list: hidden rows as one HTML string (PERF-R10 fix 1)", () => {
   it("matches React on the real Harris County rows (real names, real reasons)", () => {
     const homes = countySummary("48201", null).homes;
     expect(homes.length).toBeGreaterThan(10);
-    const real: Row[] = homes.map((h, i) => ({ home: h, n: i + 1, r: rankHome(h, citationsFor(h)), outside: i % 2 === 0 }));
+    const real: Row[] = homes.map((h, i) => ({ home: h, n: i + 1, r: rankHome(h, citationsFor(h)) }));
     const rest = real.slice(10);
     const after = real[9].r.tier;
     expect(groupsHtml(rest, after)).toBe(renderToStaticMarkup(createElement(Groups, { rows: rest, after })));

@@ -8,6 +8,18 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/search", has: [{ type: "query", key: "q" }], destination: "/find", permanent: true }];
   },
+  /**
+   * Pages made per request (never saved, so no ISR writes) still get a CDN copy on Vercel. Only Vercel reads this header.
+   * "/" shows live alerts: 5 minutes. A home or county page has no live data in its HTML, and a new deploy clears the CDN.
+   */
+  async headers() {
+    const cdn = (value: string) => [{ key: "Vercel-CDN-Cache-Control", value }];
+    return [
+      { source: "/", headers: cdn("max-age=300, stale-while-revalidate=600") },
+      { source: "/home/:ccn", headers: cdn("max-age=86400, stale-while-revalidate=86400") },
+      { source: "/county/:fips", headers: cdn("max-age=86400, stale-while-revalidate=86400") },
+    ];
+  },
   partialPrefetching: true,
   // Put the small page style files into the HTML so they do not block the first paint.
   experimental: { inlineCss: true },

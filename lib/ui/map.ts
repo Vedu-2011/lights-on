@@ -66,6 +66,11 @@ function pad(b: Box, frac: number, minSize: number): Box {
   return [[x0, y0], [x1, y1]];
 }
 
+/** Smallest map box, in atlas units, so a tiny county still gets some surroundings. */
+const MIN_BOX = 40;
+
+const viewBoxOf = ([[x0, y0], [x1, y1]]: Box) => `${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1 - x0).toFixed(1)} ${(y1 - y0).toFixed(1)}`;
+
 function dotPath(points: [number, number][]): string {
   return points.map(([x, y]) => `M${x.toFixed(1)} ${y.toFixed(1)}h0`).join("");
 }
@@ -104,7 +109,7 @@ export function buildMap(opts: {
   } else {
     const focusShape = mergedPath(opts.focus);
     if (!focusShape.bounds) return null;
-    box = pad(focusShape.bounds, opts.padFrac ?? 0.08, 40);
+    box = pad(focusShape.bounds, opts.padFrac ?? 0.08, MIN_BOX);
   }
   const [[x0, y0], [x1, y1]] = box;
   const width = x1 - x0;
@@ -129,7 +134,7 @@ export function buildMap(opts: {
     if (Number.isFinite(cx) && inBox(cx, cy)) labels.push({ x: cx, y: cy, text: place(f).county });
   }
   return {
-    viewBox: `${x0.toFixed(1)} ${y0.toFixed(1)} ${width.toFixed(1)} ${(y1 - y0).toFixed(1)}`,
+    viewBox: viewBoxOf(box),
     dot: Math.max(width / (opts.wholeUs ? 420 : 260), 0.6),
     land: land(),
     alert: mergedPath(opts.alertFips).d,
@@ -191,7 +196,29 @@ export function homeMaps(tonight: { counties: { fips: string; homes: number }[] 
   };
 }
 
+/** Room around the county on its close-up map. */
+const COUNTY_PAD = 1.5;
+
 /** Close-up map around one county (county page). */
 export function countyMap(alertFips: string[], fips: string): MapData | null {
-  return buildMap({ alertFips, focus: [fips], selected: fips, labelFips: [fips], padFrac: 1.5 });
+  return buildMap({ alertFips, focus: [fips], selected: fips, labelFips: [fips], padFrac: COUNTY_PAD });
+}
+
+/**
+ * The parts of that map that don't change with tonight's alerts: its box, and how many cited homes each county has inside it.
+ * Adding up the alerted counties gives countyMap(...).counts.lamp, so the page can describe the map without loading alerts.
+ */
+export function countyMapFrame(fips: string): { viewBox: string; citedByCounty: Record<string, number> } | null {
+  const { bounds } = mergedPath([fips]);
+  if (!bounds) return null;
+  const box = pad(bounds, COUNTY_PAD, MIN_BOX);
+  const [[x0, y0], [x1, y1]] = box;
+  const citedByCounty: Record<string, number> = {};
+  for (const h of loadHomes()) {
+    if (h.latitude === null || h.longitude === null || !isLampCited(h)) continue;
+    const p = projection([h.longitude, h.latitude]);
+    if (!p || p[0] < x0 || p[0] > x1 || p[1] < y0 || p[1] > y1) continue;
+    citedByCounty[h.countyFips] = (citedByCounty[h.countyFips] ?? 0) + 1;
+  }
+  return { viewBox: viewBoxOf(box), citedByCounty };
 }

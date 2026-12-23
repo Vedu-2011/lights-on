@@ -34,6 +34,8 @@ for (const p of PAGES) {
     const res = await page.goto(p.url);
     expect(res?.status()).toBe(200);
     await expect(page.locator("h1").first()).toBeVisible();
+    // The alert parts load after the page.
+    await expect(page.locator(p.scope)).toContainText(p.savedWords, { timeout: 30_000 });
     const body = (await page.locator(p.scope).textContent())?.replace(/\s+/g, " ") ?? "";
     expect(body).not.toMatch(/Application error|TypeError|fetch failed/);
     expect(body, "says it is the saved copy").toMatch(p.savedWords);

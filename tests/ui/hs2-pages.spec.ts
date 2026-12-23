@@ -77,6 +77,7 @@ test("call list rows: order, plain reason, Care Compare link, no raw ALL CAPS or
 
 test("call list and header strip show the same alert time", async ({ page }) => {
   await page.goto("/for-responders");
+  await expect(page.locator("aside.strip")).not.toContainText("Checking", { timeout: 30_000 }); // loads after the page
   const strip = await page.locator("aside.strip").innerText();
   const m = /as of\s+(.+? PT)/.exec(strip);
   if (!m) test.skip(true, "alerts unavailable");

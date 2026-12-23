@@ -5,7 +5,7 @@ import type { MapData } from "@/lib/ui/map";
  * The map picture. The SVG itself is drawn by /map/<view>.svg (lib/ui/map-svg.ts), so its thousands of path points
  * stay out of the page HTML. Width and height come from the map box, so nothing jumps while it loads.
  */
-export function StormMap({ map, label, src, lazy = false }: { map: MapData; label: string; src: string; lazy?: boolean }) {
+export function StormMap({ map, label, src, lazy = false }: { map: Pick<MapData, "viewBox">; label: string; src: string; lazy?: boolean }) {
   const [, , w, h] = map.viewBox.split(" ").map(Number);
   return (
     // eslint-disable-next-line @next/next/no-img-element -- plain SVG from our own route; next/image adds nothing here
