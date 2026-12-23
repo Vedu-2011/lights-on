@@ -49,6 +49,7 @@ body:has(.hm-home:not([style*='none'])) .foot { order: 2; margin-top: 0; }
   .hm-home .hm-hero h1::after { content: ""; position: absolute; z-index: -1; left: calc(-1 * var(--gut)); bottom: -14svh; width: 62vw; height: 50svh; background: radial-gradient(closest-side, rgb(16 28 40 / .92) 45%, transparent); translate: -18vw 0; } /* the frosted wire dims behind the words */
   .hm-hero .hm-line { width: 60vw; height: 24vw; left: 41vw; top: 26svh; }
   .hm-hero.is-quiet .hm-line { top: 12svh; }
+  .hm-hero.is-quiet h1 ~ * { position: relative; z-index: 1; } /* above the dark veil, like the button */
 }
 
 /* 2. what the number means */
