@@ -47,6 +47,9 @@ export function readTonight(body: unknown, now: number = Date.now()): TonightAle
   return { ...stamp, counties };
 }
 
+/** When the alerts were checked, for the header strip and the footer. `counties` = how many are listed. */
+export type AlertStamp = { source: LiveSource; asOf: string | null; counties: number };
+
 /** /api/v1/county/<fips>, only the parts that change with tonight's alerts. An alert that has ended counts as none, as in readTonight. */
 export function readCounty(body: unknown, now: number = Date.now()): CountyLive | null {
   if (!isObject(body) || !isObject(body.data) || !isObject(body.data.alerts) || !isObject(body.totals) || !Array.isArray(body.homes)) return null;

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AlertLine } from "@/components/ui/AlertLine";
 import { CITED_WORDS } from "@/lib/data/cited";
 import { formatCount, formatStamp, plural } from "@/lib/data/format";
-import type { AlertWords, CountyLive, LiveSource, TonightAlerts } from "@/lib/live/parse";
+import type { AlertWords, CountyLive, LiveSource, AlertStamp, TonightAlerts } from "@/lib/live/parse";
 import type { Live } from "@/lib/live/store";
 
 /** In the page HTML until the browser has asked. Reads fine alone, and says where to look with JavaScript off. */
@@ -78,7 +78,7 @@ export function amberWords(n: number): string {
 }
 
 /** Header strip: "NWS alerts as of <time>". */
-export function StripView({ live }: { live: Live<TonightAlerts> }) {
+export function StripView({ live }: { live: Live<AlertStamp> }) {
   if (live.state === "loading") return <Checking />;
   if (live.state === "down" || !live.value.asOf) return <>NWS alerts: <b>not available right now</b></>;
   return (
@@ -90,11 +90,11 @@ export function StripView({ live }: { live: Live<TonightAlerts> }) {
 }
 
 /** Footer receipt: when the alerts were checked and how many counties they list. */
-export function receiptWords(live: Live<TonightAlerts>): string {
+export function receiptWords(live: Live<AlertStamp>): string {
   if (live.state === "loading") return "checking tonight's alerts…";
   if (live.state === "down" || !live.value.asOf) return "not available right now";
   const { source, asOf, counties } = live.value;
-  return `${source === "snapshot" ? "saved copy from" : "checked"} ${formatStamp(asOf)} · ${plural(counties.length, "county", "counties")}`;
+  return `${source === "snapshot" ? "saved copy from" : "checked"} ${formatStamp(asOf)} · ${plural(counties, "county", "counties")}`;
 }
 
 /** The /method sentence. */

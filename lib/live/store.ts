@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { readCounty, readTonight } from "./parse";
+import { readCounty, readTonight, type AlertStamp } from "./parse";
 
 /** loading = not answered yet (also what the server HTML shows); down = the request failed. */
 export type Live<T> = { state: "loading" } | { state: "down" } | { state: "ok"; value: T };
@@ -85,6 +85,31 @@ function countyStore(fips: string) {
     counties.set(fips, store);
   }
   return store;
+}
+
+/**
+ * The check a page's own list was made from, when the server put that list in the page (front page, call list, brief).
+ * The strip and the footer show this one, so a page never gives two different alert times.
+ */
+let pageStamp: AlertStamp | null = null;
+const stampListeners = new Set<() => void>();
+export function setPageStamp(next: AlertStamp | null) {
+  pageStamp = next;
+  stampListeners.forEach((cb) => cb());
+}
+const onStamp = (cb: () => void) => {
+  stampListeners.add(cb);
+  return () => void stampListeners.delete(cb);
+};
+
+/** For the strip and the footer: the page's own check if it has one, else tonight's. */
+export function pickStamp(page: AlertStamp | null, live: ReturnType<typeof useTonight>): Live<AlertStamp> {
+  if (page) return { state: "ok", value: page };
+  return live.state === "ok" ? { state: "ok", value: { ...live.value, counties: live.value.counties.length } } : live;
+}
+export function useStamp(): Live<AlertStamp> {
+  const live = useTonight();
+  return pickStamp(useSyncExternalStore(onStamp, () => pageStamp, () => null), live);
 }
 
 /** Tonight's alerts for the whole country (header strip, footer, home page line, map text). */

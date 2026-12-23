@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { StormMap } from "@/components/ui/StormMap";
-import { useCounty, useTonight } from "@/lib/live/store";
+import type { AlertStamp } from "@/lib/live/parse";
+import { setPageStamp, useCounty, useStamp, useTonight } from "@/lib/live/store";
 import { amberWords, CountyAlertView, InsideView, methodWords, OUTSIDE_WORDS, receiptWords, StripView } from "./words";
 
 /*
@@ -13,11 +14,20 @@ import { amberWords, CountyAlertView, InsideView, methodWords, OUTSIDE_WORDS, re
 const NoScript = () => <noscript> (needs JavaScript)</noscript>;
 
 export function StripAlerts() {
-  return <StripView live={useTonight()} />;
+  return <StripView live={useStamp()} />;
+}
+
+/** Put this on a page that lists alerts itself: the strip and footer then show the same check as the list. */
+export function PageStamp({ source, asOf, counties }: AlertStamp) {
+  useEffect(() => {
+    setPageStamp({ source, asOf, counties });
+    return () => setPageStamp(null);
+  }, [source, asOf, counties]);
+  return null;
 }
 
 export function ReceiptAlerts() {
-  return <>{receiptWords(useTonight())}<NoScript /></>;
+  return <>{receiptWords(useStamp())}<NoScript /></>;
 }
 
 export function MethodAlerts() {

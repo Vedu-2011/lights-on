@@ -6,6 +6,7 @@ import { buildResponderList } from "@/components/storm/responders";
 import { PrintButton } from "@/components/storm/PrintButton";
 import { ANY_POWER_HEAT_WORDS, CITED_WORDS, formatCount, formatStamp, plural } from "@/lib/data";
 import { UNAVAILABLE_TEXT } from "@/lib/forecast";
+import { PageStamp } from "@/components/live/LiveAlerts";
 import styles from "./brief.module.css";
 
 export const metadata: Metadata = {
@@ -61,6 +62,7 @@ async function BriefPage({ fips }: { fips: string }) {
   return (
     <div className="wrap">
       <article className={styles.page} aria-labelledby="brief-title">
+        <PageStamp source={list.source} asOf={list.asOf} counties={list.alertedCounties.length} />
         <p className={styles.kicker}>Lights On · County storm brief</p>
         <h1 id="brief-title" className={styles.title}>{list.scope}</h1>
         {list.sample && <p className={styles.note}>Showing made-up sample homes, not real data.</p>}

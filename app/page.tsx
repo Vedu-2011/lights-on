@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { PageStamp } from "@/components/live/LiveAlerts";
 import { HomeFindings } from "@/components/ui/HomeFindings";
 import { MapKey, StormMap } from "@/components/ui/StormMap";
 import { AlertTypes, levelsInUse } from "@/components/ui/AlertTypes";
@@ -248,6 +249,7 @@ export default async function Home() {
   const rows = tonight.counties;
   return (
     <>
+      <PageStamp source={alerts.source} asOf={alerts.asOf} counties={alerts.counties.length} />
       <Headline alerts={alerts} tonight={tonight} release={meta.release} />
 
       {rows.length ? (

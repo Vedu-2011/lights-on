@@ -75,14 +75,22 @@ test("call list rows: order, plain reason, Care Compare link, no raw ALL CAPS or
   await expect(page.getByText(/any power or (heat|emergency-supply) citation \(including generator tests\)/).first()).toBeVisible();
 });
 
-test("call list and header strip show the same alert time", async ({ page }) => {
-  await page.goto("/for-responders");
-  await expect(page.locator("aside.strip")).not.toContainText("Checking", { timeout: 30_000 }); // loads after the page
-  const strip = await page.locator("aside.strip").innerText();
-  const m = /as of\s+(.+? PT)/.exec(strip);
-  if (!m) test.skip(true, "alerts unavailable");
-  await expect(page.locator("main").getByText(m![1]).first()).toBeVisible();
-});
+for (const path of ["/for-responders", "/for-responders/brief?county=53033", "/"]) {
+  test(`${path}: the page, the header strip and the footer show the same alert time`, async ({ page }) => {
+    // The strip loads its own copy after the page. Make that copy a different age: the page's own time must win.
+    await page.route("**/api/alerts", (route) => route.fulfill({ json: { asOf: "2026-01-02T03:04:00.000Z", source: "live", counties: [] } }));
+    const asked = page.waitForResponse("**/api/alerts");
+    await page.goto(path);
+    await asked;
+    const strip = page.locator("aside.strip");
+    await expect(strip).toContainText(/as of|not available/, { timeout: 30_000 });
+    const m = /as of\s+(.+? PT)/.exec(await strip.innerText());
+    if (!m) test.skip(true, "alerts unavailable");
+    expect(m![1]).not.toContain("Jan 1");
+    await expect(page.locator("main").getByText(m![1]).first()).toBeVisible();
+    await expect(page.locator("footer.foot")).toContainText(m![1]);
+  });
+}
 
 test("method alert line is live, not the old hardcoded check", async ({ page }) => {
   await page.goto("/method");

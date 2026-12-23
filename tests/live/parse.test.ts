@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { amberWords, CountyAlertView, methodWords, receiptWords, StripView } from "@/components/live/words";
 import { readCounty, readTonight, type TonightAlerts } from "@/lib/live/parse";
-import type { Live } from "@/lib/live/store";
+import { pickStamp, type Live } from "@/lib/live/store";
 
 const NOW = Date.parse("2026-12-23T12:00:00Z");
 const asOf = "2026-12-23T11:55:00Z";
@@ -38,7 +38,7 @@ describe("readCounty", () => {
 
 const ok = (value: TonightAlerts): Live<TonightAlerts> => ({ state: "ok", value });
 const text = (el: React.ReactElement) => renderToStaticMarkup(el).replace(/<!-- -->/g, "").replace(/<[^>]+>/g, "");
-const strip = (live: Live<TonightAlerts>) => text(createElement(StripView, { live }));
+const strip = (live: Live<TonightAlerts>) => text(createElement(StripView, { live: pickStamp(null, live) }));
 
 describe("wording", () => {
   const live = ok({ source: "live", asOf, counties: [county("99002", "2026-12-24T00:00:00Z")] });
@@ -50,8 +50,8 @@ describe("wording", () => {
     expect(strip({ state: "loading" })).toContain("Checking tonight");
   });
   it("footer and method", () => {
-    expect(receiptWords(live)).toBe("checked Wed Dec 23, 3:55 AM PT · 1 county");
-    expect(receiptWords(saved)).toBe("saved copy from Wed Dec 23, 3:55 AM PT · 0 counties");
+    expect(receiptWords(pickStamp(null, live))).toBe("checked Wed Dec 23, 3:55 AM PT · 1 county");
+    expect(receiptWords(pickStamp(null, saved))).toBe("saved copy from Wed Dec 23, 3:55 AM PT · 0 counties");
     expect(methodWords(live)).toBe("As of Wed Dec 23, 3:55 AM PT, it listed 1 county under a winter alert.");
   });
   it("a failed request never reads as 'no alert'", () => {
