@@ -1,31 +1,15 @@
 import type { Metadata } from "next";
-import { Newsreader, Public_Sans } from "next/font/google";
+import { Barlow, Barlow_Condensed } from "next/font/google";
 import { DataStrip } from "@/components/ui/DataStrip";
 import { Masthead } from "@/components/ui/Masthead";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import "./globals.css";
 
-const serif = Newsreader({
-  subsets: ["latin"],
-  style: ["normal"],
-  axes: ["opsz"],
-  variable: "--font-newsreader",
-  display: "swap",
-});
+/** One family in two widths: condensed for headlines and numbers, normal for reading. */
+const display = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display", display: "swap" });
+const text = Barlow({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-text", display: "swap" });
 /** Italic is only used for quoted CMS rule text lower on the home pages, so it is not preloaded. */
-const serifItalic = Newsreader({
-  subsets: ["latin"],
-  style: ["italic"],
-  variable: "--font-newsreader-italic",
-  display: "swap",
-  preload: false,
-});
-const sans = Public_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-public-sans",
-  display: "swap",
-});
+const italic = Barlow({ subsets: ["latin"], weight: ["400"], style: ["italic"], variable: "--font-text-italic", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   // Share cards (opengraph-image.tsx) need a full URL. Local runs use the live site's address too.
@@ -37,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${serifItalic.variable} ${sans.variable}`}>
+    <html lang="en" className={`${display.variable} ${text.variable} ${italic.variable}`}>
       <body>
         <a className="skip" href="#main">
           Skip to the main part

@@ -1,12 +1,18 @@
 import Link from "next/link";
 import { HomeFindings } from "@/components/ui/HomeFindings";
 import { MapKey, StormMap } from "@/components/ui/StormMap";
-import { AlertTypes, levelsInUse } from "@/components/ui/AlertTypes";
+import { Closing } from "@/components/home/Closing";
+import { Hero } from "@/components/home/Hero";
+import { callRows, citedInside, proofRecord, spotOn } from "@/components/home/proof";
+import { Say } from "@/components/home/Say";
+import { Scene } from "@/components/home/Scene";
+import { Tiles } from "@/components/home/Tiles";
+import { HomeMotion, INTRO_WAIT_SCRIPT } from "@/components/motion/HomeMotion";
+import { LineStage } from "@/components/motion/LineStage";
 import { loadAlertsWithAreas } from "@/app/api/v1/_lib/alerts";
 import {
   dataSource,
   formatCount,
-  formatDay,
   formatShortStamp,
   formatStamp,
   joinAlerts,
@@ -20,8 +26,11 @@ import {
   CITED_WORDS,
 } from "@/lib/data";
 import { describeOffMap, hasShape, homeMaps } from "@/lib/ui/map";
+import "./home.css";
 
 const TOP_ROWS = 8;
+/** Homes shown on the call list panel of the three-step scene. */
+const CALL_ROWS = 5;
 
 /** "12 of 47 homes inside the alert area" (or "47 homes" when the alert covers the whole county). */
 function insideWords(c: CountySummary): string {
@@ -49,113 +58,6 @@ function CountyRow({ c }: { c: CountySummary }) {
         </span>
       </Link>
     </li>
-  );
-}
-
-/** One line saying who the site is for (judges round 2). */
-const FOR_WHO = "For emergency managers, first responders and families with someone in a nursing home.";
-
-/**
- * Above the fold on a phone: a button to the map + full county list, and search. No "start with <county>" button:
- * ranking one county first invites "worst county" headlines (JUDGES-PROF round 2), so the list itself does the sorting.
- */
-function JumpLinks({ tonight }: { tonight: Tonight }) {
-  if (tonight.counties.length === 0) return null;
-  return (
-    <p className="go">
-      <a className="btn" href="#tonight-map">
-        See the map and all {plural(tonight.counties.length, "county", "counties")}
-      </a>
-      <Link className="go-map" href="/search">
-        Find a home by name
-      </Link>
-    </p>
-  );
-}
-
-/**
- * The bigger, county-wide count, with its own name (JUDGES-PROF fix #1). An alert often covers only part of a county,
- * so "in an alerted county" is never the headline.
- */
-function CountyWide({ t }: { t: Tonight["totals"] }) {
-  if (t.homes === t.inside.homes) return null;
-  return (
-    <p className="after county-wide" data-testid="hero-county-wide">
-      Counting every home in an alerted county, even outside the alert area: {plural(t.homes, "home")},{" "}
-      {formatCount(t.lampCited)} cited.
-    </p>
-  );
-}
-
-function Headline({ alerts, tonight, release }: { alerts: LoadedAlerts; tonight: Tonight; release: string }) {
-  const t = tonight.totals;
-  const when = alerts.asOf ? (
-    <>
-      Alerts as of {formatStamp(alerts.asOf)}
-      {alerts.source === "snapshot" ? <span className="saved"> (saved copy)</span> : null}
-      . Inspections from CMS data released {formatDay(release)}.
-    </>
-  ) : null;
-  if (alerts.source === "none") {
-    return (
-      <section className="lede">
-        <div className="wrap">
-          <h1>The National Weather Service alert feed is not answering right now.</h1>
-          <p className="after">
-            You can still <Link href="/search">look up any nursing home</Link> or see how{" "}
-            <Link href="/storm/uri-2021">Winter Storm Uri</Link> lines up with today&apos;s inspection records.
-          </p>
-        </div>
-      </section>
-    );
-  }
-  const saved = alerts.source === "snapshot";
-  const savedNote = saved ? (
-    <p className="after" style={{ marginTop: 0, fontSize: 15 }}>
-      <span className="saved">The live NWS feed did not answer, so this is the last saved copy.</span> Some of these alerts
-      may have ended, and new ones may have started.
-    </p>
-  ) : null;
-  if (t.counties === 0) {
-    return (
-      <section className="lede">
-        <div className="wrap">
-          <h1>{saved ? "The last saved NWS copy showed no winter weather alerts." : "No winter weather alerts are active right now."}</h1>
-          <p className="after">
-            {when} See how <Link href="/storm/uri-2021">Winter Storm Uri</Link> lines up with today&apos;s inspection
-            records.
-          </p>
-        </div>
-      </section>
-    );
-  }
-  return (
-    <section className="lede">
-      <div className="wrap">
-        <p className="for">{FOR_WHO}</p>
-        <h1>
-          {saved ? <>In the last saved NWS copy, </> : null}
-          <strong>{plural(t.counties, "county", "counties")}</strong>{" "}
-          {saved ? (t.counties === 1 ? "was" : "were") : t.counties === 1 ? "is" : "are"} under winter weather{" "}
-          {levelsInUse(tonight.byLevel)}.{" "}
-          <strong data-testid="hero-inside">{formatCount(t.inside.homes)}</strong> nursing{" "}
-          {saved ? (t.inside.homes === 1 ? "home was" : "homes were") : t.inside.homes === 1 ? "home is" : "homes are"} inside
-          the alert areas. <em data-testid="hero-inside-cited">{formatCount(t.inside.lampCited)}</em>{" "}
-          {t.inside.lampCited === 1 ? "was" : "were"} {CITED_WORDS} by federal inspectors.
-        </h1>
-        <JumpLinks tonight={tonight} />
-        <AlertTypes tonight={tonight} asOf={alerts.asOf} saved={saved} />
-        <CountyWide t={t} />
-        <p className="after">
-          Cited means an inspector wrote it up in the last three years. It doesn&apos;t mean a home will lose heat
-          tonight. <b>It tells you who to call first.</b>
-        </p>
-        <p className="after" style={{ marginTop: 0, fontSize: 15 }}>
-          Inspections from CMS data released {formatDay(release)}.
-        </p>
-        {savedNote}
-      </div>
-    </section>
   );
 }
 
@@ -231,18 +133,39 @@ function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight 
   );
 }
 
+/** The map for the three-step scene and the county it zooms into: the first on the list whose name isn't crowded by the others'. */
+function sceneData(tonight: Tonight) {
+  const { alertFips, regionMap: map } = homeMaps(tonight);
+  if (!map) return null;
+  const spots = tonight.counties.slice(0, TOP_ROWS).flatMap((county) => {
+    const spot = spotOn(map, alertFips, county.fips);
+    return spot ? [{ county, spot }] : [];
+  });
+  const near = spots.find((a) => spots.every((b) => a === b || Math.hypot(a.spot.x - b.spot.x, a.spot.y - b.spot.y) > 12)) ?? spots[0];
+  return near ? { map, near } : null;
+}
+
 export default async function Home() {
   // Same alerts AND areas as /api/v1/tonight, so the hero number equals its totals.inside.homes.
   const alerts = await loadAlertsWithAreas();
   const meta = loadMeta();
   const tonight = joinAlerts(alerts.counties, undefined, alerts.areas);
   const rows = tonight.counties;
+  const cited = citedInside(tonight, alerts.areas);
+  const proof = proofRecord(cited);
+  const story = sceneData(tonight);
+  const calls = callRows(cited, CALL_ROWS);
   return (
-    <>
-      <Headline alerts={alerts} tonight={tonight} release={meta.release} />
+    <div className="home">
+      <script dangerouslySetInnerHTML={{ __html: INTRO_WAIT_SCRIPT }} />
+      <div className="hm-sheet" aria-hidden="true">Lights On</div>
+      <Hero alerts={alerts} tonight={tonight} release={meta.release} />
+      {rows.length ? <Say alerts={alerts} tonight={tonight} release={meta.release} proof={proof} /> : null}
+      {story && calls.length ? <Scene alerts={alerts} tonight={tonight} {...story} rows={calls} /> : null}
 
       {rows.length ? (
-        <section className="wrap split" id="tonight-map" aria-label="Map and county list">
+        <section className="hm-tonight" id="tonight-map" aria-label="Map and county list">
+        <div className="wrap split">
           <MapBlock alerts={alerts} tonight={tonight} />
           <div>
             {dataSource() === "sample" ? (
@@ -274,9 +197,11 @@ export default async function Home() {
               or shape the alert names (or the alert covers the whole county), not just somewhere in the same county. Each county page shows them all.
             </p>
           </div>
+        </div>
         </section>
       ) : null}
 
+      <Tiles />
       <HomeFindings />
 
       <section className="band">
@@ -305,6 +230,9 @@ export default async function Home() {
           </div>
         </div>
       </section>
-    </>
+      <Closing />
+      <LineStage />
+      <HomeMotion />
+    </div>
   );
 }

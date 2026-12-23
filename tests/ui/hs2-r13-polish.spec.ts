@@ -13,7 +13,7 @@ test("phone nav fits on one line at 375px", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/storm");
   const tops = await page.locator("nav[aria-label='Main'] a").evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)));
-  expect(tops).toHaveLength(6);
+  expect(tops).toHaveLength(4);
   expect(new Set(tops).size).toBe(1);
 });
 

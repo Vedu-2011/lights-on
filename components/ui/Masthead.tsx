@@ -4,11 +4,9 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
 const links: NavLink[] = [
-  { href: "/", label: "Tonight", short: "Tonight" },
   { href: "/find", label: "Find a home", short: "Find", also: ["/search"] },
   { href: "/for-responders", label: "Call list", short: "Call list" },
   { href: "/storm", label: "Storm replays", short: "Storms" },
-  { href: "/research", label: "Research", short: "Research" },
   { href: "/method", label: "How this works", short: "Method" },
 ];
 
@@ -18,7 +16,6 @@ const under = (pathname: string, href: string): boolean => pathname === href || 
 
 /** "Find" stays lit on /search too: /find is the search page, /search/<q> shows its results without JavaScript. */
 function isCurrent(pathname: string, link: NavLink): boolean {
-  if (link.href === "/") return pathname === "/";
   return [link.href, ...(link.also ?? [])].some((h) => under(pathname, h));
 }
 
