@@ -16,7 +16,8 @@ for (const width of [375, 1440]) {
     await expect(outages).toHaveAttribute("aria-pressed", "false");
     await outages.click();
     await expect(outages).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText("No outage row listed")).toBeVisible();
+    await expect(page.getByText("No data (no row listed)", { exact: true })).toBeVisible();
+    await expect(page.getByText(/A county with no row is shown as no data, not as zero/)).toBeVisible();
     await expect(page.getByText(/counties? (has|have) 10% or more of customers out/)).toBeVisible();
     await expect(page.locator("#replay-map path[data-c]").first()).toBeVisible();
     await expect(page.getByRole("link", { name: "doi:10.1038/s41597-024-03095-5" })).toBeVisible();

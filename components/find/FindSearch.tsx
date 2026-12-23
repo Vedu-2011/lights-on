@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CITED_WORDS } from "@/lib/data/cited";
 import { formatCount, formatDay, plural } from "@/lib/data/format";
 import { tagLabel } from "@/lib/data/tags";
@@ -9,6 +9,8 @@ import { clampQuery, findHomes, MAX_QUERY, MIN_QUERY, PAGE_SIZE, prepareRows, ty
 import styles from "./find.module.css";
 
 type Load = { state: "loading" } | { state: "error" } | { state: "ready"; rows: FindRow[] };
+
+const noSubscribe = () => () => {};
 
 function Newest({ row }: { row: FindRow }) {
   if (!row.newestTag || !row.newestDate) return <>No power or heat citations in the last 3 years</>;
@@ -24,11 +26,10 @@ export function FindSearch() {
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE_SIZE);
-  const [mounted, setMounted] = useState(false);
+  // False in the server HTML, true in the browser: without JavaScript no "Loading…" line gets stuck on the page.
+  const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
   const list = useRef<HTMLOListElement>(null);
   const focusFrom = useRef<number | null>(null);
-
-  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     const ctl = new AbortController();
