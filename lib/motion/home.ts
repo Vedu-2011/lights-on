@@ -97,7 +97,7 @@ function heroIntro(): () => void {
   const art = one(".hm-hero .hm-line img");
   if (art) {
     tl.set(art, { visibility: "visible" }, base + 0.1)
-      .fromTo(art, { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.15, ease: RISE, clearProps: "clipPath" }, base + 0.1)
+      .fromTo(art, { "--cut": "100%" }, { "--cut": "0%", duration: 1.15, ease: RISE, clearProps: "--cut" }, base + 0.1) // moves the soft edge of the mask, so the glow never shows a hard side
       .from(art, { xPercent: 9, duration: 1.3, clearProps: "transform" }, base + 0.1);
   }
   const act = one(".hm-hero .go");
