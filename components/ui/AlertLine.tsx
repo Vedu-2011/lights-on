@@ -1,12 +1,11 @@
-import type { CountyAlert } from "@/lib/schema";
-import { formatStamp } from "@/lib/data";
+import { formatStamp } from "@/lib/data/format";
 
 /**
  * One county's alerts. `expires` is the latest end time across all listed events, so with more than one
  * event it is labelled as when the last one ends, not as the headline's end.
  */
 /** `savedAt` = the saved NWS copy's time, set only when the page shows the saved copy (live feed down). */
-type Props = { alert: CountyAlert; prefix?: string; savedAt?: string | null; note?: string };
+type Props = { alert: { headline: string; events: string[]; expires: string }; prefix?: string; savedAt?: string | null; note?: string };
 
 export function AlertLine({ alert, prefix = "", savedAt = null, note }: Props) {
   const others = alert.events.filter((e) => e !== alert.headline);

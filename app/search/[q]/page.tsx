@@ -1,13 +1,12 @@
+import { connection } from "next/server";
 import { MAX_QUERY, SearchPage } from "@/components/ui/SearchPage";
 
 type Props = { params: Promise<{ q: string }> };
 
 export const metadata = { title: "Search results — Lights On" };
 
-/** One example so the route builds; every other query renders on first visit and is then cached. */
-export function generateStaticParams() {
-  return [{ q: "seattle" }];
-}
+/** The page arrives whole, so it reads fine with JavaScript off. */
+export const instant = false;
 
 function decode(raw: string): string {
   try {
@@ -17,8 +16,9 @@ function decode(raw: string): string {
   }
 }
 
+/** Made for each search and never saved: every new query would be its own ISR write. */
 export default async function Page({ params }: Props) {
-  "use cache";
+  await connection();
   const q = decode((await params).q).trim().slice(0, MAX_QUERY);
   return <SearchPage q={q} />;
 }

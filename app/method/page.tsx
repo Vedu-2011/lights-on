@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
-import { AlertCheck } from "@/components/method/AlertCheck";
+import { MethodAlerts } from "@/components/live/LiveAlerts";
 import { loadFindings } from "@/components/method/findings";
 import { loadProof } from "@/components/method/proof";
 import { MIN_STATE_HOMES, methodNumbers } from "@/components/method/numbers";
@@ -62,9 +61,7 @@ export default function Page() {
       <ul>
         <li>
           <b>Winter alerts:</b> the <a href="https://www.weather.gov/documentation/services-web-alerts">National Weather Service alerts service</a>.{" "}
-          <Suspense fallback="Checking the alerts now…">
-            <AlertCheck />
-          </Suspense>{" "}
+          <MethodAlerts />{" "}
           If the service is down the site shows the last saved copy and its time.
         </li>
         <li>

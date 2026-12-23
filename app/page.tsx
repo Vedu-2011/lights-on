@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { PageStamp } from "@/components/live/LiveAlerts";
 import { HomeFindings } from "@/components/ui/HomeFindings";
 import { MapKey, StormMap } from "@/components/ui/StormMap";
 import { Closing } from "@/components/home/Closing";
@@ -145,7 +147,15 @@ function sceneData(tonight: Tonight) {
   return near ? { map, region: region.toLowerCase(), near } : null;
 }
 
+/** The page waits for the alerts and arrives whole, so it reads fine with JavaScript off. */
+export const instant = false;
+
+/**
+ * All live alerts, so it is made per request and never saved: saving it cost about 214 ISR write units every
+ * 5 minutes. The alerts themselves are still remembered for a minute or more in memory (app/api/v1/_lib/alerts.ts).
+ */
 export default async function Home() {
+  await connection();
   // Same alerts AND areas as /api/v1/tonight, so the hero number equals its totals.inside.homes.
   const alerts = await loadAlertsWithAreas();
   const meta = loadMeta();
@@ -157,6 +167,7 @@ export default async function Home() {
   const calls = callRows(cited, CALL_ROWS);
   return (
     <div className="hm-home">
+      <PageStamp source={alerts.source} asOf={alerts.asOf} counties={alerts.counties.length} />
       <script dangerouslySetInnerHTML={{ __html: INTRO_WAIT_SCRIPT }} />
       <div className="hm-sheet" aria-hidden="true">Lights On</div>
       <Hero alerts={alerts} tonight={tonight} release={meta.release} />

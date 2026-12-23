@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/search", has: [{ type: "query", key: "q" }], destination: "/find", permanent: true }];
   },
+  /** The share image is drawn per request (never saved, so no ISR writes); Vercel's CDN keeps a copy for 5 minutes. */
+  async headers() {
+    return [{ source: "/opengraph-image", headers: [{ key: "Vercel-CDN-Cache-Control", value: "max-age=300, stale-while-revalidate=600" }] }];
+  },
   partialPrefetching: true,
   // Put the small page style files into the HTML so they do not block the first paint.
   experimental: { inlineCss: true },

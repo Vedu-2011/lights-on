@@ -5,6 +5,7 @@ import { FocusFromHash } from "@/components/storm/FocusFromHash";
 import { PrintOnLoad } from "@/components/storm/PrintOnLoad";
 import { PrintButton } from "@/components/storm/PrintButton";
 import { ANY_POWER_HEAT_WORDS, CITED_WORDS, formatCount, formatStamp, plural } from "@/lib/data";
+import { PageStamp } from "@/components/live/LiveAlerts";
 import styles from "./responders.module.css";
 
 export const metadata: Metadata = {
@@ -47,6 +48,7 @@ async function ResponderList({ searchParams }: Props) {
   return (
     <div className="wrap">
     <div className={styles.page}>
+      <PageStamp source={list.source} asOf={list.asOf} counties={list.alertedCounties.length} />
       <h1 className={styles.title}>Call list for responders</h1>
       <p className={styles.sub}>
         {list.scope}. {plural(list.counts.any, "home")} with {ANY_POWER_HEAT_WORDS} in the last three years.{" "}

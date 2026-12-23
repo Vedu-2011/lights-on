@@ -75,12 +75,45 @@ test("call list rows: order, plain reason, Care Compare link, no raw ALL CAPS or
   await expect(page.getByText(/any power or (heat|emergency-supply) citation \(including generator tests\)/).first()).toBeVisible();
 });
 
-test("call list and header strip show the same alert time", async ({ page }) => {
-  await page.goto("/for-responders");
-  const strip = await page.locator("aside.strip").innerText();
-  const m = /as of\s+(.+? PT)/.exec(strip);
-  if (!m) test.skip(true, "alerts unavailable");
-  await expect(page.locator("main").getByText(m![1]).first()).toBeVisible();
+for (const path of ["/for-responders", "/for-responders/brief?county=53033", "/"]) {
+  test(`${path}: the page, the header strip and the footer show the same alert time`, async ({ page }) => {
+    // The strip loads its own copy after the page. Make that copy a different age: the page's own time must win.
+    await page.route("**/api/alerts", (route) => route.fulfill({ json: { asOf: "2026-01-02T03:04:00.000Z", source: "live", counties: [] } }));
+    const asked = page.waitForResponse("**/api/alerts");
+    await page.goto(path);
+    await asked;
+    const strip = page.locator("aside.strip");
+    await expect(strip).toContainText(/as of|not available/, { timeout: 30_000 });
+    await expect(strip).not.toContainText("Jan 1"); // the page's list can stream in just after the header
+    const m = /as of\s+(.+? PT)/.exec(await strip.innerText());
+    if (!m) {
+      await expect(page.locator("main")).not.toContainText(/as of .+? PT/); // the page must not know a time the strip lost
+      test.skip(true, "alerts unavailable");
+    }
+    await expect(page.locator("main").getByText(m![1]).first()).toBeVisible();
+    await expect(page.locator("footer.foot")).toContainText(m![1]);
+  });
+}
+
+test("the front page's alert time stays on the front page: other pages use tonight's check, and Back brings it back", async ({ page }) => {
+  await page.route("**/api/alerts", (route) => route.fulfill({ json: { asOf: "2026-01-02T03:04:00.000Z", source: "live", counties: [] } }));
+  await page.goto("/");
+  const strip = page.locator("aside.strip");
+  const foot = page.locator("footer.foot");
+  await expect(strip).toContainText(/as of/, { timeout: 30_000 });
+  await expect(strip).not.toContainText("Jan 1");
+  const own = await strip.innerText();
+  const listed = await page.locator("#tonight-map li[data-homes]").count();
+  if (listed > 0) await expect(foot).not.toContainText(/PT · 0 counties/); // the made-up copy lists none
+  await page.evaluate(() => Object.assign(window, { sameVisit: true }));
+  await foot.getByRole("link", { name: "Chrome extension" }).click();
+  await expect(page).toHaveURL(/\/extension$/);
+  await expect(strip).toContainText("Jan 1");
+  await expect(foot).toContainText("0 counties");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(strip).toHaveText(own.replace(/\s+/g, " "), { useInnerText: true });
+  expect(await page.evaluate(() => "sameVisit" in window)).toBe(true); // no full reload happened
 });
 
 test("method alert line is live, not the old hardcoded check", async ({ page }) => {

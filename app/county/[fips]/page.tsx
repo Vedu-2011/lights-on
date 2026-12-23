@@ -1,23 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertLine } from "@/components/ui/AlertLine";
+import { connection } from "next/server";
+import { CountyAlert, CountyInside, CountyMap, HiddenRows } from "@/components/live/LiveAlerts";
 import { CountyForecast } from "@/components/ui/CountyForecast";
 import { ShareTools } from "@/components/ui/ShareTools";
 import { ShowAll } from "@/components/ui/ShowAll";
-import { MapKey, StormMap } from "@/components/ui/StormMap";
-import { loadAlertsWithAreas } from "@/app/api/v1/_lib/alerts";
-import { insideFor } from "@/lib/geo/inside";
-import type { CountyArea } from "@/lib/alerts/areas";
+import { MapKey } from "@/components/ui/StormMap";
 import {
   citationsFor,
   countySummary,
   dataSource,
-  loadHomes,
   formatCount,
-  formatStamp,
   homeName,
-  insideCounts,
-  plural,
   rankHome,
   TIER_WORDS,
   isKnownPlace,
@@ -25,9 +19,8 @@ import {
   ANY_POWER_HEAT_WORDS,
   CITED_WORDS,
 } from "@/lib/data";
-import type { Home } from "@/lib/schema";
 import type { Tier } from "@/lib/data/rank";
-import { countyMap } from "@/lib/ui/map";
+import { countyMapFrame } from "@/lib/ui/map";
 import { Groups, groupsHtml, type Row } from "./rows";
 
 type Props = { params: Promise<{ fips: string }> };
@@ -41,16 +34,10 @@ export async function generateMetadata({ params }: Props) {
   return { title: `${p.countyFull}, ${p.stateName} — Lights On` };
 }
 
-/** Alt-text sentence for the amber dots (homes in an alerted county and cited, anywhere in the map's box). */
-const amberWords = (n: number) =>
-  n === 0
-    ? `No amber dots: no home on this map is both in an alerted county and ${CITED_WORDS}.`
-    : `${n === 1 ? "One amber dot is a home" : `${formatCount(n)} amber dots are homes`} in an alerted county and ${CITED_WORDS}.`;
-
 /** How many homes the county list shows before "Show all". */
 const FIRST_ROWS = 10;
 
-function HomeList({ rows }: { rows: Row[] }) {
+function HomeList({ rows, fips }: { rows: Row[]; fips: string }) {
   const first = rows.slice(0, FIRST_ROWS);
   const rest = rows.slice(FIRST_ROWS);
   return (
@@ -58,71 +45,26 @@ function HomeList({ rows }: { rows: Row[] }) {
       <Groups rows={first} after={null} />
       {rest.length ? (
         <ShowAll summary={`Show all ${formatCount(rows.length)} homes`}>
-          <div dangerouslySetInnerHTML={{ __html: groupsHtml(rest, first[first.length - 1]?.r.tier ?? null) }} />
+          <HiddenRows fips={fips} html={groupsHtml(rest, first[first.length - 1]?.r.tier ?? null)} />
         </ShowAll>
       ) : null}
     </>
   );
 }
 
-/**
- * Homes inside the alert's own zones or shape vs every home in the county (JUDGES-PROF round 2, King County WA:
- * a Cascades-only warning covers none of Seattle's homes). Same count as the home page and /api/v1/county.
- */
-function InsideLine({ homes, area, county }: { homes: Home[]; area: CountyArea | undefined; county: string }) {
-  const inside = insideCounts(homes, area);
-  const all = homes.length;
-  const data = { "data-testid": "county-inside", "data-inside": inside.homes, "data-homes": all, "data-inside-cited": inside.lampCited };
-  if (inside.homes === all) {
-    return (
-      <p className="inside-line" {...data}>
-        {area?.whole ? "The alert covers the whole county, so " : ""}
-        {all === 1 ? "the home here counts" : `all ${formatCount(all)} homes here count`} as inside the alert area.
-      </p>
-    );
-  }
-  const out = all - inside.homes;
-  return (
-    <p className="inside-line" {...data}>
-      Inside the alert area: <strong>{formatCount(inside.homes)}</strong> of {plural(all, "home")}
-      {inside.homes > 0 ? (
-        <>
-          , <em>{formatCount(inside.lampCited)}</em> cited
-        </>
-      ) : null}
-      . The other {formatCount(out)} {out === 1 ? "is" : "are"} in {county} but outside the forecast zones or map shape
-      the alert names.
-    </p>
-  );
-}
-
 async function County({ params }: Props) {
   const { fips } = await params;
   if (!FIPS.test(fips)) notFound();
-  // Same alerts AND areas as / and /api/v1/county, so "inside" means the same thing everywhere.
-  const alerts = await loadAlertsWithAreas();
-  const alert = alerts.counties.find((c) => c.fips === fips) ?? null;
-  const c = countySummary(fips, alert);
-  if (c.homes.length === 0 && !alert && !isKnownPlace(fips)) notFound();
-  const saved = alerts.source === "snapshot";
-  const noAlert =
-    alerts.source === "live" || alerts.source === "sample"
-      ? "No winter alert here right now."
-      : saved
-        ? `No winter alert here in the last saved NWS copy${alerts.asOf ? ` (${formatStamp(alerts.asOf)})` : ""}. The live feed did not answer, so this may have changed.`
-        : "The NWS alert feed is not answering right now, so I can't say if there is an alert here.";
+  const c = countySummary(fips, null);
+  if (c.homes.length === 0 && !isKnownPlace(fips)) notFound();
   const partial = c.residentsReported < c.homes.length;
-  const alertFips = alerts.counties.map((a) => a.fips);
-  const map = countyMap(alertFips, fips);
-  const area = alert ? alerts.areas[fips] : undefined;
+  const map = countyMapFrame(fips);
   const rows: Row[] = c.homes.map((home, i) => ({
     home,
     n: i + 1,
     r: rankHome(home, citationsFor(home)),
-    outside: alert != null && insideFor(home, area).inside === "county-only",
   }));
   const noDateCount = rows.filter((row) => row.r.tier <= 2).length;
-  const amber = map?.counts.lamp ?? 0;
 
   return (
     <>
@@ -131,11 +73,7 @@ async function County({ params }: Props) {
           <p className="crumb">
             <Link href="/">Tonight</Link> / {c.stateName}
           </p>
-          {alert ? (
-            <AlertLine alert={alert} prefix="All or part of this county is under a " savedAt={saved ? alerts.asOf : null} />
-          ) : (
-            <p className="alertline">{noAlert}</p>
-          )}
+          <CountyAlert fips={fips} />
           <h1>
             {c.countyFull}, {c.stateName}
           </h1>
@@ -165,7 +103,7 @@ async function County({ params }: Props) {
               {c.anyCited === 1 ? "has" : "have"} {ANY_POWER_HEAT_WORDS}.
             </p>
           )}
-          {alert && c.homes.length > 0 ? <InsideLine homes={c.homes} area={area} county={c.countyFull} /> : null}
+          {c.homes.length > 0 ? <CountyInside fips={fips} county={c.countyFull} /> : null}
           <ShareTools />
           {c.homes.length > 0 ? (
             <CountyForecast
@@ -200,7 +138,7 @@ async function County({ params }: Props) {
             {dataSource() === "sample" ? (
               <p className="sample">Sample data: these homes are made up.</p>
             ) : null}
-            <HomeList rows={rows} />
+            <HomeList rows={rows} fips={fips} />
             <p className="more">
               <Link href={`/for-responders?county=${fips}`}>
                 Print a call list
@@ -215,10 +153,11 @@ async function County({ params }: Props) {
                     <span>{c.countyFull}, lighter blue</span>
                     <span>{c.stateName}</span>
                   </div>
-                  <StormMap
-                    map={map}
-                    label={`Close-up map around ${c.countyFull}, ${c.stateName}. The county is the lighter area. ${amberWords(amber)}`}
-                    src={`/map/${fips}.svg?v=${encodeURIComponent(alerts.asOf ?? "")}`}
+                  <CountyMap
+                    fips={fips}
+                    viewBox={map.viewBox}
+                    cited={map.citedByCounty}
+                    label={`Close-up map around ${c.countyFull}, ${c.stateName}. The county is the lighter area.`}
                   />
                 </figure>
                 <MapKey dim={false} />
@@ -237,13 +176,11 @@ async function County({ params }: Props) {
   );
 }
 
-/** One example so the route builds; every other page renders on first visit, then is cached like the alerts. */
-export function generateStaticParams() {
-  return [{ fips: loadHomes()[0]?.countyFips ?? "53033" }];
-}
+/** The page waits for its (in-memory) data and arrives whole, so it reads fine with JavaScript off. */
+export const instant = false;
 
-/** Cached whole-page render: the HTML arrives complete, so the page reads fine with JavaScript off. */
+/** Made fresh for each visit and never saved, like /home/[ccn]. */
 export default async function Page(props: Props) {
-  "use cache";
+  await connection();
   return <County {...props} />;
 }

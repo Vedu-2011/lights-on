@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { loadAlerts } from "@/lib/data/cached";
-import { formatCount, formatDay, formatStamp } from "@/lib/data/format";
+import { ReceiptAlerts } from "@/components/live/LiveAlerts";
+import { formatCount, formatDay } from "@/lib/data/format";
 import { dataSource } from "@/lib/data/files";
 import { fileNames, loadMeta } from "@/lib/data/meta";
 
-export async function SiteFooter() {
-  const [alerts, meta] = [await loadAlerts(), loadMeta()];
+/** In every page, so it must never load alerts itself (see DataStrip). */
+export function SiteFooter() {
+  const meta = loadMeta();
   const provider = meta.files.find((f) => f.id === "4pq5-n9py");
   const nextUpdate = meta.files.find((f) => f.nextUpdateDate)?.nextUpdateDate;
   if (dataSource() === "sample") {
@@ -44,10 +45,7 @@ export async function SiteFooter() {
           </dd>
           <dt>Alerts</dt>
           <dd>
-            api.weather.gov/alerts/active ·{" "}
-            {alerts.asOf
-              ? `${alerts.source === "snapshot" ? "saved copy from" : "checked"} ${formatStamp(alerts.asOf)} · ${formatCount(alerts.counties.length)} counties`
-              : "not available right now"}
+            api.weather.gov/alerts/active · <ReceiptAlerts />
           </dd>
           {nextUpdate ? (
             <>
