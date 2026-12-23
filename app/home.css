@@ -186,6 +186,7 @@ body:has(.hm-home:not([style*='none'])) .foot .wrap, body:has(.hm-home:not([styl
   .hm-home * { -webkit-text-fill-color: currentcolor !important; }
   .hm-home .hm-tonight .num b, .hm-home .hm-tonight .mapviews { clip-path: none !important; transform: none !important; }
   .hm-record { background: none; box-shadow: none; }
+  .hm-home .hm-record, .hm-home .hm-hero .hm-setup, .hm-home .hm-hero .hm-num, .hm-home .hm-hero .hm-claim { translate: none !important; rotate: none !important; transform: none !important; } /* scroll positions don't belong on paper */
 }
 @media (prefers-reduced-motion: reduce) { .hm-pause { display: none; } } /* the clips stay still pictures, so there is nothing to pause */
 /* short laptop screens: fewer rows, so the button under the call list is never cut off */

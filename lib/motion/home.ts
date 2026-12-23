@@ -276,7 +276,7 @@ export function startHome(): () => void {
     gsap.ticker.remove(raf);
     lenis.destroy();
     bar?.classList.remove("is-away");
-    document.documentElement.classList.remove("pins");
+    // "pins" stays on: it only styles this page, and Back needs the same page height to land where the reader left
     resetLineState();
   };
 }

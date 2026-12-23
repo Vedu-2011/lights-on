@@ -16,7 +16,7 @@ await page.evaluate(() => window.still(1800, 840, 1200)); // the slot is 1200 wi
 const png = await page.locator("canvas").screenshot({ omitBackground: true });
 if (test) await sharp(png).flatten({ background: "#0D141C" }).toFile(test);
 else {
-  await sharp(png).webp({ quality: 74, alphaQuality: 80 }).toFile("public/clips/line.webp");
-  await sharp(png).resize(840).webp({ quality: 66, alphaQuality: 70 }).toFile("public/clips/line-840.webp"); // phones
+  await sharp(png).webp({ quality: 74, alphaQuality: 100 }).toFile("public/clips/line.webp");
+  await sharp(png).resize(840).webp({ quality: 70, alphaQuality: 100 }).toFile("public/clips/line-840.webp"); // phones
 }
 await browser.close();

@@ -23,7 +23,11 @@ export function HomeMotion() {
       try {
         const { startHome } = await import("@/lib/motion/home");
         if (!gone) stop = startHome();
-      } catch { /* the scripts did not come: the page is complete without them */ }
+      } catch {
+        // the scripts did not come or broke: show the complete plain page, never a hidden headline
+        document.documentElement.classList.remove("mw", "pl", "mr", "pins");
+        window.dispatchEvent(new Event(INTRO_DONE_EVENT));
+      }
     };
     // phones have no load timeline, so the scripts wait for the first scroll or touch and the page loads light
     const wide = window.matchMedia(WIDE_QUERY).matches;
