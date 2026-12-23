@@ -144,7 +144,7 @@ function pinScene(sec: HTMLElement): () => void {
     active = i;
     steps.forEach((s, k) => s.classList.toggle("is-on", k === i));
     const words = one(".hm-step-text", steps[i]);
-    if (words) gsap.fromTo(words.children, { y: down ? 60 : -60, clipPath: down ? "inset(0% 0% 100% 0%)" : "inset(100% 0% 0% 0%)" }, { y: 0, clipPath: "inset(-10% -10% -10% -10%)", duration: 0.55, ease: OUT, stagger: 0.07, overwrite: true, clearProps: "transform,clipPath" });
+    if (words) gsap.fromTo(words.children, { y: down ? 40 : -40, clipPath: down ? "inset(0% 0% 100% 0%)" : "inset(100% 0% 0% 0%)" }, { y: 0, clipPath: "inset(-10% -10% -10% -10%)", duration: 0.36, ease: OUT, stagger: 0.03, overwrite: true, clearProps: "transform,clipPath" });
   };
   setActive(0);
   const at = getComputedStyle(zoomed);
@@ -164,7 +164,7 @@ function pinScene(sec: HTMLElement): () => void {
     .set(close, { clipPath: "inset(0% 0% 0% 0%)" }, T.zoom + 0.5)
     .to(lineState.pin, { lit: 0.67, duration: 0.6 }, T.zoom + 0.2)
     .to(list, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "power2.inOut" }, T.list)
-    .fromTo(rows, { y: 70 }, { y: 0, stagger: 0.07, duration: 0.4, ease: "power2.out" }, T.list + 0.2)
+    .fromTo(rows, { y: 26 }, { y: 0, stagger: -0.04, duration: 0.35, ease: "power2.out" }, T.list + 0.1)
     .to(lineState.pin, { lit: 1, turn: -0.5, duration: 0.7 }, T.list + 0.2)
     .to({}, { duration: 0.01 }, T.end);
   if (card) tl.fromTo(card, { yPercent: 160 }, { yPercent: 0, duration: 0.35, ease: "power3.out" }, T.zoom + 0.5);
@@ -200,7 +200,7 @@ function lowerPage(wide: boolean, splits: SplitText[]): void {
   });
   all(".findings li > p:first-child").forEach((el) => fillWords(el, "night", splits));
   const word = one("[data-bgword]");
-  if (word) gsap.fromTo(word, { xPercent: 14 }, { xPercent: -16, ease: "none", scrollTrigger: { trigger: word.parentElement, start: "top bottom", end: "bottom top", scrub: 0.6 } });
+  if (word) gsap.fromTo(word, { xPercent: 16 }, { xPercent: 0, ease: "none", scrollTrigger: { trigger: word.parentElement, start: "top bottom", end: "bottom bottom", scrub: 0.6 } });
   const close = one("[data-close]");
   if (close) {
     const s = SplitText.create(close, { type: "lines", mask: "lines", aria: "none", linesClass: "hm-ln" });
@@ -240,7 +240,7 @@ export function startHome(): () => void {
   lenis.on("scroll", ScrollTrigger.update);
   // the menu steps aside while you read down the page, and comes back on the first scroll up
   const bar = one("header.mast");
-  lenis.on("scroll", (l: Lenis) => { if (l.direction) bar?.classList.toggle("is-away", l.direction > 0 && l.scroll > window.innerHeight * 0.4); });
+  lenis.on("scroll", (l: Lenis) => { if (l.direction) bar?.classList.toggle("is-away", l.direction > 0 && l.scroll > window.innerHeight * 0.03); });
   const raf = (t: number) => lenis.raf(t * 1000);
   gsap.ticker.add(raf);
   gsap.ticker.lagSmoothing(0);

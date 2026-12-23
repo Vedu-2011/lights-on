@@ -23,8 +23,8 @@ function MapPanel({ map, src, zoom, children }: { map: MapData; src: string; zoo
 }
 
 /** One pinned scene, three steps, all with tonight's real data: the alerts, the homes inside them, who to call first. */
-export function Scene({ alerts, tonight, map, near, rows }: {
-  alerts: LoadedAlerts; tonight: Tonight; map: MapData; near: { county: CountySummary; spot: Spot }; rows: CallRow[];
+export function Scene({ alerts, tonight, map, region, near, rows }: {
+  alerts: LoadedAlerts; tonight: Tonight; map: MapData; region: string; near: { county: CountySummary; spot: Spot }; rows: CallRow[];
 }) {
   const src = `/map/region.svg?v=${encodeURIComponent(alerts.asOf ?? "")}`;
   const { county, spot } = near;
@@ -37,8 +37,8 @@ export function Scene({ alerts, tonight, map, near, rows }: {
             <div className="hm-step-text">
               <h2>Start with the storm</h2>
               <p>
-                Every winter alert the National Weather Service has {saved ? "in the last saved copy" : "active right now"}, drawn on
-                the map.
+                Winter alerts the National Weather Service has {saved ? "in the last saved copy" : "active right now"} in the {region},
+                drawn on the map.
               </p>
             </div>
             <MapPanel map={map} src={src} />
@@ -69,7 +69,7 @@ export function Scene({ alerts, tonight, map, near, rows }: {
             </div>
             <div className="hm-panel hm-calls" data-panel>
               <p className="hm-calls-top">
-                Top of the call list, cited homes inside the alert {tonight.counties.length === 1 ? "area" : "areas"}
+                Cited homes inside the alert {tonight.counties.length === 1 ? "area" : "areas"}, in the order to call
               </p>
               <ol>
                 {rows.map((r) => (

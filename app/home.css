@@ -1,16 +1,17 @@
+/* Next keeps the last page in the document, hidden, after an in-app link: the :not([style]) part ignores that copy. */
 /* Home page: one headline, then the story on scroll. Palette and fonts come from globals.css. */
-.home { --gut: clamp(16px, 2.8vw, 44px); --ice: #D3E3EE; --deep: #17405F; overflow-x: clip; }
-body:has(.home) .mast { position: fixed; left: 0; right: 0; top: 0; pointer-events: none; }
-body:has(.home) .mast .wrap { pointer-events: auto; }
+.hm-home { --gut: clamp(16px, 2.8vw, 44px); --ice: #D3E3EE; --deep: #17405F; overflow-x: clip; }
+body:has(.hm-home:not([style*='none'])) .mast { position: fixed; left: 0; right: 0; top: 0; pointer-events: none; }
+body:has(.hm-home:not([style*='none'])) .mast .wrap { pointer-events: auto; }
 /* The strip with the data dates sits after the story here, so the first screen is only the headline. */
-body:has(.home) .strip { order: 1; }
-body:has(.home) .foot { order: 2; margin-top: 0; }
+body:has(.hm-home:not([style*='none'])) .strip { order: 1; }
+body:has(.hm-home:not([style*='none'])) .foot { order: 2; margin-top: 0; }
 .mast { transition: transform .35s cubic-bezier(.23,1,.32,1); }
 .mast.is-away:not(:focus-within) { transform: translateY(-170%); }
-.home > section { position: relative; }
-.home > section:not(.hm-hero, .hm-scene) { z-index: 3; }
-.home .btn { border-radius: 8px; min-height: 54px; padding: 0 24px; display: inline-flex; align-items: center; font: 600 19px/1.15 var(--sans); background: var(--paper); color: var(--ink); }
-.home .btn:hover { background: #fff; }
+.hm-home > section { position: relative; }
+.hm-home > section:not(.hm-hero, .hm-scene) { z-index: 3; }
+.hm-home .btn { border-radius: 8px; min-height: 54px; padding: 0 24px; display: inline-flex; align-items: center; font: 600 19px/1.15 var(--sans); background: var(--paper); color: var(--ink); }
+.hm-home .btn:hover { background: #fff; }
 .hm-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; visibility: hidden; }
 .line-live .hm-canvas { visibility: visible; }
 .hm-line { position: absolute; pointer-events: none; }
@@ -25,15 +26,15 @@ body:has(.home) .foot { order: 2; margin-top: 0; }
 .mw .hm-hero .hm-setup, .mw .hm-hero .hm-num, .mw .hm-hero .hm-claim, .mw .hm-hero .go, .mw .hm-hero .hm-line img { visibility: hidden; }
 
 /* 1. first screen */
-.home .hm-hero { min-height: 100svh; padding: 0; overflow: clip; display: flex; background: radial-gradient(70% 80% at 74% 26%, #24415C 0, #16283A 42%, transparent 78%), radial-gradient(60% 50% at 0% 100%, #1A3147 0, transparent 70%), var(--ink); }
+.hm-home .hm-hero { min-height: 100svh; padding: 0; overflow: clip; display: flex; background: radial-gradient(70% 80% at 74% 26%, #24415C 0, #16283A 42%, transparent 78%), radial-gradient(60% 50% at 0% 100%, #1A3147 0, transparent 70%), var(--ink); }
 .hm-hero .wrap { position: relative; z-index: 2; width: 100%; max-width: none; padding: 78px var(--gut) clamp(18px, 3.6vh, 40px); display: flex; flex-direction: column; justify-content: flex-end; }
-.home .hm-hero h1 { position: relative; max-width: none; font-size: inherit; line-height: 1; text-wrap: wrap; }
+.hm-home .hm-hero h1 { position: relative; max-width: none; font-size: inherit; line-height: 1; text-wrap: wrap; }
 .hm-setup, .hm-num, .hm-claim { display: block; }
 .hm-setup { font: 500 21px/1.12 var(--serif); color: var(--ice); max-width: 32em; text-wrap: pretty; }
-.home .hm-hero h1 strong { font-weight: 700; color: var(--paper); }
-.home .hm-hero h1 .hm-num { width: max-content; font-size: min(54vw, 27svh); line-height: .78; letter-spacing: -.02em; margin: .09em 0 .1em -.03em; color: var(--lamp); }
+.hm-home .hm-hero h1 strong { font-weight: 700; color: var(--paper); }
+.hm-home .hm-hero h1 .hm-num { width: max-content; font-size: min(54vw, 27svh); line-height: .78; letter-spacing: -.02em; margin: .09em 0 .1em -.03em; color: var(--lamp); }
 .hm-claim { font-size: min(12.6vw, 6.7svh); line-height: .94; text-wrap: balance; color: var(--paper); }
-.home .hm-hero .go { position: relative; margin: clamp(16px, 3vh, 30px) 0 0; }
+.hm-home .hm-hero .go { position: relative; margin: clamp(16px, 3vh, 30px) 0 0; }
 .hm-hero .hm-line { width: 118vw; height: 40vw; left: 8vw; top: 9svh; }
 .hm-wheels { position: absolute; display: flex; color: var(--lamp); overflow: hidden; }
 .hm-wheels > span, .hm-wheels > span > span, .hm-wheels > span > span > span { display: block; }
@@ -42,17 +43,17 @@ body:has(.home) .foot { order: 2; margin-top: 0; }
 .hm-hero.is-quiet .after { font-size: 19px; color: var(--ice); }
 @media (min-width: 768px) {
   .hm-setup { font-size: clamp(26px, 2.75vw, 42px); max-width: 24em; text-wrap: balance; }
-  .home .hm-hero h1 .hm-num { font-size: min(27vw, 40svh); margin: .1em 0 .11em -.025em; }
+  .hm-home .hm-hero h1 .hm-num { font-size: min(27vw, 40svh); margin: .1em 0 .11em -.025em; }
   .hm-claim { font-size: min(7vw, 11.6svh); }
-  .home .hm-hero h1 { isolation: isolate; }
-  .home .hm-hero h1::after { content: ""; position: absolute; z-index: -1; left: calc(-1 * var(--gut)); bottom: -14svh; width: 62vw; height: 50svh; background: radial-gradient(closest-side, rgb(16 28 40 / .92) 45%, transparent); translate: -18vw 0; } /* the frosted wire dims behind the words */
+  .hm-home .hm-hero h1 { isolation: isolate; }
+  .hm-home .hm-hero h1::after { content: ""; position: absolute; z-index: -1; left: calc(-1 * var(--gut)); bottom: -14svh; width: 62vw; height: 50svh; background: radial-gradient(closest-side, rgb(16 28 40 / .92) 45%, transparent); translate: -18vw 0; } /* the frosted wire dims behind the words */
   .hm-hero .hm-line { width: 60vw; height: 24vw; left: 41vw; top: 26svh; }
   .hm-hero.is-quiet .hm-line { top: 12svh; }
 }
 
 /* 2. what the number means */
-.home .hm-say { background: radial-gradient(60% 40% at 90% 0, #F0F6FA 0, transparent 70%), var(--ice); color: var(--ink); padding: clamp(80px, 15vh, 170px) 0 clamp(80px, 14vh, 150px); }
-.hm-say .wrap, .hm-tonight .wrap, .home .findings, .home .band .wrap, .hm-tiles .wrap, .hm-close .wrap { max-width: none; padding-left: var(--gut); padding-right: var(--gut); }
+.hm-home .hm-say { background: radial-gradient(60% 40% at 90% 0, #F0F6FA 0, transparent 70%), var(--ice); color: var(--ink); padding: clamp(80px, 15vh, 170px) 0 clamp(80px, 14vh, 150px); }
+.hm-say .wrap, .hm-tonight .wrap, .hm-home .findings, .hm-home .band .wrap, .hm-tiles .wrap, .hm-close .wrap { max-width: none; padding-left: var(--gut); padding-right: var(--gut); }
 .hm-say-line { max-width: none; margin: 0; font: 600 clamp(2.6rem, 6.8vw, 7.4rem)/.96 var(--serif); text-wrap: pretty; }
 .hm-say-line b { font-weight: 700; }
 .hm-say-cols { display: grid; gap: 44px; margin-top: clamp(56px, 11vh, 120px); }
@@ -66,7 +67,7 @@ body:has(.home) .foot { order: 2; margin-top: 0; }
 .hm-rec-fix { font-size: 19px; color: var(--cold); }
 .hm-rec-more { margin-top: 26px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .hm-say .types { margin: 0; max-width: none; }
-.hm-say .types-when, .hm-say .types-means, .hm-say .types-nums, .home .hm-say .after { color: #33475A; font-size: 17px; }
+.hm-say .types-when, .hm-say .types-means, .hm-say .types-nums, .hm-home .hm-say .after { color: #33475A; font-size: 17px; }
 .hm-say .types-when time, .hm-say .types-name b, .hm-say .saved, .hm-say .types-nums em, .hm-say .types-nums em.zero { color: var(--ink); }
 .hm-say .types-list li, .hm-say .types-list li[data-level="warning"] { background: none; padding: 6px 0; display: block; font-size: 17px; }
 .hm-say .types-name, .hm-say .types-nums { display: block; }
@@ -121,7 +122,15 @@ body:has(.home) .foot { order: 2; margin-top: 0; }
 
 /* 4. the map and the county list */
 .hm-tonight { background: var(--ink); padding: clamp(80px, 13vh, 140px) 0; scroll-margin-top: 0; }
-@media (min-width: 1100px) { .home .split { grid-template-columns: 6fr 5fr; gap: 4vw; } }
+.hm-tonight h2 { font-size: clamp(2.5rem, 5.4vw, 5.6rem); line-height: .96; max-width: 17em; margin: 0 0 clamp(32px, 6vh, 64px); text-wrap: balance; }
+.hm-tonight .counties .cn { font: 600 25px/1.15 var(--serif); }
+.hm-tonight .counties .ev, .hm-tonight .sevkey { font-size: 16px; color: var(--soft); }
+.hm-tonight .counties .num b { font-size: 46px; }
+.hm-tonight .counties .num span { font-size: 15px; color: var(--soft); }
+@media (min-width: 1100px) {
+  .hm-home .split { grid-template-columns: 7fr 5fr; gap: 4vw; }
+  .hm-tonight .split > :first-child { position: sticky; top: 7vh; } /* the map stays beside the list */
+}
 
 /* 5. clips of the app */
 .hm-tiles { background: var(--cold); color: var(--ink); padding: clamp(80px, 13vh, 130px) 0 clamp(70px, 11vh, 120px); }
@@ -146,18 +155,20 @@ body:has(.home) .foot { order: 2; margin-top: 0; }
 }
 
 /* 6. findings and the two plain-words columns */
-.home .findings { background: var(--ink-2); margin: 0; padding-top: clamp(80px, 13vh, 140px); padding-bottom: 20px; }
-.home .findings ul { max-width: none; gap: 56px; }
-.home .findings li > p:first-child { font: 600 clamp(2rem, 4.2vw, 4.4rem)/1.02 var(--serif); max-width: 24em; text-wrap: pretty; }
-.home .findings li .caution { font-size: 17px; max-width: 60ch; margin-top: 16px; color: var(--soft); }
-.home .findings .more { margin-top: 36px; }
-.home .band { margin: 0; padding: clamp(70px, 11vh, 120px) 0 clamp(90px, 15vh, 170px); }
-.home .band h2 { font-size: clamp(2.2rem, 3.6vw, 3.6rem); }
-.home .band p { font-size: 18px; }
+.hm-home .findings { background: radial-gradient(60% 46% at 92% 22%, rgb(245 181 68 / .2) 0, transparent 70%), radial-gradient(70% 50% at 4% 82%, #24415C 0, transparent 72%), var(--ink-2); margin: 0; padding-top: clamp(80px, 13vh, 140px); padding-bottom: 20px; }
+.hm-home .findings ul { max-width: none; gap: clamp(72px, 14vh, 150px); }
+.hm-home .findings li > p:first-child { font: 600 clamp(2.2rem, 5.8vw, 6.2rem)/.98 var(--serif); max-width: 20em; text-wrap: pretty; }
+.hm-home .findings li .caution { font-size: 17px; max-width: 60ch; margin-top: 16px; color: var(--soft); }
+.hm-home .findings .more { margin-top: 36px; }
+.hm-home .band { margin: 0; padding: clamp(70px, 11vh, 120px) 0 clamp(90px, 15vh, 170px); }
+.hm-home .band h2 { font-size: clamp(2.2rem, 3.6vw, 3.6rem); }
+.hm-home .band p { font-size: 18px; }
+
+body:has(.hm-home:not([style*='none'])) .foot .wrap, body:has(.hm-home:not([style*='none'])) .strip .wrap { max-width: none; padding-left: clamp(16px, 2.8vw, 44px); padding-right: clamp(16px, 2.8vw, 44px); }
 
 /* 7. closing: the lights are on */
 .hm-close { background: radial-gradient(60% 60% at 80% 0, #FFCF73 0, transparent 70%), var(--lamp); color: var(--ink); padding: clamp(150px, 30vh, 330px) 0 clamp(60px, 9vh, 100px); overflow: clip; }
-.hm-word { position: absolute; left: 0; top: .02em; font: 700 40vw/.8 var(--serif); letter-spacing: -.02em; white-space: nowrap; color: #FACB79; user-select: none; }
+.hm-word { position: absolute; left: 0; top: .02em; font: 700 31vw/.8 var(--serif); letter-spacing: -.02em; white-space: nowrap; color: #FACB79; user-select: none; }
 .hm-close .wrap { position: relative; }
 .hm-close h2 { font-size: clamp(3.1rem, 8vw, 8.6rem); line-height: .92; max-width: 10em; }
 .hm-close .field { margin-top: clamp(28px, 5vh, 52px); max-width: 720px; }
@@ -169,8 +180,14 @@ body:has(.home) .foot { order: 2; margin-top: 0; }
 
 @media print {
   .hm-line, .hm-canvas, .hm-sheet, .hm-tiles, .hm-close, .hm-scene { display: none !important; }
-  .home .hm-hero { min-height: 0; background: none; }
-  .home *, .home .hm-hero h1 .hm-num { color: #1A1A1A !important; }
-  .home > section, .home .findings { background: none !important; padding: 12pt 0; }
+  .hm-home .hm-hero { min-height: 0; background: none; }
+  .hm-home *, .hm-home .hm-hero h1 .hm-num { color: #1A1A1A !important; }
+  .hm-home > section, .hm-home .findings { background: none !important; padding: 12pt 0; }
+  .hm-home * { -webkit-text-fill-color: currentcolor !important; }
+  .hm-home .hm-tonight .num b, .hm-home .hm-tonight .mapviews { clip-path: none !important; transform: none !important; }
   .hm-record { background: none; box-shadow: none; }
 }
+@media (prefers-reduced-motion: reduce) { .hm-pause { display: none; } } /* the clips stay still pictures, so there is nothing to pause */
+/* short laptop screens: fewer rows, so the button under the call list is never cut off */
+@media (min-width: 1024px) and (max-height: 799px) { .pins .hm-calls li:nth-child(n+5) { display: none; } }
+@media (min-width: 1024px) and (max-height: 689px) { .pins .hm-calls li:nth-child(n+4) { display: none; } }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 const TILES = [
-  { clip: "uri", href: "/storm/uri-2021", title: "Replay Winter Storm Uri", line: "February 2021, hour by hour" },
+  { clip: "uri", href: "/storm/uri-2021", title: "Replay Winter Storm Uri", line: "February 2021, six hours at a time" },
   { clip: "find", href: "/find", title: "Look up one home", line: "By name, city or ZIP" },
   { clip: "calls", href: "/for-responders", title: "Print the call list", line: "Or take it as a spreadsheet" },
   { clip: "elliott", href: "/storm/elliott-2022", title: "Replay Winter Storm Elliott", line: "December 2022" },
@@ -37,7 +37,7 @@ export function Tiles() {
     <section className="hm-tiles" aria-labelledby="tiles-title">
       <div className="wrap hm-tiles-top">
         <h2 id="tiles-title">See it work on two real storms, or on one home</h2>
-        <button type="button" className="hm-pause" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+        <button type="button" className="hm-pause" onClick={() => setPaused((p) => !p)}>
           {paused ? "Play the clips" : "Pause the clips"}
         </button>
       </div>

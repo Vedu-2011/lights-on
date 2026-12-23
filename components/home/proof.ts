@@ -43,7 +43,7 @@ export function proofRecord(homes: Home[]): Proof | null {
 
 export type CallRow = { ccn: string; name: string; where: string; why: string; fix: string };
 
-/** The first rows of the call list, in the same order as /for-responders. */
+/** Cited homes inside the alert areas, sorted by the same rule as /for-responders (that page also lists homes outside them). */
 export function callRows(homes: Home[], n: number): CallRow[] {
   return sortByPriority(homes).slice(0, n).map((h) => {
     const r = toRow(h, citationsFor(h), null);

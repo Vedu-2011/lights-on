@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable} ${italic.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${text.variable} ${italic.variable}`}>
       <body>
         <a className="skip" href="#main">
           Skip to the main part

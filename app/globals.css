@@ -57,7 +57,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 main { flex: 1 0 auto; }
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--s4); }
 .skip { position: absolute; left: -999px; }
-.skip:focus { left: var(--s4); top: var(--s4); background: var(--paper); color: var(--ink); padding: var(--s2) var(--s3); z-index: 9; }
+.skip:focus { left: var(--s4); top: var(--s4); background: var(--paper); color: var(--ink); padding: var(--s2) var(--s3); z-index: 50; }
 
 /* Data-date strip */
 .strip { background: var(--ink-2); color: var(--muted); font-size: 13px; letter-spacing: .01em; }

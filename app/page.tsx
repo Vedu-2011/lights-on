@@ -135,14 +135,14 @@ function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight 
 
 /** The map for the three-step scene and the county it zooms into: the first on the list whose name isn't crowded by the others'. */
 function sceneData(tonight: Tonight) {
-  const { alertFips, regionMap: map } = homeMaps(tonight);
+  const { alertFips, region, regionMap: map } = homeMaps(tonight);
   if (!map) return null;
   const spots = tonight.counties.slice(0, TOP_ROWS).flatMap((county) => {
     const spot = spotOn(map, alertFips, county.fips);
     return spot ? [{ county, spot }] : [];
   });
   const near = spots.find((a) => spots.every((b) => a === b || Math.hypot(a.spot.x - b.spot.x, a.spot.y - b.spot.y) > 12)) ?? spots[0];
-  return near ? { map, near } : null;
+  return near ? { map, region: region.toLowerCase(), near } : null;
 }
 
 export default async function Home() {
@@ -156,7 +156,7 @@ export default async function Home() {
   const story = sceneData(tonight);
   const calls = callRows(cited, CALL_ROWS);
   return (
-    <div className="home">
+    <div className="hm-home">
       <script dangerouslySetInnerHTML={{ __html: INTRO_WAIT_SCRIPT }} />
       <div className="hm-sheet" aria-hidden="true">Lights On</div>
       <Hero alerts={alerts} tonight={tonight} release={meta.release} />
@@ -165,13 +165,15 @@ export default async function Home() {
 
       {rows.length ? (
         <section className="hm-tonight" id="tonight-map" aria-label="Map and county list">
+        <div className="wrap">
+          <h2>Counties under alerts, most cited homes inside the alert area first</h2>
+        </div>
         <div className="wrap split">
           <MapBlock alerts={alerts} tonight={tonight} />
           <div>
             {dataSource() === "sample" ? (
               <p className="sample">Sample data: these counties and homes are made up.</p>
             ) : null}
-            <h2 className="label">Counties under alerts, most cited homes inside the alert area first</h2>
             <ul className="counties">
               {rows.slice(0, TOP_ROWS).map((c) => (
                 <CountyRow key={c.fips} c={c} />

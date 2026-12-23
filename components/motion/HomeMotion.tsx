@@ -8,7 +8,7 @@ import { INTRO_DONE_EVENT, WIDE_QUERY } from "@/lib/motion/lineState";
  * A 2.6 s timer shows everything in its plain layout if the scripts never come.
  */
 export const INTRO_WAIT_SCRIPT =
-  "try{var d=document.documentElement;if(matchMedia('(min-width:768px)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('mw','pins');if(!sessionStorage.getItem('lo-pl')){d.classList.add('pl');sessionStorage.setItem('lo-pl','1')}setTimeout(function(){if(d.classList.contains('mw')&&!d.classList.contains('mr')){d.classList.remove('mw','pl','pins');dispatchEvent(new Event('" + INTRO_DONE_EVENT + "'))}},2600)}}catch(e){}";
+  "try{var d=document.documentElement;if(matchMedia('(min-width:768px)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('mw','pins');setTimeout(function(){if(d.classList.contains('mw')&&!d.classList.contains('mr')){d.classList.remove('mw','pl','pins');dispatchEvent(new Event('" + INTRO_DONE_EVENT + "'))}},2600);if(!sessionStorage.getItem('lo-pl')){d.classList.add('pl');sessionStorage.setItem('lo-pl','1')}}}catch(e){}";
 
 /** Loads the home page's motion. Reduced motion: nothing loads and everything shows its final state. */
 export function HomeMotion() {
