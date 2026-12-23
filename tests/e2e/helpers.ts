@@ -99,9 +99,11 @@ export function parseCsv(text: string): string[][] {
   return rows.filter((r) => r.some((c) => c !== ""));
 }
 
-/** The county rows on / (top rows + the "All counties" drawer), read from the server HTML. */
+/** The headline and the county rows on / (top rows + the "All counties" drawer). */
 export async function readTonight(page: Page) {
   await page.goto("/");
+  // While the headline rises (class "mw", about 2 s) its words are split into lines, with empty copies in between. Read it at rest.
+  await page.waitForFunction(() => !document.documentElement.classList.contains("mw"));
   const rows = await page.$$eval("ul.counties > li", (lis) =>
     lis.map((li) => ({
       fips: (li.querySelector("a")?.getAttribute("href") ?? "").split("/").pop() ?? "",
