@@ -45,7 +45,9 @@ function wheels(num: HTMLElement): { box: HTMLElement; strips: HTMLElement[] } {
     box.append(cell);
   }
   const parent = num.offsetParent as HTMLElement;
-  Object.assign(box.style, { left: `${num.offsetLeft}px`, top: `${num.offsetTop}px`, height: `${num.offsetHeight}px`, font: getComputedStyle(num).font, letterSpacing: getComputedStyle(num).letterSpacing });
+  // one property at a time: the "font" shorthand can read back empty
+  const { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing } = getComputedStyle(num);
+  Object.assign(box.style, { left: `${num.offsetLeft}px`, top: `${num.offsetTop}px`, height: `${num.offsetHeight}px`, fontFamily, fontSize, fontWeight, fontStyle: "normal", lineHeight, letterSpacing });
   parent.append(box);
   return { box, strips };
 }
@@ -94,9 +96,9 @@ function heroIntro(): () => void {
   rise(".hm-claim", base + 0.3, 0.11);
   const art = one(".hm-hero .hm-line img");
   if (art) {
-    tl.set(art, { visibility: "visible" }, base + 0.25)
-      .fromTo(art, { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.15, ease: RISE, clearProps: "clipPath" }, base + 0.25)
-      .from(art, { xPercent: 9, duration: 1.3, clearProps: "transform" }, base + 0.25);
+    tl.set(art, { visibility: "visible" }, base + 0.1)
+      .fromTo(art, { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.15, ease: RISE, clearProps: "clipPath" }, base + 0.1)
+      .from(art, { xPercent: 9, duration: 1.3, clearProps: "transform" }, base + 0.1);
   }
   const act = one(".hm-hero .go");
   if (act) tl.set(act, { visibility: "visible" }, base + 0.75).from(act, { clipPath: "inset(0% 100% 0% 0%)", x: -36, duration: 0.6, clearProps: "transform,clipPath" }, base + 0.75);
