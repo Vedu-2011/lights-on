@@ -2,7 +2,6 @@ import type { AlertAreas } from "@/lib/alerts/areas";
 import { citationsFor, formatDay, homeName, homesInCounty, isCitedTag, isLampCited, place, sortByPriority, tagLabel, titleCase, type Tonight } from "@/lib/data";
 import { insideFor } from "@/lib/geo/inside";
 import type { Citation, Home } from "@/lib/schema";
-import { countyMap, type MapData } from "@/lib/ui/map";
 import { correctionLine } from "@/lib/ui/status";
 import { fixOrdinals, toRow } from "@/components/storm/responders";
 
@@ -49,13 +48,4 @@ export function callRows(homes: Home[], n: number): CallRow[] {
     const r = toRow(h, citationsFor(h), null);
     return { ccn: r.ccn, name: r.name, where: `${r.city}, ${r.state}`, why: r.setBy ? `${r.setBy.label}, ${r.setBy.date}` : r.chip, fix: r.setBy?.fix ?? "" };
   });
-}
-
-/** Where a county sits on a map picture, in percent from its left and top. Null when it is not on that picture. */
-export function spotOn(map: MapData, alertFips: string[], fips: string): { x: number; y: number } | null {
-  const at = countyMap(alertFips, fips)?.labels[0];
-  if (!at) return null;
-  const [x0, y0, w, h] = map.viewBox.split(" ").map(Number);
-  const x = ((at.x - x0) / w) * 100, y = ((at.y - y0) / h) * 100;
-  return x > 2 && x < 98 && y > 2 && y < 98 ? { x, y } : null;
 }

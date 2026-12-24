@@ -65,10 +65,10 @@ main { flex: 1 0 auto; }
 .strip b { color: var(--paper); font-weight: 600; }
 
 /* Masthead */
-.mast { position: relative; z-index: 30; padding: 14px 12px 0; }
-.mast .wrap { width: max-content; max-width: 100%; margin: 0 auto; padding: 0 8px 0 18px; display: flex; align-items: center; gap: var(--s5); background: var(--ink-3); border-radius: 12px; box-shadow: 0 14px 34px rgb(4 8 13 / .38); }
+.mast { padding: 10px 0 0; }
+.mast .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--s5); }
 .mark { font: 700 24px/1 var(--serif); color: var(--paper); text-decoration: none; display: inline-flex; align-items: center; gap: 9px; min-height: 52px; white-space: nowrap; }
-.mark i { width: 10px; height: 10px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 10px 3px rgba(245,181,68,.55); display: inline-block; }
+.mark i { width: 10px; height: 10px; border-radius: 50%; background: var(--lamp); display: inline-block; }
 .nav { display: flex; gap: 2px; font-size: 16px; font-weight: 500; }
 .nav a { color: #C9D2DB; text-decoration: none; min-height: 44px; padding: 0 12px; border-radius: 8px; display: inline-flex; align-items: center; white-space: nowrap; }
 .nav .nav-short { display: none; }
@@ -107,7 +107,7 @@ p { margin: 0 0 var(--s4); max-width: 68ch; }
 .map svg, .map .mapimg { display: block; width: 100%; height: auto; }
 .key { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); font-size: 14px; color: var(--muted); padding: var(--s3) var(--s4) var(--s4); background: var(--ink-2); }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; transform: translateY(-1px); }
-.dot.d { background: #5E6E80; } .dot.b { background: #C9D6E2; } .dot.a { width: 11px; height: 11px; background: var(--lamp); box-shadow: 0 0 0 2px #0D141C, 0 0 6px 3px rgba(245,181,68,.5); }
+.dot.d { background: #5E6E80; } .dot.b { background: #C9D6E2; } .dot.a { width: 11px; height: 11px; background: var(--lamp); box-shadow: 0 0 0 2px #0D141C; }
 .map-note { font-size: 14px; color: var(--muted); padding: var(--s3) var(--s4) 0; margin: 0; background: var(--ink-2); max-width: none; }
 .map-note + .key { padding-top: var(--s2); }
 /* Map view switch: two radios + CSS only, so it works with JavaScript off. */
@@ -250,8 +250,8 @@ main:focus { outline: none; }
   .nav .nav-long { display: none; }
   .nav .nav-short { display: inline; }
   /* The name and four short words sit on one line at 375px. */
-  .mast { padding: 10px 8px 0; }
-  .mast .wrap { padding: 0 4px 0 11px; gap: 6px; }
+  .mast { padding: 4px 0 0; }
+  .mast .wrap { padding: 0 10px 0 var(--s4); gap: 6px; }
   .mark { font-size: 21px; gap: 7px; }
   .nav { font-size: 14.5px; gap: 0; }
   .nav a { padding: 0 6px; }
@@ -259,6 +259,7 @@ main:focus { outline: none; }
 @media (min-width: 760px) {
   body { font-size: 18px; }
   .wrap { padding: 0 var(--s6); }
+  .nav { margin-right: -12px; }
   .lede { padding: var(--s7) 0 var(--s8); }
   .lede h1 { font-size: 64px; }
   .title h1 { font-size: 66px; line-height: .96; }

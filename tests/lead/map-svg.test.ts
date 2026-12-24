@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MapData } from "@/lib/ui/map";
-import { renderMapSvg } from "@/lib/ui/map-svg";
+import { renderMapSvg, roomForLabels } from "@/lib/ui/map-svg";
 
 const base: MapData = {
   viewBox: "0.0 0.0 975.0 610.0",
@@ -25,5 +25,27 @@ describe("renderMapSvg", () => {
 
   it("draws the selected county lighter when there is one", () => {
     expect(renderMapSvg({ ...base, selected: "M9 9Z" })).toContain('<path d="M9 9Z" fill="#3F6283"/>');
+  });
+});
+
+describe("roomForLabels", () => {
+  const box = "0.0 0.0 400.0 200.0";
+  const at = (x: number, y: number, text: string) => ({ x, y, text });
+
+  it("moves a name in from the edge so none of it is cut off", () => {
+    const [left, right] = roomForLabels({ viewBox: box, labels: [at(2, 50, "Alder"), at(399, 150, "Birch")] }, 10);
+    const half = (5 * 10 * 0.6 + 5) / 2;
+    expect(left!.x).toBeCloseTo(half);
+    expect(right!.x).toBeCloseTo(400 - half);
+  });
+
+  it("leaves out a name that would print over an earlier one, and keeps the rest in order", () => {
+    const labels = [at(200, 100, "Alder"), at(210, 104, "Birch"), at(200, 140, "Cedar")];
+    expect(roomForLabels({ viewBox: box, labels }, 10).map((l) => l.text)).toEqual(["Alder", "Cedar"]);
+  });
+
+  it("does not touch names that already fit", () => {
+    const labels = [at(100, 50, "Alder"), at(300, 50, "Birch")];
+    expect(roomForLabels({ viewBox: box, labels }, 10)).toEqual(labels);
   });
 });

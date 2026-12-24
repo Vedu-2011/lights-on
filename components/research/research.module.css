@@ -35,7 +35,7 @@ article ol.limits { list-style:decimal; padding-left:1.6em; margin:0; }
 .limits li::marker { color:var(--muted); font-weight:600; }
 .limits li { margin:0 0 12px; }
 .limits li:last-child { margin-bottom:0; }
-.prereg { background:var(--ink-2); padding:18px 16px; margin:16px -16px; border-radius:6px; box-shadow:0 2px 12px rgba(0,0,0,.25); }
+.prereg { background:var(--ink-2); padding:18px 16px; margin:16px -16px; border-radius:6px; }
 .prereg h3 { font-weight:600; font-size:18px; margin:0 0 8px; color:var(--paper); }
 .prereg p:last-child { margin-bottom:0; }
 @media (min-width:760px) { .prereg { margin:16px 0; padding:22px 26px; } }

@@ -3,14 +3,12 @@ import { connection } from "next/server";
 import { PageStamp } from "@/components/live/LiveAlerts";
 import { HomeFindings } from "@/components/ui/HomeFindings";
 import { MapKey, StormMap } from "@/components/ui/StormMap";
+import { Calls } from "@/components/home/Calls";
 import { Closing } from "@/components/home/Closing";
 import { Hero } from "@/components/home/Hero";
-import { callRows, citedInside, proofRecord, spotOn } from "@/components/home/proof";
+import { More } from "@/components/home/More";
+import { callRows, citedInside, proofRecord } from "@/components/home/proof";
 import { Say } from "@/components/home/Say";
-import { Scene } from "@/components/home/Scene";
-import { Tiles } from "@/components/home/Tiles";
-import { HomeMotion, INTRO_WAIT_SCRIPT } from "@/components/motion/HomeMotion";
-import { LineStage } from "@/components/motion/LineStage";
 import { loadAlertsWithAreas } from "@/app/api/v1/_lib/alerts";
 import {
   dataSource,
@@ -31,7 +29,7 @@ import { describeOffMap, hasShape, homeMaps } from "@/lib/ui/map";
 import "./home.css";
 
 const TOP_ROWS = 8;
-/** Homes shown on the call list panel of the three-step scene. */
+/** Homes shown in the short call list under the first screen. */
 const CALL_ROWS = 5;
 
 /** "12 of 47 homes inside the alert area" (or "47 homes" when the alert covers the whole county). */
@@ -135,18 +133,6 @@ function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight 
   );
 }
 
-/** The map for the three-step scene and the county it zooms into: the first on the list whose name isn't crowded by the others'. */
-function sceneData(tonight: Tonight) {
-  const { alertFips, region, regionMap: map } = homeMaps(tonight);
-  if (!map) return null;
-  const spots = tonight.counties.slice(0, TOP_ROWS).flatMap((county) => {
-    const spot = spotOn(map, alertFips, county.fips);
-    return spot ? [{ county, spot }] : [];
-  });
-  const near = spots.find((a) => spots.every((b) => a === b || Math.hypot(a.spot.x - b.spot.x, a.spot.y - b.spot.y) > 12)) ?? spots[0];
-  return near ? { map, region: region.toLowerCase(), near } : null;
-}
-
 /** The page waits for the alerts and arrives whole, so it reads fine with JavaScript off. */
 export const instant = false;
 
@@ -163,25 +149,20 @@ export default async function Home() {
   const rows = tonight.counties;
   const cited = citedInside(tonight, alerts.areas);
   const proof = proofRecord(cited);
-  const story = sceneData(tonight);
   const calls = callRows(cited, CALL_ROWS);
   return (
     <div className="hm-home">
       <PageStamp source={alerts.source} asOf={alerts.asOf} counties={alerts.counties.length} />
-      <script dangerouslySetInnerHTML={{ __html: INTRO_WAIT_SCRIPT }} />
-      <div className="hm-sheet" aria-hidden="true">Lights On</div>
-      <Hero alerts={alerts} tonight={tonight} release={meta.release} />
+      <Hero alerts={alerts} tonight={tonight} release={meta.release}>
+        <MapBlock alerts={alerts} tonight={tonight} />
+      </Hero>
+      {calls.length ? <Calls tonight={tonight} rows={calls} /> : null}
       {rows.length ? <Say alerts={alerts} tonight={tonight} release={meta.release} proof={proof} /> : null}
-      {story && calls.length ? <Scene alerts={alerts} tonight={tonight} {...story} rows={calls} /> : null}
 
       {rows.length ? (
-        <section className="hm-tonight" id="tonight-map" aria-label="Map and county list">
-        <div className="wrap">
-          <h2>Counties under alerts, most cited homes inside the alert area first</h2>
-        </div>
-        <div className="wrap split">
-          <MapBlock alerts={alerts} tonight={tonight} />
-          <div>
+        <section className="hm-part hm-tonight" id="tonight-map" aria-label="County list">
+          <div className="wrap">
+            <h2>Counties under alerts, most cited homes inside the alert area first</h2>
             {dataSource() === "sample" ? (
               <p className="sample">Sample data: these counties and homes are made up.</p>
             ) : null}
@@ -210,11 +191,10 @@ export default async function Home() {
               or shape the alert names (or the alert covers the whole county), not just somewhere in the same county. Each county page shows them all.
             </p>
           </div>
-        </div>
         </section>
       ) : null}
 
-      <Tiles />
+      <More />
       <HomeFindings />
 
       <section className="band">
@@ -244,8 +224,6 @@ export default async function Home() {
         </div>
       </section>
       <Closing />
-      <LineStage />
-      <HomeMotion />
     </div>
   );
 }

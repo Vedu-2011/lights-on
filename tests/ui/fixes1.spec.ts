@@ -7,17 +7,32 @@ const noSideScroll = async (page: import("@playwright/test").Page) =>
 test.describe("at 375px", () => {
   test.use({ viewport: { width: 375, height: 667 } });
 
-  test("/ shows the map button above the fold and the whole nav fits", async ({ page }) => {
+  test("/ shows its one button above the fold and the whole nav fits", async ({ page }) => {
     await page.goto("/");
-    const btn = page.locator(".go .btn");
-    if (await btn.count()) {
-      const box = await btn.boundingBox();
-      expect(box && box.y + box.height).toBeLessThanOrEqual(667);
-      await expect(btn).toHaveAttribute("href", "#tonight-map");
-    }
+    // One button on the first screen, always there: the top county's call list, or a past storm on a quiet night.
+    const btn = page.locator(".hm-hero .btn");
+    await expect(btn).toHaveCount(1);
+    const box = await btn.boundingBox();
+    expect(box && box.y + box.height).toBeLessThanOrEqual(667);
+    await expect(btn).toHaveAttribute("href", /^(\/county\/\d{5}#list|\/storm\/uri-2021)$/);
     const rights = await page.$$eval(".nav a", (as) => as.map((a) => a.getBoundingClientRect().right));
     for (const r of rights) expect(r).toBeLessThanOrEqual(375);
     await noSideScroll(page);
+  });
+
+  test("the first button lands on a real, ordered call list", async ({ page }) => {
+    await page.goto("/");
+    const btn = page.locator(".hm-hero .btn");
+    const href = await btn.getAttribute("href");
+    await btn.click();
+    if (href?.startsWith("/county/")) {
+      await page.waitForURL(/\/county\/\d{5}#list$/);
+      await expect(page.locator("#list h2")).toBeInViewport();
+      await expect(page.locator("#list ol.homes > li").first()).toBeInViewport();
+    } else {
+      await page.waitForURL(/\/storm\/uri-2021$/);
+      await expect(page.locator("h1")).toBeInViewport();
+    }
   });
 
   test("skip link moves focus to main", async ({ page }) => {

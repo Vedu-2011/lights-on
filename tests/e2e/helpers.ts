@@ -102,8 +102,6 @@ export function parseCsv(text: string): string[][] {
 /** The headline and the county rows on / (top rows + the "All counties" drawer). */
 export async function readTonight(page: Page) {
   await page.goto("/");
-  // While the headline rises (class "mw", about 2 s) its words are split into lines, with empty copies in between. Read it at rest.
-  await page.waitForFunction(() => !document.documentElement.classList.contains("mw"));
   const rows = await page.$$eval("ul.counties > li", (lis) =>
     lis.map((li) => ({
       fips: (li.querySelector("a")?.getAttribute("href") ?? "").split("/").pop() ?? "",
@@ -117,7 +115,8 @@ export async function readTonight(page: Page) {
   const h1 = page.locator(".lede h1");
   return {
     h1Text: (await h1.textContent()) ?? "",
-    strongs: await h1.locator("strong").allTextContents(),
+    /** The setup sentence under "What the number counts": [counties, homes inside]. */
+    strongs: await page.locator("[data-testid=hero-setup] strong").allTextContents(),
     em: await h1.locator("em").allTextContents(),
     saved: (await page.locator(".lede .saved").count()) > 0,
     /** "Counting every home in an alerted county …: N homes, M cited." (only shown when it differs from the inside count). */
