@@ -39,6 +39,10 @@ describe("roomForLabels", () => {
     expect(right!.x).toBeCloseTo(400 - half);
   });
 
+  it("moves a name down from the top edge", () => {
+    expect(roomForLabels({ viewBox: box, labels: [at(200, 3, "Alder")] }, 10)[0]!.y).toBe(16);
+  });
+
   it("leaves out a name that would print over an earlier one, and keeps the rest in order", () => {
     const labels = [at(200, 100, "Alder"), at(210, 104, "Birch"), at(200, 140, "Cedar")];
     expect(roomForLabels({ viewBox: box, labels }, 10).map((l) => l.text)).toEqual(["Alder", "Cedar"]);

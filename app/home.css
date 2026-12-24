@@ -26,6 +26,7 @@ body:has(.hm-home:not([style*='none'])) .foot { order: 2; margin-top: 0; }
 .hm-calls li a:hover, .hm-more li a:hover { background: var(--ink-3); }
 .hm-calls li b, .hm-more li b { font: 600 25px/1.1 var(--serif); }
 .hm-calls li span, .hm-more li span { color: var(--soft); }
+.hm-all a { display: inline-flex; align-items: center; min-height: 44px; }
 .hm-calls ol { counter-reset: call; }
 .hm-calls li { counter-increment: call; position: relative; padding-left: 40px; }
 .hm-calls li::before { content: counter(call); position: absolute; left: 0; top: 10px; font: 700 27px/1 var(--serif); color: var(--lamp); }
@@ -73,6 +74,6 @@ body:has(.hm-home:not([style*='none'])) .foot { order: 2; margin-top: 0; }
 
 @media print {
   .hm-home .viewpick, .hm-more, .hm-close { display: none !important; }
-  .hm-home *, .hm-home .hm-hero h1 em { color: #1A1A1A !important; }
+  .hm-home *, .hm-home .hm-hero h1 em, .hm-calls li::before { color: #1A1A1A !important; }
   .hm-home > section, .hm-record { background: none !important; padding: 12pt 0; }
 }

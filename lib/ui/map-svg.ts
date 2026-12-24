@@ -8,15 +8,16 @@ function esc(s: string): string {
 
 type Named = MapData["labels"][number];
 
-/** County names that fit: moved in from the picture's edges, and a name that would print over an earlier one is left out. */
+/** County names that fit: moved in from the picture's sides and top, and a name that would print over an earlier one is left out. */
 export function roomForLabels(map: Pick<MapData, "viewBox" | "labels">, font: number): Named[] {
-  const [x0, , w] = map.viewBox.split(" ").map(Number);
+  const [x0, y0, w] = map.viewBox.split(" ").map(Number);
   const kept: (Named & { half: number })[] = [];
   for (const l of map.labels) {
     const half = Math.min((l.text.length * font * 0.6 + font / 2) / 2, w / 2);
     const x = Math.min(Math.max(l.x, x0 + half), x0 + w - half);
-    if (kept.some((k) => Math.abs(k.x - x) < k.half + half && Math.abs(k.y - l.y) < font * 1.15)) continue;
-    kept.push({ ...l, x, half });
+    const y = Math.max(l.y, y0 + font * 1.6); // the name is printed 0.6 of a letter above its point
+    if (kept.some((k) => Math.abs(k.x - x) < k.half + half && Math.abs(k.y - y) < font * 1.15)) continue;
+    kept.push({ ...l, x, y, half });
   }
   return kept.map(({ x, y, text }) => ({ x, y, text }));
 }

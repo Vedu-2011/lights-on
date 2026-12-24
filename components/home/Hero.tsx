@@ -3,7 +3,7 @@ import { CITED_WORDS, formatDay, formatStamp, place, type CountySummary, type Lo
 
 /** What the site does and who it is for, in one sentence. */
 const WHAT_IT_DOES =
-  "Lights On matches live storm alerts to public inspection records, so emergency managers, first responders and families know which nursing homes to call first.";
+  "Lights On matches National Weather Service winter alerts to federal inspection records, so emergency managers, first responders and families know which nursing homes to call first.";
 
 function Try({ href, children }: { href: string; children: React.ReactNode }) {
   return (

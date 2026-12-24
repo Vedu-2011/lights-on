@@ -70,7 +70,7 @@ describe("alert types", () => {
     expect(html).toContain("are under winter weather watches or advisories.");
     expect(html).toMatch(/ctive as of <time dateTime="2026-12-06T21:02:47.000Z">Sun Dec 6, 1:02 PM PT<\/time>/);
     expect(html).toMatch(/data-level="warning" data-counties="0"/);
-    // No "Start with <county>" button: the jump button goes to the map + full list.
+    // The setup sentence links down to the full county list.
     expect(html).not.toContain("Start with");
     expect(html).toContain('href="#tonight-map"');
   });

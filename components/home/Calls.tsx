@@ -13,7 +13,7 @@ export function Calls({ tonight, rows }: { tonight: Tonight; rows: CallRow[] }) 
             Cited homes inside the alert {tonight.counties.length === 1 ? "area" : "areas"}, in the order to call. It&apos;s an order for the
             phone, not a grade.
           </p>
-          <p>
+          <p className="hm-all">
             <Link href="/for-responders">Open the full call list</Link>
           </p>
         </div>

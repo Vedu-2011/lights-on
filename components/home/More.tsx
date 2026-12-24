@@ -12,7 +12,7 @@ export function More() {
   return (
     <section className="hm-part hm-more" aria-labelledby="more-title">
       <div className="wrap hm-cols">
-        <h2 id="more-title">See it work on two real storms</h2>
+        <h2 id="more-title">Replay a past storm, or take the list with you</h2>
         <ul>
           {LINKS.map((l) => (
             <li key={l.href}>

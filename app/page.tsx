@@ -75,16 +75,29 @@ function OffMapNote({ fips, tonight }: { fips: string[]; tonight: Tonight }) {
   );
 }
 
+/** The amber dots count whole counties, the headline counts only homes inside the alert areas. Said at the map when they differ. */
+function WholeCountyNote({ t }: { t: Tonight["totals"] }) {
+  if (t.lampCited === t.inside.lampCited) return null;
+  return (
+    <p className="map-note">
+      Amber dots cover whole counties. The {formatCount(t.inside.lampCited)} in the headline counts only homes inside the alert areas.
+    </p>
+  );
+}
+
 /**
  * Two server-drawn views, switched by two radio buttons and CSS only (works with JavaScript off):
- * the region with most alerts (default) and the whole US with the Alaska and Hawaii insets.
+ * the region with most alerts (default) and the whole US with the Alaska and Hawaii insets. With no region to draw
+ * (alerts only in Alaska, say) the whole US is the one map.
  */
 function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight }) {
   const { alertFips, focus, region, offMap, labelFips, regionMap: map, usMap: us } = homeMaps(tonight);
-  if (!map) return null;
+  if (!map && !us) return null;
   const v = encodeURIComponent(alerts.asOf ?? "");
   const top = labelFips.map((f) => tonight.counties.find((c) => c.fips === f)?.county).filter(Boolean);
-  const label = `Map of the ${region.toLowerCase()}. ${plural(focus.length, "county", "counties")} under alerts are shaded lighter blue. ${plural(map.counts.lamp, "amber dot")} mark homes in an alerted county that were ${CITED_WORDS}${top.length ? `; the most are in ${top.join(", ")}` : ""}.`;
+  const label = map
+    ? `Map of the ${region.toLowerCase()}. ${plural(focus.length, "county", "counties")} under alerts are shaded lighter blue. ${plural(map.counts.lamp, "amber dot")} mark homes in an alerted county that were ${CITED_WORDS}${top.length ? `; the most are in ${top.join(", ")}` : ""}.`
+    : "";
   const usLabel = us
     ? `Map of the whole United States, with Alaska and Hawaii in boxes at the lower left. Counties under winter alerts are shaded lighter blue. ${plural(us.counts.lamp, "amber dot")} mark homes in an alerted county that were ${CITED_WORDS}.`
     : "";
@@ -96,7 +109,7 @@ function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight 
   );
   return (
     <div className="mapviews">
-      {us ? (
+      {map && us ? (
         <fieldset className="viewpick">
           <legend className="sr-only">Map view</legend>
           <input type="radio" name="mapview" id="mv-region" defaultChecked />
@@ -105,26 +118,30 @@ function MapBlock({ alerts, tonight }: { alerts: LoadedAlerts; tonight: Tonight 
           <label htmlFor="mv-us">Whole US</label>
         </fieldset>
       ) : null}
-      <div className="mv mv-region">
-        <figure className="map" style={{ margin: 0 }}>
-          <div className="tag">
-            <span>{stamp}</span>
-            <span>{region}</span>
-          </div>
-          <StormMap map={map} label={label} src={`/map/region.svg?v=${v}`} />
-        </figure>
-        <OffMapNote fips={offMap} tonight={tonight} />
-        <MapKey />
-      </div>
+      {map ? (
+        <div className="mv mv-region">
+          <figure className="map" style={{ margin: 0 }}>
+            <div className="tag">
+              <span>{stamp}</span>
+              <span>{region}</span>
+            </div>
+            <StormMap map={map} label={label} src={`/map/region.svg?v=${v}`} />
+          </figure>
+          <WholeCountyNote t={tonight.totals} />
+          <OffMapNote fips={offMap} tonight={tonight} />
+          <MapKey />
+        </div>
+      ) : null}
       {us ? (
-        <div className="mv mv-us">
+        <div className={map ? "mv mv-us" : "mv"}>
           <figure className="map" style={{ margin: 0 }}>
             <div className="tag">
               <span>{stamp}</span>
               <span>Whole US</span>
             </div>
-            <StormMap map={us} label={usLabel} src={`/map/us.svg?v=${v}`} lazy />
+            <StormMap map={us} label={usLabel} src={`/map/us.svg?v=${v}`} lazy={!!map} />
           </figure>
+          <WholeCountyNote t={tonight.totals} />
           <OffMapNote fips={alertFips.filter((f) => !hasShape(f))} tonight={tonight} />
           <MapKey dim={false} />
         </div>
