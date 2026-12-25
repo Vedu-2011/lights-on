@@ -13,7 +13,9 @@ for (const scheme of ["light", "dark"] as const) {
       await page.setViewportSize({ width, height: 700 });
       const res = await page.goto("/embed/county/53033");
       expect(res?.status()).toBe(200);
-      expect(res?.headers()["content-security-policy"]).toBe("frame-ancestors *");
+      expect(res?.headers()["content-security-policy"]).toBe(
+        "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors *",
+      );
       await expect(page.locator("h1")).toContainText("King County");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       expect(await context.cookies()).toEqual([]);
