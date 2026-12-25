@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { methodNumbers } from "@/components/method/numbers";
 import { CONTACT_URL, PROOF_DOWNLOADS, REPO_URL, citationText, datasetDownloads } from "@/components/research/downloads";
@@ -14,12 +13,14 @@ import { loadMeta } from "@/lib/data/meta";
 import { TIER_WORDS, type Tier } from "@/lib/data";
 import m from "@/components/method/method.module.css";
 import styles from "@/components/research/research.module.css";
+import { pageMeta } from "@/lib/ui/page-meta";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "For researchers — Lights On",
   description:
     "The question, data sources with dates and DOIs, method, validation numbers with denominators, limits, open questions a study could test, and how to download and cite the data.",
-};
+  path: "/research",
+});
 
 const TIERS: Tier[] = [1, 2, 3, 4, 5];
 const SECTIONS: [string, string][] = [

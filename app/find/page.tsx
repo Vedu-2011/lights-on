@@ -1,16 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FindSearch } from "@/components/find/FindSearch";
 import { Questions } from "@/components/find/Questions";
 import { clampQuery } from "@/components/find/search";
 import styles from "@/components/find/find.module.css";
+import { pageMeta } from "@/lib/ui/page-meta";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Find a home — Lights On",
   description:
     "Look up any Medicare and Medicaid nursing home by name, city or ZIP code, see whether CMS lists it as cited for emergency power or supplies, and get questions to ask about backup power.",
-};
+  path: "/find",
+});
 
 type Props = { searchParams: Promise<{ q?: string | string[] }> };
 

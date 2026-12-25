@@ -3,8 +3,13 @@ import { STORM_AREA, STORM_NAMES } from "@/components/storm/names";
 import { STORM_IDS } from "@/components/storm/replay";
 import { loadStormView } from "@/components/storm/view";
 import styles from "@/components/storm/storm.module.css";
+import { pageMeta } from "@/lib/ui/page-meta";
 
-export const metadata = { title: "Storm replays — Lights On" };
+export const metadata = pageMeta({
+  title: "Storm replays — Lights On",
+  description: "Past winter storms, replayed from saved National Weather Service alerts, with the nursing homes inside them.",
+  path: "/storm",
+});
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 

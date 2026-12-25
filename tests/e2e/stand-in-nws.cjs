@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- a preload script must be CommonJS */
 // Preloaded with NODE_OPTIONS="--require ..." for security tests and local break-in tests.
 // Answers every server-side call to api.weather.gov with made-up alerts and forecasts, so nothing local
 // ever reaches the real weather service. County codes come from the committed homes file. Nothing else changes.

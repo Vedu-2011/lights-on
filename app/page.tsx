@@ -21,7 +21,14 @@ import {
   ANY_POWER_HEAT_WORDS,
   CITED_WORDS,
 } from "@/lib/data";
+import { pageMeta } from "@/lib/ui/page-meta";
 import { describeOffMap, hasShape, homeMaps } from "@/lib/ui/map";
+
+export const metadata = pageMeta({
+  title: "Lights On — nursing homes inside tonight's winter alerts",
+  description: "Tonight's winter weather alerts, matched to nursing homes federal inspectors cited for emergency power or supplies.",
+  path: "/",
+});
 
 const TOP_ROWS = 8;
 

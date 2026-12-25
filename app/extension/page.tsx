@@ -1,10 +1,12 @@
-import type { Metadata } from "next";
+import Link from "next/link";
 import styles from "./extension.module.css";
+import { pageMeta } from "@/lib/ui/page-meta";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Chrome extension — Lights On",
   description: "A small Chrome extension. On a Medicare Care Compare nursing home page, it shows if CMS cited the home for emergency power or supplies.",
-};
+  path: "/extension",
+});
 
 const ZIP = "/lights-on-extension.zip";
 
@@ -49,9 +51,10 @@ export default function ExtensionPage() {
 
         <h2 className={styles.h2}>Privacy</h2>
         <p className={styles.privacy}>
-          It collects nothing. No accounts, no tracking, no analytics. It only reads the home&rsquo;s id from the address of the page
-          you are on, and asks this site&rsquo;s public data for that one home. Your saved county stays in your browser. The code is
-          plain JavaScript you can read: open the unzipped folder.
+          No accounts, no tracking, no analytics. When you open a home&rsquo;s page on Care Compare, it reads the home&rsquo;s id from
+          the address and sends only that id to this site, to get that home&rsquo;s public data. Your saved county stays in your
+          browser until you press the print button, which opens the call list for that county. The code is plain JavaScript you can
+          read: open the unzipped folder. <Link href="/privacy">More about privacy</Link>
         </p>
         <p className={styles.muted}>
           A citation is a place to start asking, not a prediction. In an emergency, call 911.

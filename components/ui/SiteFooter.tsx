@@ -18,7 +18,7 @@ export function SiteFooter() {
           </p>
           <p>This copy shows made-up sample homes and alerts. The real site reads CMS nursing home files and api.weather.gov.</p>
           <p>
-            <Link href="/find">Find a home</Link> · <Link href="/developers">For developers</Link> · <Link href="/extension">Chrome extension</Link>
+            <Link href="/find">Find a home</Link> · <Link href="/developers">For developers</Link> · <Link href="/extension">Chrome extension</Link> · <Link href="/privacy">Privacy</Link>
           </p>
         </div>
       </footer>
@@ -56,7 +56,7 @@ export function SiteFooter() {
         </dl>
         <p>
           Made by Vedhanth for Hackstead: Winterfest, 2026. <Link href="/method">How I check the data</Link> ·{" "}
-          <Link href="/find">Find a home</Link> · <Link href="/research">For researchers</Link> · <Link href="/developers">For developers</Link> · <Link href="/extension">Chrome extension</Link>
+          <Link href="/find">Find a home</Link> · <Link href="/research">For researchers</Link> · <Link href="/developers">For developers</Link> · <Link href="/extension">Chrome extension</Link> · <Link href="/privacy">Privacy</Link>
         </p>
       </div>
     </footer>

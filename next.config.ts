@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
+import { ALL_BUT_EMBED, COMMON_HEADERS, PAGE_HEADERS } from "./lib/security/headers";
+
+const isDev = process.env.NODE_ENV === "development";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   // Pages read public-data/*.json at runtime; make sure Vercel ships them.
   outputFileTracingIncludes: { "/**": ["./public-data/**/*.json"] },
   cacheComponents: true,
@@ -8,9 +12,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/search", has: [{ type: "query", key: "q" }], destination: "/find", permanent: true }];
   },
-  /** The share image is drawn per request (never saved, so no ISR writes); Vercel's CDN keeps a copy for 5 minutes. */
   async headers() {
-    return [{ source: "/opengraph-image", headers: [{ key: "Vercel-CDN-Cache-Control", value: "max-age=300, stale-while-revalidate=600" }] }];
+    return [
+      { source: "/(.*)", headers: COMMON_HEADERS },
+      { source: ALL_BUT_EMBED, headers: PAGE_HEADERS(isDev) },
+      // The share image is drawn per request (never saved, so no ISR writes); Vercel's CDN keeps a copy for 5 minutes.
+      { source: "/opengraph-image", headers: [{ key: "Vercel-CDN-Cache-Control", value: "max-age=300, stale-while-revalidate=600" }] },
+    ];
   },
   partialPrefetching: true,
   // Put the small page style files into the HTML so they do not block the first paint.

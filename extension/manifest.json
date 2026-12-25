@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Lights On — backup power check",
   "short_name": "Lights On",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "On a Care Compare nursing home page, shows if CMS cited it for emergency power or supplies, and if its county has a winter alert.",
   "permissions": ["storage"],
   "host_permissions": [

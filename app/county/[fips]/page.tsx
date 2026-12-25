@@ -22,6 +22,7 @@ import {
 import type { Tier } from "@/lib/data/rank";
 import { countyMapFrame } from "@/lib/ui/map";
 import { Groups, groupsHtml, type Row } from "./rows";
+import { pageMeta } from "@/lib/ui/page-meta";
 
 type Props = { params: Promise<{ fips: string }> };
 
@@ -31,7 +32,13 @@ export async function generateMetadata({ params }: Props) {
   const { fips } = await params;
   if (!FIPS.test(fips)) return { title: "County not found — Lights On" };
   const p = place(fips);
-  return { title: `${p.countyFull}, ${p.stateName} — Lights On` };
+  const name = `${p.countyFull}, ${p.stateName}`;
+  return pageMeta({
+    title: `${name} — Lights On`,
+    description: `Nursing homes in ${name}, with their emergency power and supply citations and any winter alert there now.`,
+    path: `/county/${fips}`,
+    ownImage: true,
+  });
 }
 
 /** How many homes the county list shows before "Show all". */

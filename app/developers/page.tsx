@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ANY_POWER_HEAT_WORDS, CITED_WORDS, formatDay, loadMeta } from "@/lib/data";
 import styles from "./developers.module.css";
+import { pageMeta } from "@/lib/ui/page-meta";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Open data API — Lights On",
   description: "Free JSON for responders and builders: counties under a winter alert and the nursing homes there with emergency power or supply citations.",
-};
+  path: "/developers",
+});
 
 const SITE = "https://lights-on-theta.vercel.app";
 

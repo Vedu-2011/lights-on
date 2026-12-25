@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { MethodAlerts } from "@/components/live/LiveAlerts";
 import { loadFindings } from "@/components/method/findings";
@@ -9,13 +8,15 @@ import { formatCount } from "@/lib/data/format";
 import { loadMeta } from "@/lib/data/meta";
 import { TIER_WORDS, type Tier } from "@/lib/data";
 import styles from "@/components/method/method.module.css";
+import { pageMeta } from "@/lib/ui/page-meta";
 
 const TIERS: Tier[] = [1, 2, 3, 4, 5];
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "How this works — Lights On",
   description: "Where the alerts and nursing home data come from, what the tags mean, and what this site cannot tell you.",
-};
+  path: "/method",
+});
 
 const cms = (id: string) => `https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/${id}`;
 

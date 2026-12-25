@@ -9,6 +9,7 @@ import { STORM_IDS, STORM_VIEW, isStormId } from "@/components/storm/replay";
 import { loadStormView } from "@/components/storm/view";
 import { OUTAGE_SOURCE } from "@/lib/alerts/outage";
 import styles from "@/components/storm/storm.module.css";
+import { pageMeta } from "@/lib/ui/page-meta";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -18,7 +19,13 @@ const NAMES: Record<string, string> = STORM_NAMES;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  return { title: `${NAMES[id] ?? "Storm replay"} — Lights On` };
+  if (!isStormId(id)) return { title: "Storm replay — Lights On" };
+  return pageMeta({
+    title: `${NAMES[id]} — Lights On`,
+    description: `${NAMES[id]}, replayed every 6 hours from saved National Weather Service alerts, with the nursing homes inside it.`,
+    path: `/storm/${id}`,
+    ownImage: true,
+  });
 }
 
 async function StormBody({ params }: Props) {

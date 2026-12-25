@@ -1,0 +1,12 @@
+/* Same look as /extension and /developers, kept here so this page owns its styles. */
+.page { color:var(--paper); padding-bottom:48px; max-width:72ch; }
+.title { font-family: var(--font-serif, Georgia, serif); font-weight:600; font-size:34px; line-height:1.1; margin:0 0 16px; }
+.lede { font-size:19px; color:var(--soft); margin:0 0 24px; }
+.h2 { font-family: var(--font-serif, Georgia, serif); font-weight:600; font-size:24px; margin:48px 0 12px; }
+.page p, .page li { line-height:1.6; }
+.page a { color:var(--cold); text-decoration:underline; text-underline-offset:3px; }
+.page a:hover { color:var(--paper); }
+.list { padding-left:1.2em; list-style:disc; }
+.list li { margin-bottom:8px; }
+.muted { color:var(--muted); }
+@media (min-width:760px) { .title { font-size:48px; } }

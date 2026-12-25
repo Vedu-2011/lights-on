@@ -25,6 +25,7 @@ import {
 } from "@/lib/data";
 import type { Citation, Home } from "@/lib/schema";
 import { correctionLine } from "@/lib/ui/status";
+import { pageMeta } from "@/lib/ui/page-meta";
 
 type Props = { params: Promise<{ ccn: string }> };
 
@@ -45,7 +46,14 @@ function careCompareFireUrl(home: Home): string {
 export async function generateMetadata({ params }: Props) {
   const { ccn } = await params;
   const home = CCN.test(ccn) ? homeByCcn(ccn) : null;
-  return { title: home ? `${homeName(home.name)} — Lights On` : "Home not found — Lights On" };
+  if (!home) return { title: "Home not found — Lights On" };
+  const name = homeName(home.name);
+  return pageMeta({
+    title: `${name} — Lights On`,
+    description: `${name}: emergency power and supply citations in CMS inspection data, and winter alerts in its county.`,
+    path: `/home/${home.ccn}`,
+    ownImage: true,
+  });
 }
 
 function CiteItem({ c, showMeaning }: { c: Citation; showMeaning: boolean }) {

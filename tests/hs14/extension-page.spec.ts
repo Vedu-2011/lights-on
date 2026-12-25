@@ -10,7 +10,7 @@ for (const width of [375, 1440]) {
     const download = page.getByRole("link", { name: "Download the extension (.zip)" });
     await expect(download).toHaveAttribute("href", "/lights-on-extension.zip");
     await expect(page.locator("ol li")).toHaveCount(4);
-    await expect(page.getByText("It collects nothing.")).toBeVisible();
+    await expect(page.getByText("sends only that id to this site")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const zip = await request.get("/lights-on-extension.zip");
     expect(zip.status()).toBe(200);

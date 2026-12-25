@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { buildResponderList, groupRows, isKnownCounty, type ResponderRow, type TagLine } from "@/components/storm/responders";
 import { FocusFromHash } from "@/components/storm/FocusFromHash";
@@ -7,11 +6,13 @@ import { PrintButton } from "@/components/storm/PrintButton";
 import { ANY_POWER_HEAT_WORDS, CITED_WORDS, formatCount, formatStamp, plural } from "@/lib/data";
 import { PageStamp } from "@/components/live/LiveAlerts";
 import styles from "./responders.module.css";
+import { pageMeta } from "@/lib/ui/page-meta";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Call list for responders — Lights On",
   description: "A printable call list, in the order to call first, of nursing homes with emergency power or emergency-supply citations in counties under a winter alert.",
-};
+  path: "/for-responders",
+});
 
 type Props = { searchParams: Promise<{ county?: string | string[]; show?: string | string[]; print?: string | string[] }> };
 

@@ -1,9 +1,15 @@
 import { connection } from "next/server";
 import { MAX_QUERY, SearchPage } from "@/components/ui/SearchPage";
+import { pageMeta } from "@/lib/ui/page-meta";
 
 type Props = { params: Promise<{ q: string }> };
 
-export const metadata = { title: "Search results — Lights On" };
+/** One address for every search, so typed words never end up in a canonical link. */
+export const metadata = pageMeta({
+  title: "Search results — Lights On",
+  description: "Nursing homes in the CMS file that match a name, city or ZIP code.",
+  path: "/search",
+});
 
 /** The page arrives whole, so it reads fine with JavaScript off. */
 export const instant = false;

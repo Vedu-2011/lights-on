@@ -4,10 +4,10 @@ import { parseTheme, renderEmbedCard, renderEmbedNotFound, type EmbedCardData } 
 
 const FIPS = /^\d{5}$/;
 
-/** Anyone may put this page in an iframe. No cookies are set and nothing here reads one. */
+/** Anyone may put this page in an iframe. No cookies are set and nothing here reads one. It has no scripts, so none may run. */
 const HEADERS = {
   "Content-Type": "text/html; charset=utf-8",
-  "Content-Security-Policy": "frame-ancestors *",
+  "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors *",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
 } as const;

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { BRIEF_TOP, briefCounty, buildBrief } from "@/components/storm/brief";
@@ -8,11 +7,13 @@ import { ANY_POWER_HEAT_WORDS, CITED_WORDS, formatCount, formatStamp, plural } f
 import { UNAVAILABLE_TEXT } from "@/lib/forecast";
 import { PageStamp } from "@/components/live/LiveAlerts";
 import styles from "./brief.module.css";
+import { pageMeta } from "@/lib/ui/page-meta";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "County storm brief — Lights On",
   description: "A one-page printed brief for an emergency manager: tonight's alert and low, and the first 10 nursing homes to call.",
-};
+  path: "/for-responders/brief",
+});
 
 type Props = { searchParams: Promise<{ county?: string | string[] }> };
 
