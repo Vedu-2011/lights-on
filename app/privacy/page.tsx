@@ -36,7 +36,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             <b>Pages you open.</b> The address says which home or county you picked, so the server sees that too. If you pick a county
-            on the call list, its code goes in the address.
+            on the call list, its code goes in the address. To make links open faster, your browser may also ask for pages linked from
+            the one you are on, but not for your matches on Find a home.
           </li>
         </ul>
         <p>So please search for homes and places, not for a resident&rsquo;s name. The site has no information about residents as people.</p>

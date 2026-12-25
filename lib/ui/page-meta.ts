@@ -19,14 +19,23 @@ type PageMeta = {
   path: string;
   /** True when the page's folder has its own opengraph-image file. */
   ownImage?: boolean;
+  /** True when the address also carries a county or a search. No og:url then, so a shared link keeps it. */
+  manyViews?: boolean;
 };
 
 /** Title, description, canonical link and share tags for one page. */
-export function pageMeta({ title, description, path, ownImage = false }: PageMeta): Metadata {
+export function pageMeta({ title, description, path, ownImage = false, manyViews = false }: PageMeta): Metadata {
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { type: "website", siteName: SITE_NAME, title, description, url: path, ...(ownImage ? {} : { images: [SHARE_IMAGE] }) },
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      title,
+      description,
+      ...(manyViews ? {} : { url: path }),
+      ...(ownImage ? {} : { images: [SHARE_IMAGE] }),
+    },
   };
 }

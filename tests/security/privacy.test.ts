@@ -24,6 +24,15 @@ describe("the privacy page stays true", () => {
   });
 
   it("only the server talks to another host, and only to the weather service", () => {
+    // Every file that fetches anything. A new one must be read, and /privacy checked, before it is added here.
+    expect(hits(code, /\bfetch(er)?\(/).sort()).toEqual([
+      "components/find/FindSearch.tsx",
+      "components/forecast/TonightForecast.tsx",
+      "components/ui/CountyForecast.tsx",
+      "lib/alerts/index.ts",
+      "lib/forecast/nws.ts",
+      "lib/live/store.ts",
+    ]);
     const hosts = code.flatMap((p) => [...read(p).matchAll(/(?:fetch|fetcher)\(\s*[`"'](https?:\/\/[^/`"']+)/g)].map((m) => m[1]));
     expect([...new Set(hosts)]).toEqual(["https://api.weather.gov"]);
   });

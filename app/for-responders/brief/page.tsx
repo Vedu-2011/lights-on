@@ -8,11 +8,13 @@ import { UNAVAILABLE_TEXT } from "@/lib/forecast";
 import { PageStamp } from "@/components/live/LiveAlerts";
 import styles from "./brief.module.css";
 import { pageMeta } from "@/lib/ui/page-meta";
+import { ShareAddress } from "@/components/ui/ShareAddress";
 
 export const metadata = pageMeta({
   title: "County storm brief — Lights On",
   description: "A one-page printed brief for an emergency manager: tonight's alert and low, and the first 10 nursing homes to call.",
   path: "/for-responders/brief",
+  manyViews: true,
 });
 
 type Props = { searchParams: Promise<{ county?: string | string[] }> };
@@ -63,6 +65,7 @@ async function BriefPage({ fips }: { fips: string }) {
 
   return (
     <div className="wrap">
+      <ShareAddress path={`/for-responders/brief?county=${fips}`} />
       <article className={styles.page} aria-labelledby="brief-title">
         <PageStamp source={list.source} asOf={list.asOf} counties={list.alertedCounties.length} />
         <p className={styles.kicker}>Lights On · County storm brief</p>

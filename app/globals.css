@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Shown until the web fonts arrive: the device's own fonts, resized to take up the same room (see app/fonts.ts). */
+@font-face { font-family: "Newsreader Fallback"; src: local("Times New Roman"); ascent-override: 69.68%; descent-override: 25.12%; line-gap-override: 0%; size-adjust: 105.48%; }
+@font-face { font-family: "Public Sans Fallback"; src: local("Arial"); ascent-override: 90.59%; descent-override: 21.46%; line-gap-override: 0%; size-adjust: 104.87%; }
+
 /* Lights On tokens. Source: hs2 design (DIRECTION.md, BUILD-NOTES.md, styles.css), Dec 17, 2026. */
 @theme {
   --color-ink: #0D141C;

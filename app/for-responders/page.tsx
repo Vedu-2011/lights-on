@@ -7,11 +7,13 @@ import { ANY_POWER_HEAT_WORDS, CITED_WORDS, formatCount, formatStamp, plural } f
 import { PageStamp } from "@/components/live/LiveAlerts";
 import styles from "./responders.module.css";
 import { pageMeta } from "@/lib/ui/page-meta";
+import { ShareAddress } from "@/components/ui/ShareAddress";
 
 export const metadata = pageMeta({
   title: "Call list for responders — Lights On",
   description: "A printable call list, in the order to call first, of nursing homes with emergency power or emergency-supply citations in counties under a winter alert.",
   path: "/for-responders",
+  manyViews: true,
 });
 
 type Props = { searchParams: Promise<{ county?: string | string[]; show?: string | string[]; print?: string | string[] }> };
@@ -48,6 +50,7 @@ async function ResponderList({ searchParams }: Props) {
 
   return (
     <div className="wrap">
+    <ShareAddress path={countyQuery ? `/for-responders?${countyQuery}` : "/for-responders"} />
     <div className={styles.page}>
       <PageStamp source={list.source} asOf={list.asOf} counties={list.alertedCounties.length} />
       <h1 className={styles.title}>Call list for responders</h1>

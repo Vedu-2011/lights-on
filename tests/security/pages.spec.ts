@@ -4,19 +4,19 @@ import { homes } from "../e2e/helpers";
 
 const SITE = "https://lights-on-theta.vercel.app";
 const home = homes()[0]!;
-/** address -> the canonical path it should name */
+/** address -> the canonical path it should name (what a phone's share menu sends, so it keeps the county or search) */
 const PAGES: Record<string, string> = {
   "/": "/",
   "/find": "/find",
   "/search": "/search",
-  "/search/houston": "/search",
+  "/search/houston": "/search/houston",
   [`/home/${home.ccn}`]: `/home/${home.ccn}`,
   "/county/17031": "/county/17031",
   "/storm": "/storm",
   "/storm/uri-2021": "/storm/uri-2021",
   "/for-responders": "/for-responders",
-  "/for-responders?county=17031&show=all": "/for-responders",
-  "/for-responders/brief?county=17031": "/for-responders/brief",
+  "/for-responders?county=17031&show=all": "/for-responders?county=17031",
+  "/for-responders/brief?county=17031": "/for-responders/brief?county=17031",
   "/method": "/method",
   "/research": "/research",
   "/developers": "/developers",
@@ -27,7 +27,7 @@ const PAGES: Record<string, string> = {
 function watch(page: Page) {
   const errors: string[] = [];
   const outside: string[] = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("request", (r) => {
     const u = new URL(r.url());
@@ -52,9 +52,11 @@ for (const width of [375, 1440]) {
       const full = canonical === "/" ? SITE : SITE + canonical;
       const links = page.locator('link[rel="canonical"]');
       await expect(links).toHaveCount(1);
-      expect((await links.getAttribute("href"))!.replace(/\/$/, "")).toBe(full);
-      for (const tag of ["og:title", "og:description", "og:url", "og:image"])
-        await expect(page.locator(`meta[property="${tag}"]`)).toHaveCount(1);
+      await expect.poll(async () => (await links.getAttribute("href"))!.replace(/\/$/, "")).toBe(full);
+      for (const tag of ["og:title", "og:description", "og:image"]) await expect(page.locator(`meta[property="${tag}"]`)).toHaveCount(1);
+      const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+      const own = /^\/(home|county|storm)\/[^/]+$/.test(url) ? url : "";
+      expect(new URL(image!).pathname).toBe(`${own}/opengraph-image`);
       await expect(page.locator('meta[name="description"]')).toHaveCount(1);
       await expect(page.locator('footer a[href="/privacy"]')).toHaveCount(1);
 
@@ -87,4 +89,12 @@ test("robots.txt names the sitemap, and every address in the sitemap answers 200
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
   expect(urls.length).toBeGreaterThan(10);
   for (const u of urls) expect((await request.get(u.replace(SITE, "") || "/")).status(), u).toBe(200);
+});
+
+test("the address in the page source has no query and no typed words", async ({ request }) => {
+  for (const [url, plain] of [["/search/houston", "/search"], ["/for-responders?county=17031", "/for-responders"], ["/for-responders/brief?county=17031", "/for-responders/brief"]] as const) {
+    const html = await (await request.get(url)).text();
+    expect(html).toContain(`<link rel="canonical" href="${SITE}${plain}"/>`);
+    expect(html).not.toContain('property="og:url"');
+  }
 });

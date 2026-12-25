@@ -111,7 +111,8 @@ export function FindSearch() {
           <ol className="homes plain" role="list" ref={list} aria-label="Matching nursing homes">
             {result.rows.map((r) => (
               <li key={r.ccn}>
-                <Link href={`/home/${r.ccn}`}>
+                {/* No prefetch: asking for the matches as they appear would tell the server what was typed. */}
+                <Link href={`/home/${r.ccn}`} prefetch={false}>
                   <span className="nm">{r.name}</span>
                   <span className="sr-only">. </span>
                   <span className="wh">

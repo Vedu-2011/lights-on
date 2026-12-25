@@ -27,7 +27,7 @@ export function contentSecurityPolicy(isDev = false): string {
 export const COMMON_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   // Browser features the site never uses. (Copy buttons need clipboard-write, so it is not listed.)
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
 ];
 
 export const PAGE_HEADERS = (isDev = false) => [

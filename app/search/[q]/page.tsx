@@ -1,14 +1,16 @@
 import { connection } from "next/server";
 import { MAX_QUERY, SearchPage } from "@/components/ui/SearchPage";
 import { pageMeta } from "@/lib/ui/page-meta";
+import { ShareAddress } from "@/components/ui/ShareAddress";
 
 type Props = { params: Promise<{ q: string }> };
 
-/** One address for every search, so typed words never end up in a canonical link. */
+/** One address for every search, so search engines never list what somebody typed. */
 export const metadata = pageMeta({
   title: "Search results — Lights On",
   description: "Nursing homes in the CMS file that match a name, city or ZIP code.",
   path: "/search",
+  manyViews: true,
 });
 
 /** The page arrives whole, so it reads fine with JavaScript off. */
@@ -26,5 +28,10 @@ function decode(raw: string): string {
 export default async function Page({ params }: Props) {
   await connection();
   const q = decode((await params).q).trim().slice(0, MAX_QUERY);
-  return <SearchPage q={q} />;
+  return (
+    <>
+      <ShareAddress path={q ? `/search/${encodeURIComponent(q)}` : "/search"} />
+      <SearchPage q={q} />
+    </>
+  );
 }
