@@ -98,3 +98,13 @@ test("the address in the page source has no query and no typed words", async ({ 
     expect(html).not.toContain('property="og:url"');
   }
 });
+
+test("odd searches show the search page, never the crash page", async ({ page }) => {
+  const long = "a".repeat(79) + "\u{1F600}"; // cut at 80 half-letters, this used to leave half an emoji and crash
+  for (const q of [long, `${long}more`, "\u{1F600}".repeat(45), "<script>alert(1)</script>", '"><img src=x onerror=alert(1)>', "__proto__", "../../etc/passwd", "a\u0000b"]) {
+    const res = await page.goto(`/search/${encodeURIComponent(q)}`);
+    expect(res!.status(), q).toBeLessThan(500);
+    await expect(page.locator("h1"), q).toBeVisible();
+    await expect(page.locator("body"), q).not.toContainText("server error");
+  }
+});

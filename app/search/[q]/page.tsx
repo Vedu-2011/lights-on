@@ -1,5 +1,6 @@
 import { connection } from "next/server";
-import { MAX_QUERY, SearchPage } from "@/components/ui/SearchPage";
+import { clampQuery } from "@/components/find/search";
+import { SearchPage } from "@/components/ui/SearchPage";
 import { pageMeta } from "@/lib/ui/page-meta";
 import { ShareAddress } from "@/components/ui/ShareAddress";
 
@@ -27,7 +28,7 @@ function decode(raw: string): string {
 /** Made for each search and never saved: every new query would be its own ISR write. */
 export default async function Page({ params }: Props) {
   await connection();
-  const q = decode((await params).q).trim().slice(0, MAX_QUERY);
+  const q = clampQuery(decode((await params).q).trim());
   return (
     <>
       <ShareAddress path={q ? `/search/${encodeURIComponent(q)}` : "/search"} />

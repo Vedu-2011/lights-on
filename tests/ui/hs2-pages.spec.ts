@@ -178,6 +178,7 @@ test("round 8: phone call list = cards, only the first 25 sent, Show all opens e
   await page.goto("/for-responders");
   const rows = page.locator(HOME_ROWS);
   const more = page.getByRole("link", { name: /^Show all [\d,]+ homes$/ });
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); // the list streams in; counting before that skipped this test by mistake
   test.skip((await more.count()) === 0, "25 or fewer alerted homes right now");
   await expect(rows).toHaveCount(25);
   const total = Number(((await more.textContent()) ?? "").replace(/\D/g, ""));
@@ -201,6 +202,7 @@ test("round 8: rank groups are headings inside the list; no 'headline count' wor
 
 test("round 8: Print on the short list opens the full list with print=1", async ({ page }) => {
   await page.goto("/for-responders");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   test.skip((await page.getByRole("link", { name: /^Show all/ }).count()) === 0, "25 or fewer alerted homes right now");
   await page.evaluate(() => { window.print = () => { (window as unknown as { printed: boolean }).printed = true; }; });
   await page.getByRole("button", { name: "Print" }).click();
